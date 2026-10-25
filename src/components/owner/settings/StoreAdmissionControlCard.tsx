@@ -21,12 +21,14 @@ import {
   patchOrderingSettings,
   MenuApiError,
 } from "@/features/owner/api-client";
+import { StoreAdmissionSkeleton } from "../OwnerTabSkeletons";
 
 export interface StoreAdmissionControlCardProps {
   masterAccepting?: boolean;
   dineInAccepting?: boolean;
   takeawayAccepting?: boolean;
   initialVersion?: number;
+  isLoading?: boolean;
   onToggleAdmission?: (
     type: OrderAdmissionType | "master",
     accepting: boolean,
@@ -74,6 +76,7 @@ export const StoreAdmissionControlCard: React.FC<
   dineInAccepting = true,
   takeawayAccepting = true,
   initialVersion = 1,
+  isLoading,
   onToggleAdmission,
   className = "",
 }) => {
@@ -355,6 +358,10 @@ export const StoreAdmissionControlCard: React.FC<
       setPendingType(null);
     }
   };
+
+  if (isLoading) {
+    return <StoreAdmissionSkeleton className={className} />;
+  }
 
   return (
     <section

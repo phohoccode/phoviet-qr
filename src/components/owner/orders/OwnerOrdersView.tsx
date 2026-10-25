@@ -316,6 +316,11 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
         return;
       }
 
+      // Xóa snapshot order trước đó khi chuyển sang đơn mới để hiển thị skeleton
+      if (selectedOrder && selectedOrder.id !== orderId) {
+        setSelectedOrder(null);
+      }
+
       const detailGen = ++detailGenerationRef.current;
       setIsLoadingDetail(true);
       try {
@@ -693,6 +698,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                     key={order.id}
                     order={order}
                     isSelected={selectedOrderId === order.id}
+                    isLoading={isLoadingDetail && selectedOrderId === order.id}
                     onSelect={() => handleSelectOrder(order.id)}
                   />
                 ))}
@@ -745,7 +751,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       {/* =====================================================================
           MOBILE SHEET CHI TIẾT (< 1024px): Slide-up Sheet có animation
          ===================================================================== */}
-      {isMobileSheetOpen && selectedOrder && (
+      {isMobileSheetOpen && (selectedOrder || isLoadingDetail) && (
         <div
           className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs lg:hidden ${
             isSheetClosing ? 'animate-dialog-backdrop-out' : 'animate-dialog-backdrop-in'

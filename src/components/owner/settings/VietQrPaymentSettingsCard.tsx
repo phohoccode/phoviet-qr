@@ -10,8 +10,10 @@ import {
   ArrowRight,
   Info,
 } from "lucide-react";
+import { VietQrPaymentSkeleton } from "../OwnerTabSkeletons";
 
 export interface VietQrPaymentSettingsCardProps {
+  isLoading?: boolean;
   onNavigateToOrders?: () => void;
   className?: string;
 }
@@ -26,7 +28,7 @@ export interface VietQrPaymentSettingsCardProps {
  */
 export const VietQrPaymentSettingsCard: React.FC<
   VietQrPaymentSettingsCardProps
-> = ({ onNavigateToOrders, className = "" }) => {
+> = ({ isLoading = false, onNavigateToOrders, className = "" }) => {
   const [isCopiedWebhook, setIsCopiedWebhook] = useState(false);
   const [isCheckingConnection, setIsCheckingConnection] = useState(false);
   const [lastCheckTime, setLastCheckTime] = useState<string>("Vừa xong");
@@ -64,6 +66,10 @@ export const VietQrPaymentSettingsCard: React.FC<
       setLastCheckTime(`Lúc ${timeStr}`);
     }, 700);
   }, [isCheckingConnection]);
+
+  if (isLoading) {
+    return <VietQrPaymentSkeleton className={className} />;
+  }
 
   return (
     <div

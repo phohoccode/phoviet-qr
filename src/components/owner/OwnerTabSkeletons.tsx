@@ -167,10 +167,10 @@ export const MenuGridSkeleton: React.FC = () => {
  * TakeawayQrSkeleton — Khung xương tải mã QR mang đi (Tab Cài đặt).
  * Đồng bộ chính xác với bố cục thẻ QrCodeView, thông tin chi tiết và 3 nút tải/in.
  */
-export const TakeawayQrSkeleton: React.FC = () => {
+export const TakeawayQrSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => {
   return (
     <div
-      className="space-y-4 animate-pulse"
+      className={`space-y-4 animate-pulse ${className}`}
       role="status"
       aria-busy="true"
       aria-label="Đang kiểm tra mã QR mang đi..."
@@ -197,3 +197,144 @@ export const TakeawayQrSkeleton: React.FC = () => {
     </div>
   );
 };
+
+/**
+ * StoreAdmissionSkeleton — Khung xương tải điều khiển tiếp nhận đơn quán (Card 1 Tab Cài đặt).
+ * Đồng bộ pixel-perfect với StoreAdmissionControlCard.
+ */
+export const StoreAdmissionSkeleton: React.FC<{ className?: string }> = ({
+  className = '',
+}) => {
+  return (
+    <section
+      className={`p-5 bg-white rounded-2xl border border-[#E9ECEA] shadow-xs space-y-4 animate-pulse ${className}`}
+      role="status"
+      aria-busy="true"
+      aria-label="Đang tải thiết lập tiếp nhận đơn hàng..."
+    >
+      {/* Header & Master Gate Pill */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="space-y-1.5">
+          <div className="w-64 h-5 rounded-lg bg-[#E9ECEA]" />
+          <div className="w-80 max-w-full h-3.5 rounded bg-[#F7F8F7]" />
+        </div>
+        <div className="flex items-center gap-2 self-start sm:self-auto bg-[#FAFBFB] px-2.5 py-1.5 rounded-xl border border-[#E9ECEA]">
+          <div className="w-16 h-3 rounded bg-[#E9ECEA]" />
+          <div className="w-24 h-5 rounded-full bg-[#E8F4F0]" />
+        </div>
+      </div>
+
+      {/* 2 Kênh tiếp nhận độc lập */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+        {[1, 2].map((i) => (
+          <div
+            key={i}
+            className="p-4 rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] flex flex-col justify-between gap-3 min-h-[160px]"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#E8F4F0]" />
+                <div className="space-y-1">
+                  <div className="w-20 h-3.5 rounded bg-[#E9ECEA]" />
+                  <div className="w-24 h-2.5 rounded bg-[#F7F8F7]" />
+                </div>
+              </div>
+              <div className="w-16 h-4 rounded-full bg-[#E8F4F0]" />
+            </div>
+
+            <div className="space-y-1 py-1">
+              <div className="w-full h-3 rounded bg-[#F7F8F7]" />
+              <div className="w-4/5 h-3 rounded bg-[#F7F8F7]" />
+            </div>
+
+            <div className="w-full h-9 rounded-xl bg-[#E9ECEA]" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+/**
+ * VietQrPaymentSkeleton — Khung xương tải cổng thanh toán VietQR (Card 3 Tab Cài đặt).
+ * Đồng bộ với VietQrPaymentSettingsCard.
+ */
+export const VietQrPaymentSkeleton: React.FC<{ className?: string }> = ({
+  className = '',
+}) => {
+  return (
+    <div
+      className={`p-5 bg-white rounded-2xl border border-[#E9ECEA] shadow-xs space-y-5 animate-pulse ${className}`}
+      role="status"
+      aria-busy="true"
+      aria-label="Đang tải cấu hình cổng thanh toán VietQR..."
+    >
+      {/* 1. Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-[#F0F2F1]">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <div className="w-64 h-4.5 rounded bg-[#E9ECEA]" />
+            <div className="w-20 h-4 rounded-full bg-[#E8F4F0]" />
+          </div>
+          <div className="w-80 max-w-full h-3 rounded bg-[#F7F8F7]" />
+        </div>
+        <div className="w-32 h-9 rounded-xl bg-[#F8F9F8] border border-[#E9ECEA]" />
+      </div>
+
+      {/* 2. Grid thông tin */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {[1, 2].map((i) => (
+          <div
+            key={i}
+            className="p-3.5 rounded-xl bg-[#F8F9F8] border border-[#E9ECEA] flex items-start gap-3"
+          >
+            <div className="w-8 h-8 rounded-lg bg-white border border-[#E9ECEA]" />
+            <div className="flex-1 space-y-1.5">
+              <div className="w-24 h-3 rounded bg-[#E9ECEA]" />
+              <div className="w-32 h-3.5 rounded bg-[#E9ECEA]" />
+              <div className="w-48 max-w-full h-2.5 rounded bg-[#F7F8F7]" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* 3. Endpoint box */}
+      <div className="p-3.5 rounded-xl bg-[#F8FAF9] border border-[#D5E6E0] space-y-2">
+        <div className="w-56 h-4 rounded bg-[#E8F4F0]" />
+        <div className="w-full h-9 rounded-lg bg-white border border-[#C6E7DC]" />
+        <div className="w-3/4 h-2.5 rounded bg-[#F7F8F7]" />
+      </div>
+    </div>
+  );
+};
+
+/**
+ * SettingsTabSkeleton — Khung xương tải toàn bộ Tab Cài đặt (Tab 4).
+ * Hiển thị mượt mà khi vào tab Cài đặt trong lúc call API.
+ */
+export const SettingsTabSkeleton: React.FC<{ className?: string }> = ({
+  className = '',
+}) => {
+  return (
+    <div
+      className={`space-y-4 ${className}`}
+      role="status"
+      aria-busy="true"
+      aria-label="Đang tải thiết lập cài đặt quán..."
+    >
+      <StoreAdmissionSkeleton />
+      <div className="p-5 bg-white rounded-2xl border border-[#E9ECEA] shadow-xs space-y-4 animate-pulse">
+        <div className="flex items-center justify-between pb-3 border-b border-[#F0F2F1]">
+          <div className="space-y-1">
+            <div className="w-56 h-4.5 rounded bg-[#E9ECEA]" />
+            <div className="w-72 max-w-full h-3 rounded bg-[#F7F8F7]" />
+          </div>
+          <div className="w-24 h-6 rounded-full bg-[#E8F4F0]" />
+        </div>
+        <TakeawayQrSkeleton />
+      </div>
+      <VietQrPaymentSkeleton />
+    </div>
+  );
+};
+

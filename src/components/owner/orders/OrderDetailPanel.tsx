@@ -51,7 +51,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   onVerifyTakeawayPickup,
   className = "",
 }) => {
-  if (isLoadingDetail && !order) {
+  if (isLoadingDetail) {
     return <OrderDetailSkeleton className={className} />;
   }
 

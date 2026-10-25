@@ -19,6 +19,7 @@ import { VietQrPaymentSettingsCard } from "./settings/VietQrPaymentSettingsCard"
 import { StoreAdmissionControlCard } from "./settings/StoreAdmissionControlCard";
 import { VoiceNotificationSettingsCard, useVoiceControlFacade } from "@/components/voice";
 import { OwnerOrdersView } from "./orders/OwnerOrdersView";
+import { SettingsTabSkeleton } from "./OwnerTabSkeletons";
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
 
@@ -215,37 +216,46 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
              ================================================================= */}
           {activeTab === "settings" && (
             <div className="flex-1 max-w-3xl mx-auto w-full py-4 space-y-4">
-              {/* CARD 1: Điều khiển trạng thái tiếp nhận đơn hàng quán (P6-G02) */}
-              <StoreAdmissionControlCard
-                masterAccepting={acceptingOrders !== false}
-                dineInAccepting={acceptingOrders !== false}
-                takeawayAccepting={acceptingOrders !== false}
-              />
+              {currentTablesState === "loading" ? (
+                <SettingsTabSkeleton />
+              ) : (
+                <>
+                  {/* CARD 1: Điều khiển trạng thái tiếp nhận đơn hàng quán (P6-G02) */}
+                  <StoreAdmissionControlCard
+                    masterAccepting={acceptingOrders !== false}
+                    dineInAccepting={acceptingOrders !== false}
+                    takeawayAccepting={acceptingOrders !== false}
+                    isLoading={isFetchingTables && qrCodesList.length === 0}
+                  />
 
-              {/* CARD 2: QR Mua mang đi tại quầy (P2-G04, lọc chính xác mã active chưa thu hồi theo UI-01) */}
-              <TakeawayQrCard
-                storeName={storeName}
-                initialQrCode={qrCodesList.find(
-                  (q) => q.type === "takeaway" && q.active && !q.retiredAt,
-                )}
-                onQrUpdated={(updatedQr) => {
-                  setQrCodesList((prev) => {
-                    const filtered = prev.filter((q) => q.type !== "takeaway");
-                    return [...filtered, updatedQr];
-                  });
-                  fetchTablesAndQRs();
-                }}
-              />
+                  {/* CARD 2: QR Mua mang đi tại quầy (P2-G04, lọc chính xác mã active chưa thu hồi theo UI-01) */}
+                  <TakeawayQrCard
+                    storeName={storeName}
+                    initialQrCode={qrCodesList.find(
+                      (q) => q.type === "takeaway" && q.active && !q.retiredAt,
+                    )}
+                    isLoading={isFetchingTables}
+                    onQrUpdated={(updatedQr) => {
+                      setQrCodesList((prev) => {
+                        const filtered = prev.filter((q) => q.type !== "takeaway");
+                        return [...filtered, updatedQr];
+                      });
+                      fetchTablesAndQRs();
+                    }}
+                  />
 
-              {/* CARD 3: Cổng thanh toán VietQR (Tự động chuyển khoản qua PayOS Gateway) */}
-              <VietQrPaymentSettingsCard
-                onNavigateToOrders={() => setActiveTab("orders")}
-              />
+                  {/* CARD 3: Cổng thanh toán VietQR (Tự động chuyển khoản qua PayOS Gateway) */}
+                  <VietQrPaymentSettingsCard
+                    isLoading={isFetchingTables && qrCodesList.length === 0}
+                    onNavigateToOrders={() => setActiveTab("orders")}
+                  />
 
-              {/* CARD 4: Âm báo & Giọng nói thông minh (VOICE — I02) */}
-              <VoiceNotificationSettingsCard
-                facade={voiceFacade}
-              />
+                  {/* CARD 4: Âm báo & Giọng nói thông minh (VOICE — I02) */}
+                  <VoiceNotificationSettingsCard
+                    facade={voiceFacade}
+                  />
+                </>
+              )}
             </div>
           )}
         </main>

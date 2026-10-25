@@ -31,6 +31,7 @@ import {
 export interface TakeawayQrCardProps {
   storeName?: string;
   initialQrCode?: OwnerQrCode | null;
+  isLoading?: boolean;
   onQrUpdated?: (qr: OwnerQrCode) => void;
 }
 
@@ -46,6 +47,7 @@ export interface TakeawayQrCardProps {
 export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
   storeName = "PHỞ VIỆT QR",
   initialQrCode,
+  isLoading,
   onQrUpdated,
 }) => {
   // Lọc chỉ nhận initialQrCode nếu nó thực sự active và chưa thu hồi
@@ -57,6 +59,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
   const [overrideQr, setOverrideQr] = useState<OwnerQrCode | null>(null);
   const currentQr: OwnerQrCode | null = overrideQr ?? cleanInitialQr ?? null;
   const [isLoadingQr, setIsLoadingQr] = useState<boolean>(!cleanInitialQr);
+  const effectiveLoading = isLoading !== undefined ? isLoading : isLoadingQr;
   const [copiedLink, setCopiedLink] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
@@ -370,7 +373,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
           </div>
         )}
 
-        {isLoadingQr ? (
+        {effectiveLoading ? (
           <TakeawayQrSkeleton />
         ) : !currentQr ? (
           /* Trạng thái chưa có QR Takeaway */

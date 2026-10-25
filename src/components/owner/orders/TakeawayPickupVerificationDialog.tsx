@@ -241,7 +241,7 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-[#F1F3F2] text-[#55605C] border border-[#E9ECEA]">
                   <ShoppingBag className="w-3 h-3" />
-                  <span>Mang đi</span>
+                  <span className='whitespace-nowrap'>Mang đi</span>
                 </span>
               </div>
 

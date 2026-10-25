@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Clock, MapPin, ShoppingBag, AlertTriangle } from 'lucide-react';
+import { Clock, MapPin, ShoppingBag, AlertTriangle, Loader2 } from 'lucide-react';
 import type { OrderSummary, OrderDetail } from '../../../../docs/contracts/types';
 import { OwnerStatusBadge } from '../OwnerStatusBadge';
 import { isPaymentReviewRequired } from '@/lib/validations/orders';
@@ -9,6 +9,7 @@ import { isPaymentReviewRequired } from '@/lib/validations/orders';
 export interface OrderQueueCardProps {
   order: OrderSummary | OrderDetail;
   isSelected: boolean;
+  isLoading?: boolean;
   onSelect: () => void;
   className?: string;
 }
@@ -50,6 +51,7 @@ function formatTimeAgo(isoString?: string | null): string {
 export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
   order,
   isSelected,
+  isLoading = false,
   onSelect,
   className = '',
 }) => {
@@ -75,7 +77,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
         isSelected
           ? 'bg-[#E8F4F0]/60 border-[#1D725E] shadow-sm ring-1 ring-[#1D725E]'
           : 'bg-white border-[#E9ECEA] hover:border-[#C6E7DC] hover:bg-[#FAFBFB]'
-      } ${className}`}
+      } ${isLoading ? 'animate-pulse' : ''} ${className}`}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -95,6 +97,11 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
           <span className="text-base sm:text-lg font-extrabold text-[#1D2522]">
             {ticketDisplay}
           </span>
+          {isLoading && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D725E]" title="Đang tải dữ liệu...">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+            </span>
+          )}
 
           {/* Huy hiệu loại đơn: Bàn hoặc Mang đi */}
           {isDineIn ? (
