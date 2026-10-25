@@ -17,6 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_BASE_URL || "http://localhost:3000"),
   title: "Phở Việt | Đặt món bằng QR",
   description: "Quét QR, xem thực đơn và đặt món nhanh chóng tại Phở Việt.",
 

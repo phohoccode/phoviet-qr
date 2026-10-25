@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { securityHeaderRules } from "./src/config/security-headers";
 
 const nextConfig: NextConfig = {
+  // Emit the minimal production server bundle consumed by the Docker image.
+  output: "standalone",
   poweredByHeader: false,
   async headers() { return securityHeaderRules(process.env); },
   images: {
