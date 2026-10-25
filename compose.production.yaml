@@ -14,7 +14,8 @@ services:
       HOSTNAME: 0.0.0.0
       PORT: 3000
     ports:
-      - "${APP_PORT:-3000}:3000"
+      # Keep the Node process private; expose it through the HTTPS reverse proxy.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     restart: unless-stopped
     init: true
     read_only: true
