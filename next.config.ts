@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
+import { securityHeaderRules } from "./src/config/security-headers";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() { return securityHeaderRules(process.env); },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

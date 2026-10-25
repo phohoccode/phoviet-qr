@@ -89,7 +89,7 @@ export function checkOrigin(request: Request) {
   const expected = process.env.APP_ORIGIN || new URL(request.url).origin;
   if (!origin || origin !== expected || request.headers.get("sec-fetch-site") === "cross-site") throw new ApiFault("FORBIDDEN");
 }
-export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
+export async function readJson<T>(request: Request, schema: z.ZodType<T>, maxBytes: 4096 | 65536 = 4096): Promise<T> {
   if (!/^application\/json(?:;|$)/i.test(request.headers.get("content-type") ?? "")) throw new ApiFault("VALIDATION_ERROR");
   const reader = request.body?.getReader();
   if (!reader) throw new ApiFault("VALIDATION_ERROR");
@@ -100,7 +100,7 @@ export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promi
       const { value, done } = await reader.read();
       if (done) break;
       length += value.length;
-      if (length > 4096) { await reader.cancel(); throw new ApiFault("VALIDATION_ERROR"); }
+      if (length > maxBytes) { await reader.cancel(); throw new ApiFault("VALIDATION_ERROR"); }
       chunks.push(value);
     }
     return validate(schema, JSON.parse(Buffer.concat(chunks).toString("utf8")));

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { RefreshCw, Clock } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import type { ConnectionViewState } from "@/components/realtime";
 import {
   VoiceControlPill,
@@ -33,7 +33,6 @@ export interface QueueHeaderProps {
  */
 export const QueueHeader: React.FC<QueueHeaderProps> = ({
   counts,
-  lastUpdated,
   isLoading,
   onRefresh,
   voiceFacade,
@@ -41,14 +40,6 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
 }) => {
   const defaultVoiceFacade = useVoiceControlFacade({ audience: "owner" });
   const activeVoiceFacade = voiceFacade || defaultVoiceFacade;
-
-  const formattedTime = lastUpdated
-    ? lastUpdated.toLocaleTimeString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      })
-    : null;
 
   return (
     <div
