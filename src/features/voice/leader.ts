@@ -11,7 +11,6 @@ export function acquireVoiceLeadership(scope: string, onLost?: () => void): Prom
     let resolved = false;
     let released = false;
     let unlock: (() => void) | undefined;
-    const controller = new AbortController();
     const settle = (release: (() => void) | null) => {
       if (resolved) return;
       resolved = true;
@@ -31,9 +30,12 @@ export function acquireVoiceLeadership(scope: string, onLost?: () => void): Prom
       try { onLost?.(); } catch { /* Audio ownership cannot fail an application flow. */ }
     };
     const hidden = () => { if (document.visibilityState === 'hidden') lost(); };
-    const timer = setTimeout(() => { controller.abort(); settle(null); }, 1500);
+    const timer = setTimeout(() => { settle(null); }, 1500);
     try {
-      void navigator.locks.request(AUDIO_LOCK, { ifAvailable: true, mode: 'exclusive', signal: controller.signal }, async lock => {
+      // Web Locks rejects `{signal, ifAvailable}` together with NotSupportedError.
+      // `ifAvailable` already makes this request non-blocking; the bounded timer
+      // below handles an implementation that never invokes the callback.
+      void navigator.locks.request(AUDIO_LOCK, { ifAvailable: true, mode: 'exclusive' }, async lock => {
         if (!lock || resolved) { settle(null); return; }
         const hold = new Promise<void>(done => { unlock = done; });
         window.addEventListener('pagehide', lost, { once: true });
