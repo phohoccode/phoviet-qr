@@ -1,8 +1,13 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { RefreshCw, Clock } from 'lucide-react';
-import type { ConnectionViewState } from '@/components/realtime';
+import React from "react";
+import { RefreshCw, Clock } from "lucide-react";
+import type { ConnectionViewState } from "@/components/realtime";
+import {
+  VoiceControlPill,
+  useVoiceControlFacade,
+  type VoiceControlFacade,
+} from "@/components/voice";
 
 export interface QueueHeaderProps {
   counts: {
@@ -16,6 +21,7 @@ export interface QueueHeaderProps {
   onRefresh: () => void;
   connectionState?: ConnectionViewState;
   onRetryConnection?: () => void;
+  voiceFacade?: VoiceControlFacade;
   className?: string;
 }
 
@@ -23,21 +29,25 @@ export interface QueueHeaderProps {
  * QueueHeader — Header thanh điều khiển cho Tab Đơn hàng (P3-G02).
  * - Hiển thị tiêu đề "Đơn hàng" và quy trình FIFO
  * - Các huy hiệu số đếm trạng thái: Chờ / Đang làm / Sẵn sàng (từ counts API)
- * - Nút Làm mới và trạng thái "Cập nhật lúc ..."
+ * - Nút Làm mới, công tắc âm thanh giọng nói (VOICE — I02) và trạng thái "Cập nhật lúc ..."
  */
 export const QueueHeader: React.FC<QueueHeaderProps> = ({
   counts,
   lastUpdated,
   isLoading,
   onRefresh,
-  className = '',
+  voiceFacade,
+  className = "",
 }) => {
+  const defaultVoiceFacade = useVoiceControlFacade({ audience: "owner" });
+  const activeVoiceFacade = voiceFacade || defaultVoiceFacade;
+
   const formattedTime = lastUpdated
-    ? lastUpdated.toLocaleTimeString('vi-VN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    })
+    ? lastUpdated.toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
     : null;
 
   return (
@@ -86,14 +96,15 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
         </div>
       </div>
 
-      {/* Khối làm mới & thời gian cập nhật */}
+      {/* Khối làm mới, giọng nói & thời gian cập nhật */}
       <div className="flex items-center gap-2 sm:gap-2.5 text-xs text-[#727B77]">
-        {formattedTime && (
-          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#727B77]">
-            <Clock className="w-3 h-3" />
-            <span>Cập nhật lúc {formattedTime}</span>
-          </span>
-        )}
+        {/* Nút điều khiển giọng nói tiếng Việt cho Chủ quán */}
+        <VoiceControlPill
+          facade={activeVoiceFacade}
+          audience="owner"
+          size="sm"
+          compactOnMobile={true}
+        />
 
         <button
           type="button"
@@ -103,11 +114,17 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           aria-label="Làm mới danh sách đơn hàng"
         >
           <RefreshCw
-            className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`}
+            className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`}
             aria-hidden="true"
           />
-          <span>{isLoading ? 'Đang tải...' : 'Làm mới'}</span>
+          <span>{isLoading ? "Đang tải..." : "Làm mới"}</span>
         </button>
+        {formattedTime && (
+          <span className="hidden md:inline-flex items-center gap-1 whitespace-nowrap" aria-label={`Cập nhật lúc ${formattedTime}`}>
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            Cập nhật lúc {formattedTime}
+          </span>
+        )}
       </div>
     </div>
   );

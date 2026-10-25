@@ -34,6 +34,8 @@ import {
 import { PaymentQrPanel } from './PaymentQrPanel';
 import { PaymentStatusPanel } from './PaymentStatusPanel';
 import type { PaymentUiStatus, TakeawayPaymentDetails, TakeawayPaymentViewProps } from './types';
+import { VoiceControlPill, useVoiceControlFacade } from '@/components/voice';
+
 export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   order: initialOrder,
   payment: paymentProp,
@@ -42,9 +44,16 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   onRetryNewPayment,
   onBackToMenu,
   onTrackOrder,
+  voiceFacade,
   className = '',
 }) => {
+  const defaultVoiceFacade = useVoiceControlFacade({
+    audience: 'guest',
+    guestScope: { audience: 'guest_takeaway', orderId: initialOrder.id },
+  });
+  const activeVoiceFacade = voiceFacade || defaultVoiceFacade;
   const [storedOrder, setCurrentOrder] = useState<OrderDetail>(initialOrder);
+
   const usesParentSnapshot = Boolean(onCheckStatus) || storedOrder.id !== initialOrder.id;
   const currentOrder = usesParentSnapshot ? initialOrder : storedOrder;
   const orderRef = useRef(currentOrder);
@@ -168,6 +177,12 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
+            <VoiceControlPill
+              facade={activeVoiceFacade}
+              audience="guest"
+              size="sm"
+              compactOnMobile={true}
+            />
             <span className="text-xs font-bold text-[#026AA2] bg-[#F0F9FF] px-2.5 py-1 rounded-full border border-[#B9E6FE] flex items-center gap-1">
               <ShoppingBag className="w-3.5 h-3.5" />
               <span>Mang đi</span>

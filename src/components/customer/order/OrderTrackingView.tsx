@@ -42,6 +42,7 @@ import { isPaymentReviewRequired } from '@/lib/validations/orders';
 import { TakeawayPaymentView } from '../payment/TakeawayPaymentView';
 import { TakeawayPickupCard } from './TakeawayPickupCard';
 import type { ConnectionViewState } from '@/components/realtime';
+import { VoiceControlPill, useVoiceControlFacade, type VoiceControlFacade } from '@/components/voice';
 
 export interface OrderTrackingViewProps {
   orderId: string;
@@ -51,8 +52,10 @@ export interface OrderTrackingViewProps {
   demoStatus?: OrderStatus;
   connectionState?: ConnectionViewState;
   onRetryConnection?: () => void;
+  voiceFacade?: VoiceControlFacade;
   className?: string;
 }
+
 
 const STEP_ORDER: Array<{
   status: OrderStatus;
@@ -204,12 +207,24 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   qrCode,
   initialOrder = null,
   onRetryConnection,
+  voiceFacade,
   className = '',
 }) => {
   const router = useRouter();
   const tracking = useOrderTrackingSnapshot(orderId, initialOrder);
   const { order, isLoading, isRefreshing, errorMessage, errorCode,
     pickupCode, pickupMessage, isLoadingPickup, loadOrder } = tracking;
+  const defaultVoiceFacade = useVoiceControlFacade({
+    audience: 'guest',
+    guestScope: order
+      ? order.type === 'takeaway'
+        ? { audience: 'guest_takeaway', orderId: order.id }
+        : qrCode && order.tableSessionId
+          ? { audience: 'guest_dinein', sessionId: order.tableSessionId, qrCode }
+          : undefined
+      : undefined,
+  });
+  const activeVoiceFacade = voiceFacade || defaultVoiceFacade;
 
   // Đồng bộ trạng thái đơn hàng sang sessionStorage và broadcast cho các màn hình khác
   useEffect(() => {
@@ -303,6 +318,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         onCheckStatus={() => loadOrder(true)}
         onBackToMenu={handleOrderMore}
         onTrackOrder={() => loadOrder(true)}
+        voiceFacade={activeVoiceFacade}
         className={className || 'h-screen h-[100dvh] max-h-screen max-h-[100dvh]'}
       />
     );
@@ -319,6 +335,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         onCheckStatus={() => loadOrder(true)}
         onBackToMenu={handleOrderMore}
         onTrackOrder={() => loadOrder(true)}
+        voiceFacade={activeVoiceFacade}
         className={className || 'h-screen h-[100dvh] max-h-screen max-h-[100dvh]'}
       />
     );
@@ -364,7 +381,14 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <VoiceControlPill
+              facade={activeVoiceFacade}
+              audience="guest"
+              size="sm"
+              compactOnMobile={true}
+            />
+
             <button
               type="button"
               onClick={handleManualRefresh}

@@ -699,6 +699,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         onRetryConnection={customerBillState.refetch}
         tableLabel={tableLabel || 'Bàn'}
         storeName={resolution?.store.name}
+        qrCode={qrCode}
         onOrderMore={() => {
           setIsBillSheetOpen(false);
         }}

@@ -29,6 +29,8 @@ export type OwnerRealtimeAuthorization = {
   topic: string;
   accessToken: string;
   expiresAt: number;
+  /** Server opt-in after environment-specific voice acceptance; absent is OFF. */
+  voiceEnabled?: boolean;
 } | { enabled: false; reason: 'DISABLED' };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function parseRealtimeHint(input: unknown): RealtimeHint | null {

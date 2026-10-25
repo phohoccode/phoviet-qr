@@ -22,6 +22,8 @@ vi.mock("react", async original => {
     },
     useRef: (initial: unknown) => { const s = slot(); s.value ??= { current: initial }; return s.value; },
     useCallback: (fn: unknown, deps: unknown[]) => { const s = slot(); if (changed(s.deps, deps)) { s.value = fn; s.deps = deps; } return s.value; },
+    useMemo: (fn: () => unknown) => fn(),
+    useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown, getServerSnapshot?: () => unknown) => getSnapshot?.() ?? getServerSnapshot?.(),
     useEffect: (effect: () => (() => void) | void, deps?: unknown[]) => {
       const s = slot();
       if (changed(s.deps, deps)) {

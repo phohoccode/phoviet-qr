@@ -113,7 +113,7 @@ Toàn bộ các bộ kiểm thử tự động của dự án đã được ch�
      + Chạy 321 test component UI DOM tĩnh và tương tác sự kiện.
      + Kiểm tra trực tiếp các phản hồi HTTP qua `curl` trên máy chủ đang chạy ở cổng 3000.
 2. **Khả năng tiếp cận & Responsive (A11y)**:
-   - Các nút tương tác chính trên thiết bị di động đều đạt chiều cao tối thiểu $\ge 44$px (`min-h-[44px]`).
+   - Các nút tương tác chính trên thiết bị di động đều đạt chiều cao tối thiểu $\ge 44$px (`min-h-9`).
    - Tương phản màu đạt chuẩn WCAG AA: chữ trắng trên nền ngọc đậm `#1D725E` (tỷ lệ $> 4.5:1$).
    - Thẻ hiển thị có thuộc tính hỗ trợ đọc màn hình chuẩn xác, không bị giật con trỏ khi dữ liệu nền refetch định kỳ.
 

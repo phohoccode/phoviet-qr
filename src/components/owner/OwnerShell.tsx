@@ -17,6 +17,7 @@ import { TableManagementView } from "./tables/TableManagementView";
 import { TakeawayQrCard } from "./settings/TakeawayQrCard";
 import { VietQrPaymentSettingsCard } from "./settings/VietQrPaymentSettingsCard";
 import { StoreAdmissionControlCard } from "./settings/StoreAdmissionControlCard";
+import { VoiceNotificationSettingsCard, useVoiceControlFacade } from "@/components/voice";
 import { OwnerOrdersView } from "./orders/OwnerOrdersView";
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
@@ -83,6 +84,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
   className = "",
 }) => {
   const [activeTab, setActiveTab] = useState<OwnerTabType>(initialTab);
+  const voiceFacade = useVoiceControlFacade({ audience: 'owner' });
 
   // =========================================================================
   // KẾT NỐI API THỰC TẾ CHO TAB BÀN (R11 GET /api/owner/tables & R17 GET /api/owner/qr-codes)
@@ -234,6 +236,11 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
               {/* CARD 3: Cổng thanh toán VietQR (Tự động chuyển khoản qua PayOS Gateway) */}
               <VietQrPaymentSettingsCard
                 onNavigateToOrders={() => setActiveTab("orders")}
+              />
+
+              {/* CARD 4: Âm báo & Giọng nói thông minh (VOICE — I02) */}
+              <VoiceNotificationSettingsCard
+                facade={voiceFacade}
               />
             </div>
           )}

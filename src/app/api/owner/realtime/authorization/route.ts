@@ -27,7 +27,8 @@ export async function POST(request: Request) {
       throw new ApiFault('UNAUTHORIZED');
     }
     return apiSuccess<OwnerRealtimeAuthorization>({ enabled: true, principalId: owner.authUserId,
-      storeId: owner.storeId, topic: `owner:${owner.storeId}`, accessToken: session.access_token, expiresAt: session.expires_at });
+      storeId: owner.storeId, topic: `owner:${owner.storeId}`, accessToken: session.access_token, expiresAt: session.expires_at,
+      voiceEnabled: process.env.SMART_VOICE_ENABLED === 'true' });
   } catch (error) {
     if (error instanceof OwnerAccessError && error.code === 'forbidden') return apiFailure(new ApiFault('FORBIDDEN'));
     return apiFailure(error);

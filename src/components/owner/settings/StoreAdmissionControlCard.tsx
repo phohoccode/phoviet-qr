@@ -520,7 +520,7 @@ export const StoreAdmissionControlCard: React.FC<
                   isDineInOpen ? "bg-[#12B76A]" : "bg-[#F04438]"
                 }`}
               />
-              <span>{isDineInOpen ? "Đang nhận đơn" : "Đã tạm dừng"}</span>
+              <span className="whitespace-nowrap">{isDineInOpen ? "Đang nhận đơn" : "Đã tạm dừng"}</span>
             </span>
           </div>
 
@@ -555,7 +555,7 @@ export const StoreAdmissionControlCard: React.FC<
               ) : (
                 <CheckCircle2 className="w-3.5 h-3.5" />
               )}
-              <span>{isDineInOpen ? "Tạm dừng" : "Mở lại"}</span>
+              <span className="whitespace-nowrap">{isDineInOpen ? "Tạm dừng" : "Mở lại"}</span>
             </button>
           </div>
         </div>
@@ -587,7 +587,7 @@ export const StoreAdmissionControlCard: React.FC<
                   isTakeawayOpen ? "bg-[#12B76A]" : "bg-[#F04438]"
                 }`}
               />
-              <span>{isTakeawayOpen ? "Đang nhận đơn" : "Đã tạm dừng"}</span>
+              <span className="whitespace-nowrap">{isTakeawayOpen ? "Đang nhận đơn" : "Đã tạm dừng"}</span>
             </span>
           </div>
 
@@ -622,7 +622,7 @@ export const StoreAdmissionControlCard: React.FC<
               ) : (
                 <CheckCircle2 className="w-3.5 h-3.5" />
               )}
-              <span>{isTakeawayOpen ? "Tạm dừng" : "Mở lại"}</span>
+              <span className="whitespace-nowrap">{isTakeawayOpen ? "Tạm dừng" : "Mở lại"}</span>
             </button>
           </div>
         </div>
