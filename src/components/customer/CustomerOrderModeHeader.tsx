@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, Receipt } from 'lucide-react';
 import type { StoreView, OrderType } from '../../../docs/contracts/types';
 import { CustomerModeBadge } from './CustomerModeBadge';
 
@@ -33,6 +33,7 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
   tableLabel,
   cartItemCount = 0,
   onOpenCart,
+  onOpenBill,
   className = '',
 }) => {
   const isDineIn = mode === 'dine_in';
@@ -69,12 +70,12 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
 
       {/* 2. Cụm nút hành động bên phải: Hóa đơn bàn, Đơn đang xử lý & Nút giỏ hàng */}
       <div className="flex items-center gap-2 flex-shrink-0">
-        {/* Nút xem hóa đơn bàn cho khách ăn tại bàn
+        {/* Nút xem hóa đơn bàn cho khách ăn tại bàn */}
         {isDineIn && onOpenBill && (
           <button
             type="button"
             onClick={onOpenBill}
-            className="h-11 w-11 px-2.5 sm:px-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:border-[#35977D]/40 text-[#1D725E] text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="h-11 px-2.5 sm:px-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:border-[#35977D]/40 text-[#1D725E] text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             aria-label="Xem hóa đơn phiên bàn hiện tại"
           >
             <Receipt className="w-4 h-4 text-[#1D725E]" aria-hidden="true" />
@@ -82,7 +83,7 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
           </button>
         )}
 
-        {activeOrderTicket ? (
+        {/* {activeOrderTicket ? (
           <button
             type="button"
             onClick={onTrackOrder}

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChefHat, ChevronRight, CheckCircle2, Bell, AlertCircle } from 'lucide-react';
+import { ChefHat, ChevronRight, CheckCircle2, Bell, AlertCircle, Receipt, RefreshCw, PlusCircle } from 'lucide-react';
 import type { QRResolution, MenuCategory, MenuItem, OrderDetail } from '../../../docs/contracts/types';
 import type { OrderAdmissionView } from '../shared/admission-types';
 import { CustomerOrderModeHeader } from './CustomerOrderModeHeader';
@@ -13,7 +13,7 @@ import { StickyCartPreview } from './StickyCartPreview';
 import { CustomerSkeleton } from './CustomerSkeleton';
 import { ItemDetailSheet, type SelectedItemPayload } from './ItemDetailSheet';
 import { usePresentationCart, CartSheet } from './cart';
-import { TableBillSheet, useCustomerTableBill } from './bill';
+import { TableBillSheet, useCustomerTableBill, formatSettledTime } from './bill';
 import {
   getActiveOrderSummary,
   saveActiveOrderSummary,
@@ -65,6 +65,8 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [isCartSheetOpen, setIsCartSheetOpen] = useState(false);
   const [isBillSheetOpen, setIsBillSheetOpen] = useState(false);
+  const [isReloading, setIsReloading] = useState(false);
+  const [isOrderingNewSession, setIsOrderingNewSession] = useState(false);
 
   // Lưu giữ thông tin đơn hàng vừa đặt để khách luôn theo dõi được tiến độ
   const [activeOrder, setActiveOrder] = useState<ActiveOrderSummary | null>(() => {
@@ -117,6 +119,8 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       customerBillState.bill?.session.paymentStatus === 'paid' ||
       Boolean(customerBillState.bill?.settledAt))
   );
+
+  const shouldShowCompletionCard = Boolean(isSessionClosed && !isOrderingNewSession);
 
   const currentSessionId = isDineIn
     ? (resolution?.session?.id ?? customerBillState.bill?.session.id ?? activeOrder?.sessionId)
@@ -362,13 +366,38 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
             }
           }}
           onOpenCart={() => setIsCartSheetOpen(true)}
-          onOpenBill={isDineIn && isTableVerified ? () => setIsBillSheetOpen(true) : undefined}
+          onOpenBill={
+            isDineIn && (customerBillState.bill || isTableVerified)
+              ? () => setIsBillSheetOpen(true)
+              : undefined
+          }
         />
 
+        {/* Banner thông báo hóa đơn lượt trước khi khách chọn đặt món mới */}
+        {isOrderingNewSession && isSessionClosed && (
+          <div className="px-4 pt-2">
+            <div className="p-2.5 rounded-xl bg-[#ECFDF3] border border-[#ABEFC6] flex items-center justify-between gap-2 shadow-2xs animate-dialog-card-in">
+              <div className="flex items-center gap-2 min-w-0">
+                <CheckCircle2 className="w-4 h-4 text-[#027A48] flex-shrink-0" />
+                <p className="text-[11px] text-[#05603A] truncate font-medium">
+                  Hóa đơn lượt trước đã thanh toán
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBillSheetOpen(true)}
+                className="text-[11px] font-bold text-[#027A48] hover:underline whitespace-nowrap flex-shrink-0"
+              >
+                Xem lại hóa đơn →
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* =================================================================
-            2. Khối Nhập Mã Phiên Bàn (Chỉ hiển thị cho QR Bàn Chưa Xác Nhận & Chưa Đóng)
+            2. Khối Nhập Mã Phiên Bàn (Chỉ hiển thị cho QR Bàn Chưa Xác Nhận & Chưa Đóng / Đang Đặt Món Mới)
            ================================================================= */}
-        {isDineIn && isTableUnverified && !isSessionClosed && (
+        {isDineIn && isTableUnverified && !shouldShowCompletionCard && (
           <div className="px-4 pt-3 pb-1">
             <TableVerificationCard
               tableLabel={tableLabel || 'Bàn'}
@@ -415,27 +444,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           </div>
         )}
 
-        {/* Cảnh báo bàn đã đóng phiên */}
-        {isSessionClosed && (
-          <div className="px-4 pt-2">
-            <div className="p-3.5 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] flex items-start gap-3 shadow-xs animate-dialog-card-in">
-              <CheckCircle2 className="w-5 h-5 text-[#027A48] flex-shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-[#027A48]">Thanh toán hoàn tất</p>
-                <p className="text-xs text-[#05603A] mt-0.5 leading-relaxed">
-                  Hóa đơn đã được thanh toán thành công. Cảm ơn quý khách đã sử dụng dịch vụ!
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsBillSheetOpen(true)}
-                  className="mt-2.5 px-3 py-1.5 rounded-lg bg-[#027A48] hover:bg-[#05603A] text-white text-xs font-bold transition-colors shadow-xs"
-                >
-                  Xem hóa đơn đã thanh toán →
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+
 
         {/* =================================================================
             2c. Thẻ Theo Dõi Đơn Hàng Đang Chuẩn Bị (Active Order Tracking Card)
@@ -523,22 +532,79 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
             3. Vỏ Khung Xem Trước Thực Đơn (Menu Customer Shell P2-G02)
            ================================================================= */}
         <div className="pt-2">
-          {isSessionClosed ? (
-            <div className="px-4 py-8 text-center space-y-3">
-              <div className="w-14 h-14 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] mx-auto flex items-center justify-center shadow-xs">
-                <CheckCircle2 className="w-7 h-7 text-[#027A48]" />
+          {shouldShowCompletionCard ? (
+            <div className="px-4 py-8 text-center space-y-4 max-w-sm mx-auto animate-dialog-card-in">
+              <div className="w-16 h-16 rounded-3xl bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] mx-auto flex items-center justify-center shadow-xs">
+                <CheckCircle2 className="w-8 h-8 text-[#027A48]" />
               </div>
-              <h3 className="text-base font-bold text-[#1D2522]">Thanh toán thành công</h3>
-              <p className="text-xs text-[#55605C] max-w-xs mx-auto leading-relaxed">
-                Hóa đơn đã được thanh toán và phiên bàn đã đóng. Cảm ơn quý khách và hẹn gặp lại!
-              </p>
-              <button
-                type="button"
-                onClick={() => setIsBillSheetOpen(true)}
-                className="px-4 py-2.5 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold transition-colors shadow-xs"
-              >
-                Xem lại hóa đơn bàn
-              </button>
+
+              <div className="space-y-1">
+                <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]">
+                  Đã hoàn tất thanh toán
+                </span>
+                <h3 className="text-lg font-bold text-[#1D2522]">Thanh toán thành công</h3>
+                <p className="text-xs text-[#55605C] leading-relaxed">
+                  Hóa đơn đã được thanh toán và phiên bàn đã đóng. Cảm ơn quý khách và hẹn gặp lại!
+                </p>
+              </div>
+
+              {/* Thông tin thời gian thanh toán & thời hạn lưu trữ hóa đơn */}
+              <div className="p-3.5 bg-[#FAFBFB] border border-[#E9ECEA] rounded-2xl text-left space-y-2 text-xs">
+                {customerBillState.bill?.settledAt && (
+                  <div className="flex items-center justify-between text-[#55605C]">
+                    <span className="text-[#727B77]">Thời gian hoàn tất:</span>
+                    <span className="font-semibold text-[#1D2522]">
+                      {formatSettledTime(customerBillState.bill.settledAt) || 'Vừa xong'}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-[#55605C]">
+                  <span className="text-[#727B77]">Thời gian lưu hóa đơn:</span>
+                  <span className="font-semibold text-[#1D725E]">
+                    48 giờ sau khi thanh toán
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#727B77] border-t border-[#E9ECEA] pt-2">
+                  Quý khách có thể xem lại chi tiết hóa đơn hoặc quét lại mã QR bất cứ lúc nào trong 48 giờ.
+                </p>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                {/* NÚT BẮT ĐẦU ĐẶT MÓN MỚI (PRIMARY CTA) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOrderingNewSession(true);
+                    cartActions.clearCart();
+                  }}
+                  className="w-full h-11 px-4 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  <span>Bắt đầu đặt món mới</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsBillSheetOpen(true)}
+                  className="w-full h-10 px-4 rounded-xl bg-[#FAFBFB] hover:bg-[#E8F4F0] border border-[#35977D]/40 text-[#1D725E] text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-2xs"
+                >
+                  <Receipt className="w-4 h-4" />
+                  <span>Xem lại hóa đơn bàn</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsReloading(true);
+                    window.location.reload();
+                  }}
+                  disabled={isReloading}
+                  className="w-full h-10 px-4 rounded-xl bg-white hover:bg-[#F7F8F7] active:scale-98 border border-[#E9ECEA] text-[#55605C] hover:text-[#1D2522] text-xs font-medium flex items-center justify-center gap-1.5 transition-all disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isReloading ? 'animate-spin text-[#1D725E]' : ''}`} />
+                  <span>{isReloading ? 'Đang làm mới...' : 'Làm mới trang'}</span>
+                </button>
+              </div>
             </div>
           ) : (
             <MenuPreviewSection
@@ -561,7 +627,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       {/* =================================================================
           4. Thanh Giỏ Hàng Nổi Đáy (Sticky Cart Preview)
          ================================================================= */}
-      {cartState.totalQuantity > 0 && !isSessionClosed && (
+      {cartState.totalQuantity > 0 && !shouldShowCompletionCard && (
         <StickyCartPreview
           itemCount={cartState.totalQuantity}
           totalVnd={cartState.subtotalVnd}
@@ -576,7 +642,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         item={selectedItemForDetail}
         isOpen={isDetailOpen}
         onClose={() => setIsDetailOpen(false)}
-        canAddToCart={!isCheckoutPending && !isSessionClosed && admissionView.acceptingOrders}
+        canAddToCart={!isCheckoutPending && !shouldShowCompletionCard && admissionView.acceptingOrders}
         isTableVerified={isTableVerified}
         isTakeaway={isTakeaway}
         onSelectItem={handleSelectItem}
@@ -602,7 +668,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         onOrderConfirmed={handleOrderConfirmed}
         activeOrder={shouldShowActiveOrder ? activeOrder : null}
         isCheckoutPending={isCheckoutPending}
-        isSessionClosed={isSessionClosed}
+        isSessionClosed={shouldShowCompletionCard}
         onOpenBill={() => setIsBillSheetOpen(true)}
         onTrackOrder={(orderId) => {
           router.push(`/order/${encodeURIComponent(orderId)}?qrCode=${encodeURIComponent(qrCode)}`);

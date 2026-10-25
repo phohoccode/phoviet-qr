@@ -24,6 +24,7 @@ import {
   AlertTriangle,
   RefreshCw,
   Receipt,
+  CheckCircle2,
 } from "lucide-react";
 import type { MenuItem } from "../../../../docs/contracts/types";
 import type {
@@ -377,68 +378,96 @@ export const CartSheet: React.FC<CartSheetProps> = ({
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {items.length === 0 ? (
                 /* ===============================================================
-                    TRẠNG THÁI GIỎ HÀNG RỖNG (EMPTY STATE)
+                    TRẠNG THÁI GIỎ HÀNG RỖNG / PHIÊN BÀN ĐÃ ĐÓNG
                    =============================================================== */
-                <div className="h-full flex flex-col items-center justify-center text-center py-12 px-4">
-                  <div className="w-16 h-16 rounded-2xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center mb-3">
-                    <ShoppingBag className="w-8 h-8" aria-hidden="true" />
+                isSessionClosed ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center py-12 px-4 space-y-3">
+                    <div className="w-16 h-16 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] flex items-center justify-center shadow-xs">
+                      <CheckCircle2 className="w-8 h-8 text-[#027A48]" aria-hidden="true" />
+                    </div>
+                    <h4 className="text-base font-bold text-[#1D2522]">
+                      Phiên bàn đã kết thúc
+                    </h4>
+                    <p className="text-xs text-[#55605C] max-w-xs leading-relaxed">
+                      Hóa đơn bàn đã được thanh toán và phiên bàn đã đóng. Cảm ơn quý khách đã sử dụng dịch vụ!
+                    </p>
+
+                    {onOpenBill && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleAnimatedClose();
+                          onOpenBill();
+                        }}
+                        className="mt-3 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center justify-center gap-2 transition-colors shadow-xs"
+                      >
+                        <Receipt className="w-4 h-4" />
+                        <span>Xem lại hóa đơn bàn</span>
+                      </button>
+                    )}
                   </div>
-                  <h4 className="text-base font-bold text-[#1D2522]">
-                    Giỏ hàng đang trống
-                  </h4>
-                  <p className="text-xs text-[#727B77] mt-1 max-w-xs">
-                    Bạn chưa chọn món nào vào giỏ. Hãy xem thực đơn và chọn
-                    những món bạn yêu thích nhé!
-                  </p>
+                ) : (
+                  <div className="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+                    <div className="w-16 h-16 rounded-2xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center mb-3">
+                      <ShoppingBag className="w-8 h-8" aria-hidden="true" />
+                    </div>
+                    <h4 className="text-base font-bold text-[#1D2522]">
+                      Giỏ hàng đang trống
+                    </h4>
+                    <p className="text-xs text-[#727B77] mt-1 max-w-xs">
+                      Bạn chưa chọn món nào vào giỏ. Hãy xem thực đơn và chọn
+                      những món bạn yêu thích nhé!
+                    </p>
 
-                  <button
-                    type="button"
-                    onClick={handleAnimatedClose}
-                    className="mt-5 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white transition-colors shadow-xs"
-                  >
-                    Chọn món ngay
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleAnimatedClose}
+                      className="mt-5 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white transition-colors shadow-xs"
+                    >
+                      Chọn món ngay
+                    </button>
 
-                  {/* Thẻ theo dõi đơn hàng đang phục vụ nếu có */}
-                  {activeOrder &&
-                    (() => {
-                      const statusConfig = getOrderStatusBadgeConfig(
-                        activeOrder.status,
-                      );
-                      return (
-                        <div className="mt-4 p-3.5 bg-white border border-[#C6E7DC] rounded-2xl text-left w-full max-w-xs shadow-xs">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs font-bold text-[#1D2522]">
-                              Đơn #
-                              {String(activeOrder.ticketNo).padStart(3, "0")}
-                            </span>
-                            <span
-                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusConfig.badgeClass}`}
+                    {/* Thẻ theo dõi đơn hàng đang phục vụ nếu có */}
+                    {activeOrder &&
+                      (() => {
+                        const statusConfig = getOrderStatusBadgeConfig(
+                          activeOrder.status,
+                        );
+                        return (
+                          <div className="mt-4 p-3.5 bg-white border border-[#C6E7DC] rounded-2xl text-left w-full max-w-xs shadow-xs">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-xs font-bold text-[#1D2522]">
+                                Đơn #
+                                {String(activeOrder.ticketNo).padStart(3, "0")}
+                              </span>
+                              <span
+                                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusConfig.badgeClass}`}
+                              >
+                                {statusConfig.label}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-[#55605C]">
+                              {getOrderStatusSubtitle(activeOrder, false)}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                handleAnimatedClose();
+                                onTrackOrder?.(activeOrder.id);
+                              }}
+                              className="mt-2.5 w-full h-9 rounded-xl bg-[#1D725E] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#165B4B] transition-colors"
                             >
-                              {statusConfig.label}
-                            </span>
+                              <span>
+                                {statusConfig.isCompleted
+                                  ? "Xem chi tiết đơn này →"
+                                  : "Xem tiến độ đơn này →"}
+                              </span>
+                            </button>
                           </div>
-                          <p className="text-[11px] text-[#55605C]">
-                            {getOrderStatusSubtitle(activeOrder, false)}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              handleAnimatedClose();
-                              onTrackOrder?.(activeOrder.id);
-                            }}
-                            className="mt-2.5 w-full h-9 rounded-xl bg-[#1D725E] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#165B4B] transition-colors"
-                          >
-                            <span>
-                              {statusConfig.isCompleted
-                                ? "Xem chi tiết đơn này →"
-                                : "Xem tiến độ đơn này →"}
-                            </span>
-                          </button>
-                        </div>
-                      );
-                    })()}
-                </div>
+                        );
+                      })()}
+                  </div>
+                )
               ) : (
                 /* ===============================================================
                     DANH SÁCH MÓN ĐÃ CHỌN
@@ -535,6 +564,19 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                       <p className="font-bold">Hóa đơn bàn đã được thanh toán.</p>
                       <p className="text-[#55605C] mt-0.5">Vui lòng liên hệ nhân viên để mở bàn nếu muốn gọi thêm bữa mới.</p>
                     </div>
+                    {onOpenBill && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleAnimatedClose();
+                          onOpenBill();
+                        }}
+                        className="w-full h-11 rounded-xl text-xs font-bold bg-[#E8F4F0] border border-[#35977D]/40 text-[#1D725E] flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <Receipt className="w-4 h-4" />
+                        <span>Xem lại hóa đơn bàn</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={true}

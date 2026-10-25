@@ -41,7 +41,7 @@ export interface TableBillSheetProps {
 /**
  * Format thời gian thanh toán từ ISO timestamp sang định dạng tiếng Việt.
  */
-function formatSettledTime(isoString?: string | null): string {
+export function formatSettledTime(isoString?: string | null): string {
   if (!isoString) return '';
   try {
     const d = new Date(isoString);
@@ -93,6 +93,19 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
 }) => {
   const [isClosing, setIsClosing] = useState(false);
   const [collapsedTickets, setCollapsedTickets] = useState<Record<string, boolean>>({});
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    if (!onRefresh || isManualRefreshing || isLoading) return;
+    setIsManualRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setTimeout(() => {
+        setIsManualRefreshing(false);
+      }, 600);
+    }
+  };
 
   const displayTable = bill?.table.label || tableLabel || 'Bàn phục vụ';
   const sessionStatus = bill?.session.status;
@@ -220,13 +233,17 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
               {onRefresh && (
                 <button
                   type="button"
-                  onClick={onRefresh}
-                  disabled={isLoading}
-                  className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl hover:bg-[#F7F8F7] text-[#727B77] flex items-center justify-center transition-colors disabled:opacity-50"
+                  onClick={handleRefresh}
+                  disabled={isLoading || isManualRefreshing}
+                  className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl hover:bg-[#F7F8F7] active:scale-95 text-[#727B77] hover:text-[#1D725E] flex items-center justify-center transition-all disabled:opacity-50"
                   aria-label="Tải lại hóa đơn"
                 >
                   <RefreshCw
-                    className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#1D725E]' : ''}`}
+                    className={`w-4 h-4 ${
+                      isLoading || isManualRefreshing
+                        ? 'animate-spin text-[#1D725E]'
+                        : 'transition-transform duration-300'
+                    }`}
                   />
                 </button>
               )}

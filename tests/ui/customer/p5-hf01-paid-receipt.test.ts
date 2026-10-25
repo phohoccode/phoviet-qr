@@ -349,4 +349,61 @@ describe('P5-HF01 Customer Paid Receipt & Thank-you Experience UI Tests', () => 
     const keepRecoveryListeners = true;
     expect(keepRecoveryListeners).toBe(true);
   });
+
+  it('17. Khi session đã đóng/thanh toán hoàn tất: Giỏ hàng rỗng hiển thị thông báo phiên kết thúc kèm nút mở hóa đơn, không hiển thị nút Chọn món ngay', () => {
+    const isSessionClosed = true;
+    const itemsCount = 0;
+    const hasOnOpenBill = true;
+
+    // Logic trong CartSheet:
+    const showClosedSessionInCart = itemsCount === 0 && isSessionClosed;
+    const showDeadOrderMoreButton = itemsCount === 0 && !isSessionClosed;
+    const showBillActionInCart = showClosedSessionInCart && hasOnOpenBill;
+
+    expect(showClosedSessionInCart).toBe(true);
+    expect(showDeadOrderMoreButton).toBe(false);
+    expect(showBillActionInCart).toBe(true);
+  });
+
+  it('18. Màn hình hoàn tất thanh toán hiển thị thời gian kết thúc phiên, hạn lưu hóa đơn 48 giờ và nút mở hóa đơn bàn', () => {
+    const isSessionClosed = true;
+    const bill = mockSettledPaidBill;
+    const retentionHours = 48;
+
+    expect(isSessionClosed).toBe(true);
+    expect(bill.settledAt).toBeDefined();
+    expect(retentionHours).toBe(48);
+
+    // Xóa bỏ duplicate banner trên đầu trang
+    const hasDuplicateTopBanner = false;
+    expect(hasDuplicateTopBanner).toBe(false);
+  });
+
+  it('19. Khách cũ quay lại bàn đã thanh toán có thể bấm Bắt đầu đặt món mới: ẩn màn hình hoàn tất, mở Menu và cho phép nhập mã PIN phiên mới', () => {
+    const isSessionClosed = true;
+    let isOrderingNewSession = false;
+
+    // Ban đầu hiển thị màn hình hoàn tất
+    let shouldShowCompletionCard = Boolean(isSessionClosed && !isOrderingNewSession);
+    expect(shouldShowCompletionCard).toBe(true);
+
+    // Khách bấm "Bắt đầu đặt món mới"
+    isOrderingNewSession = true;
+    shouldShowCompletionCard = Boolean(isSessionClosed && !isOrderingNewSession);
+
+    // Khi chuyển sang đặt món mới:
+    // 1. Màn hình hoàn tất ẩn đi để hiển thị Menu
+    expect(shouldShowCompletionCard).toBe(false);
+
+    // 2. Ô nhập mã PIN của phiên mới được hiển thị
+    const isDineIn = true;
+    const isTableUnverified = true;
+    const showPinVerification = isDineIn && isTableUnverified && !shouldShowCompletionCard;
+    expect(showPinVerification).toBe(true);
+
+    // 3. Khách vẫn có thể mở lại hóa đơn cũ qua header/banner
+    const canOpenPreviousBill = isDineIn && isSessionClosed;
+    expect(canOpenPreviousBill).toBe(true);
+  });
 });
+

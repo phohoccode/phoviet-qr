@@ -86,16 +86,23 @@ it('real private hint -> authorized HTTP snapshot; socket failure polls/recovery
  await ws.realtime.setAuth(auth.accessToken);
  let mode='connecting',channel:RealtimeChannel|undefined,fetches=0,snapshot={storeId:'',version:0};
  let transportState:((s:'live'|'reconnecting')=>void)|undefined;
- const pending:{version:number;at:number;latency?:number}[]=[];
+ const pending:{version:number;at:number;transactionId:string;outboxId:string;latency?:number}[]=[];
+ const received:{eventId:string;at:number;version:number}[]=[];
+ const reads:{startedAt:number;finishedAt:number;version:number}[]=[];
  const transport:HintTransport={subscribe(onHint,onState){
   transportState=onState;
-  channel=ws.channel(auth.topic,{config:{private:true}}).on('broadcast',{event:'invalidation'},e=>{const h=parseRealtimeHint(e.payload);if(h)onHint(h);});
+  channel=ws.channel(auth.topic,{config:{private:true}}).on('broadcast',{event:'invalidation'},e=>{
+   const h=parseRealtimeHint(e.payload);
+   if(h){received.push({eventId:h.eventId,at:Date.now(),version:h.version});onHint(h);}
+  });
   channel.subscribe(s=>{if(s==='SUBSCRIBED')onState('live');else if(['CLOSED','CHANNEL_ERROR','TIMED_OUT'].includes(s))onState('reconnecting');});
   return()=>{if(channel)void ws.removeChannel(channel);};
  }};
  const fetchSnapshot=async(signal:AbortSignal)=>{
-  fetches++;const r=await fetch(base+'/api/owner/settings/ordering',{headers:{cookie:cookies[0]},signal});
-  if(!r.ok)throw {status:r.status};return(await r.json()).data as {storeId:string;version:number};
+  const startedAt=Date.now();fetches++;const r=await fetch(base+'/api/owner/settings/ordering',{headers:{cookie:cookies[0]},signal});
+  if(!r.ok)throw {status:r.status};
+  const data=(await r.json()).data as {storeId:string;version:number};
+  reads.push({startedAt,finishedAt:Date.now(),version:data.version});return data;
  };
  const applySnapshot=(s:typeof snapshot)=>{snapshot=s;for(const p of pending)if(p.latency===undefined&&s.version>=p.version)p.latency=Date.now()-p.at;};
  controller=new SnapshotController({fetchSnapshot,applySnapshot,onState:s=>{mode=s.mode;},transport,pollMs:6000});
@@ -103,16 +110,36 @@ it('real private hint -> authorized HTTP snapshot; socket failure polls/recovery
  const change=(actor=users[0])=>{
   const version=Number(sql(`select version from public.stores where id='${store}'`));
   const input=JSON.stringify({storeId:store,ownerId:actor,requestId:randomUUID(),expectedVersion:version,acceptingOrders:true});
-  const written=JSON.parse(sql(`set role service_role;select jsonb_build_object('result',public.p6_ordering_execute('patch','${input}'),'writtenAt',clock_timestamp())`));
+  const written=JSON.parse(sql(`set role service_role;select jsonb_build_object('result',public.p6_ordering_execute('patch','${input}'),'writtenAt',clock_timestamp(),'transactionId',pg_current_xact_id()::text)`));
   const result=written.result;
-  expect(result.error).toBeUndefined();pending.push({version:result.data.version,at:Date.parse(written.writtenAt)});
+  expect(result.error).toBeUndefined();
+  const outboxId=sql(`select id from public.outbox_events where aggregate_id='${store}' and topic='store.updated' and version=${result.data.version}`);
+  expect(outboxId).toMatch(/^[a-f0-9-]{36}$/);
+  pending.push({version:result.data.version,at:Date.parse(written.writtenAt),transactionId:written.transactionId,outboxId});
  };
  // 20 events from real domain writer, not fabricated business notifications.
  const baselineFetches=fetches;
  for(let n=0;n<20;n++){change(users[2]);await new Promise(r=>setTimeout(r,25));}
  await wait(()=>pending.every(p=>p.latency!==undefined));
+ await wait(()=>pending.every(p=>received.some(h=>h.eventId===p.outboxId)));
+ // A snapshot may converge before the last hint. Wait for the real trailing
+ // invalidation GET before claiming frame -> authorized read correlation.
+ await wait(()=>pending.every(p=>{
+  const hint=received.find(h=>h.eventId===p.outboxId);
+  return hint&&reads.some(r=>r.startedAt>=hint.at&&r.version>=p.version);
+ }));
  const live=[...pending.map(p=>p.latency!)].sort((a,b)=>a-b),liveFetches=fetches-baselineFetches;
  expect(liveFetches).toBeLessThan(20);expect(snapshot.storeId).toBe(store);
+ const liveTrace=pending.map(p=>{
+  const hint=received.find(h=>h.eventId===p.outboxId)!;
+  const read=reads.find(r=>r.startedAt>=hint.at&&r.version>=p.version);
+  expect(read).toBeDefined();
+  const publication=JSON.parse(sql(`select jsonb_build_object('attempt',attempt_count,'publishedAt',published_at) from public.outbox_events where id='${p.outboxId}'`));
+  expect(publication.attempt).toBe(1);expect(publication.publishedAt).toBeTruthy();
+  return {transactionId:p.transactionId,outboxId:p.outboxId,type:'store.updated',version:p.version,...publication,
+   topic:auth.topic,event:'invalidation',private:true,wsReceivedAt:hint.at,snapshotStartedAt:read!.startedAt,
+   snapshotFinishedAt:read!.finishedAt,snapshotVersion:read!.version,eventToAppliedSnapshotMs:p.latency};
+ });
  // Kill actual WS. The real HTTP scheduler must continue without another hint.
  await new Promise(r=>setTimeout(r,700));
  ws.realtime.disconnect();transportState?.('reconnecting');
@@ -144,4 +171,10 @@ it('real private hint -> authorized HTTP snapshot; socket failure polls/recovery
   benchmark:{eventsPerMode:20,errorRate:0,eventToSnapshotP50Ms:live[9],eventToSnapshotP95Ms:live[18],liveFetches,fallbackPollMs:6000,fallbackEventToSnapshotP50Ms:fallback[9],fallbackEventToSnapshotP95Ms:fallback[18],measurement:'Database writer timestamp to applied authorized HTTP snapshot; sequential burst per mode, correlated samples, not browser render/capacity'},
   notification:'No notification callback exists in controller; snapshot read cannot emit toast/voice',secretsInLogs:logs.includes(auth.accessToken)?'FAIL':'NONE'};
  expect(report.secretsInLogs).toBe('NONE');mkdirSync('docs/reports/evidence',{recursive:true});writeFileSync('docs/reports/evidence/REALTIME_I01_LOCAL_HTTP_SNAPSHOT.json',JSON.stringify(report,null,2)+'\n');
+ const traceReport={environment:report.environment,scope:'Actual Node SDK private WebSocket and production controller/HTTP; no mounted browser or DOM timing',
+  source:'Real p6_ordering_execute store.updated transactions; not fabricated outbox rows or order business events',
+  samples:20,published:liveTrace.length,delivered:liveTrace.length,missing:0,
+  duplicateFrames:received.filter(h=>liveTrace.some(t=>t.outboxId===h.eventId)).length-liveTrace.length,
+  snapshotRequests:liveFetches,benchmark:report.benchmark,trace:liveTrace};
+ writeFileSync('docs/reports/evidence/REALTIME_QA01_HTTP_TRACE.json',JSON.stringify(traceReport,null,2)+'\n');
 },90000);

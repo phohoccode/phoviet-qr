@@ -1,7 +1,7 @@
 /** Local-only production HTTP smoke: real Next forms/actions and Supabase Auth. */
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
@@ -14,7 +14,11 @@ const status = JSON.parse(execFileSync(process.execPath, [
 ], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
 assert.equal(status.API_URL, "http://127.0.0.1:15421", "Refusing remote/non-isolated Auth");
 const apiKey = status.PUBLISHABLE_KEY || status.ANON_KEY;
-const env = { ...process.env, OWNER_BOOTSTRAP_ENABLED: "false", NEXT_PUBLIC_SUPABASE_URL: status.API_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: apiKey, SUPABASE_SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY };
+// Startup validates both PIN keyrings. Keep this local smoke self-contained;
+// never rely on a developer's .env.local keys or copy production key material.
+const env = { ...process.env, OWNER_BOOTSTRAP_ENABLED: "false", NEXT_PUBLIC_SUPABASE_URL: status.API_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: apiKey, SUPABASE_SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY,
+  TABLE_SESSION_ENCRYPTION_KEYS: JSON.stringify({ v1: randomBytes(32).toString("base64") }), TABLE_SESSION_ACTIVE_KEY_ID: "v1",
+  TABLE_PIN_HMAC_KEYS: JSON.stringify({ v1: randomBytes(32).toString("base64") }), TABLE_PIN_ACTIVE_HMAC_KEY_ID: "v1" };
 const admin = createClient(status.API_URL, status.SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const container = "supabase_db_qr-ordering-p1c02-local";
 const sql = input => execFileSync("docker", ["exec", "-i", container, "psql", "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-At"],

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { beforeAll, afterAll, expect, it } from 'vitest';
@@ -61,3 +61,34 @@ it('archive preserves complete evidence and never removes a pending event',()=>{
  expect(sql(`select count(*) from public.outbox_events where id='${pending}' and published_at is null`)).toBe('1');
  expect(sql(`select count(*) from public.outbox_events where id='${old}'`)).toBe('0');
 });
+
+it('competing publisher skips a locked row; terminated publisher rolls message and marker back without losing the event',async()=>{
+ // This database is disposable and has no running Realtime/cron worker.
+ sql('select public.realtime_publish_batch(500)');
+ const id=emit(), app='qa01-publisher-'+randomUUID();
+ const child=execFile('docker',['exec','-i','supabase_db_qr-ordering-p1c02-local','psql','-U','postgres','-d',db,'-Atq','-v','ON_ERROR_STOP=1'],{windowsHide:true});
+ const completed=new Promise<number|null>(resolve=>child.once('exit',resolve));
+ child.stdout!.resume();child.stderr!.resume();
+ child.stdin!.end(`set application_name='${app}';begin;select public.realtime_publish_batch(1);select pg_sleep(30);commit;`);
+ let pid='';
+ try{
+  for(let i=0;i<50;i++){
+   pid=sql(`select pid from pg_stat_activity where application_name='${app}' and wait_event='PgSleep'`,'postgres');
+   if(pid)break;
+   await new Promise(r=>setTimeout(r,50));
+  }
+  expect(pid).toMatch(/^\d+$/);
+  // Worker 2 must neither block on nor duplicate worker 1's uncommitted row.
+  expect(JSON.parse(sql('select public.realtime_publish_batch(500)')).published).toBe(0);
+  expect(sql(`select published_at is null from public.outbox_events where id='${id}'`)).toBe('t');
+  expect(sql(`select count(*) from realtime.messages where payload->>'eventId'='${id}'`)).toBe('0');
+  sql(`select pg_terminate_backend(${pid})`,'postgres');
+  await completed;
+  expect(sql(`select published_at is null and attempt_count=0 from public.outbox_events where id='${id}'`)).toBe('t');
+  expect(JSON.parse(sql('select public.realtime_publish_batch(500)')).published).toBe(1);
+  expect(sql(`select count(*) from realtime.messages where payload->>'eventId'='${id}'`)).toBe('1');
+ }finally{
+  if(pid)sql(`select pg_terminate_backend(pid) from pg_stat_activity where pid=${pid} and application_name='${app}'`,'postgres');
+  child.kill();
+ }
+},30000);
