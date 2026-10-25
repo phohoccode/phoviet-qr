@@ -298,6 +298,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     // Thêm món vào giỏ hàng qua Cart Facade
     return cartActions.addLine({
       menuItemId: selection.menuItemId,
+      variantId: selection.variantId ?? null,
       quantity: selection.quantity,
       optionIds: selection.optionIds,
       note: selection.note ?? null,

@@ -22,6 +22,7 @@ export type FulfillmentStatus =
   | 'awaiting_preparation' | 'preparing' | 'ready' | 'served' | 'collected' | 'cancelled';
 export type SettlementStatus = 'pending' | 'succeeded' | 'failed';
 export type PaymentMethod = 'cash' | 'bank_transfer';
+export type MenuPriceMode = 'single' | 'variants';
 
 /** Canonical Vietnamese labels; code is authoritative, labels are presentation. */
 export const ORDER_STATUS_LABELS = {
@@ -49,12 +50,28 @@ export interface MenuOption {
   priceDeltaVnd: MoneyVnd; // nonnegative in v0.1
   available: boolean; // physical menu_item_options.active
 }
+export interface MenuVariant {
+  id: Id;
+  name: string;
+  priceVnd: MoneyVnd;
+  isDefault: boolean;
+  isActive: boolean;
+  sortOrder: number;
+}
+export interface MenuItemPricing {
+  priceMode: MenuPriceMode;
+  priceVnd: MoneyVnd;
+  variants: MenuVariant[];
+}
 export interface MenuItem {
   id: Id;
   categoryId: Id;
   name: string;
   description: string | null;
   priceVnd: MoneyVnd;
+  /** Optional in the TypeScript surface so legacy preview fixtures remain valid; live API always sends it. */
+  priceMode?: MenuPriceMode;
+  variants?: MenuVariant[];
   imageUrl: string | null;
   available: boolean;
   options: MenuOption[];
@@ -64,6 +81,7 @@ export interface MenuView { categories: MenuCategory[]; items: MenuItem[] }
 /** Local cart/request intent only. Display totals must not be trusted by the server. */
 export interface CartLine {
   menuItemId: Id;
+  variantId?: Id | null;
   quantity: number; // positive safe integer, bounded server-side
   optionIds: Id[]; // unique, each belongs to this item
   note: string | null;
@@ -84,6 +102,8 @@ export interface OrderLine {
   menuItemId: Id;
   name: string; // snapshot, never joined from today's menu for old orders
   baseUnitPriceVnd: MoneyVnd;
+  variantId?: Id | null;
+  variantName?: string | null;
   options: OrderOptionSnapshot[];
   unitPriceVnd: MoneyVnd; // baseUnitPriceVnd + sum(options.priceDeltaVnd)
   quantity: number;
@@ -206,6 +226,7 @@ export type ApiErrorCode =
   | 'PAYMENT_PENDING' | 'PAYMENT_MISMATCH' | 'PAYMENT_EXPIRED'
   | 'PAYMENT_PROVIDER_UNAVAILABLE' | 'PAYMENT_REVIEW_REQUIRED'
   | 'INVALID_PICKUP_CODE' | 'PICKUP_CREDENTIAL_UNAVAILABLE' | 'PICKUP_NOT_ALLOWED' | 'ORDER_ALREADY_COMPLETED'
+  | 'VARIANT_REQUIRED' | 'VARIANT_NOT_FOUND' | 'VARIANT_UNAVAILABLE' | 'INVALID_VARIANT_PRICE' | 'MENU_PRICE_CHANGED'
   | 'INVALID_STATE_TRANSITION' | 'DUPLICATE_REQUEST_CONFLICT'
   | 'BILL_CHANGED' | 'SESSION_ORDERS_OUTSTANDING'
   | 'RECEIPT_NOT_READY' | 'RECEIPT_ACCESS_DENIED' | 'RECEIPT_EXPIRED'
@@ -346,10 +367,20 @@ export interface MenuItemFields {
   name: string;
   description: string | null;
   priceVnd: MoneyVnd;
+  priceMode: MenuPriceMode;
+  variants: MenuVariantWrite[];
   imageUrl: string | null;
   available: boolean;
   active: boolean;
   options: MenuOptionWrite[];
+}
+export interface MenuVariantWrite {
+  id?: Id;
+  name: string;
+  priceVnd: MoneyVnd;
+  isDefault: boolean;
+  isActive: boolean;
+  sortOrder: number;
 }
 export interface CreateMenuItemInput extends RequestCommand, MenuItemFields { }
 export type PatchMenuItemInput = RequestCommand & Partial<MenuItemFields> & {

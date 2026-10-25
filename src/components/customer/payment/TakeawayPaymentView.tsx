@@ -28,6 +28,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import type { OrderDetail, TakeawayPaymentViewState } from '../../../../docs/contracts/types';
+import { formatOrderLineVariantLabel } from '@/types/contracts/menu-variants';
 import {
   getCustomerOrderTracking,
 } from '@/features/orders/api-client';
@@ -259,7 +260,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                           {line.quantity}×
                         </span>
                         <p className="text-xs font-bold text-[#1D2522] truncate">
-                          {line.name}
+                          {formatOrderLineVariantLabel(line.name, line.variantName)}
                         </p>
                       </div>
 

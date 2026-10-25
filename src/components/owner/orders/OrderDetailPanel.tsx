@@ -14,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { OrderDetail } from "../../../../docs/contracts/types";
+import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
 
@@ -57,7 +58,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   if (!order) {
     return (
       <div
-        className={`h-full flex flex-col items-center justify-center p-8 text-center text-[#727B77] bg-white rounded-2xl border border-[#E9ECEA] ${className}`}
+        className={`h-full min-h-0 flex flex-col items-center justify-center p-8 text-center text-[#727B77] bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden ${className}`}
       >
         <FileText
           className="w-12 h-12 text-[#E9ECEA] mb-3"
@@ -86,7 +87,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
 
   return (
     <div
-      className={`flex flex-col h-full bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden ${className}`}
+      className={`flex flex-col h-full min-h-0 bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden ${className}`}
     >
       {/* 1. Header chi tiết phiếu đơn */}
       <div className="p-4 border-b border-[#E9ECEA] bg-[#FAFBFB] flex-shrink-0">
@@ -146,7 +147,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
       </div>
 
       {/* 2. Danh sách món ăn trong phiếu đơn */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 focus:outline-none custom-scrollbar">
         <h4 className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
           Chi tiết món ({order.itemCount} phần)
         </h4>
@@ -166,7 +167,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-[#1D2522] leading-tight truncate">
-                          {line.name}
+                          {formatOrderLineVariantLabel(line.name, line.variantName)}
                         </p>
                         {line.options && line.options.length > 0 && (
                           <p className="text-[11px] text-[#727B77] mt-0.5">

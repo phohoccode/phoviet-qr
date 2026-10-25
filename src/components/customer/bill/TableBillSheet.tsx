@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { TableBillView, TableBillOrder } from './types';
 import { ORDER_STATUS_LABELS } from '../../../../docs/contracts/types';
+import { formatOrderLineVariantLabel } from '@/types/contracts/menu-variants';
 import type { ConnectionViewState } from '@/components/realtime';
 import { VoiceControlPill, useVoiceControlFacade, type VoiceControlFacade } from '@/components/voice';
 
@@ -400,7 +401,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                                       {line.quantity}×
                                     </span>
                                     <span className="font-semibold text-[#1D2522] truncate">
-                                      {line.name}
+                                      {formatOrderLineVariantLabel(line.name, line.variantName)}
                                     </span>
                                   </div>
                                   {line.options && line.options.length > 0 && (
@@ -694,7 +695,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                                         {line.quantity}×
                                       </span>
                                       <span className="font-semibold text-[#1D2522] truncate">
-                                        {line.name}
+                                        {formatOrderLineVariantLabel(line.name, line.variantName)}
                                       </span>
                                     </div>
 

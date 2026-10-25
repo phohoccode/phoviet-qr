@@ -26,7 +26,7 @@ export function contextFromResolution(qrCode: string, resolution: QRResolution):
     { storeId: resolution.store.id, qrCode, orderType: "takeaway", tableId: null };
 }
 export const cartScopeKey = (context: CartContext) => `qr-cart:v1:${encodeURIComponent(JSON.stringify([context.storeId, context.qrCode, context.orderType, context.tableId]))}`;
-export const lineKeyFor = (line: Pick<DraftCartLine, "menuItemId" | "optionIds" | "note">) => JSON.stringify([line.menuItemId, [...line.optionIds].sort(), line.note]);
+export const lineKeyFor = (line: Pick<DraftCartLine, "menuItemId" | "variantId" | "optionIds" | "note">) => JSON.stringify([line.menuItemId, line.variantId, [...line.optionIds].sort(), line.note]);
 const sessionId = (resolution: QRResolution | null) => resolution?.type === "table" ? resolution.session?.id ?? null : null;
 const sum = (numbers: number[]): number | null => {
   let total = 0;
@@ -34,13 +34,20 @@ const sum = (numbers: number[]): number | null => {
   return total;
 };
 export const snapshotUnitPrice = (snapshot: PriceSnapshot) => sum([snapshot.basePriceVnd, ...snapshot.options.map(option => option.priceDeltaVnd)]);
-function currentSnapshot(line: Pick<DraftCartLine, "menuItemId" | "optionIds">, menu: MenuV1View | null): CartResult<PriceSnapshot> {
+function currentSnapshot(line: Pick<DraftCartLine, "menuItemId" | "variantId" | "optionIds">, menu: MenuV1View | null): CartResult<PriceSnapshot> {
   const item = menu?.items.find(row => row.id === line.menuItemId);
   if (!item) return { ok: false, issue: cartIssue("ITEM_NOT_FOUND") };
   if (!item.available || !menu?.categories.some(category => category.id === item.categoryId)) return { ok: false, issue: cartIssue("ITEM_UNAVAILABLE") };
+  const activeVariants = (item.variants ?? []).filter(variant => variant.isActive);
+  const variantId = line.variantId ?? null;
+  const variant = variantId === null ? null : activeVariants.find(row => row.id === variantId);
+  if ((item.priceMode ?? "single") === "variants" && !variant) return { ok: false, issue: cartIssue("INVALID_INPUT") };
+  if ((item.priceMode ?? "single") === "single" && variantId !== null) return { ok: false, issue: cartIssue("INVALID_INPUT") };
   const options = line.optionIds.map(id => item.options.find(option => option.id === id && option.available));
   if (options.some(option => !option)) return { ok: false, issue: cartIssue("INVALID_OPTION") };
-  const snapshot = { basePriceVnd: item.priceVnd, options: options.map(option => ({ id: option!.id, priceDeltaVnd: option!.priceDeltaVnd })) };
+  const basePriceVnd = variant?.priceVnd ?? item.priceVnd;
+  if (basePriceVnd === null) return { ok: false, issue: cartIssue("INVALID_INPUT") };
+  const snapshot = { basePriceVnd, variantId: variant?.id ?? null, variantName: variant?.name ?? null, options: options.map(option => ({ id: option!.id, priceDeltaVnd: option!.priceDeltaVnd })) };
   if (snapshotUnitPrice(snapshot) === null) return { ok: false, issue: cartIssue("CART_TOTAL_OVERFLOW") };
   return { ok: true, value: snapshot };
 }
@@ -84,7 +91,7 @@ export function prepareOrderDraft(state: CartState): CartResult<OrderDraft> {
   const readiness = getCheckoutReadiness(state);
   if (readiness.status !== "ready_to_review") return { ok: false, issue: readiness.issues[0] };
   return { ok: true, value: { qrCode: state.context!.qrCode, menuRevision: state.menu!.menuRevision, note: null,
-    items: state.lines.map(({ menuItemId, quantity, optionIds, note }) => ({ menuItemId, quantity, optionIds: [...optionIds], note })) } };
+    items: state.lines.map(({ menuItemId, variantId, quantity, optionIds, note }) => ({ menuItemId, variantId, quantity, optionIds: [...optionIds], note })) } };
 }
 const failed = (state: CartState, issue: CartIssue): CartState => ({ ...state, lastIssue: issue });
 function replaceLine(state: CartState, previousKey: string | null, line: DraftCartLine): CartState {

@@ -92,11 +92,16 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <h4
-              className={`text-sm font-bold truncate leading-tight ${
+              className={`text-sm font-bold leading-tight ${
                 isUnavailable ? 'text-[#727B77] line-through' : 'text-[#1D2522]'
               }`}
             >
-              {item.name}
+              <span>{item.name}</span>
+              {item.variantName && (
+                <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] align-middle">
+                  {item.variantName}
+                </span>
+              )}
             </h4>
 
             {/* Nút xóa nhanh */}

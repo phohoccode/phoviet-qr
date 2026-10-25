@@ -143,6 +143,23 @@ describe("real menu database and services",()=>{
   sql(seed);expect(sql("select count(*) from public.menu_items where store_id='c0200000-0000-4000-8000-000000000001'")).toBe("4");
   expect(sql("select menu_revision from public.stores where id='c0200000-0000-4000-8000-000000000001'")).toBe(before);
  });
+  it("creates a priced variant item atomically and hides inactive variants from public menu",async()=>{
+    const sized=await createMenuItem(owner(),{
+      ...input(category.id), name:"Sized coffee", priceMode:"variants", priceVnd:20000,
+      variants:[
+        {name:"Thường",priceVnd:20000,isDefault:true,isActive:true,sortOrder:0},
+        {name:"Vừa",priceVnd:25000,isDefault:false,isActive:true,sortOrder:1},
+        {name:"Đặc biệt",priceVnd:30000,isDefault:false,isActive:false,sortOrder:2},
+      ],
+    });
+    expect(sized.priceMode).toBe("variants");
+    expect(sized.variants).toHaveLength(3);
+    expect(sized.variants.find(v=>v.name==="Vừa")?.priceVnd).toBe(25000);
+    expect((await fetchPublicMenu(codes[0],context)).items.find(row=>row.id===sized.id)?.variants.map(v=>v.name)).toEqual(["Thường","Vừa"]);
+    expect(sql(`select count(*) from public.menu_item_variants where menu_item_id='${sized.id}' and is_active`)).toBe("2");
+    expect(sql(`select count(*) from public.menu_item_variants where menu_item_id='${sized.id}' and is_active and is_default`)).toBe("1");
+    await expect(updateMenuItem(owner(),sized.id,{requestId:randomUUID(),expectedUpdatedAt:sized.updatedAt,priceMode:"variants",variants:[]})).rejects.toMatchObject({code:"VALIDATION_ERROR"});
+  });
  it("fresh isolated DB applies all migrations without default service privileges",()=>{
   const db=`menu_fresh_${randomUUID().replaceAll("-","")}`;sql(`create database ${db}`);
   try{

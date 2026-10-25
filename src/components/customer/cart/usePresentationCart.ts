@@ -81,6 +81,8 @@ export function usePresentationCart({
         lineId: line.lineKey,
         menuItemId: line.menuItemId,
         name: line.name || menuItem?.name || 'Món ăn',
+        variantId: line.snapshot.variantId ?? null,
+        variantName: line.snapshot.variantName ?? null,
         basePriceVnd: line.snapshot.basePriceVnd,
         quantity: line.quantity,
         selectedOptions,
@@ -160,6 +162,8 @@ export function usePresentationCart({
       payload:
         | {
             menuItem: MenuItem;
+            variantId?: string | null;
+            variantName?: string | null;
             quantity: number;
             optionIds: string[];
             note?: string | null;
@@ -168,10 +172,13 @@ export function usePresentationCart({
     ): CartResult => {
       const menuItemId =
         'menuItemId' in payload ? payload.menuItemId : payload.menuItem.id;
+      const variantId =
+        'variantId' in payload ? payload.variantId ?? null : null;
       const note = payload.note ? payload.note.trim() : null;
 
       return cart.addLine({
         menuItemId,
+        variantId,
         quantity: payload.quantity,
         optionIds: payload.optionIds,
         note,

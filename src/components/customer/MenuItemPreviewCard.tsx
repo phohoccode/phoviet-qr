@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Coffee, Plus, ChevronRight } from 'lucide-react';
+import { Coffee, Plus, ChevronRight, Layers } from 'lucide-react';
 import type { MenuItem } from '../../../docs/contracts/types';
+import { getMenuItemPriceDisplay } from '../../types/contracts/menu-variants';
 
 interface MenuItemPreviewCardProps {
   item: MenuItem;
@@ -15,8 +16,8 @@ interface MenuItemPreviewCardProps {
 
 /**
  * MenuItemPreviewCard — Thẻ món ăn trình diễn cho danh sách thực đơn của khách.
- * Hỗ trợ trạng thái Còn hàng / Hết hàng, placeholder ảnh 1:1, định dạng tiền VND và xem chi tiết món.
- * Tối ưu hóa hiệu năng render với React.memo, xử lý fallback ảnh lỗi chống CLS.
+ * Hỗ trợ hiển thị giá đơn hoặc "Từ X đ" cho món nhiều size (đếm số size đang bán).
+ * Với món có nhiều size, nút CTA ưu tiên dẫn vào giao diện chọn size chi tiết.
  */
 const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
   item,
@@ -26,10 +27,11 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
   className = '',
 }) => {
   const [imageError, setImageError] = useState(false);
-  const isAvailable = item.available;
+  const priceInfo = getMenuItemPriceDisplay(item);
 
-  // Định dạng tiền tệ VND chuẩn tiếng Việt (ví dụ: 35.000 đ)
-  const formattedPrice = new Intl.NumberFormat('vi-VN').format(item.priceVnd) + ' đ';
+  // Món có thể phục vụ khi item.available = true VÀ (nếu là variants thì phải có ít nhất 1 active variant)
+  const isAvailable = item.available && (!priceInfo.isVariants || priceInfo.hasActiveVariants);
+  const isVariants = priceInfo.isVariants;
 
   const handleCardClick = () => {
     onItemClick?.(item);
@@ -38,6 +40,13 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
   const handleActionClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!isAvailable) return;
+
+    // Nếu món có nhiều size, luôn mở ItemDetailSheet để khách chọn đúng 1 size
+    if (isVariants) {
+      onItemClick?.(item);
+      return;
+    }
+
     if (onAddClick) {
       onAddClick(item);
     } else {
@@ -53,7 +62,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
           ? 'hover:border-[#35977D] hover:shadow-sm active:scale-[0.99]'
           : 'opacity-70 bg-[#FAFAFA] cursor-default'
       } ${className}`}
-      aria-label={`${item.name}, giá ${formattedPrice}, ${isAvailable ? 'còn hàng' : 'hết hàng'}`}
+      aria-label={`${item.name}, giá ${priceInfo.displayPrice}, ${isAvailable ? 'còn hàng' : 'hết hàng'}`}
     >
       {/* Khung ảnh 1:1 tỉ lệ vuông cố định bo góc 12px chống CLS */}
       <div className="relative flex-shrink-0 w-20 h-20 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] overflow-hidden flex items-center justify-center">
@@ -75,11 +84,11 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
           </div>
         )}
 
-        {/* Badge hết hàng đè lên ảnh nếu item.available = false */}
+        {/* Badge hết hàng đè lên ảnh nếu không khả dụng */}
         {!isAvailable && (
           <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-1 text-center">
             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#B42318] text-white uppercase tracking-wider">
-              Hết hàng
+              {priceInfo.isVariants && !priceInfo.hasActiveVariants ? 'Hết size' : 'Hết hàng'}
             </span>
           </div>
         )}
@@ -100,17 +109,26 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
         )}
 
         <div className="flex items-center flex-wrap gap-2 mt-2">
-          <span className="text-sm font-bold text-[#1D2522]">
-            {formattedPrice}
+          <span className={`text-sm font-bold ${isAvailable ? 'text-[#1D2522]' : 'text-[#B42318]'}`}>
+            {priceInfo.displayPrice}
           </span>
+
+          {isVariants && priceInfo.hasActiveVariants && (
+            <span className="text-[10px] font-semibold text-[#1D725E] bg-[#E8F4F0] border border-[#C6E7DC] px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
+              <Layers className="w-2.5 h-2.5" />
+              <span>{priceInfo.countActiveVariants} size</span>
+            </span>
+          )}
+
           {item.options && item.options.length > 0 && (
             <span className="text-[10px] text-[#1D725E] font-medium bg-[#E8F4F0] px-1.5 py-0.5 rounded-md">
               +{item.options.length} tùy chọn
             </span>
           )}
+
           {!isAvailable && (
             <span className="text-[10px] font-semibold text-[#B42318] bg-[#FEF3F2] px-1.5 py-0.5 rounded-md">
-              Tạm ngưng phục vụ
+              {priceInfo.isVariants && !priceInfo.hasActiveVariants ? 'Chưa có size bán' : 'Tạm ngưng phục vụ'}
             </span>
           )}
         </div>
@@ -128,12 +146,19 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
                 : 'bg-[#F7F8F7] text-[#727B77] hover:bg-[#E9ECEA]'
             }`}
             aria-label={
-              canAddToCart
+              isVariants
+                ? `Chọn size cho ${item.name}`
+                : canAddToCart
                 ? `Chọn ${item.name}`
                 : `Xem chi tiết ${item.name}`
             }
           >
-            {canAddToCart ? (
+            {isVariants ? (
+              <>
+                <Layers className="w-4 h-4 text-[#1D725E]" aria-hidden="true" />
+                <span className="text-xs font-bold hidden sm:inline">Chọn size</span>
+              </>
+            ) : canAddToCart ? (
               <>
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 <span className="text-xs font-bold hidden sm:inline">Chọn</span>
@@ -160,5 +185,3 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
 };
 
 export const MenuItemPreviewCard = React.memo(MenuItemPreviewCardComponent);
-
-

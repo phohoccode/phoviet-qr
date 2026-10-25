@@ -33,6 +33,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import type { OrderDetail, OrderStatus } from '../../../../docs/contracts/types';
+import { formatOrderLineVariantLabel } from '@/types/contracts/menu-variants';
 import { ORDER_STATUS_LABELS } from '../../../../docs/contracts/types';
 import {
   saveActiveOrderSummary,
@@ -543,7 +544,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                         {line.quantity}×
                       </span>
                       <p className="text-xs font-bold text-[#1D2522] truncate">
-                        {line.name}
+                        {formatOrderLineVariantLabel(line.name, line.variantName)}
                       </p>
                     </div>
 

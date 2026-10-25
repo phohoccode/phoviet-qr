@@ -28,6 +28,7 @@ import {
   MenuApiError,
 } from '../../../features/owner/api-client';
 import { OwnerMenuItemForm } from './OwnerMenuItemForm';
+import { getMenuItemPriceDisplay } from '../../../types/contracts/menu-variants';
 import { OwnerCategoryDialog } from './OwnerCategoryDialog';
 
 type CategoryItem = MenuCategory & { active: boolean; updatedAt?: string };
@@ -720,16 +721,30 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                         {item.description || 'Chưa có mô tả cho món này.'}
                       </p>
 
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className="text-sm sm:text-base font-bold text-[#1D725E]">
-                          {new Intl.NumberFormat('vi-VN').format(item.priceVnd)} đ
-                        </span>
-                        {item.options && item.options.length > 0 && (
-                          <span className="text-[10px] text-[#727B77] bg-[#F7F8F7] px-1.5 py-0.5 rounded border border-[#E9ECEA]">
-                            +{item.options.length} tùy chọn
-                          </span>
-                        )}
-                      </div>
+                      {(() => {
+                        const priceInfo = getMenuItemPriceDisplay(item);
+                        return (
+                          <div className="flex items-center flex-wrap gap-2 mt-2">
+                            <span
+                              className={`text-sm sm:text-base font-bold ${
+                                priceInfo.hasActiveVariants ? 'text-[#1D725E]' : 'text-[#B42318]'
+                              }`}
+                            >
+                              {priceInfo.displayPrice}
+                            </span>
+                            {priceInfo.isVariants && priceInfo.hasActiveVariants && (
+                              <span className="text-[10px] font-semibold text-[#1D725E] bg-[#E8F4F0] border border-[#C6E7DC] px-1.5 py-0.5 rounded">
+                                {priceInfo.countActiveVariants} size
+                              </span>
+                            )}
+                            {item.options && item.options.length > 0 && (
+                              <span className="text-[10px] text-[#727B77] bg-[#F7F8F7] px-1.5 py-0.5 rounded border border-[#E9ECEA]">
+                                +{item.options.length} tùy chọn
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {/* Bộ điều khiển nhanh: Toggle còn hàng & Nút chỉnh sửa */}

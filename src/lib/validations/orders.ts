@@ -11,6 +11,7 @@ export const createOrderInput = z.strictObject({
   menuRevision: z.string().min(1).max(128),
   items: z.array(z.strictObject({
     menuItemId: id,
+    variantId: id.nullable().default(null),
     quantity: z.number().int().min(1).max(99),
     optionIds: z.array(id).max(50).refine(ids => new Set(ids).size === ids.length).transform(ids => [...ids].sort()),
     note,
@@ -30,7 +31,7 @@ const states = z.discriminatedUnion("status", [
   z.object({ status: z.literal("completed"), statusLabel: z.literal("Đã giao"), fulfillmentStatus: z.literal("served") }),
   z.object({ status: z.literal("cancelled"), statusLabel: z.literal("Đã hủy"), fulfillmentStatus: z.literal("cancelled") }),
 ]);
-const lineView = z.strictObject({ id, menuItemId: id, name: z.string().min(1).max(120), baseUnitPriceVnd: money,
+const lineView = z.strictObject({ id, menuItemId: id, name: z.string().min(1).max(120), variantId: id.nullable(), variantName: z.string().min(1).max(120).nullable(), baseUnitPriceVnd: money,
   options: z.array(z.strictObject({ menuOptionId: id, name: z.string().min(1).max(120), priceDeltaVnd: money })).max(50),
   unitPriceVnd: money, quantity: z.number().int().min(1).max(99), lineTotalVnd: money, note: viewNote });
 // Dine-in payment derives from the unique successful session settlement.

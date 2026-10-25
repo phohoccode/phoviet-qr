@@ -12,6 +12,9 @@ import {
   Sparkles,
   Upload,
   RotateCcw,
+  Layers,
+  Tag,
+  Info,
 } from 'lucide-react';
 import type {
   OwnerMenuItem,
@@ -19,8 +22,11 @@ import type {
   CreateMenuItemInput,
   PatchMenuItemInput,
   MenuOptionWrite,
+  MenuVariantWrite,
+  MenuPriceMode,
 } from '../../../../docs/contracts/types';
 import { createMenuItem, updateMenuItem, uploadMenuItemImage, MenuApiError } from '../../../features/owner/api-client';
+import { QUICK_PRESET_SIZES } from '../../../types/contracts/menu-variants';
 
 interface OwnerMenuItemFormProps {
   item: OwnerMenuItem | null;
@@ -51,9 +57,9 @@ function parseNumberInput(formatted: string): number {
 }
 
 /**
- * OwnerMenuItemForm — Biểu mẫu thêm / chỉnh sửa món ăn cho chủ quán (Nhiệm vụ C).
- * Hỗ trợ các trường đầy đủ: tên, danh mục, giá VND, mô tả, URL ảnh (kèm live preview),
- * công tắc còn hàng (available), công tắc hiển thị (active), và bộ tùy chọn thêm (options).
+ * OwnerMenuItemForm — Biểu mẫu thêm / chỉnh sửa món ăn cho chủ quán.
+ * Hỗ trợ hai chế độ tính giá: Một giá cố định & Nhiều size / biến thể có giá riêng.
+ * Bảo toàn upload hình ảnh từ thiết bị lên Supabase Storage, xóa món, xóa danh mục và tùy chọn kèm theo.
  */
 export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   item,
@@ -72,9 +78,23 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   const [categoryId, setCategoryId] = useState<string>(
     () => item?.categoryId || (categories[0]?.id ?? '')
   );
+  const [priceMode, setPriceMode] = useState<MenuPriceMode>(() => item?.priceMode || 'single');
   const [priceDisplay, setPriceDisplay] = useState<string>(
-    () => (item ? formatNumberInput(item.priceVnd) : '')
+    () => (item && item.priceVnd !== null ? formatNumberInput(item.priceVnd) : '')
   );
+  const [variants, setVariants] = useState<MenuVariantWrite[]>(
+    () =>
+      item?.variants?.map((v, idx) => ({
+        id: v.id,
+        name: v.name,
+        priceVnd: v.priceVnd,
+        isDefault: v.isDefault,
+        isActive: v.isActive !== false,
+        sortOrder: v.sortOrder ?? idx + 1,
+      })) || []
+  );
+  const [showModeSwitchConfirm, setShowModeSwitchConfirm] = useState<boolean>(false);
+
   const [description, setDescription] = useState<string>(() => item?.description || '');
   const [imageUrl, setImageUrl] = useState<string>(() => item?.imageUrl || '');
   const [isAvailable, setIsAvailable] = useState<boolean>(() => item?.available ?? true);
@@ -130,10 +150,23 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     setUploadStatus('idle');
     setUploadError(null);
     setIsObjectUrl(false);
+    setShowModeSwitchConfirm(false);
+
     if (item) {
       setName(item.name || '');
       setCategoryId(item.categoryId || (categories[0]?.id ?? ''));
-      setPriceDisplay(formatNumberInput(item.priceVnd));
+      setPriceMode(item.priceMode || 'single');
+      setPriceDisplay(item.priceVnd !== null ? formatNumberInput(item.priceVnd) : '');
+      setVariants(
+        item.variants?.map((v, idx) => ({
+          id: v.id,
+          name: v.name,
+          priceVnd: v.priceVnd,
+          isDefault: v.isDefault,
+          isActive: v.isActive !== false,
+          sortOrder: v.sortOrder ?? idx + 1,
+        })) || []
+      );
       setDescription(item.description || '');
       setImageUrl(item.imageUrl || '');
       setPreviewUrl(item.imageUrl || null);
@@ -150,7 +183,9 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     } else {
       setName('');
       setCategoryId(categories[0]?.id ?? '');
+      setPriceMode('single');
       setPriceDisplay('');
+      setVariants([]);
       setDescription('');
       setImageUrl('');
       setPreviewUrl(null);
@@ -185,14 +220,108 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen && !isSubmitting && onClose) {
+        if (showModeSwitchConfirm) {
+          setShowModeSwitchConfirm(false);
+          return;
+        }
         handleAnimatedClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isSubmitting, onClose, handleAnimatedClose]);
+  }, [isOpen, isSubmitting, onClose, handleAnimatedClose, showModeSwitchConfirm]);
 
   if (!isOpen && !isSidePanel) return null;
+
+  // Xử lý chuyển đổi chế độ giá
+  const handleSelectPriceMode = (newMode: MenuPriceMode) => {
+    if (newMode === priceMode) return;
+    if (newMode === 'single' && priceMode === 'variants' && variants.some((v) => v.name.trim() !== '')) {
+      setShowModeSwitchConfirm(true);
+      return;
+    }
+    setPriceMode(newMode);
+    if (newMode === 'variants' && variants.length === 0) {
+      setVariants([
+        { name: 'Thường', priceVnd: parseNumberInput(priceDisplay) || 0, isDefault: true, isActive: true, sortOrder: 1 },
+      ]);
+    }
+  };
+
+  const handleConfirmSwitchToSingle = () => {
+    setPriceMode('single');
+    setShowModeSwitchConfirm(false);
+  };
+
+  // Thao tác với danh sách size / biến thể
+  const handleAddVariant = () => {
+    setVariants((prev) => [
+      ...prev,
+      {
+        name: '',
+        priceVnd: 0,
+        isDefault: prev.length === 0,
+        isActive: true,
+        sortOrder: prev.length + 1,
+      },
+    ]);
+  };
+
+  const handleRemoveVariant = (index: number) => {
+    setVariants((prev) => {
+      const updated = prev.filter((_, idx) => idx !== index);
+      if (updated.length > 0 && !updated.some((v) => v.isDefault)) {
+        updated[0] = { ...updated[0], isDefault: true };
+      }
+      return updated;
+    });
+  };
+
+  const handleVariantChange = (
+    index: number,
+    field: keyof MenuVariantWrite,
+    value: unknown
+  ) => {
+    setVariants((prev) =>
+      prev.map((v, idx) => (idx === index ? { ...v, [field]: value } : v))
+    );
+    if (errors[`variant_name_${index}`] && field === 'name') {
+      setErrors((prev) => ({ ...prev, [`variant_name_${index}`]: '', variants: '' }));
+    }
+    if (errors[`variant_price_${index}`] && field === 'priceVnd') {
+      setErrors((prev) => ({ ...prev, [`variant_price_${index}`]: '', variants: '' }));
+    }
+  };
+
+  const handleSetDefaultVariant = (index: number) => {
+    setVariants((prev) =>
+      prev.map((v, idx) => ({
+        ...v,
+        isDefault: idx === index,
+      }))
+    );
+    if (errors.variants) {
+      setErrors((prev) => ({ ...prev, variants: '' }));
+    }
+  };
+
+  const handleQuick3Sizes = () => {
+    setVariants((prev) => {
+      return QUICK_PRESET_SIZES.map((preset, idx) => ({
+        id: prev[idx]?.id,
+        name: preset.name,
+        priceVnd: prev[idx]?.priceVnd || 0,
+        isDefault: idx === 0,
+        isActive: prev[idx]?.isActive ?? true,
+        sortOrder: idx + 1,
+      }));
+    });
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.variants;
+      return next;
+    });
+  };
 
   // Xử lý thêm tùy chọn (Option)
   const handleAddOption = () => {
@@ -259,18 +388,16 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     const uploader = onUploadImage || uploadMenuItemImage;
 
     try {
-      const res = await uploader(file);
-      setImageUrl(res.url);
+      const result = await uploader(file);
+      setImageUrl(result.url);
       setUploadStatus('uploaded');
     } catch (err: unknown) {
       setUploadStatus('failed');
-      const msg =
-        err instanceof MenuApiError
-          ? err.error?.message || 'Không thể tải ảnh lên máy chủ (Storage).'
-          : err instanceof Error
-          ? err.message
-          : 'Lỗi kết nối khi tải ảnh lên máy chủ.';
-      setUploadError(msg);
+      if (err instanceof MenuApiError) {
+        setUploadError(err.error.message || 'Không thể tải ảnh lên máy chủ. Vui lòng thử lại.');
+      } else {
+        setUploadError('Lỗi kết nối khi tải ảnh. Vui lòng kiểm tra mạng và thử lại.');
+      }
     }
   };
 
@@ -279,19 +406,16 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     if (file) {
       handleProcessFile(file);
     }
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
   };
 
   const handleRemoveImage = () => {
     cleanupPreview();
     setSelectedFile(null);
-    setPreviewUrl(null);
-    setIsObjectUrl(false);
     setImageUrl('');
+    setPreviewUrl(null);
     setUploadStatus('idle');
     setUploadError(null);
+    setIsObjectUrl(false);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -337,10 +461,56 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     if (!categoryId) {
       errs.categoryId = 'Vui lòng chọn danh mục cho món ăn.';
     }
-    const parsedPrice = parseNumberInput(priceDisplay);
-    if (priceDisplay.trim() === '' || parsedPrice < 0 || !Number.isSafeInteger(parsedPrice)) {
-      errs.price = 'Giá món phải là số nguyên VND lớn hơn hoặc bằng 0.';
+
+    if (priceMode === 'single') {
+      const parsedPrice = parseNumberInput(priceDisplay);
+      if (priceDisplay.trim() === '' || parsedPrice < 0 || !Number.isSafeInteger(parsedPrice)) {
+        errs.price = 'Giá món phải là số nguyên VND lớn hơn hoặc bằng 0.';
+      }
+    } else {
+      if (variants.length === 0) {
+        errs.variants = 'Vui lòng thêm ít nhất một size / biến thể cho món ăn.';
+      } else {
+        const namesSet = new Set<string>();
+        let hasDuplicateName = false;
+        let hasDefault = false;
+        let hasActive = false;
+
+        variants.forEach((v, idx) => {
+          const trimmedVariantName = v.name.trim();
+          if (!trimmedVariantName) {
+            errs[`variant_name_${idx}`] = 'Tên size không được để trống.';
+          } else if (trimmedVariantName.length > 120) {
+            errs[`variant_name_${idx}`] = 'Tên size không quá 120 ký tự.';
+          } else {
+            const lowerName = trimmedVariantName.toLowerCase();
+            if (namesSet.has(lowerName)) {
+              errs[`variant_name_${idx}`] = 'Tên size bị trùng lặp với size khác.';
+              hasDuplicateName = true;
+            } else {
+              namesSet.add(lowerName);
+            }
+          }
+
+          const price = Number(v.priceVnd);
+          if (price < 0 || !Number.isSafeInteger(price)) {
+            errs[`variant_price_${idx}`] = 'Giá bán phải là số nguyên VND >= 0.';
+          }
+
+          if (v.isDefault) hasDefault = true;
+          if (v.isActive) hasActive = true;
+        });
+
+        if (hasDuplicateName) {
+          errs.variants = 'Các size không được trùng tên nhau.';
+        } else if (!hasDefault) {
+          errs.variants = 'Vui lòng chọn một size làm mặc định.';
+        } else if (!hasActive) {
+          errs.variants = 'Món cần ít nhất một size đang bán (còn hàng).';
+        }
+      }
     }
+
     if (description.trim().length > 1000) {
       errs.description = 'Mô tả không được vượt quá 1000 ký tự.';
     }
@@ -377,12 +547,30 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     const parsedPrice = parseNumberInput(priceDisplay);
     const trimmedImg = imageUrl.trim();
 
+    const validVariants: MenuVariantWrite[] = variants.map((v, idx) => ({
+      ...(v.id ? { id: v.id } : {}),
+      name: v.name.trim(),
+      priceVnd: Number(v.priceVnd) || 0,
+      isDefault: v.isDefault,
+      isActive: v.isActive !== false,
+      sortOrder: v.sortOrder ?? idx + 1,
+    }));
+
     const validOptions: MenuOptionWrite[] = options.map((opt) => ({
       ...(opt.id ? { id: opt.id } : {}),
       name: opt.name.trim(),
       priceDeltaVnd: Number(opt.priceDeltaVnd) || 0,
       available: opt.available !== false,
     }));
+
+    // Giá đại diện VND gửi máy chủ
+    let submitPriceVnd: number;
+    if (priceMode === 'variants') {
+      const defaultVar = validVariants.find((v) => v.isDefault) || validVariants[0];
+      submitPriceVnd = defaultVar ? defaultVar.priceVnd : 0;
+    } else {
+      submitPriceVnd = parsedPrice;
+    }
 
     // Giữ nguyên command requestId qua retry / timeout
     if (!pendingRequestIdRef.current) {
@@ -394,13 +582,15 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       let savedItem: OwnerMenuItem;
 
       if (isEditing && item) {
-        // Gửi mutation PATCH R15 giữ nguyên expectedUpdatedAt (microsecond ISO)
+        // Gửi mutation PATCH
         const patchInput: PatchMenuItemInput = {
           requestId,
           expectedUpdatedAt: item.updatedAt,
           name: name.trim(),
           categoryId,
-          priceVnd: parsedPrice,
+          priceMode,
+          priceVnd: submitPriceVnd,
+          variants: priceMode === 'variants' ? validVariants : [],
           description: description.trim() || null,
           imageUrl: trimmedImg || null,
           available: isAvailable,
@@ -410,12 +600,14 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
         savedItem = await updateMenuItem(item.id, patchInput);
       } else {
-        // Gửi mutation POST R14
+        // Gửi mutation POST
         const createInput: CreateMenuItemInput = {
           requestId,
           name: name.trim(),
           categoryId,
-          priceVnd: parsedPrice,
+          priceMode,
+          priceVnd: submitPriceVnd,
+          variants: priceMode === 'variants' ? validVariants : [],
           description: description.trim() || null,
           imageUrl: trimmedImg || null,
           available: isAvailable,
@@ -495,7 +687,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
         )}
       </div>
 
-      {/* Nội dung Form cuộn được */}
+      {/* Nội dung Form cuộn được độc lập */}
       <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 overscroll-contain scrollbar-thin">
         {serverError && (
           <div
@@ -541,65 +733,314 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           {errors.name && <p className="text-[11px] text-[#B42318]">{errors.name}</p>}
         </div>
 
-        {/* 2. Danh mục & Giá tiền */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Danh mục */}
-          <div className="space-y-1">
-            <label htmlFor="item-category" className="text-xs font-semibold text-[#1D2522]">
-              Danh mục <span className="text-[#B42318]">*</span>
-            </label>
-            <select
-              id="item-category"
-              disabled={isSubmitting}
-              value={categoryId}
-              onChange={(e) => {
-                setCategoryId(e.target.value);
-                if (errors.categoryId) setErrors((prev) => ({ ...prev, categoryId: '' }));
-              }}
-              className="w-full h-10 px-3 rounded-xl border border-[#E9ECEA] text-sm text-[#1D2522] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors"
-            >
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name} {!cat.active ? '(Đã ẩn)' : ''}
-                </option>
-              ))}
-            </select>
-            {errors.categoryId && (
-              <p className="text-[11px] text-[#B42318]">{errors.categoryId}</p>
-            )}
-          </div>
-
-          {/* Giá tiền (VND) */}
-          <div className="space-y-1">
-            <label htmlFor="item-price" className="text-xs font-semibold text-[#1D2522]">
-              Giá bán (VND) <span className="text-[#B42318]">*</span>
-            </label>
-            <div className="relative">
-              <input
-                id="item-price"
-                type="text"
-                disabled={isSubmitting}
-                value={priceDisplay}
-                onChange={(e) => {
-                  setPriceDisplay(formatNumberInput(e.target.value));
-                  if (errors.price) setErrors((prev) => ({ ...prev, price: '' }));
-                }}
-                placeholder="35.000"
-                className={`w-full h-10 pl-3 pr-8 rounded-xl border text-sm text-[#1D2522] placeholder-[#727B77] bg-[#F7F8F7] focus:bg-white focus:outline-none transition-colors ${
-                  errors.price
-                    ? 'border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]'
-                    : 'border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]'
-                }`}
-              />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#727B77] pointer-events-none">
-                đ
-              </span>
-            </div>
-            {errors.price && <p className="text-[11px] text-[#B42318]">{errors.price}</p>}
-          </div>
+        {/* 2. Danh mục món ăn */}
+        <div className="space-y-1">
+          <label htmlFor="item-category" className="text-xs font-semibold text-[#1D2522]">
+            Danh mục <span className="text-[#B42318]">*</span>
+          </label>
+          <select
+            id="item-category"
+            disabled={isSubmitting}
+            value={categoryId}
+            onChange={(e) => {
+              setCategoryId(e.target.value);
+              if (errors.categoryId) setErrors((prev) => ({ ...prev, categoryId: '' }));
+            }}
+            className="w-full h-10 px-3 rounded-xl border border-[#E9ECEA] text-sm text-[#1D2522] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors"
+          >
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name} {!cat.active ? '(Đã ẩn)' : ''}
+              </option>
+            ))}
+          </select>
+          {errors.categoryId && (
+            <p className="text-[11px] text-[#B42318]">{errors.categoryId}</p>
+          )}
         </div>
 
-        {/* 3. Mô tả món */}
+        {/* 3. VÙNG CÁCH TÍNH GIÁ (Section B) */}
+        <div className="p-4 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] space-y-3.5">
+          <div>
+            <label className="text-xs font-bold text-[#1D2522] uppercase tracking-wider block">
+              Cách tính giá <span className="text-[#B42318]">*</span>
+            </label>
+            <p className="text-[11px] text-[#727B77] mt-0.5">
+              Chọn định dạng giá cố định một mức hoặc thiết lập nhiều size với giá riêng biệt.
+            </p>
+          </div>
+
+          {/* Bộ chọn chế độ tính giá Radio */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup" aria-label="Cách tính giá món ăn">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={priceMode === 'single'}
+              disabled={isSubmitting}
+              onClick={() => handleSelectPriceMode('single')}
+              className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
+                priceMode === 'single'
+                  ? 'bg-white border-[#35977D] shadow-xs ring-1 ring-[#35977D]'
+                  : 'bg-[#F7F8F7] border-[#E9ECEA] hover:bg-white text-[#727B77]'
+              }`}
+            >
+              <div
+                className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 ${
+                  priceMode === 'single'
+                    ? 'border-[#1D725E] bg-[#1D725E]'
+                    : 'border-[#CBD5E1] bg-white'
+                }`}
+              >
+                {priceMode === 'single' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <Tag className={`w-3.5 h-3.5 ${priceMode === 'single' ? 'text-[#1D725E]' : 'text-[#727B77]'}`} />
+                  <span className={`text-xs font-bold ${priceMode === 'single' ? 'text-[#1D2522]' : 'text-[#55605C]'}`}>
+                    Một giá cố định
+                  </span>
+                </div>
+                <p className="text-[10px] text-[#727B77] mt-0.5">Phù hợp món ăn thông thường không chia size</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              role="radio"
+              aria-checked={priceMode === 'variants'}
+              disabled={isSubmitting}
+              onClick={() => handleSelectPriceMode('variants')}
+              className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
+                priceMode === 'variants'
+                  ? 'bg-white border-[#35977D] shadow-xs ring-1 ring-[#35977D]'
+                  : 'bg-[#F7F8F7] border-[#E9ECEA] hover:bg-white text-[#727B77]'
+              }`}
+            >
+              <div
+                className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 ${
+                  priceMode === 'variants'
+                    ? 'border-[#1D725E] bg-[#1D725E]'
+                    : 'border-[#CBD5E1] bg-white'
+                }`}
+              >
+                {priceMode === 'variants' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <Layers className={`w-3.5 h-3.5 ${priceMode === 'variants' ? 'text-[#1D725E]' : 'text-[#727B77]'}`} />
+                  <span className={`text-xs font-bold ${priceMode === 'variants' ? 'text-[#1D2522]' : 'text-[#55605C]'}`}>
+                    Nhiều size / biến thể
+                  </span>
+                </div>
+                <p className="text-[10px] text-[#727B77] mt-0.5">Tô nhỏ, vừa, lớn, đặc biệt có giá riêng</p>
+              </div>
+            </button>
+          </div>
+
+          {/* Trường nhập giá khi chọn "MỘT GIÁ CỐ ĐỊNH" */}
+          {priceMode === 'single' && (
+            <div className="space-y-1 pt-1">
+              <label htmlFor="item-price" className="text-xs font-semibold text-[#1D2522]">
+                Giá bán (VND) <span className="text-[#B42318]">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  id="item-price"
+                  type="text"
+                  disabled={isSubmitting}
+                  value={priceDisplay}
+                  onChange={(e) => {
+                    setPriceDisplay(formatNumberInput(e.target.value));
+                    if (errors.price) setErrors((prev) => ({ ...prev, price: '' }));
+                  }}
+                  placeholder="35.000"
+                  className={`w-full h-10 pl-3 pr-8 rounded-xl border text-sm text-[#1D2522] placeholder-[#727B77] bg-white focus:outline-none transition-colors ${
+                    errors.price
+                      ? 'border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]'
+                      : 'border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]'
+                  }`}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#727B77] pointer-events-none">
+                  đ
+                </span>
+              </div>
+              {errors.price && <p className="text-[11px] text-[#B42318]">{errors.price}</p>}
+            </div>
+          )}
+
+          {/* Bảng nhập size khi chọn "NHIỀU SIZE / BIẾN THỂ" */}
+          {priceMode === 'variants' && (
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] text-[#55605C]">
+                  <Info className="w-3.5 h-3.5 text-[#35977D] flex-shrink-0" />
+                  <span>Mỗi size có giá bán riêng. Khách sẽ chọn một size khi gọi món.</span>
+                </div>
+
+                <div className="flex items-center gap-2 self-end sm:self-auto">
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={handleQuick3Sizes}
+                    className="h-8 px-2.5 rounded-lg bg-[#F7F8F7] hover:bg-[#E8F4F0] text-[#55605C] hover:text-[#1D725E] border border-[#E9ECEA] text-xs font-semibold flex items-center gap-1 transition-colors"
+                    title="Điền sẵn gợi ý 3 size: Thường, Vừa, Đặc biệt (không đặt giá giả)"
+                  >
+                    <span>Tạo nhanh 3 size</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={handleAddVariant}
+                    className="h-8 px-2.5 rounded-lg bg-[#E8F4F0] text-[#1D725E] hover:bg-[#1D725E] hover:text-white text-xs font-bold flex items-center gap-1 transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Thêm size</span>
+                  </button>
+                </div>
+              </div>
+
+              {errors.variants && (
+                <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318]">
+                  {errors.variants}
+                </div>
+              )}
+
+              {variants.length === 0 ? (
+                <div className="p-4 rounded-xl bg-white border border-dashed border-[#E9ECEA] text-center text-xs text-[#727B77]">
+                  Chưa có size nào. Bấm <strong>&quot;Tạo nhanh 3 size&quot;</strong> hoặc <strong>&quot;+ Thêm size&quot;</strong> để bắt đầu.
+                </div>
+              ) : (
+                <div className="rounded-xl border border-[#E9ECEA] bg-white overflow-hidden shadow-2xs divide-y divide-[#E9ECEA]">
+                  {/* Header bảng trên màn hình lớn */}
+                  <div className="hidden sm:grid sm:grid-cols-12 gap-2 px-3 py-2 bg-[#F7F8F7] text-[11px] font-bold text-[#727B77] uppercase tracking-wider">
+                    <div className="col-span-5">Tên size / biến thể *</div>
+                    <div className="col-span-3">Giá bán (VND) *</div>
+                    <div className="col-span-2 text-center">Mặc định</div>
+                    <div className="col-span-1 text-center">Bán?</div>
+                    <div className="col-span-1 text-right">Xóa</div>
+                  </div>
+
+                  {/* Danh sách các dòng size */}
+                  {variants.map((v, idx) => {
+                    const nameErr = errors[`variant_name_${idx}`];
+                    const priceErr = errors[`variant_price_${idx}`];
+
+                    return (
+                      <div
+                        key={v.id || idx}
+                        className="p-3 sm:px-3 sm:py-2.5 flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:items-center hover:bg-[#FAFBFB] transition-colors"
+                      >
+                        {/* 1. Tên size */}
+                        <div className="sm:col-span-5 space-y-1">
+                          <label className="text-[11px] font-semibold text-[#1D2522] sm:hidden block">
+                            Tên size *
+                          </label>
+                          <input
+                            type="text"
+                            disabled={isSubmitting}
+                            value={v.name}
+                            onChange={(e) => handleVariantChange(idx, 'name', e.target.value)}
+                            placeholder="Ví dụ: Thường, Lớn, Đặc biệt..."
+                            className={`w-full h-8 px-2.5 rounded-lg border text-xs bg-white text-[#1D2522] focus:outline-none transition-colors ${
+                              nameErr
+                                ? 'border-[#FDA29B] focus:ring-1 focus:ring-[#FDA29B]'
+                                : 'border-[#E9ECEA] focus:ring-1 focus:ring-[#35977D]'
+                            }`}
+                          />
+                          {nameErr && <p className="text-[10px] text-[#B42318]">{nameErr}</p>}
+                        </div>
+
+                        {/* 2. Giá bán VND */}
+                        <div className="sm:col-span-3 space-y-1">
+                          <label className="text-[11px] font-semibold text-[#1D2522] sm:hidden block">
+                            Giá bán (VND) *
+                          </label>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              disabled={isSubmitting}
+                              value={formatNumberInput(v.priceVnd)}
+                              onChange={(e) =>
+                                handleVariantChange(
+                                  idx,
+                                  'priceVnd',
+                                  parseNumberInput(e.target.value)
+                                )
+                              }
+                              placeholder="35.000"
+                              className={`w-full h-8 pl-2 pr-6 rounded-lg border text-xs bg-white text-[#1D2522] focus:outline-none transition-colors ${
+                                priceErr
+                                  ? 'border-[#FDA29B] focus:ring-1 focus:ring-[#FDA29B]'
+                                  : 'border-[#E9ECEA] focus:ring-1 focus:ring-[#35977D]'
+                              }`}
+                            />
+                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#727B77] pointer-events-none">
+                              đ
+                            </span>
+                          </div>
+                          {priceErr && <p className="text-[10px] text-[#B42318]">{priceErr}</p>}
+                        </div>
+
+                        {/* Thao tác phụ: Mặc định, Bán?, Xóa */}
+                        <div className="sm:col-span-4 flex items-center justify-between sm:justify-around pt-1 sm:pt-0 border-t sm:border-t-0 border-[#F2F4F2]">
+                          {/* Radio Mặc định */}
+                          <div className="flex items-center gap-1.5" title="Chọn size gợi ý mặc định khi mở món">
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={v.isDefault}
+                              disabled={isSubmitting}
+                              onClick={() => handleSetDefaultVariant(idx)}
+                              className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
+                                v.isDefault
+                                  ? 'border-[#1D725E] bg-[#1D725E]'
+                                  : 'border-[#CBD5E1] bg-white hover:border-[#1D725E]'
+                              }`}
+                              aria-label={`Đặt size ${v.name || idx + 1} làm mặc định`}
+                            >
+                              {v.isDefault && <div className="w-2 h-2 rounded-full bg-white" />}
+                            </button>
+                            <span className="text-xs sm:hidden font-medium text-[#55605C]">Mặc định</span>
+                          </div>
+
+                          {/* Switch Bán? */}
+                          <button
+                            type="button"
+                            disabled={isSubmitting}
+                            onClick={() => handleVariantChange(idx, 'isActive', !v.isActive)}
+                            className={`h-7 px-2 rounded-lg text-[10px] font-semibold border flex items-center gap-1 transition-colors ${
+                              v.isActive !== false
+                                ? 'bg-[#E8F4F0] border-[#35977D]/30 text-[#1D725E]'
+                                : 'bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]'
+                            }`}
+                            title={v.isActive !== false ? 'Đang bán (bấm để ngưng phục vụ size này)' : 'Đang tạm ngưng size này (bấm để bán lại)'}
+                          >
+                            <span>{v.isActive !== false ? 'Đang bán' : 'Ngừng'}</span>
+                          </button>
+
+                          {/* Nút Xóa size */}
+                          <button
+                            type="button"
+                            disabled={isSubmitting || variants.length <= 1}
+                            onClick={() => handleRemoveVariant(idx)}
+                            className="w-7 h-7 rounded-lg text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                            aria-label={`Xóa size ${v.name || idx + 1}`}
+                            title={variants.length <= 1 ? 'Cần giữ ít nhất 1 size' : `Xóa size ${v.name || idx + 1}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* 4. Mô tả món */}
         <div className="space-y-1">
           <label htmlFor="item-desc" className="text-xs font-semibold text-[#1D2522]">
             Mô tả món ăn
@@ -615,7 +1056,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           />
         </div>
 
-        {/* 4. Hình ảnh món ăn: Khung tải ảnh trực tiếp từ thiết bị (HF01) */}
+        {/* 5. Hình ảnh món ăn: Khung tải ảnh trực tiếp từ thiết bị (HF01) */}
         <div className="space-y-1.5">
           <label htmlFor="item-image-file-input" className="text-xs font-semibold text-[#1D2522] block">
             Hình ảnh món ăn
@@ -671,8 +1112,8 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               </span>
             </div>
           ) : (
-            /* Khung preview sau khi chọn hoặc khi sửa món đã có ảnh */
-            <div className="p-3 rounded-2xl bg-[#F7F8F7] border border-[#E9ECEA] space-y-2.5">
+            /* Khung xem trước ảnh & Trạng thái tải lên */
+            <div className="p-3 rounded-2xl border border-[#E9ECEA] bg-[#FAFBFB] space-y-2">
               <div className="flex items-center gap-3">
                 {/* Ảnh preview 1:1 tỉ lệ vuông bo góc */}
                 <div className="w-16 h-16 rounded-xl bg-white border border-[#E9ECEA] overflow-hidden flex-shrink-0 relative">
@@ -751,32 +1192,21 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           )}
 
           {uploadError && (
-            <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center gap-2 text-xs text-[#912018]">
-              <AlertCircle className="w-4 h-4 text-[#B42318] flex-shrink-0" aria-hidden="true" />
+            <p className="text-[11px] text-[#B42318] flex items-center gap-1 mt-1.5" role="alert">
+              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
               <span>{uploadError}</span>
-            </div>
+            </p>
           )}
-
-          {errors.upload && (
-            <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center gap-2 text-xs text-[#912018]">
-              <AlertCircle className="w-4 h-4 text-[#B42318] flex-shrink-0" aria-hidden="true" />
-              <span>{errors.upload}</span>
-            </div>
-          )}
-
-          <p className="text-[10px] text-[#727B77]">
-            Hỗ trợ JPG, PNG, WebP · Tối đa 5 MB
-          </p>
         </div>
 
-        {/* 5. Hai công tắc Trạng thái: Còn hàng & Đang hiển thị */}
-        <div className="pt-2 border-t border-[#E9ECEA] space-y-2.5">
-          {/* Còn hàng (available) */}
+        {/* 6. Công tắc Còn hàng & Hiển thị trên thực đơn */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E9ECEA]">
+          {/* Tình trạng còn hàng (available) */}
           <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]">
             <div>
-              <span className="text-xs font-semibold text-[#1D2522] block">Tình trạng còn hàng</span>
+              <span className="text-xs font-semibold text-[#1D2522] block">Tình trạng món</span>
               <span className="text-[11px] text-[#727B77]">
-                {isAvailable ? 'Còn món phục vụ khách' : 'Hết hàng (khách chỉ xem, không thể chọn)'}
+                {isAvailable ? 'Còn phục vụ' : 'Tạm hết món'}
               </span>
             </div>
             <button
@@ -802,7 +1232,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             <div>
               <span className="text-xs font-semibold text-[#1D2522] block">Hiển thị trong thực đơn</span>
               <span className="text-[11px] text-[#727B77]">
-                {isActive ? 'Đang hiển thị cho khách quét QR' : 'Đã ẩn (khách không nhìn thấy món này)'}
+                {isActive ? 'Đang hiển thị cho khách quét QR' : 'Đã ẩn (khách không nhìn thấy)'}
               </span>
             </div>
             <button
@@ -824,7 +1254,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           </div>
         </div>
 
-        {/* 6. Danh sách Tùy chọn món (Options Editor) */}
+        {/* 7. Danh sách Tùy chọn món (Options Editor - Toppings / Phụ phí) */}
         <div className="pt-2 border-t border-[#E9ECEA] space-y-2.5">
           <div className="flex items-center justify-between">
             <div>
@@ -832,7 +1262,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 Tùy chọn kèm theo ({options.length})
               </h4>
               <p className="text-[10px] text-[#727B77]">
-                Các tùy chọn đơn giản (ví dụ: Ít ngọt, Thêm topping, Size lớn...)
+                Topping và phụ phí thêm (ví dụ: Thêm trứng chần, Ít đá, Trân châu...). Tách biệt với chọn size.
               </p>
             </div>
             <button
@@ -864,7 +1294,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                       disabled={isSubmitting}
                       value={opt.name}
                       onChange={(e) => handleOptionChange(idx, 'name', e.target.value)}
-                      placeholder="Tên tùy chọn (vd: Thêm kem muối)"
+                      placeholder="Tên tùy chọn (vd: Thêm trứng chần)"
                       className="w-full h-8 px-2.5 rounded-lg border border-[#E9ECEA] text-xs bg-white text-[#1D2522] focus:outline-none focus:ring-1 focus:ring-[#35977D]"
                     />
                     {errors[`option_${idx}`] && (
@@ -962,6 +1392,37 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           )}
         </button>
       </div>
+
+      {/* Hộp thoại xác nhận khi chuyển từ Nhiều size sang Một giá cố định (Dirty state protection) */}
+      {showModeSwitchConfirm && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 space-y-3">
+            <div className="flex items-center gap-2.5 text-[#B54708]">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <h4 className="text-sm font-bold text-[#1D2522]">Chuyển sang một giá cố định?</h4>
+            </div>
+            <p className="text-xs text-[#55605C] leading-relaxed">
+              Bạn đang chuyển từ <strong>Nhiều size</strong> sang <strong>Một giá cố định</strong>. Các thông tin size đã nhập sẽ không xuất hiện trên thực đơn và dữ liệu trên máy chủ chỉ thay đổi khi bạn bấm &quot;Lưu&quot;.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowModeSwitchConfirm(false)}
+                className="h-9 px-3 rounded-xl border border-[#E9ECEA] text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7]"
+              >
+                Giữ nhiều size
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmSwitchToSingle}
+                className="h-9 px-3 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold"
+              >
+                Chuyển sang Một giá
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </form>
   );
 

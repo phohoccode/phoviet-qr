@@ -9,7 +9,7 @@ export type CartIssueCode = "ITEM_NOT_FOUND" | "ITEM_UNAVAILABLE" | "INVALID_OPT
   "STORAGE_CORRUPT" | "STORAGE_SCOPE_MISMATCH" | "NOTE_REVIEW_REQUIRED" | "SESSION_NOT_VERIFIED" |
   "SESSION_CHECKOUT_PENDING" | "STORE_NOT_ACCEPTING_ORDERS" | "OFFLINE" | "EMPTY_CART" | "RATE_LIMITED";
 export interface CartIssue { code: CartIssueCode; message: string; lineKey?: string }
-export interface PriceSnapshot { basePriceVnd: number; options: { id: string; priceDeltaVnd: number }[] }
+export interface PriceSnapshot { basePriceVnd: number; variantId?: string | null; variantName?: string | null; options: { id: string; priceDeltaVnd: number }[] }
 export interface DraftCartLine extends CartLine {
   lineKey: string;
   /** No HTML. Resolved from menu in memory only. */
@@ -45,7 +45,7 @@ export interface CartState {
   notices: CartIssue[]; lastIssue: CartIssue | null;
   refreshing: boolean; loadError: CartLoadError | null;
 }
-export interface AddCartLineInput { menuItemId: string; quantity: number; optionIds: string[]; note?: string | null }
+export interface AddCartLineInput { menuItemId: string; variantId?: string | null; quantity: number; optionIds: string[]; note?: string | null }
 export type OrderDraft = Omit<CreateOrderV1Input, "clientRequestId">;
 export type CartResult<T = undefined> = { ok: true; value: T } | { ok: false; issue: CartIssue };
 export type CartAction =

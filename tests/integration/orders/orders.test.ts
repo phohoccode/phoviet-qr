@@ -20,6 +20,7 @@ const rpcClient = createClient(status.API_URL, status.SERVICE_ROLE_KEY, { auth: 
 const stores = [randomUUID(), randomUUID()], tables = [randomUUID(), randomUUID(), randomUUID()], sessions = tables.map(() => randomUUID());
 const codes = tables.map(() => randomUUID()), counterCode = randomUUID();
 const categories = stores.map(() => randomUUID()), items = [randomUUID(), randomUUID(), randomUUID()], option = randomUUID();
+const variantItem = randomUUID(), variantRegular = randomUUID(), variantMedium = randomUUID(), variantOption = randomUUID();
 const browsers: GuestRequestContext[] = [];
 function device(session = sessions[0], store = stores[0]) {
   const token = randomBytes(32).toString("base64url");
@@ -43,13 +44,14 @@ beforeAll(() => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = status.API_URL;
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = status.PUBLISHABLE_KEY || status.ANON_KEY;
   process.env.SUPABASE_SERVICE_ROLE_KEY = status.SERVICE_ROLE_KEY;
-  sql(`insert into public.stores(id,name) values('${stores[0]}','P3 isolated A'),('${stores[1]}','P3 isolated B');
+  sql(`begin;insert into public.stores(id,name) values('${stores[0]}','P3 isolated A'),('${stores[1]}','P3 isolated B');
    insert into public.dining_tables(id,store_id,label) values('${tables[0]}','${stores[0]}','Order table A'),('${tables[1]}','${stores[0]}','Order table B'),('${tables[2]}','${stores[1]}','Other store');
    insert into public.qr_codes(store_id,type,table_id,public_code) values('${stores[0]}','table','${tables[0]}','${codes[0]}'),('${stores[0]}','table','${tables[1]}','${codes[1]}'),('${stores[1]}','table','${tables[2]}','${codes[2]}'),('${stores[0]}','takeaway',null,'${counterCode}');
    insert into public.table_sessions(id,store_id,table_id,code_hash,code_expires_at) values('${sessions[0]}','${stores[0]}','${tables[0]}','${"a".repeat(64)}',clock_timestamp()+interval '24 hours'),('${sessions[1]}','${stores[0]}','${tables[1]}','${"a".repeat(64)}',clock_timestamp()+interval '24 hours'),('${sessions[2]}','${stores[1]}','${tables[2]}','${"a".repeat(64)}',clock_timestamp()+interval '24 hours');
    insert into public.menu_categories(id,store_id,name) values('${categories[0]}','${stores[0]}','Menu'),('${categories[1]}','${stores[1]}','Other menu');
-   insert into public.menu_items(id,store_id,category_id,name,price_vnd) values('${items[0]}','${stores[0]}','${categories[0]}','Coffee',29000),('${items[1]}','${stores[0]}','${categories[0]}','Tea',32000),('${items[2]}','${stores[1]}','${categories[1]}','Other coffee',100);
-   insert into public.menu_item_options(id,store_id,item_id,name,price_delta_vnd) values('${option}','${stores[0]}','${items[0]}','Milk',3000);`);
+   insert into public.menu_items(id,store_id,category_id,name,price_vnd,price_mode) values('${items[0]}','${stores[0]}','${categories[0]}','Coffee',29000,'single'),('${items[1]}','${stores[0]}','${categories[0]}','Tea',32000,'single'),('${items[2]}','${stores[1]}','${categories[1]}','Other coffee',100,'single'),('${variantItem}','${stores[0]}','${categories[0]}','Sized coffee',20000,'variants');
+   insert into public.menu_item_options(id,store_id,item_id,name,price_delta_vnd) values('${option}','${stores[0]}','${items[0]}','Milk',3000),('${variantOption}','${stores[0]}','${variantItem}','Pearl',5000);
+   insert into public.menu_item_variants(id,store_id,menu_item_id,name,price_vnd,is_default,is_active,sort_order) values('${variantRegular}','${stores[0]}','${variantItem}','Thường',20000,true,true,0),('${variantMedium}','${stores[0]}','${variantItem}','Vừa',25000,false,true,1),('${randomUUID()}','${stores[0]}','${variantItem}','Đặc biệt',30000,false,false,2);update public.menu_items set price_mode='variants' where id='${variantItem}';commit;`);
   guest = device(); otherTable = device(sessions[1]); secondStore = device(sessions[2], stores[1]);
 });
 afterAll(() => {
@@ -81,6 +83,12 @@ it("persists accepted order, two immutable item snapshots, options, integer tota
   expect(sql(`select count(*) from public.outbox_events where aggregate_id='${order.id}' and id=(payload->>'eventId')::uuid and published_at is null and not(payload ? 'note')`)).toBe("2");
   expect(await getGuestOrder(order.id, guest)).toEqual(order);
   expect(await getGuestOrder(order.id, guest, true)).toEqual({ order, pickup: null });
+});
+it("prices a selected variant as the absolute base and adds the option exactly once", async () => {
+  const order = await createDineInOrder(command({ items: [{ menuItemId: variantItem, variantId: variantMedium, quantity: 2, optionIds: [variantOption], note: null }] }), guest);
+  expect(order.totalVnd).toBe(60000);
+  expect(order.lines[0]).toMatchObject({ variantId: variantMedium, variantName: "Vừa", baseUnitPriceVnd: 25000, unitPriceVnd: 30000, lineTotalVnd: 60000 });
+  expect(order.lines[0].options).toEqual([{ menuOptionId: variantOption, name: "Pearl", priceDeltaVnd: 5000 }]);
 });
 it("twenty concurrent same-key creates and lost-response retries return one order/ticket and identical snapshot", async () => {
   const input = command(), before = orderCount(), counter = Number(counterTotal());

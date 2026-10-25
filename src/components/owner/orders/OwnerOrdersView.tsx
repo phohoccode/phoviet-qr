@@ -576,23 +576,25 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
   const activeConnectionState: ConnectionViewState = connectionState || queueSync.state;
 
   return (
-    <div className={`flex flex-col h-full space-y-4 ${className}`}>
+    <div className={`flex flex-col h-full min-h-0 overflow-hidden space-y-3 sm:space-y-4 ${className}`}>
       {/* 1. Header Đơn Hàng & Counts */}
-      <QueueHeader
-        counts={counts}
-        lastUpdated={lastUpdated}
-        isLoading={isRefreshing}
-        onRefresh={() => loadOrders(true)}
-        connectionState={activeConnectionState}
-        onRetryConnection={onRetryConnection || (() => loadOrders(true))}
-      />
+      <div className="flex-shrink-0">
+        <QueueHeader
+          counts={counts}
+          lastUpdated={lastUpdated}
+          isLoading={isRefreshing}
+          onRefresh={() => loadOrders(true)}
+          connectionState={activeConnectionState}
+          onRetryConnection={onRetryConnection || (() => loadOrders(true))}
+        />
+      </div>
 
       {/* 2. Thông báo Toast nổi nếu có */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 shadow-sm animate-dialog-card-in ${
+          className={`flex-shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 shadow-sm animate-dialog-card-in ${
             toast.type === 'success'
               ? 'bg-[#E8F4F0] text-[#165B4B] border border-[#C6E7DC]'
               : toast.type === 'error'
@@ -623,35 +625,39 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       )}
 
       {/* 3. Bố cục 2 cột Desktop (70/30) / 1 cột Mobile */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row gap-5 min-h-0 overflow-hidden">
         {/* ===================================================================
             CỘT TRÁI (~68% trên Desktop): Danh sách hàng đợi & nút FIFO
            =================================================================== */}
-        <section className="flex-1 lg:w-[68%] flex flex-col min-h-0 space-y-3.5">
+        <section className="flex-1 lg:w-[65%] xl:w-[68%] flex flex-col min-h-0 overflow-hidden">
           {/* Bộ lọc Hàng đợi / Lịch sử / Loại đơn / Trạng thái */}
-          <OrderFilters
-            view={view}
-            onViewChange={handleViewChange}
-            typeFilter={typeFilter}
-            onTypeChange={handleTypeChange}
-            statusFilter={statusFilter}
-            onStatusChange={handleStatusChange}
-            totalOrders={orders.length}
-            exceptionCount={counts.paymentException}
-            isLoading={isLoading}
-          />
+          <div className="flex-shrink-0 mb-3">
+            <OrderFilters
+              view={view}
+              onViewChange={handleViewChange}
+              typeFilter={typeFilter}
+              onTypeChange={handleTypeChange}
+              statusFilter={statusFilter}
+              onStatusChange={handleStatusChange}
+              totalOrders={orders.length}
+              exceptionCount={counts.paymentException}
+              isLoading={isLoading}
+            />
+          </div>
 
           {/* Nút Nhận đơn tiếp theo FIFO duy nhất */}
           {view === 'queue' && (
-            <ClaimNextButton
-              hasAcceptedOrders={counts.accepted > 0}
-              isClaiming={isClaiming}
-              onClaimNext={handleClaimNext}
-            />
+            <div className="flex-shrink-0 mb-3">
+              <ClaimNextButton
+                hasAcceptedOrders={counts.accepted > 0}
+                isClaiming={isClaiming}
+                onClaimNext={handleClaimNext}
+              />
+            </div>
           )}
 
-          {/* Danh sách đơn cuộn mượt mà */}
-          <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 min-h-[300px]">
+          {/* Danh sách đơn cuộn mượt mà có scrollbar thanh lịch */}
+          <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1.5 focus:outline-none custom-scrollbar max-h-[calc(100dvh-280px)] lg:max-h-none">
 
             {isLoading ? (
               <OrdersQueueSkeleton />
@@ -719,7 +725,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
         {/* ===================================================================
             CỘT PHẢI (~32% trên Desktop): Chi tiết phiếu đơn & Action
            =================================================================== */}
-        <aside className="hidden lg:flex lg:w-[32%] flex-col min-h-0">
+        <aside className="hidden lg:flex lg:w-[35%] xl:w-[32%] flex-col min-h-0 h-full overflow-hidden">
           {isLoading ? (
             <OrderDetailSkeleton />
           ) : (

@@ -21,6 +21,11 @@ const errors = {
   INVALID_STATE_TRANSITION: [409, "Trạng thái, phiên bản hoặc loại đơn không cho phép thao tác này. Vui lòng tải lại đơn."],
   ORDER_NOT_FOUND: [404, "Không tìm thấy đơn hàng."],
   VALIDATION_ERROR: [422, "Món, tùy chọn hoặc tổng tiền không hợp lệ."],
+  VARIANT_REQUIRED: [422, "Vui l?ng ch?n k?ch th??c m?n."],
+  VARIANT_NOT_FOUND: [404, "Kh?ng t?m th?y k?ch th??c m?n."],
+  VARIANT_UNAVAILABLE: [409, "K?ch th??c m?n kh?ng c?n b?n."],
+  INVALID_VARIANT_PRICE: [422, "Gi? k?ch th??c kh?ng h?p l?."],
+  MENU_PRICE_CHANGED: [409, "Gi? m?n ho?c k?ch th??c ?? thay ??i."],
   RATE_LIMITED: [429, "Bạn thao tác quá nhanh. Vui lòng thử lại sau."],
   INTERNAL_ERROR: [500, "Dịch vụ tạm thời không khả dụng. Vui lòng thử lại."],
 } as const satisfies Partial<Record<ApiErrorCode, readonly [number, string]>>;

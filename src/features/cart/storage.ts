@@ -15,8 +15,8 @@ export function serializeCart(state: CartState): string | null {
   return JSON.stringify({ version: 1, context: {
     storeId: state.context.storeId, qrCode: state.context.qrCode, orderType: state.context.orderType, tableId: state.context.tableId,
   }, boundSessionId: state.boundSessionId, reviewedRevision: state.reviewedRevision, contextNeedsReview: state.contextNeedsReview,
-  lines: state.lines.map(line => ({ menuItemId: line.menuItemId, quantity: line.quantity, optionIds: [...line.optionIds],
-    snapshot: { basePriceVnd: line.snapshot.basePriceVnd, options: line.snapshot.options.map(option => ({ id: option.id, priceDeltaVnd: option.priceDeltaVnd })) },
+  lines: state.lines.map(line => ({ menuItemId: line.menuItemId, variantId: line.variantId, quantity: line.quantity, optionIds: [...line.optionIds],
+    snapshot: { basePriceVnd: line.snapshot.basePriceVnd, variantId: line.snapshot.variantId, variantName: line.snapshot.variantName, options: line.snapshot.options.map(option => ({ id: option.id, priceDeltaVnd: option.priceDeltaVnd })) },
     noteOmitted: !!line.note || line.noteNeedsReview,
   })) });
 }
@@ -30,7 +30,7 @@ export function readCart(storage: CartStorage | null, context: CartContext): { c
     if (!parsed.success) return { cart: null, issue: cartIssue("STORAGE_CORRUPT") };
     if (cartScopeKey(parsed.data.context) !== cartScopeKey(context)) return { cart: null, issue: cartIssue("STORAGE_SCOPE_MISMATCH") };
     const lines = parsed.data.lines.map((line, index) => {
-      const intent = { menuItemId: line.menuItemId, quantity: line.quantity, optionIds: line.optionIds, note: null };
+      const intent = { menuItemId: line.menuItemId, variantId: line.variantId, quantity: line.quantity, optionIds: line.optionIds, note: null };
       return { ...intent, snapshot: line.snapshot, noteNeedsReview: line.noteOmitted,
         lineKey: line.noteOmitted ? `restored:${index}:${lineKeyFor(intent)}` : lineKeyFor(intent) };
     });

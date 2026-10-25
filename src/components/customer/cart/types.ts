@@ -41,6 +41,10 @@ export interface CustomerCartItem {
   menuItemId: Id;
   /** Tên món hiển thị */
   name: string;
+  /** ID biến thể / size nếu món có nhiều size */
+  variantId?: string | null;
+  /** Tên size / biến thể (ví dụ: "Thường", "Lớn", "Đặc biệt") */
+  variantName?: string | null;
   /** Giá cơ bản món ăn (VND) */
   basePriceVnd: MoneyVnd;
   /** Số lượng món (1..99) */
@@ -96,6 +100,8 @@ export interface CustomerCartActions {
     payload:
       | {
           menuItem: MenuItem;
+          variantId?: string | null;
+          variantName?: string | null;
           quantity: number;
           optionIds: string[];
           note?: string | null;

@@ -516,6 +516,11 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
                       </span>
                       <p className="text-xs font-bold text-[#1D2522] truncate">
                         {it.name}
+                        {it.variantName && (
+                          <span className="ml-1 text-[11px] font-semibold text-[#1D725E]">
+                            — {it.variantName}
+                          </span>
+                        )}
                       </p>
                     </div>
 

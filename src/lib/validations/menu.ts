@@ -22,12 +22,17 @@ export const menuName = z.string().trim().min(1).max(120);
 export const moneyVnd = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const timestamp = z.iso.datetime({ offset: true });
 export const menuOptionWrite = z.strictObject({ id: resourceId.optional(), name: menuName, priceDeltaVnd: moneyVnd, available: z.boolean() });
+export const menuPriceMode = z.enum(["single", "variants"]);
+export const menuVariantWrite = z.strictObject({
+  id: resourceId.optional(), name: menuName, priceVnd: moneyVnd,
+  isDefault: z.boolean(), isActive: z.boolean(), sortOrder: z.number().int().min(-2147483648).max(2147483647),
+});
 const fields = {
   categoryId: resourceId, name: menuName, description: z.string().max(1000).nullable(),
-  priceVnd: moneyVnd, imageUrl: menuImageUrl, available: z.boolean(), active: z.boolean(),
+  priceVnd: moneyVnd, priceMode: menuPriceMode, variants: z.array(menuVariantWrite).max(MAX_MENU_OPTIONS), imageUrl: menuImageUrl, available: z.boolean(), active: z.boolean(),
   options: z.array(menuOptionWrite).max(MAX_MENU_OPTIONS),
 };
-export const createMenuItemInput = z.strictObject({ requestId: resourceId, ...fields });
+export const createMenuItemInput = z.strictObject({ requestId: resourceId, ...fields, priceMode: menuPriceMode.default("single"), variants: z.array(menuVariantWrite).max(MAX_MENU_OPTIONS).default([]) });
 export const patchMenuItemInput = z.strictObject({ requestId: resourceId, expectedUpdatedAt: timestamp,
   ...Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.optional()])) as { [K in keyof typeof fields]: z.ZodOptional<(typeof fields)[K]> },
 }).refine(input => Object.keys(fields).some(key => key in input), "Cần ít nhất một trường thay đổi.");
@@ -40,9 +45,10 @@ export const patchCategoryInput = z.strictObject({ requestId: resourceId, expect
 }).refine(input => ["name", "sortOrder", "active"].some(key => key in input), "Cần ít nhất một trường thay đổi.");
 
 const optionView = z.strictObject({ id: resourceId, name: menuName, priceDeltaVnd: moneyVnd, available: z.boolean() });
+const variantView = z.strictObject({ id: resourceId, name: menuName, priceVnd: moneyVnd, isDefault: z.boolean(), isActive: z.boolean(), sortOrder: z.number().int() });
 const categoryView = z.strictObject({ id: resourceId, name: menuName, sortOrder: categoryFields.sortOrder });
 const itemView = z.strictObject({ id: resourceId, categoryId: resourceId, name: menuName, description: fields.description,
-  priceVnd: moneyVnd, imageUrl: menuImageUrl, available: z.boolean(), options: z.array(optionView), updatedAt: timestamp });
+  priceVnd: moneyVnd, priceMode: menuPriceMode.default("single"), variants: z.array(variantView).default([]), imageUrl: menuImageUrl, available: z.boolean(), options: z.array(optionView), updatedAt: timestamp });
 export const publicMenuResponse = z.strictObject({ categories: z.array(categoryView), items: z.array(itemView), menuRevision: z.string().min(1).max(128), serverTime: timestamp,
   orderingAvailability: z.strictObject({ orderType: z.enum(['dine_in', 'takeaway']), acceptingOrders: z.boolean(), reason: z.literal('manual_pause').optional() }).optional(),
 }) satisfies z.ZodType<MenuV1View>;
