@@ -33,8 +33,8 @@ export async function withApiTrace<T extends Response>(request: Request, action:
       const response = await action();
       response.headers.set("X-Request-Id", correlationId);
       incrementMetric("api_requests_total");
-      console.info(JSON.stringify({ timestamp: new Date().toISOString(), level: "info", service: "next-api", event: "api.request",
-        correlationId, method: request.method, status: response.status, statusClass: `${Math.floor(response.status / 100)}xx`,
+      console.info(JSON.stringify({ event: "api.request", correlationId, timestamp: new Date().toISOString(), level: "info", service: "next-api",
+        method: request.method, status: response.status, statusClass: `${Math.floor(response.status / 100)}xx`,
         durationMs: Math.round(performance.now() - started), deployVersion: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? "local",
         ...(operation ? { operation } : {}) }));
       return response;
