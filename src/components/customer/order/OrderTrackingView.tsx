@@ -16,7 +16,8 @@
  * - Hỗ trợ đầy đủ màn hình tải, lỗi 403/404/410/mất mạng.
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useEffect } from 'react';
+import { useOrderTrackingSnapshot } from '@/features/realtime/use-order-tracking-snapshot';
 import { useRouter } from 'next/navigation';
 import {
   Clock,
@@ -34,17 +35,13 @@ import {
 import type { OrderDetail, OrderStatus } from '../../../../docs/contracts/types';
 import { ORDER_STATUS_LABELS } from '../../../../docs/contracts/types';
 import {
-  getCustomerOrderTracking,
-  getPrivateOrderTracking,
-  OrderApiError,
-} from '@/features/orders/api-client';
-import {
   saveActiveOrderSummary,
   type ActiveOrderSummary,
 } from './active-order-storage';
 import { isPaymentReviewRequired } from '@/lib/validations/orders';
 import { TakeawayPaymentView } from '../payment/TakeawayPaymentView';
 import { TakeawayPickupCard } from './TakeawayPickupCard';
+import type { ConnectionViewState } from '@/components/realtime';
 
 export interface OrderTrackingViewProps {
   orderId: string;
@@ -52,6 +49,8 @@ export interface OrderTrackingViewProps {
   initialOrder?: OrderDetail | null;
   isDemo?: boolean;
   demoStatus?: OrderStatus;
+  connectionState?: ConnectionViewState;
+  onRetryConnection?: () => void;
   className?: string;
 }
 
@@ -204,187 +203,13 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   orderId,
   qrCode,
   initialOrder = null,
+  onRetryConnection,
   className = '',
 }) => {
   const router = useRouter();
-  const [order, setOrder] = useState<OrderDetail | null>(initialOrder);
-
-  const [isLoading, setIsLoading] = useState<boolean>(!order);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [errorCode, setErrorCode] = useState<string | null>(null);
-  const [pickupCode, setPickupCode] = useState<string | null>(null);
-  const [pickupMessage, setPickupMessage] = useState<string | null>(null);
-  const [isLoadingPickup, setIsLoadingPickup] = useState<boolean>(() =>
-    Boolean(
-      initialOrder &&
-        initialOrder.type === 'takeaway' &&
-        !isPaymentReviewRequired(initialOrder) &&
-        (initialOrder.status === 'accepted' ||
-          initialOrder.status === 'preparing' ||
-          initialOrder.status === 'ready')
-    )
-  );
-
-  // Tham chiếu timer polling có thể thay đổi tần suất linh hoạt (5–8s mặc định, 30s khi lỗi)
-  const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const isTerminalRef = useRef<boolean>(false);
-  const pickupAttemptsRef = useRef(0);
-  const failedLoadsRef = useRef(0);
-  const inFlightRef = useRef(false);
-  const generationRef = useRef(0);
-  const loadOrderRef = useRef<((isManual?: boolean) => Promise<void>) | null>(null);
-
-  // Tải trạng thái đơn hàng từ API R05
-  const loadOrder = useCallback(
-    async (isManual = false) => {
-      if ((isTerminalRef.current && !isManual) || inFlightRef.current) return;
-      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-      inFlightRef.current = true;
-      const generation = generationRef.current;
-
-      if (isManual) {
-        isTerminalRef.current = false;
-        pickupAttemptsRef.current = 0;
-        failedLoadsRef.current = 0;
-        setIsRefreshing(true);
-        setErrorMessage(null);
-        setErrorCode(null);
-      }
-
-      try {
-        let resolvedOrder: OrderDetail;
-        let privatePickupCode: string | null = null;
-        let privateFailed = false;
-
-        if (pickupAttemptsRef.current < 5) {
-          try {
-            const privateView = await getPrivateOrderTracking(orderId);
-            resolvedOrder = privateView.order;
-            privatePickupCode = privateView.pickup?.code ?? null;
-          } catch {
-            if (generation !== generationRef.current) return;
-            pickupAttemptsRef.current++;
-            privateFailed = true;
-            resolvedOrder = await getCustomerOrderTracking(orderId);
-          }
-        } else {
-          resolvedOrder = await getCustomerOrderTracking(orderId);
-        }
-
-        if (generation !== generationRef.current) return;
-        failedLoadsRef.current = 0;
-        const isHeldForReview = isPaymentReviewRequired(resolvedOrder);
-        setErrorMessage(null);
-        setErrorCode(null);
-        setOrder(resolvedOrder);
-
-        // Never retain a code from an older snapshot after auth/expiry/hold.
-        setPickupCode(!isHeldForReview ? privatePickupCode : null);
-        const eligible = resolvedOrder.type === 'takeaway' && !isHeldForReview &&
-          ['accepted', 'preparing', 'ready'].includes(resolvedOrder.status);
-        if (eligible && !privatePickupCode) {
-          if (!privateFailed) pickupAttemptsRef.current++;
-          setPickupMessage(privateFailed || pickupAttemptsRef.current >= 5
-            ? 'Chưa tải được mã nhận món. Bấm Làm mới để thử lại hoặc liên hệ quầy.'
-            : 'Mã nhận món chưa sẵn sàng. Hệ thống sẽ thử lại; bạn có thể bấm Làm mới.');
-        } else {
-          pickupAttemptsRef.current = 0;
-          setPickupMessage(null);
-        }
-
-        if (resolvedOrder.status === 'completed' || resolvedOrder.status === 'cancelled') {
-          isTerminalRef.current = true;
-          if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-          return;
-        }
-
-        // Lên lịch lần poll tiếp theo sau 6 giây (trong khoảng khuyến nghị 5–8s)
-        if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-        pollTimerRef.current = setTimeout(() => {
-          if (document.visibilityState === 'visible' && navigator.onLine) {
-            void loadOrderRef.current?.(false);
-          }
-        }, 6000);
-      } catch (err: unknown) {
-        if (generation !== generationRef.current) return;
-        failedLoadsRef.current++;
-        setPickupCode(null);
-        setPickupMessage('Chưa tải được mã nhận món. Bấm Làm mới để thử lại hoặc liên hệ quầy.');
-        if (err instanceof OrderApiError) {
-          setErrorCode(err.error.code);
-          const status = err.status;
-
-          if (status === 404) {
-            setErrorMessage('Không tìm thấy đơn hàng #' + orderId.slice(0, 8));
-            isTerminalRef.current = true;
-            if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-            return;
-          } else if (status === 401 || status === 403 || status === 410) {
-            setErrorMessage(
-              'Bạn không có quyền xem đơn hàng này hoặc phiên bàn của bạn đã kết thúc.'
-            );
-            isTerminalRef.current = true;
-            if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-            return;
-          } else if (status === 429) {
-            if (failedLoadsRef.current >= 3) {
-              setErrorMessage('Đã thử tải nhiều lần. Bấm Làm mới để thử lại.');
-              return;
-            }
-            const waitMs = Math.max(10, err.retryAfterSeconds ?? 15) * 1000;
-            if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-            pollTimerRef.current = setTimeout(() => {
-              if (document.visibilityState === 'visible' && navigator.onLine) {
-                void loadOrderRef.current?.(false);
-              }
-            }, waitMs);
-            return;
-          } else {
-            setErrorMessage(err.error.message || 'Không thể tải thông tin đơn hàng.');
-          }
-        } else {
-          setErrorMessage('Mất kết nối mạng. Vui lòng kiểm tra đường truyền và thử lại.');
-        }
-
-        // Khi gặp lỗi mạng / 500: lùi thời gian polling (backoff) lên 30s
-        if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-        if (failedLoadsRef.current >= 3) return;
-        pollTimerRef.current = setTimeout(() => {
-          if (document.visibilityState === 'visible' && navigator.onLine) {
-            void loadOrderRef.current?.(false);
-          }
-        }, 30000);
-      } finally {
-        if (generation === generationRef.current) {
-          inFlightRef.current = false;
-          setIsLoadingPickup(false);
-          setIsLoading(false);
-          setIsRefreshing(false);
-        }
-      }
-    },
-    [orderId]
-  );
-
-  useEffect(() => {
-    loadOrderRef.current = loadOrder;
-  });
-
-  // Khởi tạo tải lần đầu hoặc nạp mã nhận món nếu đã có initialOrder
-  useEffect(() => {
-    isTerminalRef.current = false;
-    pickupAttemptsRef.current = 0;
-    failedLoadsRef.current = 0;
-    const generation = generationRef.current;
-    const initialTimer = setTimeout(() => void loadOrder(false), 0);
-    return () => {
-      generationRef.current = generation + 1;
-      inFlightRef.current = false;
-      clearTimeout(initialTimer);
-      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-    };
-  }, [orderId, loadOrder]);
+  const tracking = useOrderTrackingSnapshot(orderId, initialOrder);
+  const { order, isLoading, isRefreshing, errorMessage, errorCode,
+    pickupCode, pickupMessage, isLoadingPickup, loadOrder } = tracking;
 
   // Đồng bộ trạng thái đơn hàng sang sessionStorage và broadcast cho các màn hình khác
   useEffect(() => {
@@ -401,34 +226,6 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
       saveActiveOrderSummary(summary, qrCode);
     }
   }, [order, qrCode]);
-
-  // Lắng nghe visibilitychange để tiếp tục poll khi quay lại tab
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible' && !isTerminalRef.current) {
-        pickupAttemptsRef.current = 0;
-        failedLoadsRef.current = 0;
-        void loadOrder(false);
-      }
-    };
-
-    const handleOnline = () => {
-      if (!isTerminalRef.current) {
-        pickupAttemptsRef.current = 0;
-        failedLoadsRef.current = 0;
-        void loadOrder(false);
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('online', handleOnline);
-
-    return () => {
-      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('online', handleOnline);
-    };
-  }, [loadOrder]);
 
   const handleManualRefresh = () => {
     loadOrder(true);
@@ -501,6 +298,8 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         order={order}
         qrCode={qrCode}
         uiStatus="pending_payment"
+        connectionState={tracking.connectionState}
+        onRetryConnection={onRetryConnection}
         onCheckStatus={() => loadOrder(true)}
         onBackToMenu={handleOrderMore}
         onTrackOrder={() => loadOrder(true)}
@@ -515,6 +314,8 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         order={order}
         qrCode={qrCode}
         uiStatus="review_required"
+        connectionState={tracking.connectionState}
+        onRetryConnection={onRetryConnection}
         onCheckStatus={() => loadOrder(true)}
         onBackToMenu={handleOrderMore}
         onTrackOrder={() => loadOrder(true)}
@@ -563,18 +364,20 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleManualRefresh}
-            disabled={isRefreshing}
-            className="h-9 px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E9ECEA] text-xs font-semibold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
-            aria-label="Làm mới trạng thái đơn"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
-            />
-            <span>{isRefreshing ? 'Đang tải...' : 'Làm mới'}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleManualRefresh}
+              disabled={isRefreshing}
+              className="h-9 px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E9ECEA] text-xs font-semibold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
+              aria-label="Làm mới trạng thái đơn"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+              />
+              <span>{isRefreshing ? 'Đang tải...' : 'Làm mới'}</span>
+            </button>
+          </div>
         </header>
 
         {/* ===================================================================

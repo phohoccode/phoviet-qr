@@ -1,0 +1,24 @@
+{
+  "environment": "Next production build + real local Auth/PostgreSQL17/Reatime + pg_cron; Node22",
+  "vus": 2,
+  "cases": {
+    "nativeAuthorization": "PASS",
+    "privateHintToAuthorizedHttpSnapshot": "PASS",
+    "realWsKillFallbackAndRejoin": "PASS",
+    "twoTakeawayBrowserScopes": "PASS",
+    "disabledStillGetsSnapshot": "PASS"
+  },
+  "benchmark": {
+    "eventsPerMode": 20,
+    "errorRate": 0,
+    "eventToSnapshotP50Ms": 563,
+    "eventToSnapshotP95Ms": 1217,
+    "liveFetches": 7,
+    "fallbackPollMs": 6000,
+    "fallbackEventToSnapshotP50Ms": 2679,
+    "fallbackEventToSnapshotP95Ms": 5483,
+    "measurement": "Database writer timestamp to applied authorized HTTP snapshot; sequential burst per mode, correlated samples, not browser render/capacity"
+  },
+  "notification": "No notification callback exists in controller; snapshot read cannot emit toast/voice",
+  "secretsInLogs": "NONE"
+}

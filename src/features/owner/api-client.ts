@@ -12,24 +12,24 @@ export const updateMenuItem = (id: string, input: PatchMenuItemInput): Promise<O
 export const fetchCategories = (): Promise<OwnerMenuCategory[]> => menuRequest("/api/owner/menu/categories");
 export const createCategory = (input: CreateMenuCategoryInput): Promise<OwnerMenuCategory> => menuRequest("/api/owner/menu/categories", "POST", input);
 export const updateCategory = (id: string, input: PatchMenuCategoryInput): Promise<OwnerMenuCategory> => menuRequest(`/api/owner/menu/categories/${encodeURIComponent(id)}`, "PATCH", input);
-export const fetchOwnerTables = (tableId?: string): Promise<OwnerTableList> => menuRequest(`/api/owner/tables${tableId ? `?tableId=${encodeURIComponent(tableId)}` : ""}`);
+export const fetchOwnerTables = (tableId?: string, signal?: AbortSignal): Promise<OwnerTableList> => menuRequest(`/api/owner/tables${tableId ? `?tableId=${encodeURIComponent(tableId)}` : ""}`, "GET", undefined, signal);
 export const createOwnerTable = (input: CreateTableInput): Promise<OwnerTable> => menuRequest("/api/owner/tables", "POST", input);
 export const updateOwnerTable = (id: string, input: UpdateTableInput): Promise<OwnerTable> => menuRequest(`/api/owner/tables/${encodeURIComponent(id)}`, "PATCH", input);
-export const fetchOwnerQrCodes = (): Promise<OwnerQrCode[]> => menuRequest("/api/owner/qr-codes");
+export const fetchOwnerQrCodes = (signal?: AbortSignal): Promise<OwnerQrCode[]> => menuRequest("/api/owner/qr-codes", "GET", undefined, signal);
 export const writeOwnerQrCode = (input: WriteQrInput): Promise<OwnerQrCode> => menuRequest("/api/owner/qr-codes", "POST", input);
 export const rotateOwnerQrCode = (id: string, input: RotateQrInput): Promise<OwnerQrCode> => menuRequest(`/api/owner/qr-codes/${encodeURIComponent(id)}/rotate`, "POST", input);
 export const openOwnerTableSession = (tableId: string, input: OpenTableSessionInput): Promise<OwnerSessionOpenedView> => menuRequest(`/api/owner/tables/${encodeURIComponent(tableId)}/sessions`, "POST", input);
 export const revealOwnerTablePin = (sessionId: string): Promise<OwnerTablePinView> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(sessionId)}/pin/reveal`, "POST", {});
 export const rotateOwnerTablePin = (sessionId: string, input: RotateTablePinInput): Promise<OwnerTablePinView> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(sessionId)}/pin/rotate`, "POST", input);
-export function getOwnerOrders(query: OwnerOrdersQuery = {}): Promise<OwnerOrdersView> {
+export function getOwnerOrders(query: OwnerOrdersQuery = {}, signal?: AbortSignal): Promise<OwnerOrdersView> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) if (value !== undefined) params.set(key, String(value));
-  return menuRequest(`/api/owner/orders${params.size ? `?${params}` : ""}`);
+  return menuRequest(`/api/owner/orders${params.size ? `?${params}` : ""}`, "GET", undefined, signal);
 }
 export const claimNextOrder = (input: RequestCommand): Promise<OrderDetail | null> => menuRequest("/api/owner/queue/claim-next", "POST", input);
 export const markOrderReady = (id: string, input: OrderTransitionInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/ready`, "POST", input);
 export const completeOrder = (id: string, input: CompleteOrderInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/complete`, "POST", input);
-export const fetchOwnerSessionBill = (id: string): Promise<TableBillView> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/bill`);
+export const fetchOwnerSessionBill = (id: string, signal?: AbortSignal): Promise<TableBillView> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/bill`, "GET", undefined, signal);
 export const settleOwnerSession = (id: string, input: SettleSessionInput): Promise<SessionSettlementResult> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/settle`, "POST", input);
 export const fetchOrderingSettings = (): Promise<OrderingSettingsView> => menuRequest("/api/owner/settings/ordering");
 export const patchOrderingSettings = (input: PatchOrderingSettingsInput): Promise<OrderingSettingsView> => menuRequest("/api/owner/settings/ordering", "PATCH", input);

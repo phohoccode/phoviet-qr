@@ -15,7 +15,9 @@
  *   + Xử lý hết hạn (expired), đối soát (review_required) và mất mạng (network_error)
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
+import { paymentUiFromOrder } from '@/features/realtime/payment-snapshot';
 import {
   ArrowLeft,
   ShoppingBag,
@@ -27,13 +29,11 @@ import {
 } from 'lucide-react';
 import type { OrderDetail, TakeawayPaymentViewState } from '../../../../docs/contracts/types';
 import {
-  getCustomerPayment,
   getCustomerOrderTracking,
 } from '@/features/orders/api-client';
 import { PaymentQrPanel } from './PaymentQrPanel';
 import { PaymentStatusPanel } from './PaymentStatusPanel';
 import type { PaymentUiStatus, TakeawayPaymentDetails, TakeawayPaymentViewProps } from './types';
-
 export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   order: initialOrder,
   payment: paymentProp,
@@ -44,9 +44,15 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   onTrackOrder,
   className = '',
 }) => {
-  const [currentOrder, setCurrentOrder] = useState<OrderDetail>(initialOrder);
+  const [storedOrder, setCurrentOrder] = useState<OrderDetail>(initialOrder);
+  const usesParentSnapshot = Boolean(onCheckStatus) || storedOrder.id !== initialOrder.id;
+  const currentOrder = usesParentSnapshot ? initialOrder : storedOrder;
+  const orderRef = useRef(currentOrder);
+  useEffect(() => { orderRef.current = currentOrder; }, [currentOrder]);
   const initialPayment = (paymentProp || (initialOrder.payment as TakeawayPaymentViewState)) ?? null;
-  const [currentPayment, setCurrentPayment] = useState<TakeawayPaymentViewState | TakeawayPaymentDetails | null>(initialPayment);
+  const [storedPayment, setCurrentPayment] = useState<TakeawayPaymentViewState | TakeawayPaymentDetails | null>(initialPayment);
+  const currentPayment = usesParentSnapshot ? initialPayment : storedPayment;
+  const [deniedOrderId, setDeniedOrderId] = useState<string | null>(null);
 
   // Suy luận trạng thái UI từ backend snapshot hoặc override từ bên ngoài
   const [internalStatus, setInternalStatus] = useState<PaymentUiStatus>(() => {
@@ -56,7 +62,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
     if (initialPayment.reconciliationRequired || initialPayment.status === 'exception' || initialOrder.status === 'payment_exception') {
       return 'review_required';
     }
-    if (initialPayment.status === 'paid' || initialOrder.status === 'accepted' || initialOrder.status === 'preparing' || initialOrder.status === 'ready' || initialOrder.status === 'completed') {
+    if (paymentUiFromOrder(initialOrder) === 'paid') {
       return 'paid';
     }
     if (initialPayment.status === 'expired') {
@@ -68,7 +74,8 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
     return 'pending_payment';
   });
 
-  const activeStatus = externalUiStatus || internalStatus;
+  const projectedStatus = paymentUiFromOrder(currentOrder);
+  const activeStatus = projectedStatus === 'review_required' ? projectedStatus : externalUiStatus || (usesParentSnapshot ? projectedStatus : internalStatus);
   const [isChecking, setIsChecking] = useState<boolean>(false);
   const [showItemDetails, setShowItemDetails] = useState<boolean>(false);
   const [isExpiredLocal, setIsExpiredLocal] = useState<boolean>(false);
@@ -80,121 +87,37 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   const checkoutUrl = currentPayment && 'checkoutUrl' in currentPayment ? currentPayment.checkoutUrl : null;
   const qrPayload = currentPayment && 'qrPayload' in currentPayment ? currentPayment.qrPayload : null;
 
-  // Xử lý kiểm tra trạng thái thanh toán từ máy chủ qua R06 (payments/:id) và R05 (orders/:id)
+  // Order GET projects payment and order together. Parent tracking owns its
+  // own scheduler when embedded, so this view never creates a second loop.
+  const paymentSync = useAuthorizedSnapshot({
+    scope: 'guest-payment:' + initialOrder.id, audience: 'guest', enabled: !onCheckStatus,
+    pollMs: 5000,
+    fetchSnapshot: signal => getCustomerOrderTracking(initialOrder.id, signal),
+    onSnapshot: fresh => {
+      if (fresh.id !== initialOrder.id) return;
+      if (fresh.id === orderRef.current.id && fresh.version < orderRef.current.version) return;
+      orderRef.current = fresh;
+      setCurrentOrder(fresh);
+      setDeniedOrderId(null);
+      if (fresh.payment?.kind === 'takeaway') setCurrentPayment(fresh.payment);
+      setInternalStatus(paymentUiFromOrder(fresh));
+    },
+    onError: error => {
+      if ([401,403,404,410].includes((error as { status?: number }).status ?? 0)) {
+        setCurrentPayment(null); setDeniedOrderId(initialOrder.id);
+      }
+      setInternalStatus('network_error');
+    },
+  });
+  const { retry: retryPayment } = paymentSync;
   const handleCheckStatus = useCallback(async () => {
     if (isChecking) return;
     setIsChecking(true);
-    setInternalStatus('verifying');
-
     try {
-      if (onCheckStatus) {
-        await onCheckStatus();
-      }
-
-      const intentId = currentPayment?.intentId;
-      if (intentId) {
-        const freshPayment = await getCustomerPayment(intentId);
-        setCurrentPayment(freshPayment);
-
-        if (freshPayment.status === 'paid') {
-          const freshOrder = await getCustomerOrderTracking(currentOrder.id);
-          setCurrentOrder(freshOrder);
-          setInternalStatus('paid');
-          return;
-        } else if (freshPayment.status === 'expired') {
-          setInternalStatus('expired');
-          return;
-        } else if (freshPayment.status === 'exception' || freshPayment.reconciliationRequired) {
-          setInternalStatus('review_required');
-          return;
-        } else if (freshPayment.status === 'failed') {
-          setInternalStatus('failed');
-          return;
-        } else {
-          setInternalStatus('pending_payment');
-        }
-      }
-
-      // Luôn đồng bộ order snapshot
-      const freshOrder = await getCustomerOrderTracking(currentOrder.id);
-      setCurrentOrder(freshOrder);
-      if (freshOrder.payment && freshOrder.payment.kind === 'takeaway') {
-        setCurrentPayment(freshOrder.payment);
-      }
-      if (freshOrder.status === 'accepted' || freshOrder.status === 'preparing' || freshOrder.status === 'ready' || freshOrder.status === 'completed') {
-        setInternalStatus('paid');
-      } else if (freshOrder.status === 'payment_exception') {
-        setInternalStatus('review_required');
-      }
-    } catch {
-      // Khi gặp lỗi mạng trong lúc kiểm tra: chuyển sang network_error giữ nguyên context
-      setInternalStatus('network_error');
-    } finally {
-      setIsChecking(false);
-    }
-  }, [isChecking, onCheckStatus, currentPayment, currentOrder.id]);
-
-  // Tự động poll R06 để nhận instructions (sau khi POST 201 trả về ban đầu với instructions null) và theo dõi kết quả
-  useEffect(() => {
-    if (activeStatus === 'paid' || activeStatus === 'expired' || activeStatus === 'failed') return;
-
-    let cancelled = false;
-    const pollPayment = async () => {
-      const intentId = currentPayment?.intentId;
-      try {
-        if (intentId) {
-          const freshPayment = await getCustomerPayment(intentId);
-          if (cancelled) return;
-          setCurrentPayment(freshPayment);
-
-          if (freshPayment.status === 'paid') {
-            const freshOrder = await getCustomerOrderTracking(currentOrder.id);
-            if (cancelled) return;
-            setCurrentOrder(freshOrder);
-            setInternalStatus('paid');
-            return;
-          } else if (freshPayment.status === 'expired') {
-            setInternalStatus('expired');
-            return;
-          } else if (freshPayment.status === 'exception' || freshPayment.reconciliationRequired) {
-            setInternalStatus('review_required');
-            return;
-          } else if (freshPayment.status === 'failed') {
-            setInternalStatus('failed');
-            return;
-          }
-        }
-      } catch {
-        // im lặng bỏ qua lỗi poll nền
-      }
-    };
-
-    // Nếu chưa có qrPayload hoặc checkoutUrl: poll nhanh 2s để nhận instructions
-    const needsInstructions = !currentPayment || (!('qrPayload' in currentPayment && currentPayment.qrPayload) && !('checkoutUrl' in currentPayment && currentPayment.checkoutUrl));
-    const intervalMs = needsInstructions ? 2000 : 5000;
-
-    const intervalId = setInterval(() => {
-      if (document.visibilityState === 'visible' && navigator.onLine) {
-        void pollPayment();
-      }
-    }, intervalMs);
-
-    if (needsInstructions) {
-      const initialTimeout = setTimeout(() => {
-        void pollPayment();
-      }, 1000);
-      return () => {
-        cancelled = true;
-        clearTimeout(initialTimeout);
-        clearInterval(intervalId);
-      };
-    }
-
-    return () => {
-      cancelled = true;
-      clearInterval(intervalId);
-    };
-  }, [currentPayment, activeStatus, currentOrder.id]);
+      if (onCheckStatus) await onCheckStatus();
+      else await retryPayment();
+    } finally { setIsChecking(false); }
+  }, [isChecking, onCheckStatus, retryPayment]);
 
   const handleExpiredTrigger = async () => {
     setIsExpiredLocal(true);
@@ -207,6 +130,14 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   const heightClasses = className
     ? className
     : 'h-screen h-[100dvh] max-h-screen max-h-[100dvh]';
+
+  if (deniedOrderId === initialOrder.id) return (
+    <div className="p-6 text-sm text-center" role="alert">
+      <p>Không còn quyền xem đơn này. Vui lòng kiểm tra lại quyền truy cập.</p>
+      <button type="button" onClick={handleCheckStatus} disabled={isChecking} className="mt-4 p-3 text-[#1D725E]">Thử tải lại</button>
+      {onBackToMenu && <button type="button" onClick={onBackToMenu} className="mt-4 p-3">Quay lại thực đơn</button>}
+    </div>
+  );
 
   return (
     <div className={`w-full flex flex-col flex-1 min-h-0 bg-[#F5F6F5] text-[#1D2522] overflow-hidden ${heightClasses}`}>

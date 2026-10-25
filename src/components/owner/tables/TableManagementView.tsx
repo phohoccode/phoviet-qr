@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
 import {
   Plus,
   RefreshCw,
@@ -117,23 +118,22 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   const [isLoadingTableBill, setIsLoadingTableBill] = useState(false);
   const [tableBillError, setTableBillError] = useState<string | null>(null);
 
-  // Tự động tải hóa đơn bàn khi mở chi tiết bàn
-  const handleOpenTableDetail = (t: OwnerTable) => {
-    setSelectedTableForDetail(t);
-    if (t.session) {
-      setIsLoadingTableBill(true);
-      setTableBillError(null);
-      const fetchFn = onFetchTableBill
-        ? onFetchTableBill(t.id, t.session.id)
-        : fetchOwnerSessionBill(t.session.id);
-
-      Promise.resolve(fetchFn)
-        .then((b) => setTableBill(b))
-        .catch((err) => {
-          setTableBillError(err instanceof Error ? err.message : 'Không thể tải hóa đơn.');
-        })
-        .finally(() => setIsLoadingTableBill(false));
-    }
+  const billSession = selectedTableForDetail?.session?.id;
+  useAuthorizedSnapshot({
+    scope: 'owner-bill:' + (billSession ?? ''), audience: 'owner', enabled: Boolean(billSession),
+    fetchSnapshot: signal => onFetchTableBill
+      ? onFetchTableBill(selectedTableForDetail!.id, billSession!)
+      : fetchOwnerSessionBill(billSession!, signal),
+    onSnapshot: data => {
+      setTableBill(old => old?.session.id === data.session.id && old.session.version > data.session.version ? old : data);
+      setTableBillError(null); setIsLoadingTableBill(false);
+    },
+    onError: err => { setTableBillError(err instanceof Error ? err.message : 'Không thể tải hóa đơn.'); setIsLoadingTableBill(false); },
+    onConnectionModeChange: mode => { if (mode === 'unauthorized') setTableBill(null); },
+  });
+  const handleOpenTableDetail = (table: OwnerTable) => {
+    setSelectedTableForDetail(table); setTableBill(null);
+    setIsLoadingTableBill(Boolean(table.session)); setTableBillError(null);
   };
 
   // Mở phiên bàn (R12)

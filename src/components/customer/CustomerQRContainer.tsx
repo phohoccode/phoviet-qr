@@ -629,6 +629,8 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         errorCode={customerBillState.errorCode}
         isBlockedByApi={customerBillState.isBlockedByApi}
         onRefresh={customerBillState.refetch}
+        connectionState={customerBillState.connectionState}
+        onRetryConnection={customerBillState.refetch}
         tableLabel={tableLabel || 'Bàn'}
         storeName={resolution?.store.name}
         onOrderMore={() => {

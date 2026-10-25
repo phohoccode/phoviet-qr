@@ -44,11 +44,15 @@ export interface PaymentStatusPanelProps {
   className?: string;
 }
 
+import type { ConnectionViewState } from '@/components/realtime';
+
 export interface TakeawayPaymentViewProps {
   order: OrderDetail;
   payment?: TakeawayPaymentViewState | TakeawayPaymentDetails;
   uiStatus?: PaymentUiStatus;
   qrCode?: string;
+  connectionState?: ConnectionViewState;
+  onRetryConnection?: () => void;
   onCheckStatus?: () => Promise<void> | void;
   onRetryNewPayment?: () => void;
   onBackToMenu?: () => void;

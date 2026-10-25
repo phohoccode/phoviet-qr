@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { RefreshCw, Clock } from 'lucide-react';
+import type { ConnectionViewState } from '@/components/realtime';
 
 export interface QueueHeaderProps {
   counts: {
@@ -13,6 +14,8 @@ export interface QueueHeaderProps {
   lastUpdated: Date | null;
   isLoading: boolean;
   onRefresh: () => void;
+  connectionState?: ConnectionViewState;
+  onRetryConnection?: () => void;
   className?: string;
 }
 
@@ -84,7 +87,7 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
       </div>
 
       {/* Khối làm mới & thời gian cập nhật */}
-      <div className="flex items-center gap-2.5 text-xs text-[#727B77]">
+      <div className="flex items-center gap-2 sm:gap-2.5 text-xs text-[#727B77]">
         {formattedTime && (
           <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#727B77]">
             <Clock className="w-3 h-3" />

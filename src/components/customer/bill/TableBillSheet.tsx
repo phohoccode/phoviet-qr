@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   X,
   Receipt,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { TableBillView, TableBillOrder } from './types';
 import { ORDER_STATUS_LABELS } from '../../../../docs/contracts/types';
+import type { ConnectionViewState } from '@/components/realtime';
 
 export interface TableBillSheetProps {
   isOpen: boolean;
@@ -30,6 +31,8 @@ export interface TableBillSheetProps {
   isBlockedByApi?: boolean;
   onRefresh?: () => void;
   onOrderMore?: () => void;
+  connectionState?: ConnectionViewState;
+  onRetryConnection?: () => void;
   tableLabel?: string;
   storeName?: string;
   className?: string;
@@ -78,7 +81,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
   onClose,
   bill,
   isLoading = false,
-  isStale,
+  isStale = false,
   errorMessage = null,
   errorCode = null,
   isBlockedByApi = false,
@@ -90,8 +93,6 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
 }) => {
   const [isClosing, setIsClosing] = useState(false);
   const [collapsedTickets, setCollapsedTickets] = useState<Record<string, boolean>>({});
-  const [showPaidToast, setShowPaidToast] = useState(false);
-  const toastedRef = useRef<string | null>(null);
 
   const displayTable = bill?.table.label || tableLabel || 'Bàn phục vụ';
   const sessionStatus = bill?.session.status;
@@ -119,21 +120,6 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
     ? new Intl.NumberFormat('vi-VN').format(bill.totalVnd) + ' đ'
     : '0 đ';
 
-  // Kích hoạt Toast Sonner nổi đúng duy nhất 1 lần khi phiên bàn chuyển sang paid
-  useEffect(() => {
-    if (isPaid && bill) {
-      const toastKey = `${bill.session.id}:${bill.settledAt || 'paid'}`;
-      if (toastedRef.current !== toastKey) {
-        toastedRef.current = toastKey;
-        setShowPaidToast(true);
-        const timer = setTimeout(() => {
-          setShowPaidToast(false);
-        }, 4500);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [isPaid, bill]);
-
   if (!isOpen) return null;
 
   const handleAnimatedClose = () => {
@@ -154,37 +140,6 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
 
   return (
     <>
-      {/* =====================================================================
-          0. Floating Sonner-Style Toast (Một lần khi thanh toán thành công)
-         ===================================================================== */}
-      {showPaidToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[90%] max-w-sm px-4 py-3 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] shadow-lg flex items-center justify-between gap-3 animate-dialog-card-in"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-[#027A48] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#027A48] truncate">
-                Thanh toán hoàn tất
-              </p>
-              <p className="text-[11px] text-[#05603A]">Cảm ơn quý khách!</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowPaidToast(false)}
-            className="p-1 rounded-lg hover:bg-black/5 text-[#027A48] transition-colors"
-            aria-label="Đóng thông báo"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
       {/* =====================================================================
           Sheet Backdrop & Container
          ===================================================================== */}
@@ -208,8 +163,8 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
           {/* =====================================================================
               1. Header Hóa Đơn Bàn / Thanh Toán Thành Công
              ===================================================================== */}
-          <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between flex-shrink-0 z-10">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between flex-shrink-0 z-10 gap-3">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <div
                 className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs ${
                   isPaid
@@ -223,7 +178,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   <Receipt className="w-5 h-5" aria-hidden="true" />
                 )}
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2
                     id="table-bill-title"
@@ -233,17 +188,17 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   </h2>
                   {/* Badge trạng thái phiên */}
                   {isPaid ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6] flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6] flex items-center gap-1 shrink-0 whitespace-nowrap">
                       <CheckCircle2 className="w-3 h-3" />
                       <span>Đã thanh toán</span>
                     </span>
                   ) : isCheckoutPending ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF6EE] text-[#B54708] border border-[#F9DBAF] flex items-center gap-1 animate-pulse">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF6EE] text-[#B54708] border border-[#F9DBAF] flex items-center gap-1 animate-pulse shrink-0 whitespace-nowrap">
                       <Clock className="w-3 h-3" />
                       <span>Đang thanh toán</span>
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] flex items-center gap-1 shrink-0 whitespace-nowrap">
                       <UtensilsCrossed className="w-3 h-3" />
                       <span>Đang phục vụ</span>
                     </span>
@@ -261,7 +216,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1 flex-shrink-0">
+            <div className="flex items-center gap-1.5 flex-shrink-0">
               {onRefresh && (
                 <button
                   type="button"

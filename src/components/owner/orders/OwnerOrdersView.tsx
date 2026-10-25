@@ -34,10 +34,14 @@ import { ClaimNextButton } from './ClaimNextButton';
 import { OrderDetailPanel } from './OrderDetailPanel';
 import { TakeawayPickupVerificationDialog } from './TakeawayPickupVerificationDialog';
 import { OrdersQueueSkeleton, OrderDetailSkeleton } from '../OwnerTabSkeletons';
+import type { ConnectionViewState } from '@/components/realtime';
+import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
 
 export interface OwnerOrdersViewProps {
   initialOrders?: OrderDetail[];
   storeName?: string;
+  connectionState?: ConnectionViewState;
+  onRetryConnection?: () => void;
   className?: string;
 }
 
@@ -59,6 +63,8 @@ interface ToastNotice {
  */
 export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
   initialOrders = [],
+  connectionState,
+  onRetryConnection,
   className = '',
 }) => {
   // 1. Trạng thái bộ lọc
@@ -127,14 +133,18 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
   // F04: Generation guards chống race condition khi lọc, poll hoặc đổi selection
   const fetchGenerationRef = useRef<number>(0);
   const detailGenerationRef = useRef<number>(0);
-
-  // Polling timer ref
-  const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const loadOrdersRef = useRef<(() => Promise<void>) | null>(null);
-
-  // Bộ nhớ theo dõi ID đơn đã hiển thị để gộp thông báo khi nhiều đơn mới đến (P6-G02)
-  const knownOrderIdsRef = useRef<Set<string>>(new Set(initialOrders.map((o) => o.id)));
-  const hasLoadedOnceRef = useRef<boolean>(initialOrders.length > 0);
+  const auxiliaryRequests = useRef(new Set<AbortController>());
+  const cancelAuxiliary = useCallback(() => {
+    fetchGenerationRef.current++; detailGenerationRef.current++;
+    for (const request of auxiliaryRequests.current) request.abort();
+    auxiliaryRequests.current.clear();
+  }, []);
+  useEffect(() => cancelAuxiliary, [view, typeFilter, statusFilter, cancelAuxiliary]);
+  const getAuxiliaryOrders = useCallback(async (query: OwnerOrdersQuery) => {
+    const request = new AbortController(); auxiliaryRequests.current.add(request);
+    try { return await getOwnerOrders(query, request.signal); }
+    finally { auxiliaryRequests.current.delete(request); }
+  }, []);
 
   const showToast = useCallback((type: 'success' | 'info' | 'error', message: string) => {
     setToast({ type, message });
@@ -156,6 +166,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     setSelectedOrder(null);
     setIsMobileSheetOpen(false);
     setIsLoading(true);
+    setIsLoadingMore(false);
     setErrorMessage(null);
     setView(newView);
     setStatusFilter('all');
@@ -169,6 +180,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     setSelectedOrder(null);
     setIsMobileSheetOpen(false);
     setIsLoading(true);
+    setIsLoadingMore(false);
     setErrorMessage(null);
     setTypeFilter(newType);
   }, [typeFilter]);
@@ -181,6 +193,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     setSelectedOrder(null);
     setIsMobileSheetOpen(false);
     setIsLoading(true);
+    setIsLoadingMore(false);
     setErrorMessage(null);
     setStatusFilter(newStatus);
   }, [statusFilter]);
@@ -211,137 +224,66 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     [view, typeFilter, statusFilter]
   );
 
-  // Nạp danh sách đơn hàng từ API R07 với generation guard (F04) và pagination cursor (F05)
-  const loadOrders = useCallback(
-    async (isManual = false) => {
+  // Authorized GET snapshots only; hints never mutate domain state.
+  const queueSync = useAuthorizedSnapshot({
+    scope: 'owner-orders:' + view + ':' + typeFilter + ':' + statusFilter,
+    audience: 'owner',
+    fetchSnapshot: signal => getOwnerOrders(buildQuery(), signal),
+    onSnapshot: (data: ApiOwnerOrdersView) => {
       const fetchGen = ++fetchGenerationRef.current;
-      if (isManual) {
-        setIsRefreshing(true);
-        setErrorMessage(null);
-      }
-
-      try {
-        const query = buildQuery();
-        const data: ApiOwnerOrdersView = await getOwnerOrders(query);
-
-        // F04: Bỏ qua kết quả cũ nếu đã có truy vấn mới hơn vượt mặt
-        if (fetchGen !== fetchGenerationRef.current) return;
-
-        // Phát hiện và gộp thông báo khi có đợt nhiều đơn mới đến (P6-G02)
-        if (hasLoadedOnceRef.current && data.orders.length > 0) {
-          const freshAccepted = data.orders.filter(
-            (o) => !knownOrderIdsRef.current.has(o.id) && o.status === 'accepted'
-          );
-          if (freshAccepted.length > 1) {
-            showToast('info', `Có ${freshAccepted.length} đơn mới trong hàng đợi.`);
-          } else if (freshAccepted.length === 1) {
-            const ticket = freshAccepted[0].ticketNo
-              ? `#${String(freshAccepted[0].ticketNo).padStart(3, '0')}`
-              : `#${freshAccepted[0].id.slice(0, 6)}`;
-            showToast('info', `Có đơn mới ${ticket} trong hàng đợi.`);
+      setOrders(previous => data.orders.map(next => {
+        const old = previous.find(o => o.id === next.id);
+        return old && old.version > next.version ? old : next;
+      }));
+      setCounts(data.counts); setNextCursor(data.nextCursor); setLastUpdated(new Date());
+      setErrorMessage(null); setIsLoading(false); setIsLoadingMore(false); setIsRefreshing(false); setIsLoadingDetail(false);
+      const currentId = selectedOrderIdRef.current;
+      const nextId = currentId && data.orders.some(o => o.id === currentId) ? currentId : data.orders[0]?.id ?? null;
+      selectedOrderIdRef.current = nextId; setSelectedOrderId(nextId);
+      if (!nextId) { setSelectedOrder(null); setIsMobileSheetOpen(false); }
+      else if (data.detail?.id === nextId) {
+        const detail = data.detail;
+        setSelectedOrder(old => old?.id === detail.id && old.version > detail.version ? old : detail);
+      } else {
+        void getAuxiliaryOrders({ orderId: nextId, limit: 1 }).then(detail => {
+          if (fetchGen === fetchGenerationRef.current && selectedOrderIdRef.current === nextId && detail.detail) {
+            const fresh = detail.detail;
+            setSelectedOrder(old => old?.id === fresh.id && old.version > fresh.version ? old : fresh);
           }
-        }
-        hasLoadedOnceRef.current = true;
-        data.orders.forEach((o) => knownOrderIdsRef.current.add(o.id));
-
-        setOrders(data.orders);
-        setCounts(data.counts);
-        setNextCursor(data.nextCursor);
-        setLastUpdated(new Date());
-
-        // Cập nhật chi tiết đơn đang chọn: Nếu tab không có đơn nào -> reset toàn bộ
-        if (data.orders.length === 0) {
-          setSelectedOrderId(null);
-          setSelectedOrder(null);
-          selectedOrderIdRef.current = null;
-          setIsMobileSheetOpen(false);
-        } else {
-          const currentId = selectedOrderIdRef.current;
-          const match = currentId && data.orders.some((o) => o.id === currentId);
-          if (match) {
-            if (data.detail && data.detail.id === currentId) {
-              setSelectedOrder(data.detail);
-            }
-          } else {
-            // Đơn đang chọn đã biến mất khỏi filter hiện tại -> mặc định chọn đơn đầu tiên
-            const firstId = data.orders[0].id;
-            setSelectedOrderId(firstId);
-            selectedOrderIdRef.current = firstId;
-            if (data.detail && data.detail.id === firstId) {
-              setSelectedOrder(data.detail);
-            } else {
-              void (async () => {
-                try {
-                  const detailRes = await getOwnerOrders({ orderId: firstId, limit: 1 });
-                  if (fetchGen === fetchGenerationRef.current && detailRes.detail) {
-                    setSelectedOrder(detailRes.detail);
-                  }
-                } catch {
-                  // Fallback giữ nguyên
-                }
-              })();
-            }
-          }
-        }
-
-        // Lên lịch poll lần tiếp theo sau 6 giây (5–8s khuyến nghị) nếu màn hình hiển thị
-        if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-        pollTimerRef.current = setTimeout(() => {
-          if (document.visibilityState === 'visible' && navigator.onLine) {
-            void loadOrdersRef.current?.();
-          }
-        }, 6000);
-      } catch (err: unknown) {
-        if (fetchGen !== fetchGenerationRef.current) return;
-
-        if (err instanceof MenuApiError) {
-          if (err.status === 401 || err.status === 403) {
-            setErrorMessage('Phiên làm việc hết hạn hoặc bạn không có quyền xem danh sách đơn hàng.');
-            return;
-          }
-          if (err.status === 429) {
-            const waitMs = Math.max(10, err.retryAfterSeconds ?? 15) * 1000;
-            setErrorMessage('Thao tác hơi nhanh. Đang tự động giãn cách cập nhật hàng đợi.');
-            if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-            pollTimerRef.current = setTimeout(() => {
-              if (document.visibilityState === 'visible' && navigator.onLine) {
-                void loadOrdersRef.current?.();
-              }
-            }, waitMs);
-            return;
-          }
-          setErrorMessage(err.error.message || 'Không thể tải danh sách đơn hàng.');
-        } else {
-          setErrorMessage('Mất kết nối mạng. Vui lòng kiểm tra đường truyền.');
-        }
-
-        // Backoff lên 30s khi gặp lỗi
-        if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-        pollTimerRef.current = setTimeout(() => {
-          if (document.visibilityState === 'visible' && navigator.onLine) {
-            void loadOrdersRef.current?.();
-          }
-        }, 30000);
-      } finally {
-        if (fetchGen === fetchGenerationRef.current) {
-          setIsLoading(false);
-          setIsRefreshing(false);
-          setIsLoadingDetail(false);
-        }
+        }).catch(() => {});
       }
     },
-    [buildQuery, showToast]
-  );
+    onError: err => {
+      setIsLoading(false); setIsRefreshing(false);
+      setErrorMessage(err instanceof MenuApiError ? err.error.message : 'Mất kết nối mạng. Đang thử cập nhật lại.');
+    },
+    onConnectionModeChange: mode => {
+      if (mode === 'unauthorized') {
+        cancelAuxiliary();
+        setOrders([]); setSelectedOrder(null); setSelectedOrderId(null);
+        selectedOrderIdRef.current = null;
+        setErrorMessage('Phiên làm việc hết hạn. Vui lòng đăng nhập lại.');
+      }
+    },
+  });
+  const { retry: retryQueue } = queueSync;
+  const loadOrders = useCallback(async (isManual = false) => {
+    if (isManual) setIsRefreshing(true);
+    await retryQueue();
+    if (isManual) setIsRefreshing(false);
+  }, [retryQueue]);
 
   // F05: Tải thêm đơn theo keyset pagination khi có nextCursor
   const handleLoadMore = useCallback(async () => {
     if (!nextCursor || isLoadingMore) return;
     setIsLoadingMore(true);
+    const generation = fetchGenerationRef.current;
 
     try {
       const query = buildQuery();
       query.cursor = nextCursor;
-      const data: ApiOwnerOrdersView = await getOwnerOrders(query);
+      const data: ApiOwnerOrdersView = await getAuxiliaryOrders(query);
+      if (generation !== fetchGenerationRef.current) return;
 
       // Deduplicate orders by ID khi nối trang
       setOrders((prev) => {
@@ -351,125 +293,16 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       });
       setNextCursor(data.nextCursor);
     } catch (err: unknown) {
+      if (generation !== fetchGenerationRef.current) return;
       if (err instanceof MenuApiError) {
         showToast('error', err.error.message || 'Không thể tải thêm đơn cũ.');
       } else {
         showToast('error', 'Lỗi mạng khi tải thêm đơn hàng.');
       }
     } finally {
-      setIsLoadingMore(false);
+      if (generation === fetchGenerationRef.current) setIsLoadingMore(false);
     }
-  }, [nextCursor, isLoadingMore, buildQuery, showToast]);
-
-  useEffect(() => {
-    loadOrdersRef.current = () => loadOrders(false);
-  });
-
-  // Tải lần đầu và khi bộ lọc thay đổi (Hiệu ứng loading mượt mà khi đổi tab)
-  useEffect(() => {
-    let cancelled = false;
-    const fetchGen = ++fetchGenerationRef.current;
-
-    void (async () => {
-      try {
-        const query = buildQuery(selectedOrderIdRef.current);
-        const data: ApiOwnerOrdersView = await getOwnerOrders(query);
-        if (cancelled || fetchGen !== fetchGenerationRef.current) return;
-
-        setOrders(data.orders);
-        setCounts(data.counts);
-        setNextCursor(data.nextCursor);
-        setLastUpdated(new Date());
-
-        if (data.orders.length === 0) {
-          setSelectedOrderId(null);
-          setSelectedOrder(null);
-          selectedOrderIdRef.current = null;
-          setIsMobileSheetOpen(false);
-        } else {
-          const currentId = selectedOrderIdRef.current;
-          const match = currentId && data.orders.some((o) => o.id === currentId);
-          if (match) {
-            if (data.detail && data.detail.id === currentId) {
-              setSelectedOrder(data.detail);
-            }
-          } else {
-            // Mặc định chọn đơn đầu tiên của danh sách
-            const firstId = data.orders[0].id;
-            setSelectedOrderId(firstId);
-            selectedOrderIdRef.current = firstId;
-            if (data.detail && data.detail.id === firstId) {
-              setSelectedOrder(data.detail);
-            } else {
-              setIsLoadingDetail(true);
-              void (async () => {
-                try {
-                  const detailRes = await getOwnerOrders({ orderId: firstId, limit: 1 });
-                  if (!cancelled && fetchGen === fetchGenerationRef.current && detailRes.detail) {
-                    setSelectedOrder(detailRes.detail);
-                  }
-                } catch {
-                  // Giữ nguyên fallback
-                } finally {
-                  if (!cancelled && fetchGen === fetchGenerationRef.current) {
-                    setIsLoadingDetail(false);
-                  }
-                }
-              })();
-            }
-          }
-        }
-
-        if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-        pollTimerRef.current = setTimeout(() => {
-          if (document.visibilityState === 'visible' && navigator.onLine) {
-            void loadOrdersRef.current?.();
-          }
-        }, 6000);
-      } catch (err: unknown) {
-        if (cancelled || fetchGen !== fetchGenerationRef.current) return;
-        if (err instanceof MenuApiError) {
-          if (err.status === 401 || err.status === 403) {
-            setErrorMessage('Phiên làm việc hết hạn hoặc không có quyền.');
-          } else {
-            setErrorMessage(err.error.message || 'Không thể tải đơn hàng.');
-          }
-        } else {
-          setErrorMessage('Mất kết nối mạng. Vui lòng kiểm tra đường truyền.');
-        }
-      } finally {
-        if (!cancelled && fetchGen === fetchGenerationRef.current) {
-          setIsLoading(false);
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [view, typeFilter, statusFilter, buildQuery]);
-
-  // Lắng nghe visibility change & online events
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        void loadOrders(false);
-      }
-    };
-
-    const handleOnline = () => {
-      void loadOrders(false);
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('online', handleOnline);
-
-    return () => {
-      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('online', handleOnline);
-    };
-  }, [loadOrders]);
+  }, [nextCursor, isLoadingMore, buildQuery, showToast, getAuxiliaryOrders]);
 
   // Chọn xem chi tiết một đơn (F04: Có generation guard)
   const handleSelectOrder = useCallback(
@@ -486,7 +319,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       const detailGen = ++detailGenerationRef.current;
       setIsLoadingDetail(true);
       try {
-        const data = await getOwnerOrders({ orderId, limit: 1 });
+        const data = await getAuxiliaryOrders({ orderId, limit: 1 });
         if (detailGen !== detailGenerationRef.current) return;
         if (data.detail) {
           setSelectedOrder(data.detail);
@@ -502,7 +335,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
         }
       }
     },
-    [initialOrders, selectedOrder]
+    [initialOrders, selectedOrder, getAuxiliaryOrders]
   );
 
   // =========================================================================
@@ -740,6 +573,8 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     }, 180);
   }, []);
 
+  const activeConnectionState: ConnectionViewState = connectionState || queueSync.state;
+
   return (
     <div className={`flex flex-col h-full space-y-4 ${className}`}>
       {/* 1. Header Đơn Hàng & Counts */}
@@ -748,6 +583,8 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
         lastUpdated={lastUpdated}
         isLoading={isRefreshing}
         onRefresh={() => loadOrders(true)}
+        connectionState={activeConnectionState}
+        onRetryConnection={onRetryConnection || (() => loadOrders(true))}
       />
 
       {/* 2. Thông báo Toast nổi nếu có */}
@@ -815,26 +652,6 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
 
           {/* Danh sách đơn cuộn mượt mà */}
           <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 min-h-[300px]">
-            {/* Banner cảnh báo mạng/quá tải không che nút Claim Next FIFO (P6-G02) */}
-            {errorMessage && orders.length > 0 && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2 shadow-xs"
-              >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <AlertTriangle className="w-3.5 h-3.5 text-[#B54708] shrink-0" />
-                  <span className="truncate">{errorMessage}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => loadOrders(true)}
-                  className="text-[11px] font-bold text-[#B54708] underline shrink-0 hover:text-[#93370D]"
-                >
-                  Thử lại
-                </button>
-              </div>
-            )}
 
             {isLoading ? (
               <OrdersQueueSkeleton />

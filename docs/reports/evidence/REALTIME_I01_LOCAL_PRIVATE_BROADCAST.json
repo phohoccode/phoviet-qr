@@ -1,0 +1,27 @@
+{
+  "environment": "local PostgreSQL17 / Supabase Realtime + Auth; Node22",
+  "vus": 2,
+  "cases": {
+    "rerunnableMigration": "PASS",
+    "rerunnableSchedulerStableJobIds": "PASS",
+    "ownerIsolationGuestAndMalformedJoin": "PASS",
+    "realPrivateHintAndMinimalEnvelope": "PASS",
+    "postCommitAndAtomicPublication": "PASS",
+    "realDisconnectRejoinSnapshot": "PASS",
+    "expiredJwtJoin": "PASS",
+    "openSocketJwtExpiryStopsDelivery": "PASS",
+    "durableRetryNoBusinessRollback": "PASS",
+    "burst100NoOutboxLoss": "PASS",
+    "pgCronAutomaticPublication": "PASS",
+    "revokedMembershipSnapshotAndRejoin": "PASS"
+  },
+  "benchmark": {
+    "events": 100,
+    "errors": 0,
+    "publishBatchMs": 160,
+    "p50EventToHintMs": 304,
+    "p95EventToHintMs": 305,
+    "throughputPerSecond": 292.39766081871346,
+    "snapshotLatency": "measured separately by controller tests; this number is WS hint latency only"
+  }
+}

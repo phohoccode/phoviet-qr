@@ -40,6 +40,9 @@ vi.mock("../../src/components/customer/order/active-order-storage", () => ({ sav
 import { OrderTrackingView } from "../../src/components/customer/order/OrderTrackingView";
 import { TakeawayPickupCard } from "../../src/components/customer/order/TakeawayPickupCard";
 import { OrderApiError } from "../../src/features/orders/api-client";
+import { TakeawayPaymentView } from "../../src/components/customer/payment/TakeawayPaymentView";
+import { PaymentQrPanel } from "../../src/components/customer/payment/PaymentQrPanel";
+import { PaymentStatusPanel } from "../../src/components/customer/payment/PaymentStatusPanel";
 
 const order = {
   id: "00000000-0000-4000-8000-000000000006", type: "takeaway", status: "ready", ticketNo: 6,
@@ -148,7 +151,7 @@ it("reconnect resets exhausted pickup retries while keeping the existing order s
   host.privateGet.mockResolvedValue({ order, pickup: { code: "000042" } });
   const reconnect = vi.mocked(window.addEventListener).mock.calls.find(([name]) => name === "online")![1] as () => void;
   reconnect();
-  await Promise.resolve(); await Promise.resolve();
+  await vi.advanceTimersByTimeAsync(200); // Shared recovery debounce coalesces focus/online.
   expect(card().pickupCode).toBe("000042");
   expect(host.privateGet.mock.calls.every(([id]) => id === order.id)).toBe(true);
 });
@@ -162,4 +165,36 @@ it.each([429, 503])("HTTP %s retries are bounded and leave loading with a workin
   host.privateGet.mockResolvedValue({ order, pickup: { code: "000042" } });
   await refresh();
   expect(card()).toMatchObject({ isLoadingPickup: false, pickupCode: "000042" });
+});
+const pendingOrder = (id = order.id, qrPayload = 'TEST_QR_A') => ({ ...order, id, version: 1, ticketNo: null, status: 'pending_payment',
+  payment: { kind: 'takeaway', status: 'pending', intentId: 'TEST_INTENT', amountVnd: 3000, qrPayload, checkoutUrl: 'https://test.invalid/' + qrPayload },
+}) as unknown as OrderDetail;
+function renderPayment(current: OrderDetail, embedded = false) {
+  host.index = 0;
+  const tree = TakeawayPaymentView({ order: current, ...(embedded ? { onCheckStatus: async () => {} } : {}) });
+  host.effects.splice(0).forEach(effect => effect()); return tree;
+}
+it('embedded payment uses each authoritative parent snapshot without another polling loop', async () => {
+  const first = pendingOrder(); renderPayment(first, true); await vi.advanceTimersByTimeAsync(0);
+  const fresh = pendingOrder(order.id, 'TEST_QR_B'), tree = renderPayment(fresh, true);
+  expect(find(tree, element => element.type === PaymentQrPanel)?.props.qrPayload).toBe('TEST_QR_B');
+  expect(host.publicGet).not.toHaveBeenCalled();
+});
+it('standalone payment denial hides the old order and checkout instructions', async () => {
+  host.publicGet.mockRejectedValue(new OrderApiError(403, { code: 'FORBIDDEN', message: 'Denied' }));
+  const first = pendingOrder(); renderPayment(first); await vi.advanceTimersByTimeAsync(0);
+  const tree = renderPayment(first);
+  expect(find(tree, element => element.props.role === 'alert')).toBeDefined();
+  expect(find(tree, element => element.type === PaymentQrPanel)).toBeUndefined();
+  await vi.advanceTimersByTimeAsync(120000); expect(host.publicGet).toHaveBeenCalledTimes(1);
+});
+it('payment scope switch cannot show the previous order QR before the new GET', () => {
+  renderPayment(pendingOrder());
+  const tree = renderPayment(pendingOrder('00000000-0000-4000-8000-000000000007', 'TEST_QR_B'));
+  expect(find(tree, element => element.type === PaymentQrPanel)?.props.qrPayload).toBe('TEST_QR_B');
+});
+it('a raw succeeded/paid intent on review hold cannot override the review UI', () => {
+  const held = { ...order, paymentReviewRequired: true, payment: { kind: 'takeaway', status: 'paid', reconciliationRequired: true } } as unknown as OrderDetail;
+  const tree = renderPayment(held, true);
+  expect(find(tree, element => element.type === PaymentStatusPanel)?.props.status).toBe('review_required');
 });

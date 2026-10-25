@@ -1,12 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useCallback } from "react";
+import { useAuthorizedSnapshot } from "@/features/realtime/use-authorized-snapshot";
+import { fetchOwnerTables, fetchOwnerQrCodes, MenuApiError } from "@/features/owner/api-client";
 import type {
   OrderDetail,
   TableSummary,
   MenuItem,
 } from "../../../docs/contracts/types";
 import type { OwnerTable, OwnerQrCode } from "@/types/contracts/table-qr";
+import { type ConnectionViewState } from "@/components/realtime";
 import { OwnerHeader } from "./OwnerHeader";
 import { type OwnerTabType } from "./OwnerHeaderPills";
 import { OwnerMenuView } from "./menu/OwnerMenuView";
@@ -32,6 +35,8 @@ export interface OwnerShellProps {
   ordersState?: OwnerTabState;
   tablesState?: OwnerTabState;
   menuState?: OwnerTabState;
+  connectionState?: ConnectionViewState;
+  onRetryConnection?: () => void;
   onRetryOrders?: () => void;
   onRetryTables?: () => void;
   onRetryMenu?: () => void;
@@ -70,6 +75,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
   isLoggingOut = false,
   logoutError = null,
   tablesState = "ready",
+  connectionState,
+  onRetryConnection,
   onRetryTables,
   onLogout,
   logoutAction,
@@ -92,86 +99,27 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
   );
   const [isFetchingTables, setIsFetchingTables] = useState<boolean>(false);
 
-  // Nạp danh sách bàn từ R11 và danh sách QR từ R17 (Dùng khi user bấm "Làm mới" hoặc "Thử lại")
+  const tablesSync = useAuthorizedSnapshot({
+    scope: 'owner-tables:' + activeTab, audience: 'owner',
+    enabled: activeTab === 'tables' || activeTab === 'settings',
+    fetchSnapshot: signal => Promise.all([fetchOwnerTables(undefined, signal), fetchOwnerQrCodes(signal)]),
+    onSnapshot: ([tableData, qrData]) => {
+      setTablesList(tableData.tables); setQrCodesList(qrData);
+      setCurrentTablesState('ready'); setTablesErrorMessage(null); setIsFetchingTables(false);
+    },
+    onError: err => {
+      setTablesErrorMessage(err instanceof MenuApiError ? err.error.message : 'Mất kết nối dịch vụ quản lý bàn.');
+      setCurrentTablesState('error'); setIsFetchingTables(false);
+    },
+    onConnectionModeChange: mode => {
+      if (mode === 'unauthorized') { setTablesList([]); setQrCodesList([]); }
+    },
+  });
+  const { retry: retryTables } = tablesSync;
   const fetchTablesAndQRs = useCallback(async () => {
-    setIsFetchingTables(true);
-    setTablesErrorMessage(null);
-    onRetryTables?.();
-
-    try {
-      const [tablesRes, qrRes] = await Promise.all([
-        fetch("/api/owner/tables", {
-          credentials: "include",
-          cache: "no-store",
-          headers: { Accept: "application/json" },
-        }),
-        fetch("/api/owner/qr-codes", {
-          credentials: "include",
-          cache: "no-store",
-          headers: { Accept: "application/json" },
-        }),
-      ]);
-
-      let hasTablesData = false;
-
-      if (tablesRes.ok) {
-        const tablesJson = await tablesRes.json();
-        if (tablesJson?.data?.tables) {
-          setTablesList(tablesJson.data.tables);
-          hasTablesData = true;
-        }
-      }
-
-      if (qrRes.ok) {
-        const qrJson = await qrRes.json();
-        if (qrJson?.data) {
-          setQrCodesList(qrJson.data);
-        }
-      }
-
-      if (hasTablesData) {
-        setCurrentTablesState("ready");
-        setIsFetchingTables(false);
-        return;
-      }
-
-      // Xử lý lỗi từ server
-      let errMessage = "Không thể tải sơ đồ bàn từ máy chủ.";
-      try {
-        const errJson = await tablesRes.json();
-        if (errJson?.error?.message) {
-          errMessage = errJson.error.message;
-        }
-      } catch {
-        // Non-JSON
-      }
-
-      setTablesErrorMessage(errMessage);
-      setCurrentTablesState("error");
-    } catch {
-      setTablesErrorMessage("Lỗi mạng khi kết nối tới dịch vụ quản lý bàn.");
-      setCurrentTablesState("error");
-    } finally {
-      setIsFetchingTables(false);
-    }
-  }, [onRetryTables]);
-
-  // Tự động tải dữ liệu khi chuyển sang tab bàn hoặc cài đặt (UI-01)
-  useEffect(() => {
-    if (activeTab !== "tables" && activeTab !== "settings") return;
-
-    let isCancelled = false;
-    const timer = setTimeout(() => {
-      if (!isCancelled) {
-        void fetchTablesAndQRs();
-      }
-    }, 0);
-
-    return () => {
-      isCancelled = true;
-      clearTimeout(timer);
-    };
-  }, [activeTab, fetchTablesAndQRs]);
+    setIsFetchingTables(true); onRetryTables?.();
+    await retryTables(); setIsFetchingTables(false);
+  }, [retryTables, onRetryTables]);
 
   return (
     <div
@@ -200,7 +148,12 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
               TAB 1: ĐƠN HÀNG (Bố cục 70/30 Desktop, 1 cột Mobile/Tablet FIFO P3-G02)
              ================================================================= */}
           {activeTab === "orders" && (
-            <OwnerOrdersView initialOrders={orders} storeName={storeName} />
+            <OwnerOrdersView
+              initialOrders={orders}
+              storeName={storeName}
+              connectionState={connectionState}
+              onRetryConnection={onRetryConnection}
+            />
           )}
 
           {/* =================================================================
