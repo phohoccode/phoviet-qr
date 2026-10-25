@@ -58,6 +58,13 @@ it("TEST ONLY signed create response yields real-shaped instructions; outgoing s
     returnUrl: "https://test.invalid/order/TEST_ONLY_ORDER", cancelUrl: "https://test.invalid/order/TEST_ONLY_ORDER" });
   expect(posted.signature).toBe(await sdk.crypto.createSignatureOfPaymentRequest(posted, checksumKey));
 });
+it("keeps hosted checkout usable when payOS omits qrCode", async () => {
+  await stubResponse({ ...createdData, qrCode: null });
+  await expect(new PayosGateway().createPayment(intent)).resolves.toMatchObject({
+    checkoutUrl: createdData.checkoutUrl,
+    qrPayload: null,
+  });
+});
 it("SDK rejects an invalid response signature; adapter rejects signed wrong account/amount/currency/unsafe hosted URL", async () => {
   await stubResponse(createdData, "a".repeat(64));
   await expect(new PayosGateway().createPayment(intent)).rejects.toThrow();

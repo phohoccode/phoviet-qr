@@ -92,14 +92,17 @@ export class PayosGateway implements PaymentGateway {
       url.port ||
       url.username ||
       url.password ||
-      !data.qrCode || !/^[a-f0-9]{32}$/i.test(data.paymentLinkId)
+      !/^[a-f0-9]{32}$/i.test(data.paymentLinkId)
     )
       throw new Error("Invalid provider instructions");
     return {
       paymentLinkId: data.paymentLinkId,
       accountNumber: data.accountNumber,
       checkoutUrl: url.href,
-      qrPayload: data.qrCode,
+      // Some payOS responses omit qrCode while the hosted checkout URL is
+      // still valid. Keep the durable instructions so the client can render a
+      // scannable QR from that URL instead of leaving the payment blank.
+      qrPayload: typeof data.qrCode === "string" && data.qrCode.trim() ? data.qrCode : null,
     };
   }
 

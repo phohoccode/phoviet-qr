@@ -139,11 +139,11 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
           className={`p-4 rounded-3xl bg-[#FEF3F2] border border-[#FECDCA] space-y-3 ${className}`}
         >
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#D92D20] text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#C84A43] text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
               <Clock className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="flex-1">
-              <span className="text-xs font-bold text-[#D92D20] uppercase tracking-wide block">
+              <span className="text-xs font-bold text-[#C84A43] uppercase tracking-wide block">
                 Mã thanh toán đã hết hạn
               </span>
               <p className="text-xs text-[#B42318] mt-1 leading-relaxed">
@@ -156,6 +156,18 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               </p>
             </div>
           </div>
+
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              disabled={isRetrying}
+              className="w-full h-11 rounded-xl bg-[#C84A43] hover:bg-[#A63B35] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-98 shadow-xs"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? "animate-spin" : ""}`} />
+              <span>{isRetrying ? "Đang làm mới..." : retryLabel ?? "Tạo lại đơn thanh toán mới"}</span>
+            </button>
+          )}
         </div>
       );
 

@@ -100,6 +100,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
     ? projectedStatus
     : isExpiredLocal || baseStatus === 'expired' ? 'expired' : baseStatus;
   const [isChecking, setIsChecking] = useState<boolean>(false);
+  const [isRetryingNewPayment, setIsRetryingNewPayment] = useState<boolean>(false);
   const [showItemDetails, setShowItemDetails] = useState<boolean>(false);
 
   const amountVnd = currentPayment?.amountVnd ?? currentOrder.totalVnd;
@@ -199,7 +200,20 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
     // Theo P4-C01: Đồng hồ đếm ngược cục bộ không tự ý chốt hết hạn nếu máy chủ chưa xác nhận
     await handleCheckStatus();
   };
-  const handleExpiredRefresh = onRetryNewPayment ?? handleCheckStatus;
+  const handleExpiredRefresh = useCallback(async () => {
+    if (onRetryNewPayment) {
+      if (isRetryingNewPayment) return;
+      setIsRetryingNewPayment(true);
+      try {
+        await onRetryNewPayment();
+      } finally {
+        setIsRetryingNewPayment(false);
+      }
+      return;
+    }
+    await handleCheckStatus();
+  }, [handleCheckStatus, isRetryingNewPayment, onRetryNewPayment]);
+  const isExpiredRetrying = onRetryNewPayment ? isRetryingNewPayment : isChecking;
 
   const formattedTotal = new Intl.NumberFormat('vi-VN').format(currentOrder.totalVnd) + ' đ';
 
@@ -268,7 +282,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             onCheckStatus={handleCheckStatus}
             onRetry={handleExpiredRefresh}
             retryLabel={onRetryNewPayment ? undefined : 'Làm mới mã thanh toán'}
-            isRetrying={isChecking && !onRetryNewPayment}
+            isRetrying={isExpiredRetrying}
             onContactSupport={() => {
               // Hướng dẫn khách đến quầy thu ngân
               const alertBox = document.getElementById('contact-cashier-alert');
@@ -389,12 +403,12 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             <button
               type="button"
               onClick={handleExpiredRefresh}
-              disabled={isChecking && !onRetryNewPayment}
+              disabled={isExpiredRetrying}
               className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#C84A43] hover:bg-[#A63B35] disabled:opacity-60 text-white flex items-center justify-center gap-2 shadow-xs transition-all"
               aria-label={onRetryNewPayment ? 'Tạo lại yêu cầu thanh toán mới' : 'Làm mới mã thanh toán'}
             >
-              <RefreshCw className={`w-4 h-4 ${isChecking && !onRetryNewPayment ? 'animate-spin' : ''}`} />
-              <span>{isChecking && !onRetryNewPayment ? 'Đang làm mới...' : onRetryNewPayment ? 'Tạo lại đơn thanh toán mới' : 'Làm mới mã thanh toán'}</span>
+              <RefreshCw className={`w-4 h-4 ${isExpiredRetrying ? 'animate-spin' : ''}`} />
+              <span>{isExpiredRetrying ? 'Đang làm mới...' : onRetryNewPayment ? 'Tạo lại đơn thanh toán mới' : 'Làm mới mã thanh toán'}</span>
             </button>
           ) : (
             <button
