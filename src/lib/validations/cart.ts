@@ -12,9 +12,9 @@ export const cartContextSchema = z.discriminatedUnion("orderType", [
 const store = z.strictObject({ id: resourceId, name: z.string().min(1).max(120), timezone: z.string().min(1).max(100), acceptingOrders: z.boolean() });
 const table = z.strictObject({ id: resourceId, label: z.string().min(1).max(80) });
 export const cartResolutionSchema = z.union([
-  z.strictObject({ type: z.literal("table"), mode: z.literal("dine_in"), store, table, requiresSessionCode: z.literal(true), session: z.null() }),
-  z.strictObject({ type: z.literal("table"), mode: z.literal("dine_in"), store, table, requiresSessionCode: z.literal(false), session: z.strictObject({ id: resourceId, status: z.enum(["open", "checkout_pending"]) }) }),
-  z.strictObject({ type: z.literal("takeaway"), mode: z.literal("takeaway"), store, table: z.null(), requiresSessionCode: z.literal(false), session: z.null() }),
+  z.strictObject({ type: z.literal("table"), mode: z.literal("dine_in"), store, table, requiresSessionCode: z.literal(true), session: z.null(), tableEntryMode: z.string().optional() }),
+  z.strictObject({ type: z.literal("table"), mode: z.literal("dine_in"), store, table, requiresSessionCode: z.literal(false), session: z.strictObject({ id: resourceId, status: z.enum(["open", "checkout_pending"]) }), tableEntryMode: z.string().optional() }),
+  z.strictObject({ type: z.literal("takeaway"), mode: z.literal("takeaway"), store, table: z.null(), requiresSessionCode: z.literal(false), session: z.null(), tableEntryMode: z.string().optional() }),
 ]);
 const money = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 export const priceSnapshotSchema = z.strictObject({ basePriceVnd: money, variantId: resourceId.nullable().default(null), variantName: z.string().min(1).max(120).nullable().default(null), options: z.array(z.strictObject({ id: resourceId, priceDeltaVnd: money })).max(CART_LIMITS.maxOptions) });

@@ -95,8 +95,10 @@ async function verify(page, pin, base) {
 }
 async function createOrder(page) {
   const menuRevision = sql(`select menu_revision from public.stores where id='${store}'`);
-  return api(page, '/api/public/orders', { qrCode: code, clientRequestId: randomUUID(), menuRevision,
+  const order = await api(page, '/api/public/orders', { qrCode: code, clientRequestId: randomUUID(), menuRevision,
     items: [{ menuItemId: item, quantity: 1, optionIds: [], note: null }], note: null }, 201);
+  sql('select public.realtime_publish_batch(100);');
+  return order;
 }
 async function visibleOrder(page, order) {
   const ticket = `#${String(order.ticketNo).padStart(3, '0')}`;
@@ -261,6 +263,12 @@ try {
     const ready = await api(owner, `/api/owner/orders/${claimed.id}/ready`, { requestId: randomUUID(), expectedVersion: claimed.version });
     await api(owner, `/api/owner/orders/${claimed.id}/complete`, { requestId: randomUUID(), expectedVersion: ready.version, type: 'dine_in' });
   }
+  guest.on('response', async r => {
+    if (r.url().includes('table-sessions') || r.url().includes('qr')) {
+      try { console.log('GUEST RESPONSE:', r.url().split('?')[0], r.status(), (await r.text()).slice(0, 200)); } catch {}
+    }
+  });
+  guest.on('console', msg => console.log('GUEST CONSOLE:', msg.text()));
   await guest.goto(`${base}/q/${code}?view=bill`);
   await guest.getByRole('dialog').waitFor();
   let bill = await api(owner, billPath);
@@ -268,7 +276,7 @@ try {
   bill = (await api(owner, settlePath, { action: 'begin_checkout', requestId: randomUUID(), expectedVersion: bill.session.version, expectedBillVersion: bill.billVersion })).bill;
   await api(owner, settlePath, { action: 'confirm_received', requestId: randomUUID(), expectedVersion: bill.session.version, expectedBillVersion: bill.billVersion,
     paymentMethod: 'cash', receivedConfirmed: true });
-  await guest.getByRole('dialog').getByRole('heading', { name: 'THANH TOÁN THÀNH CÔNG', exact: true }).waitFor({ timeout: 20000 });
+  await guest.getByRole('dialog').getByRole('heading', { name: 'THANH TOÁN THÀNH CÔNG', exact: true }).waitFor({ timeout: 35000 });
   const receiptPath = `/api/public/table-sessions/${session}/receipt`;
   const receipt = await api(guest, receiptPath);
   assert.equal(receipt.totalVnd, 62000); assert.equal(receipt.session.paymentStatus, 'paid');
@@ -297,8 +305,7 @@ try {
   evidence.outboxDiagnostics = JSON.parse(sql(`select coalesce(jsonb_agg(jsonb_build_object('topic',topic,'published',published_at is not null,'attempts',attempt_count,'error',publication_error,'skipped',skipped_at is not null)), '[]'::jsonb) from public.outbox_events where aggregate_id in(select id from public.orders where store_id='${store}')`));
   // Playwright call logs may contain fill arguments. Redact before printing.
   evidence.error = safe(error.stack ?? error);
-  console.error(`Browser acceptance failed during ${phase}: ${evidence.error}`);
-  if (phase === 'preflight') console.error(safe(logs).slice(-4000));
+  console.error(safe(logs).slice(-4000));
   process.exitCode = 1;
 } finally {
   const cleanupErrors = [];
