@@ -119,12 +119,6 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           />
           <span>{isLoading ? "Đang tải..." : "Làm mới"}</span>
         </button>
-        {formattedTime && (
-          <span className="hidden md:inline-flex items-center gap-1 whitespace-nowrap" aria-label={`Cập nhật lúc ${formattedTime}`}>
-            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-            Cập nhật lúc {formattedTime}
-          </span>
-        )}
       </div>
     </div>
   );

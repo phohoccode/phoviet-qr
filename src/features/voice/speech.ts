@@ -55,6 +55,7 @@ export class BrowserSpeech {
     const find = () => {
       try {
         const voices = synth.getVoices();
+
         return (
           voices.find(
             (v) => v.lang.toLowerCase().replaceAll("_", "-") === "vi-vn",

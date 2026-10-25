@@ -215,17 +215,22 @@ async function recentRows(
       ? ["order.accepted", "order.ready"]
       : ["table_session.receipt_ready"];
   // Whole overlap, not timestamp pagination: a transaction created before another may commit after it.
-  const { data, error, count } = await paymentDatabase()
+  // A cursor only needs to know whether the bounded window overflowed. An
+  // exact count forces PostgreSQL to scan/count every matching event even
+  // though the feed can return at most MAX_ROWS. Fetch one sentinel row and
+  // preserve the same overflow semantics without a second count workload.
+  const { data, error } = await paymentDatabase()
     .from("outbox_events")
-    .select("id,topic,aggregate_id,version,created_at", { count: "exact" })
+    .select("id,topic,aggregate_id,version,created_at")
     .eq("aggregate_id", aggregateId)
     .in("topic", topics)
     .gte("created_at", new Date(now - MAX_AGE_MS).toISOString())
     .order("created_at", { ascending: true })
     .order("id", { ascending: true })
-    .limit(MAX_ROWS);
-  if (error || !data || count === null) throw new ApiFault("INTERNAL_ERROR");
-  return { rows: data as OutboxRow[], overflow: count > MAX_ROWS };
+    .limit(MAX_ROWS + 1);
+  if (error || !data) throw new ApiFault("INTERNAL_ERROR");
+  const rows = data as OutboxRow[];
+  return { rows: rows.slice(0, MAX_ROWS), overflow: rows.length > MAX_ROWS };
 }
 
 /** Reauthorizes every request. A cursor carries dedupe state, never authorization. */

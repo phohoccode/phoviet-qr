@@ -1,0 +1,78 @@
+{
+  "commit": "1dbdee8737b61805469db8c126c40b1f6d880a32",
+  "environment": "dedicated local Supabase loopback 127.0.0.1:15422, synthetic fixtures only, no remote DB",
+  "timestamp_note": "2026-10-25 Asia/Saigon; exact wall-clock timestamp intentionally omitted",
+  "dataset": {
+    "f002_outbox_rows": 100000,
+    "f002_target_aggregate_rows": 50000,
+    "f002_topics": ["order.accepted", "order.ready"],
+    "f002_window_seconds": 120,
+    "f004_exception_rows": 50000,
+    "f004_other_store_status_rows": 50000,
+    "f004_page_limit": 51,
+    "sample_iterations": 20,
+    "cleanup_verified": {
+      "orders": 0,
+      "order_items": 0,
+      "outbox_events": 0,
+      "table_sessions": 0
+    }
+  },
+  "f002_guest_voice": {
+    "baseline": {
+      "query_shape": "exact count plus ordered page limit 100",
+      "p50_ms": 44.905,
+      "p95_ms": 51.226,
+      "p99_ms": 51.276,
+      "plan": "parallel sequential scan, top-N sort; exact count and page each scan matching rows",
+      "one_shot_execution_ms": {
+        "count": 28.545,
+        "page": 27.775,
+        "bounded_page_101": 27.552
+      },
+      "shared_hit_blocks": {
+        "count": 3468,
+        "page": 3455,
+        "bounded_page_101": 3455
+      }
+    },
+    "after": {
+      "code": "bounded limit MAX_ROWS+1 with sentinel overflow",
+      "index": "(aggregate_id, created_at, id) WHERE topic IN ('order.accepted','order.ready','table_session.receipt_ready')",
+      "p50_ms": 0.206,
+      "p95_ms": 0.390,
+      "p99_ms": 0.891,
+      "plan": "bounded index scan; no exact count; limit stops after sentinel",
+      "one_shot_execution_ms": 7.963,
+      "shared_hit_blocks": 8903,
+      "observed_change": "p95 decreased from 51.226 ms to 0.390 ms for this synthetic local shape; this is not a production capacity claim"
+    }
+  },
+  "f004_owner_exceptions": {
+    "baseline": {
+      "query_shape": "store_id + exception status filter, newest created_at/id limit 51",
+      "p50_ms": 14.807,
+      "p95_ms": 18.265,
+      "p99_ms": 18.798,
+      "plan": "parallel sequential scan plus top-N sort"
+    },
+    "after": {
+      "index": "(store_id, created_at DESC, id DESC) WHERE status IN ('pending_payment','payment_exception')",
+      "p50_ms": 0.024,
+      "p95_ms": 0.099,
+      "p99_ms": 0.480,
+      "plan": "bounded index scan in requested order",
+      "observed_change": "p95 decreased from 18.265 ms to 0.099 ms for this synthetic local shape; counts were not changed by the index"
+    }
+  },
+  "f005_bill_version": {
+    "status": "NOT_MEASURED",
+    "reason": "Representative dine-in session/order fixture insertion hit existing local transaction/trigger lock conditions; the benchmark was terminated and all synthetic rows were verified absent. No index was applied or claimed."
+  },
+  "limitations": [
+    "One local machine, warm cache, one synthetic distribution and 20 iterations; no p95 production claim.",
+    "No pg_stat_statements, pool saturation or CPU telemetry was available.",
+    "F002 exact-count one-shot remained a sequential scan after adding the index; the accepted fix removes exact count and uses the bounded index path.",
+    "F004 count aggregation needs a multi-store representative dataset before any separate count index is proposed."
+  ]
+}
