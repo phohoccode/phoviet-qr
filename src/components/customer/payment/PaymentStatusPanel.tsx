@@ -156,18 +156,6 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               </p>
             </div>
           </div>
-
-          {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={isRetrying}
-              className="w-full h-11 rounded-xl bg-[#C84A43] hover:bg-[#A63B35] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-98 shadow-xs"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? "animate-spin" : ""}`} />
-              <span>{isRetrying ? "Đang làm mới..." : retryLabel ?? "Tạo lại đơn thanh toán mới"}</span>
-            </button>
-          )}
         </div>
       );
 

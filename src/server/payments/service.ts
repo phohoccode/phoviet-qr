@@ -121,16 +121,16 @@ export async function provisionPayment(intentId: string) {
       // existing request is observed, never replaced by a second payment intent.
       try {
         const remote = await gateway.getPaymentStatus(work.reference);
-        await paymentRpc("p4_payment_execute", {
-          action: "observe",
-          input: { intentId, status: remote.status, ...scope },
-        });
         if (
           remote.reference !== work.reference ||
           remote.amountVnd !== work.amountVnd ||
           !/^[a-f0-9]{32}$/i.test(remote.paymentLinkId)
         )
           throw new Error("Provider recovery mismatch");
+        await paymentRpc("p4_payment_execute", {
+          action: "observe",
+          input: { intentId, status: remote.status, ...scope },
+        });
         if (remote.status !== "PENDING") return;
         await paymentRpc("p4_payment_execute", {
           action: "attach",
