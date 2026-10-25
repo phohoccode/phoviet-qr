@@ -22,8 +22,9 @@ const env = { ...process.env, OWNER_BOOTSTRAP_ENABLED: "false", APP_ORIGIN: base
   PICKUP_ENCRYPTION_KEYS: JSON.stringify({ v1: randomBytes(32).toString("base64") }), PICKUP_ACTIVE_ENCRYPTION_KEY_ID: "v1",
   PICKUP_HMAC_KEYS: JSON.stringify({ v1: randomBytes(32).toString("base64") }), PICKUP_ACTIVE_HMAC_KEY_ID: "v1",
   PAYOS_STORE_ID: store, PAYOS_CLIENT_ID: clientId, PAYOS_API_KEY: "TEST_ONLY_HTTP_API", PAYOS_CHECKSUM_KEY: checksumKey,
-  PAYOS_ACCOUNT_NUMBER: account, PAYMENT_RETURN_ORIGIN: "https://test.invalid", PAYMENT_RECONCILE_SECRET: "TEST_ONLY_RECONCILE_SECRET_NEVER_USE_REAL" };
-const protectedValues = [status.SERVICE_ROLE_KEY, status.ANON_KEY, token, checksumKey, env.PAYOS_API_KEY, env.PAYMENT_RECONCILE_SECRET, account];
+  PAYOS_ACCOUNT_NUMBER: account, PAYMENT_RETURN_ORIGIN: "https://test.invalid", PAYMENT_RECONCILE_SECRET: "TEST_ONLY_RECONCILE_SECRET_NEVER_USE_REAL",
+  CRON_SECRET: "TEST_ONLY_CRON_SECRET_NEVER_USE_IN_RUNTIME_123456" };
+const protectedValues = [status.SERVICE_ROLE_KEY, status.ANON_KEY, token, checksumKey, env.PAYOS_API_KEY, env.PAYMENT_RECONCILE_SECRET, env.CRON_SECRET, account];
 let server, logs = "", order, user, foreignUser;
 const foreignStore = randomUUID();
 const ownerCookies = [];
@@ -93,6 +94,8 @@ try {
   assert.equal((await call("/api/webhooks/payments/payos", { body: "x".repeat(4097) })).status, 400);
   assert.equal(sql(`select count(*) from public.payment_webhook_inbox where event->>'reference'='${body.data.orderCode}'`), "0");
   assert.equal((await call("/api/internal/payments/reconcile", { method: "POST" })).status, 401);
+  assert.equal((await call("/api/internal/payments/reconcile")).status, 401);
+  assert.equal((await call("/api/internal/payments/reconcile", { headers: { authorization: `Bearer ${env.CRON_SECRET}` } })).status, 200);
   const acks = await Promise.all(Array.from({ length: 20 }, () => call("/api/webhooks/payments/payos", { body })));
   for (const ack of acks) { assert.equal(ack.status, 200); assert.deepEqual(await ack.json(), { code: "00", desc: "success" }); }
   assert.equal(sql(`select count(*) from public.payments where store_id='${store}'`), "1");

@@ -101,7 +101,7 @@ describe("QR context and draft readiness",()=>{
  });
  it("order draft whitelists canonical IDs/revision/notes, has no price, token, session or idempotency key",()=>{
   const state=add(readyState());const draft=prepareOrderDraft(state);expect(draft.ok).toBe(true);
-  if(draft.ok){expect(Object.keys(draft.value).sort()).toEqual(["items","menuRevision","note","qrCode"]);expect(Object.keys(draft.value.items[0]).sort()).toEqual(["menuItemId","note","optionIds","quantity"]);expect(JSON.stringify(draft.value)).not.toMatch(/price|total|secret|token|session|RequestId|paid|ticket/i);}
+  if(draft.ok){expect(Object.keys(draft.value).sort()).toEqual(["items","menuRevision","note","qrCode"]);expect(Object.keys(draft.value.items[0]).sort()).toEqual(["menuItemId","note","optionIds","quantity","variantId"]);expect(draft.value.items[0].variantId).toBeNull();expect(JSON.stringify(draft.value)).not.toMatch(/price|total|secret|token|session|RequestId|paid|ticket/i);}
  });
  it("a previous QR-reset notice cannot permanently block reviewing the new scoped cart",()=>{
   let state=cartReducer(add(readyState()),{type:"resolution",qrCode:"NEW_COUNTER",resolution:resolution()});

@@ -19,4 +19,30 @@ select cron.schedule('qr-realtime-runlog-cleanup','15 * * * *',$job$
 -- schedule(name,...) preserves an existing job's disabled state.
 select cron.alter_job(jobid,active:=true) from cron.job
  where jobname in('qr-realtime-publish','qr-realtime-archive','qr-realtime-runlog-cleanup');
+-- Fail closed if an older/manual scheduler left duplicate or altered jobs.
+-- Reconcile the target with the read-only diagnostics before retrying; this
+-- script never deletes an unknown job owned by another application.
+do $verify$
+declare missing_or_duplicate integer;
+begin
+ select (select count(*) from cron.job where jobname='qr-realtime-publish')
+      +(select count(*) from cron.job where jobname='qr-realtime-archive')
+      +(select count(*) from cron.job where jobname='qr-realtime-runlog-cleanup')
+  into missing_or_duplicate;
+ if missing_or_duplicate<>3 or
+    (select count(*) from cron.job where jobname='qr-realtime-publish')<>1 or
+    (select count(*) from cron.job where jobname='qr-realtime-archive')<>1 or
+    (select count(*) from cron.job where jobname='qr-realtime-runlog-cleanup')<>1 or exists(
+   select 1 from cron.job where jobname='qr-realtime-publish'
+    and (not active or schedule<>'1 second' or command<>'select public.realtime_publish_batch(100);')
+  ) or exists(
+   select 1 from cron.job where jobname='qr-realtime-archive'
+    and (not active or schedule<>'* * * * *' or command<>'select public.realtime_archive_batch(1000);')
+  ) or exists(
+   select 1 from cron.job where jobname='qr-realtime-runlog-cleanup'
+    and not active
+  ) then
+   raise exception 'SYSTEM_FIX_01 realtime scheduler ownership/configuration check failed';
+ end if;
+end $verify$;
 commit;
