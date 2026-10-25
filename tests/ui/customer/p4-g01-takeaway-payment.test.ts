@@ -12,6 +12,8 @@ import { createCartStore } from '@/features/cart';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { TakeawayPaymentView } from '@/components/customer/payment/TakeawayPaymentView';
+import { PaymentQrPanel } from '@/components/customer/payment/PaymentQrPanel';
+import { PaymentStatusPanel } from '@/components/customer/payment/PaymentStatusPanel';
 import {
   getOrderStatusBadgeConfig,
   getOrderStatusSubtitle,
@@ -156,6 +158,28 @@ describe('P4-G01 Acceptance: VietQR Code Generation & Payment Panel', () => {
     const diffPast = Math.max(0, Math.floor((new Date(pastTime).getTime() - Date.now()) / 1000));
     expect(diffPast).toBe(0);
   });
+
+  it('5b. Tạo QR quét được từ checkoutUrl khi provider chưa trả qrPayload', () => {
+    const html = renderToStaticMarkup(React.createElement(PaymentQrPanel, {
+      amountVnd: 24600,
+      checkoutUrl: 'https://pay.payos.vn/web/0123456789abcdef0123456789abcdef',
+      qrPayload: null,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    }));
+    expect(html).toContain('data:image/svg+xml');
+  });
+
+  it('5c. Nút làm mới hết hạn hiển thị loading và khóa click lặp', () => {
+    const html = renderToStaticMarkup(React.createElement(PaymentStatusPanel, {
+      status: 'expired',
+      onRetry: () => undefined,
+      retryLabel: 'Làm mới mã thanh toán',
+      isRetrying: true,
+    }));
+    expect(html).toContain('disabled');
+    expect(html).toContain('animate-spin');
+    expect(html).toContain('Đang làm mới');
+  });
 });
 
 describe('P4-G01 Acceptance: Payment Status Presentations (7 Distinct States)', () => {
@@ -294,7 +318,7 @@ describe('P4-G01 Acceptance: Dine-In Isolation & Mobile Ergonomics', () => {
 });
 
 describe('P4-G01 Acceptance: Alignment with Codex P4-C01 PayOS Contract', () => {
-  it('16. Khi qrPayload là null nhưng có checkoutUrl, hỗ trợ mở cổng thanh toán PayOS mà không tạo QR giả', () => {
+  it('16. Khi qrPayload là null nhưng có checkoutUrl, tạo QR dẫn tới cổng PayOS và vẫn hỗ trợ mở link', () => {
     const paymentState: Partial<TakeawayPaymentViewState> = {
       kind: 'takeaway',
       intentId: 'c0280000-0000-4000-8000-000000000001',
@@ -309,7 +333,8 @@ describe('P4-G01 Acceptance: Alignment with Codex P4-C01 PayOS Contract', () => 
     expect(paymentState.checkoutUrl).toBeDefined();
     expect(paymentState.qrPayload).toBeNull();
 
-    // UI render link thay vì tạo QR rác
+    // Hosted URL là nội dung QR hợp lệ để mở đúng payment link, không phải QR
+    // chuyển khoản tự chế từ intentId/orderId.
     const hasHostedCheckout = Boolean(paymentState.checkoutUrl);
     expect(hasHostedCheckout).toBe(true);
   });

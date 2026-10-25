@@ -8,7 +8,7 @@ const host = vi.hoisted(() => ({
   slots: [] as { value?: unknown; deps?: unknown[]; cleanup?: () => void }[],
   index: 0,
   effects: [] as (() => void)[],
-  privateGet: vi.fn(), publicGet: vi.fn(),
+  privateGet: vi.fn(), publicGet: vi.fn(), paymentGet: vi.fn(),
 }));
 vi.mock("react", async original => {
   const actual = await original<typeof import("react")>();
@@ -36,7 +36,7 @@ vi.mock("react", async original => {
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("../../src/features/orders/api-client", async original => ({
   ...await original<typeof import("../../src/features/orders/api-client")>(),
-  getPrivateOrderTracking: host.privateGet, getCustomerOrderTracking: host.publicGet,
+  getPrivateOrderTracking: host.privateGet, getCustomerOrderTracking: host.publicGet, getCustomerPayment: host.paymentGet,
 }));
 vi.mock("../../src/components/customer/order/active-order-storage", () => ({ saveActiveOrderSummary: vi.fn() }));
 import { OrderTrackingView } from "../../src/components/customer/order/OrderTrackingView";
@@ -74,7 +74,7 @@ const refresh = async () => {
 };
 beforeEach(() => {
   host.slots = []; host.effects = []; host.index = 0;
-  host.privateGet.mockReset(); host.publicGet.mockReset();
+  host.privateGet.mockReset(); host.publicGet.mockReset(); host.paymentGet.mockReset();
   vi.useFakeTimers();
   vi.stubGlobal("document", { visibilityState: "visible", addEventListener: vi.fn(), removeEventListener: vi.fn() });
   vi.stubGlobal("window", { addEventListener: vi.fn(), removeEventListener: vi.fn() });
@@ -169,7 +169,7 @@ it.each([429, 503])("HTTP %s retries are bounded and leave loading with a workin
   expect(card()).toMatchObject({ isLoadingPickup: false, pickupCode: "000042" });
 });
 const pendingOrder = (id = order.id, qrPayload = 'TEST_QR_A') => ({ ...order, id, version: 1, ticketNo: null, status: 'pending_payment',
-  payment: { kind: 'takeaway', status: 'pending', intentId: 'TEST_INTENT', amountVnd: 3000, qrPayload, checkoutUrl: 'https://test.invalid/' + qrPayload },
+  payment: { kind: 'takeaway', status: 'pending', intentId: 'TEST_INTENT', amountVnd: 3000, qrPayload, checkoutUrl: qrPayload ? 'https://test.invalid/' + qrPayload : null },
 }) as unknown as OrderDetail;
 function renderPayment(current: OrderDetail, embedded = false) {
   host.index = 0;
@@ -181,6 +181,30 @@ it('embedded payment uses each authoritative parent snapshot without another pol
   const fresh = pendingOrder(order.id, 'TEST_QR_B'), tree = renderPayment(fresh, true);
   expect(find(tree, element => element.type === PaymentQrPanel)?.props.qrPayload).toBe('TEST_QR_B');
   expect(host.publicGet).not.toHaveBeenCalled();
+});
+it('polls the payment projection until delayed QR instructions arrive', async () => {
+  const first = pendingOrder(order.id, null);
+  host.paymentGet
+    .mockResolvedValueOnce({ ...first.payment, qrPayload: null, checkoutUrl: null })
+    .mockResolvedValueOnce({ ...first.payment, qrPayload: 'DELAYED_QR', checkoutUrl: 'https://test.invalid/DELAYED_QR' });
+  renderPayment(first, true);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(host.paymentGet).toHaveBeenCalledWith('TEST_INTENT', expect.any(AbortSignal), true);
+  expect(find(renderPayment(first, true), element => element.type === PaymentQrPanel)?.props.qrPayload).toBeNull();
+  await vi.advanceTimersByTimeAsync(2500);
+  expect(host.paymentGet).toHaveBeenCalledTimes(2);
+  expect(find(renderPayment(first, true), element => element.type === PaymentQrPanel)?.props.qrPayload).toBe('DELAYED_QR');
+});
+it('turns an expired QR into a refreshable state even when the parent still says pending', async () => {
+  const first = pendingOrder(order.id, null);
+  host.paymentGet.mockResolvedValue({ ...first.payment, status: 'expired', intentStatus: 'expired', qrPayload: null, checkoutUrl: null });
+  const tree = renderPayment(first, true);
+  await vi.advanceTimersByTimeAsync(0);
+  const refreshed = renderPayment(first, true);
+  expect(find(refreshed, element => element.type === PaymentStatusPanel)?.props.status).toBe('expired');
+  expect(find(refreshed, element => element.type === PaymentStatusPanel)?.props.retryLabel).toBe('Làm mới mã thanh toán');
+  expect(find(refreshed, element => element.type === 'button' && element.props['aria-label'] === 'Làm mới mã thanh toán')).toBeDefined();
+  expect(tree).toBeDefined();
 });
 it('standalone payment denial hides the old order and checkout instructions', async () => {
   host.publicGet.mockRejectedValue(new OrderApiError(403, { code: 'FORBIDDEN', message: 'Denied' }));

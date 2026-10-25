@@ -23,6 +23,7 @@ export async function menuRequest<T>(
   method = "GET",
   body?: unknown,
   signal?: AbortSignal,
+  extraHeaders?: Record<string, string>,
 ): Promise<T> {
   const response = await fetch(path, {
     method,
@@ -33,8 +34,8 @@ export async function menuRequest<T>(
     ...(signal ? { signal } : {}),
     headers:
       body === undefined
-        ? { Accept: "application/json" }
-        : { Accept: "application/json", "Content-Type": "application/json" },
+        ? { Accept: "application/json", ...extraHeaders }
+        : { Accept: "application/json", "Content-Type": "application/json", ...extraHeaders },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const payload: ApiResponse<T> | null = await response

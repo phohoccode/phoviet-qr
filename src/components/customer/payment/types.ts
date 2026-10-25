@@ -39,6 +39,8 @@ export interface PaymentStatusPanelProps {
   ticketNo?: number | null;
   onCheckStatus?: () => void;
   onRetry?: () => void;
+  retryLabel?: string;
+  isRetrying?: boolean;
   onContactSupport?: () => void;
   errorMessage?: string | null;
   className?: string;

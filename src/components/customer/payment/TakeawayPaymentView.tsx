@@ -30,6 +30,7 @@ import {
 import type { OrderDetail, TakeawayPaymentViewState } from '../../../../docs/contracts/types';
 import { formatOrderLineVariantLabel } from '@/types/contracts/menu-variants';
 import {
+  getCustomerPayment,
   getCustomerOrderTracking,
 } from '@/features/orders/api-client';
 import { PaymentQrPanel } from './PaymentQrPanel';
@@ -61,8 +62,15 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   useEffect(() => { orderRef.current = currentOrder; }, [currentOrder]);
   const initialPayment = (paymentProp || (initialOrder.payment as TakeawayPaymentViewState)) ?? null;
   const [storedPayment, setCurrentPayment] = useState<TakeawayPaymentViewState | TakeawayPaymentDetails | null>(initialPayment);
-  const currentPayment = usesParentSnapshot ? initialPayment : storedPayment;
+  const [instructionPayment, setInstructionPayment] = useState<TakeawayPaymentViewState | TakeawayPaymentDetails | null>(null);
+  const basePayment = usesParentSnapshot ? initialPayment : storedPayment;
+  const currentPayment = instructionPayment && instructionPayment.intentId && basePayment?.intentId === instructionPayment.intentId && (!basePayment.status || basePayment.status === 'pending')
+    ? instructionPayment
+    : basePayment;
   const [deniedOrderId, setDeniedOrderId] = useState<string | null>(null);
+  const [expiredScope, setExpiredScope] = useState<string | null>(() => (
+    initialPayment?.status === 'expired' ? initialPayment.intentId ?? initialOrder.id : null
+  ));
 
   // Suy luận trạng thái UI từ backend snapshot hoặc override từ bên ngoài
   const [internalStatus, setInternalStatus] = useState<PaymentUiStatus>(() => {
@@ -84,11 +92,15 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
     return 'pending_payment';
   });
 
+  const expiryScope = currentPayment?.intentId ?? initialOrder.id;
+  const isExpiredLocal = expiredScope === expiryScope;
   const projectedStatus = paymentUiFromOrder(currentOrder);
-  const activeStatus = projectedStatus === 'review_required' ? projectedStatus : externalUiStatus || (usesParentSnapshot ? projectedStatus : internalStatus);
+  const baseStatus = externalUiStatus || (usesParentSnapshot ? projectedStatus : internalStatus);
+  const activeStatus = projectedStatus === 'review_required' || projectedStatus === 'paid'
+    ? projectedStatus
+    : isExpiredLocal || baseStatus === 'expired' ? 'expired' : baseStatus;
   const [isChecking, setIsChecking] = useState<boolean>(false);
   const [showItemDetails, setShowItemDetails] = useState<boolean>(false);
-  const [isExpiredLocal, setIsExpiredLocal] = useState<boolean>(false);
 
   const amountVnd = currentPayment?.amountVnd ?? currentOrder.totalVnd;
   // Theo handoff Codex P4-C01: intentId và order.id không phải là nội dung chuyển khoản, không dùng làm reference
@@ -96,6 +108,50 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   const expiresAt = currentPayment?.expiresAt || null;
   const checkoutUrl = currentPayment && 'checkoutUrl' in currentPayment ? currentPayment.checkoutUrl : null;
   const qrPayload = currentPayment && 'qrPayload' in currentPayment ? currentPayment.qrPayload : null;
+
+  // Order creation provisions provider instructions asynchronously. The order
+  // projection may therefore contain a pending intent with both fields null;
+  // poll the dedicated payment projection until instructions are available.
+  const paymentIntentId = currentPayment?.intentId ?? null;
+  const needsPaymentInstructions = Boolean(
+    paymentIntentId &&
+    currentPayment?.status === 'pending' &&
+    !qrPayload &&
+    !checkoutUrl,
+  );
+  useEffect(() => {
+    if (!paymentIntentId || !needsPaymentInstructions) return;
+
+    let cancelled = false;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const poll = async () => {
+      try {
+        const fresh = await getCustomerPayment(paymentIntentId, controller.signal, true);
+        if (cancelled) return;
+        setInstructionPayment(fresh);
+        const expiresAtMs = Date.parse(fresh.expiresAt);
+        if (fresh.status === 'expired' || (Number.isFinite(expiresAtMs) && expiresAtMs <= Date.now())) {
+          setExpiredScope(paymentIntentId);
+          setInternalStatus('expired');
+          return;
+        }
+        if (fresh.status === 'pending' && (fresh.qrPayload || fresh.checkoutUrl)) {
+          setExpiredScope(scope => scope === paymentIntentId ? null : scope);
+          return;
+        }
+        if (fresh.status === 'pending') timer = setTimeout(poll, 2500);
+      } catch {
+        if (!cancelled) timer = setTimeout(poll, 5000);
+      }
+    };
+    void poll();
+    return () => {
+      cancelled = true;
+      controller.abort();
+      if (timer) clearTimeout(timer);
+    };
+  }, [paymentIntentId, needsPaymentInstructions]);
 
   // Order GET projects payment and order together. Parent tracking owns its
   // own scheduler when embedded, so this view never creates a second loop.
@@ -109,7 +165,15 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
       orderRef.current = fresh;
       setCurrentOrder(fresh);
       setDeniedOrderId(null);
-      if (fresh.payment?.kind === 'takeaway') setCurrentPayment(fresh.payment);
+      if (fresh.payment?.kind === 'takeaway') {
+        setCurrentPayment(fresh.payment);
+        if (fresh.payment.status === 'expired') {
+          setExpiredScope(fresh.payment.intentId);
+          setInternalStatus('expired');
+        } else if (fresh.payment.status === 'pending' && (!fresh.payment.expiresAt || Date.parse(fresh.payment.expiresAt) > Date.now())) {
+          setExpiredScope(scope => scope === fresh.payment.intentId ? null : scope);
+        }
+      }
       setInternalStatus(paymentUiFromOrder(fresh));
     },
     onError: error => {
@@ -130,10 +194,12 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   }, [isChecking, onCheckStatus, retryPayment]);
 
   const handleExpiredTrigger = async () => {
-    setIsExpiredLocal(true);
+    setExpiredScope(expiryScope);
+    setInternalStatus('expired');
     // Theo P4-C01: Đồng hồ đếm ngược cục bộ không tự ý chốt hết hạn nếu máy chủ chưa xác nhận
     await handleCheckStatus();
   };
+  const handleExpiredRefresh = onRetryNewPayment ?? handleCheckStatus;
 
   const formattedTotal = new Intl.NumberFormat('vi-VN').format(currentOrder.totalVnd) + ' đ';
 
@@ -200,7 +266,9 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             status={activeStatus}
             ticketNo={currentOrder.ticketNo}
             onCheckStatus={handleCheckStatus}
-            onRetry={onRetryNewPayment}
+            onRetry={handleExpiredRefresh}
+            retryLabel={onRetryNewPayment ? undefined : 'Làm mới mã thanh toán'}
+            isRetrying={isChecking && !onRetryNewPayment}
             onContactSupport={() => {
               // Hướng dẫn khách đến quầy thu ngân
               const alertBox = document.getElementById('contact-cashier-alert');
@@ -320,12 +388,13 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
           ) : activeStatus === 'expired' ? (
             <button
               type="button"
-              onClick={onRetryNewPayment}
-              className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#D92D20] hover:bg-[#B42318] text-white flex items-center justify-center gap-2 shadow-xs transition-all"
-              aria-label="Tạo lại yêu cầu thanh toán mới"
+              onClick={handleExpiredRefresh}
+              disabled={isChecking && !onRetryNewPayment}
+              className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#C84A43] hover:bg-[#A63B35] disabled:opacity-60 text-white flex items-center justify-center gap-2 shadow-xs transition-all"
+              aria-label={onRetryNewPayment ? 'Tạo lại yêu cầu thanh toán mới' : 'Làm mới mã thanh toán'}
             >
-              <RefreshCw className="w-4 h-4" />
-              <span>Tạo lại đơn thanh toán mới</span>
+              <RefreshCw className={`w-4 h-4 ${isChecking && !onRetryNewPayment ? 'animate-spin' : ''}`} />
+              <span>{isChecking && !onRetryNewPayment ? 'Đang làm mới...' : onRetryNewPayment ? 'Tạo lại đơn thanh toán mới' : 'Làm mới mã thanh toán'}</span>
             </button>
           ) : (
             <button

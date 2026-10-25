@@ -34,6 +34,8 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
   ticketNo,
   onCheckStatus,
   onRetry,
+  retryLabel,
+  isRetrying = false,
   onContactSupport,
   errorMessage,
   className = "",
@@ -154,17 +156,6 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               </p>
             </div>
           </div>
-
-          {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="w-full h-11 rounded-xl bg-[#D92D20] hover:bg-[#B42318] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-98 shadow-xs"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Tạo lại đơn thanh toán mới</span>
-            </button>
-          )}
         </div>
       );
 

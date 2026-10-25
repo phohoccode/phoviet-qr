@@ -155,7 +155,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
           >
             {isVariants ? (
               <>
-                <Layers className="w-4 h-4 text-[#1D725E]" aria-hidden="true" />
+                <Layers className="w-4 h-4" aria-hidden="true" />
                 <span className="text-xs font-bold hidden sm:inline">Chọn size</span>
               </>
             ) : canAddToCart ? (

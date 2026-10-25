@@ -83,6 +83,25 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
     }
   }, [qrPayload]);
 
+  // payOS may provide the hosted link before its dedicated QR payload. A QR
+  // containing that verified link is still directly scannable and avoids a
+  // blank panel while the provider finishes its asynchronous response.
+  const checkoutQrSvgDataUri = useMemo(() => {
+    if (!checkoutUrl || qrPayload) return null;
+    try {
+      const matrix = generateQrMatrix(checkoutUrl);
+      const svg = matrixToSvg(matrix, {
+        size: 260,
+        margin: 2,
+        fgColor: '#1D2522',
+        bgColor: '#FFFFFF',
+      });
+      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    } catch {
+      return null;
+    }
+  }, [checkoutUrl, qrPayload]);
+
   const handleCopyAmount = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(String(amountVnd));
@@ -150,10 +169,10 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
               <p className="text-xs font-bold text-[#55605C]">QR đã hết hạn</p>
               <p className="text-[11px] text-[#727B77]">Vui lòng tạo yêu cầu thanh toán mới</p>
             </div>
-          ) : qrSvgDataUri ? (
+          ) : qrSvgDataUri || checkoutQrSvgDataUri ? (
             <Image
               unoptimized
-              src={qrSvgDataUri}
+              src={qrSvgDataUri || checkoutQrSvgDataUri!}
               alt="Mã VietQR thanh toán"
               className="w-full h-full object-contain select-none pointer-events-none"
               width={240}
@@ -209,7 +228,9 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
           </div>
         ) : (
           <p className="text-xs text-[#55605C] mt-3.5 leading-relaxed">
-            Mở ứng dụng Ngân hàng hoặc Ví điện tử (ZaloPay, Momo, ShopeePay...) để quét mã
+            {checkoutUrl && !qrPayload
+              ? 'Quét mã để mở cổng thanh toán payOS hoặc dùng nút mở liên kết bên dưới'
+              : 'Mở ứng dụng Ngân hàng hoặc Ví điện tử (ZaloPay, Momo, ShopeePay...) để quét mã'}
           </p>
         )}
 
