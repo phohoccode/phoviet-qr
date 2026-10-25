@@ -7,6 +7,7 @@ import { StoreAdmissionControlCard } from '@/components/owner/settings/StoreAdmi
 import { TakeawayQrCard } from '@/components/owner/settings/TakeawayQrCard';
 import { VietQrPaymentSettingsCard } from '@/components/owner/settings/VietQrPaymentSettingsCard';
 import { SettingsTabSkeleton } from '@/components/owner/OwnerTabSkeletons';
+import { TableManagementView } from '@/components/owner/tables/TableManagementView';
 import type { OrderDetail, OrderSummary } from '@contracts';
 
 const mockOrder: OrderDetail = {
@@ -150,6 +151,20 @@ describe('Loading Skeletons — Chuyển đơn hàng & Tab Cài đặt khi Call 
       expect(html).toContain('aria-label="Đang tải thiết lập tiếp nhận đơn hàng..."');
       expect(html).toContain('aria-label="Đang kiểm tra mã QR mang đi..."');
       expect(html).toContain('aria-label="Đang tải cấu hình cổng thanh toán VietQR..."');
+    });
+
+    it('TableManagementView hiển thị TablesGridSkeleton khi isLoading = true', () => {
+      const html = renderToStaticMarkup(
+        React.createElement(TableManagementView, {
+          tables: [],
+          qrCodes: [],
+          isLoading: true,
+        })
+      );
+
+      expect(html).toContain('role="status"');
+      expect(html).toContain('aria-label="Đang tải sơ đồ bàn..."');
+      expect(html).toContain('animate-pulse');
     });
   });
 });
