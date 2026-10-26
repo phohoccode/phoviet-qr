@@ -1,0 +1,43 @@
+# Phở Việt vhost fragment for the existing CodeMarket Nginx container.
+# Replace the server_name placeholder only after the real DNS name is approved.
+# This staged fragment is HTTP-only until the existing proxy's TLS pattern is verified.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name phoviet.example.com;
+
+    # Menu image uploads allow 5 MiB plus multipart overhead.
+    client_max_body_size 6m;
+
+    location / {
+        proxy_pass http://phoviet-app:3000;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # Public edge: overwrite client-supplied forwarding headers. The app
+        # takes the first X-Forwarded-For address when TRUST_PROXY_IP is enabled.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Port $server_port;
+
+        # The app uses ordinary HTTP and polling; do not force upgrade globally.
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 75s;
+    }
+}
+
+# Owner Realtime uses a direct Supabase private channel. If the deployed
+# Supabase gateway needs a WebSocket location, configure that separately after
+# inspecting the real gateway and existing CodeMarket TLS/include conventions.
+# Do not invent certificate paths or publish database, Studio, or admin services.
+# This fragment assumes Nginx terminates HTTP/TLS directly. If another trusted
+# load balancer terminates TLS, adapt real-IP/protocol handling to that verified
+# topology. The app already owns CSP/security headers; do not duplicate or add
+# global HSTS here. Nginx 1.27 resolves this static upstream at config load:
+# re-test and gracefully reload after app recreation changes its container IP.

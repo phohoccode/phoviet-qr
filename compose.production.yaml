@@ -25,3 +25,13 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    networks:
+      default: {}
+      shared-proxy:
+        aliases:
+          - phoviet-app
+
+networks:
+  shared-proxy:
+    name: ${SHARED_PROXY_NETWORK:-shared-proxy}
+    external: true
