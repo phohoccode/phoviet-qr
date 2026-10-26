@@ -381,7 +381,6 @@ export const StoreAdmissionControlCard: React.FC<
           </p>
         </div>
 
-        {/* Nút Master Gate công tắc nhận đơn tổng */}
         <div className="flex items-center gap-2 self-start sm:self-auto bg-[#FAFBFB] px-2.5 py-1.5 rounded-xl border border-[#E9ECEA]">
           <span className="text-[11px] font-medium text-[#727B77] whitespace-nowrap">
             Trạng thái quán:
@@ -527,7 +526,9 @@ export const StoreAdmissionControlCard: React.FC<
                   isDineInOpen ? "bg-[#12B76A]" : "bg-[#F04438]"
                 }`}
               />
-              <span className="whitespace-nowrap">{isDineInOpen ? "Đang nhận đơn" : "Đã tạm dừng"}</span>
+              <span className="whitespace-nowrap">
+                {isDineInOpen ? "Đang nhận đơn" : "Đã tạm dừng"}
+              </span>
             </span>
           </div>
 
@@ -562,7 +563,9 @@ export const StoreAdmissionControlCard: React.FC<
               ) : (
                 <CheckCircle2 className="w-3.5 h-3.5" />
               )}
-              <span className="whitespace-nowrap">{isDineInOpen ? "Tạm dừng" : "Mở lại"}</span>
+              <span className="whitespace-nowrap">
+                {isDineInOpen ? "Tạm dừng" : "Mở lại"}
+              </span>
             </button>
           </div>
         </div>
@@ -594,7 +597,9 @@ export const StoreAdmissionControlCard: React.FC<
                   isTakeawayOpen ? "bg-[#12B76A]" : "bg-[#F04438]"
                 }`}
               />
-              <span className="whitespace-nowrap">{isTakeawayOpen ? "Đang nhận đơn" : "Đã tạm dừng"}</span>
+              <span className="whitespace-nowrap">
+                {isTakeawayOpen ? "Đang nhận đơn" : "Đã tạm dừng"}
+              </span>
             </span>
           </div>
 
@@ -629,7 +634,9 @@ export const StoreAdmissionControlCard: React.FC<
               ) : (
                 <CheckCircle2 className="w-3.5 h-3.5" />
               )}
-              <span className="whitespace-nowrap">{isTakeawayOpen ? "Tạm dừng" : "Mở lại"}</span>
+              <span className="whitespace-nowrap">
+                {isTakeawayOpen ? "Tạm dừng" : "Mở lại"}
+              </span>
             </button>
           </div>
         </div>

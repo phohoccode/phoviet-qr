@@ -193,6 +193,10 @@ try {
     sql(`update public.orders set status='preparing' where table_session_id='${f.session}';update public.orders set status='ready' where table_session_id='${f.session}';update public.orders set status='completed' where table_session_id='${f.session}'`);
     const b = f.bill(), c = rpc('p5_session_execute', 'begin_checkout', { ...f.scope, requestId: randomUUID(), expectedVersion: b.session.version, expectedBillVersion: b.billVersion }); assert.ok(c.data);
     const settled = rpc('p5_session_execute', 'confirm_received', { ...f.scope, requestId: randomUUID(), expectedVersion: c.data.bill.session.version, expectedBillVersion: c.data.bill.billVersion, paymentMethod: 'cash', receivedConfirmed: true }); assert.ok(settled.data);
+    // Current migration chain uses I02's separate payment/release transitions.
+    assert.equal(settled.data.bill.session.status, 'checkout_pending');
+    const closed = rpc('p5_session_execute', 'close', { ...f.scope, requestId: randomUUID(), expectedVersion: settled.data.bill.session.version, confirm: true });
+    assert.equal(closed.data.bill.session.status, 'closed');
     assert.equal(rpc('p5_session_execute', 'guest_bill', { ...f.people[0], qrCode: f.qr }).data.kind, 'paid_receipt');
     assert.equal(rpc('p5_session_execute', 'guest_receipt', { ...f.people[0], sessionId: f.session }).data.kind, 'paid_receipt');
     assert.equal(rpc('p5_session_execute', 'guest_receipt', { ...f.people[1], sessionId: f.session }).error, 'RECEIPT_ACCESS_DENIED');

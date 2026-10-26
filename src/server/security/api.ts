@@ -35,6 +35,9 @@ const messages: Partial<Record<ApiErrorCode, string>> = {
   VALIDATION_ERROR: "Dữ liệu yêu cầu không hợp lệ.",
   DUPLICATE_REQUEST_CONFLICT: "Mã yêu cầu đã được dùng cho nội dung khác.",
   RATE_LIMITED: "Bạn thao tác quá nhanh. Vui lòng thử lại sau.",
+  LOCATION_REQUIRED: "Cần cho phép vị trí để xác minh bàn.",
+  LOCATION_OUTSIDE_ALLOWED_AREA: "Thiết bị không ở trong khu vực phục vụ của bàn.",
+  LOCATION_ACCURACY_INSUFFICIENT: "Độ chính xác vị trí chưa đủ. Vui lòng thử lại.",
   INTERNAL_ERROR: "Dịch vụ tạm thời không khả dụng. Vui lòng thử lại.",
 };
 const statuses: Partial<Record<ApiErrorCode, number>> = {
@@ -48,7 +51,7 @@ const statuses: Partial<Record<ApiErrorCode, number>> = {
   SESSION_CHECKOUT_PENDING: 409, INVALID_SESSION_CODE: 422, INVALID_STATE_TRANSITION: 409,
   RECEIPT_NOT_READY: 409, RECEIPT_ACCESS_DENIED: 403, RECEIPT_EXPIRED: 410,
   UNAUTHORIZED: 401, FORBIDDEN: 403, VALIDATION_ERROR: 400, DUPLICATE_REQUEST_CONFLICT: 409,
-  RATE_LIMITED: 429, INTERNAL_ERROR: 500,
+  RATE_LIMITED: 429, LOCATION_REQUIRED: 422, LOCATION_OUTSIDE_ALLOWED_AREA: 422, LOCATION_ACCURACY_INSUFFICIENT: 422, INTERNAL_ERROR: 500,
 };
 export class ApiFault extends Error {
   constructor(public readonly code: ApiErrorCode, public readonly details?: ApiErrorDetails) {

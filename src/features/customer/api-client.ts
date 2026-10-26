@@ -85,6 +85,8 @@ export const verifyPublicTableSession = (
   input: TableSessionVerifyInput,
 ): Promise<QRResolution> =>
   menuRequest("/api/public/table-sessions/verify", "POST", input);
+export const authorizeQuickTableSession = (input: { qrCode: string; location?: { latitude: number; longitude: number; accuracyMeters: number } }): Promise<QRResolution> =>
+  menuRequest("/api/public/table-sessions/authorize", "POST", input);
 export const fetchPublicSessionBill = (qrCode: string, sessionId?: string, signal?: AbortSignal): Promise<TableBillView> =>
   menuRequest(`/api/public/table-sessions/current/bill?qrCode=${encodeURIComponent(qrCode)}${sessionId ? `&sessionId=${encodeURIComponent(sessionId)}` : ''}`, 'GET', undefined, signal);
 export const fetchPublicSessionReceipt = (sessionId: string, signal?: AbortSignal): Promise<GuestPaidReceipt> =>

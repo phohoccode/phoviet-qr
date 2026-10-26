@@ -1,6 +1,6 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { createClient, type SupabaseClient, type RealtimeChannel } from '@supabase/supabase-js';
 import { beforeAll, afterAll, expect, it } from 'vitest';
@@ -34,6 +34,11 @@ beforeAll(async()=>{
  });
  base='http://127.0.0.1:'+port;Object.assign(env,{APP_ORIGIN:base,APP_BASE_URL:base,PAYMENT_RETURN_ORIGIN:base});
  originalEnabled=sql('select owner_enabled from public.realtime_delivery_config where singleton');
+ // This local-only suite exercises the production pg_cron publisher. A fresh
+ // Supabase stack provides pg_cron but has no jobs until the existing, named,
+ // rerunnable operational scheduler is installed. Never substitute manual
+ // publication or a larger observation timeout for the real prerequisite.
+ sql(readFileSync('supabase/operations/realtime_scheduler.sql','utf8'));
  sql('update public.realtime_delivery_config set owner_enabled=true where singleton');
  await new Promise<void>((resolve,reject)=>{
   const p=spawn(process.execPath,['node_modules/next/dist/bin/next','build'],{env,windowsHide:true,stdio:['ignore','pipe','pipe']});

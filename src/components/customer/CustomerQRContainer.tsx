@@ -14,6 +14,7 @@ import { CustomerSkeleton } from './CustomerSkeleton';
 import { ItemDetailSheet, type SelectedItemPayload } from './ItemDetailSheet';
 import { usePresentationCart, CartSheet } from './cart';
 import { TableBillSheet, useCustomerTableBill, formatSettledTime } from './bill';
+import { TableLocationAuthCard } from './TableLocationAuthCard';
 import {
   getActiveOrderSummary,
   saveActiveOrderSummary,
@@ -26,7 +27,7 @@ import {
 } from './order/active-order-storage';
 import { getCustomerOrderTracking } from '@/features/orders/api-client';
 import { createCartStore } from '../../features/cart';
-import { menuRequest, MenuApiError } from '../../features/customer/api-client';
+import { menuRequest, MenuApiError, authorizeQuickTableSession } from '../../features/customer/api-client';
 
 interface CustomerQRContainerProps {
   qrCode: string;
@@ -63,6 +64,9 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [forceShowPin, setForceShowPin] = useState(false);
   const [isCartSheetOpen, setIsCartSheetOpen] = useState(false);
   const [isBillSheetOpen, setIsBillSheetOpen] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
@@ -272,10 +276,10 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       if (!cartStore.getState().menuFresh) await cart.refresh();
     } catch (error) {
       if (error instanceof MenuApiError) {
-        if (error.status === 401 || error.status === 400 || error.error.code === 'INVALID_SESSION_CODE') {
+        if (error.status === 401 || error.status === 400 || error.status === 422 || error.error.code === 'INVALID_SESSION_CODE') {
           setVerifyError('Mã chưa đúng, vui lòng thử lại.');
         } else if (error.error.code === 'TABLE_IN_USE' || error.status === 409) {
-          setVerifyError('Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.');
+          setVerifyError('Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.');
         } else if (error.error.code === 'GUEST_GRANT_EXPIRED') {
           setVerifyError('Phiên xác minh đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ khôi phục quyền gọi món.');
         } else if (error.status === 429 || error.error.code === 'RATE_LIMITED') {
@@ -293,6 +297,79 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     } finally {
       setIsVerifying(false);
     }
+  };
+
+  const handleRequestLocation = async () => {
+    if (isLocating) return;
+    setLocationError(null);
+    setIsLocating(true);
+
+    if (typeof window === 'undefined' || !navigator.geolocation) {
+      setLocationError('Trình duyệt không hỗ trợ xác định vị trí.');
+      setIsLocating(false);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude, accuracy } = position.coords;
+          const verified = await authorizeQuickTableSession({
+            qrCode,
+            location: {
+              latitude,
+              longitude,
+              accuracyMeters: accuracy,
+            },
+          });
+          const result = cart.applyResolution(verified);
+          if (!result.ok) {
+            setLocationError(result.issue.message);
+            return;
+          }
+          if (!cartStore.getState().menuFresh) {
+            await cart.refresh();
+          }
+        } catch (err: unknown) {
+          if (err instanceof MenuApiError) {
+            if (err.error.code === 'LOCATION_OUTSIDE_ALLOWED_AREA') {
+              setLocationError('Vị trí thiết bị nằm ngoài phạm vi phục vụ tại quán.');
+            } else if (err.error.code === 'LOCATION_ACCURACY_INSUFFICIENT') {
+              setLocationError('Độ chính xác vị trí chưa đủ (yêu cầu GPS tốt hơn). Vui lòng di chuyển lại gần quán hoặc nhập mã PIN.');
+            } else if (err.error.code === 'LOCATION_REQUIRED') {
+              setLocationError('Cần cho phép vị trí để xác minh bàn.');
+            } else if (err.error.code === 'TABLE_IN_USE' || err.status === 409) {
+              setLocationError('Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.');
+            } else if (err.status === 429) {
+              setLocationError('Thao tác quá thường xuyên. Vui lòng thử lại sau.');
+            } else {
+              setLocationError(err.error.message || 'Không thể xác thực vị trí. Vui lòng thử lại.');
+            }
+          } else {
+            setLocationError('Lỗi kết nối khi xác thực vị trí. Vui lòng thử lại.');
+          }
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (geoError) => {
+        setIsLocating(false);
+        if (geoError.code === 1) {
+          setLocationError('Quyền truy cập vị trí bị từ chối. Vui lòng bật định vị hoặc liên hệ nhân viên nhập mã PIN.');
+        } else if (geoError.code === 2) {
+          setLocationError('Không thể xác định vị trí thiết bị. Vui lòng thử lại hoặc nhờ quán hỗ trợ.');
+        } else if (geoError.code === 3) {
+          setLocationError('Hết thời gian tìm kiếm GPS. Vui lòng thử lại hoặc nhờ quán hỗ trợ.');
+        } else {
+          setLocationError('Không thể truy cập GPS thiết bị. Vui lòng thử lại hoặc nhập PIN.');
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
+    );
   };
 
 
@@ -339,13 +416,31 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     );
   }
 
-  // PHÂN BIỆT RẠCH RÒI 2 CHẾ ĐỘ:
+  // PHÂN BIỆT RẠCH RÒI 2 CHẾ ĐỘ & CHẾ ĐỘ NHẬP BÀN (TẾT I02):
   const isTakeaway = resolution.type === 'takeaway';
-  const tableLabel = isDineIn ? resolution.table.label : null;
+  const tableRes = resolution.type === 'table' ? resolution : null;
+  const tableLabel = tableRes ? tableRes.table.label : null;
+  const effectiveMode = tableRes?.effectiveTableEntryMode || 'PIN_REQUIRED';
+  const isQuickMode = effectiveMode === 'QR_QUICK';
+  const isLocationMode = effectiveMode === 'QR_QUICK_WITH_LOCATION';
+  const orderingAccess = tableRes?.orderingAccess;
+  const isHolder = Boolean(tableRes?.isSessionHolder || orderingAccess === 'claimed_by_me');
+  const isTableInUse = Boolean(orderingAccess === 'table_in_use' || customerBillState.errorCode === 'TABLE_IN_USE');
   const isTableUnverified = Boolean(isDineIn && resolution.requiresSessionCode);
+  const isLocationRequired = Boolean(
+    isDineIn &&
+    isLocationMode &&
+    !forceShowPin &&
+    (tableRes?.locationRequired || (!tableRes?.entryAuthorized && orderingAccess === 'verification_required'))
+  );
+  const showPinVerification = Boolean(
+    isDineIn &&
+    ((!isQuickMode && !isLocationMode && isTableUnverified) || (isLocationMode && forceShowPin && !tableRes?.entryAuthorized))
+  );
   const isCheckoutPending =
     isDineIn &&
-    (resolution.session?.status === 'checkout_pending' ||
+    (orderingAccess === 'checkout_pending' ||
+      tableRes?.session?.status === 'checkout_pending' ||
       customerBillState.bill?.session.status === 'checkout_pending');
 
   const admissionView: OrderAdmissionView = {
@@ -380,6 +475,8 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
               ? () => setIsBillSheetOpen(true)
               : undefined
           }
+          orderingAccess={orderingAccess}
+          effectiveTableEntryMode={tableRes?.effectiveTableEntryMode}
         />
 
         {/* Banner thông báo hóa đơn lượt trước khi khách chọn đặt món mới */}
@@ -404,9 +501,23 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         )}
 
         {/* =================================================================
-            2. Khối Nhập Mã Phiên Bàn (Chỉ hiển thị cho QR Bàn Chưa Xác Nhận & Chưa Đóng / Đang Đặt Món Mới)
+            2. Khối Trạng Thái Bàn / Nhập PIN / Ready banner (TẾT I02)
            ================================================================= */}
-        {isDineIn && isTableUnverified && !shouldShowCompletionCard && (
+        {/* Chế độ QR_QUICK_WITH_LOCATION: Xác thực vị trí */}
+        {isLocationRequired && !shouldShowCompletionCard && !isTableInUse && (
+          <div className="px-4 pt-3 pb-1">
+            <TableLocationAuthCard
+              tableLabel={tableLabel || 'Bàn'}
+              isLocating={isLocating}
+              errorMessage={locationError}
+              onRequestLocation={handleRequestLocation}
+              onFallbackPin={() => setForceShowPin(true)}
+            />
+          </div>
+        )}
+
+        {/* Chế độ PIN (hoặc Fallback từ GPS): Nhập mã PIN 6 số */}
+        {showPinVerification && !shouldShowCompletionCard && !isTableInUse && (
           <div className="px-4 pt-3 pb-1">
             <TableVerificationCard
               tableLabel={tableLabel || 'Bàn'}
@@ -418,16 +529,56 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           </div>
         )}
 
-        {/* =================================================================
-            2b. Thông báo bàn đã xác nhận (Dine-In Đã Xác Minh)
-           ================================================================= */}
-        {isDineIn && isTableVerified && (
+        {/* Chế độ PIN: Thông báo bàn đã xác minh */}
+        {isDineIn && !isQuickMode && isTableVerified && !isHolder && !shouldShowCompletionCard && (
           <div className="px-4 pt-3 pb-1">
             <TableVerificationCard
               tableLabel={tableLabel || 'Bàn'}
               onVerify={() => {}}
               isVerified={true}
             />
+          </div>
+        )}
+
+        {/* Chế độ QR Quick: Bàn sẵn sàng đặt món (0 PIN Happy Path) */}
+        {isDineIn && isQuickMode && (orderingAccess === 'eligible_unclaimed' || !orderingAccess) && !shouldShowCompletionCard && !isTableInUse && (
+          <div className="px-4 pt-3 pb-1">
+            <div className="p-3.5 bg-[#E8F4F0] border border-[#C6E7DC] rounded-2xl flex items-center justify-between gap-3 shadow-2xs animate-dialog-card-in">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-white text-[#1D725E] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                  <CheckCircle2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold text-[#165B4B]">
+                    {tableLabel || 'Bàn'} · Sẵn sàng đặt món
+                  </h3>
+                  <p className="text-[11px] text-[#1D725E]/90 mt-0.5">
+                    Quý khách chọn món trực tiếp từ thực đơn bên dưới và nhấn đặt món.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Thông báo Thiết bị đại diện của bàn (Session Holder) */}
+        {isDineIn && isHolder && !shouldShowCompletionCard && (
+          <div className="px-4 pt-3 pb-1">
+            <div className="p-3.5 bg-[#E8F4F0] border border-[#C6E7DC] rounded-2xl flex items-center justify-between gap-3 shadow-2xs animate-dialog-card-in">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-white text-[#1D725E] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                  <CheckCircle2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold text-[#165B4B]">
+                    Bạn đang gọi món tại {tableLabel || 'bàn'}
+                  </h3>
+                  <p className="text-[11px] text-[#1D725E]/90 mt-0.5">
+                    Thiết bị của bạn là đại diện của bàn. Bạn có thể tiếp tục chọn và gọi thêm món.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -454,14 +605,14 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         )}
 
         {/* Cảnh báo bàn đang có khách đặt món (TABLE_IN_USE) */}
-        {customerBillState.errorCode === 'TABLE_IN_USE' && (
+        {isTableInUse && (
           <div className="px-4 pt-2">
             <div className="p-3.5 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-3 shadow-xs animate-dialog-card-in">
               <AlertCircle className="w-5 h-5 text-[#B54708] flex-shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-[#B54708]">Bàn đang được sử dụng</p>
                 <p className="text-xs text-[#8A4D00] mt-0.5 leading-relaxed">
-                  Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.
+                  Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.
                 </p>
               </div>
             </div>
@@ -693,6 +844,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         activeOrder={shouldShowActiveOrder ? activeOrder : null}
         isCheckoutPending={isCheckoutPending}
         isSessionClosed={shouldShowCompletionCard}
+        isTableInUse={isTableInUse}
         onOpenBill={() => setIsBillSheetOpen(true)}
         onTrackOrder={(orderId) => {
           router.push(`/order/${encodeURIComponent(orderId)}?qrCode=${encodeURIComponent(qrCode)}`);

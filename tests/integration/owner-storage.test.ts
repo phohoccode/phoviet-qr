@@ -79,10 +79,17 @@ it('actual JPEG/PNG/WebP uploads are served publicly and attach to owner/custome
     expect(result.storagePath).toMatch(new RegExp(`^stores/${owner.storeId}/uploads/`));
     const response=await fetch(result.imageUrl); expect(response.ok).toBe(true);
     const decoded=await sharp(Buffer.from(await response.arrayBuffer())).metadata();expect(decoded.format).toBe('webp');
-    const created=await createMenuItem(owner,{requestId:randomUUID(),categoryId:category,name:`Image ${format}`,description:null,priceVnd:10000,imageUrl:result.imageUrl,available:true,active:true,options:[]});
+    const created=await createMenuItem(owner,{requestId:randomUUID(),categoryId:category,name:`Image ${format}`,description:null,priceVnd:10000,priceMode:'variants',variants:[{name:'Large',priceVnd:15000,isDefault:true,isActive:true,sortOrder:0}],imageUrl:result.imageUrl,available:true,active:true,options:[]});
     expect(created.imagePath).toBe(result.storagePath);
-    expect((await fetchOwnerMenu(owner)).items.some(i=>i.id===created.id && i.imageUrl===result.imageUrl)).toBe(true);
-    expect(sql(`select public.menu_snapshot('${owner.storeId}',false,false)->'items'`)).toContain(result.imageUrl);
+    expect(created.archivedAt).toBeNull();
+    expect(created).toMatchObject({priceMode:'variants',priceVnd:15000,variants:[{name:'Large',priceVnd:15000}]});
+    const ownerItem=(await fetchOwnerMenu(owner)).items.find(i=>i.id===created.id);
+    expect(ownerItem).toMatchObject({imageUrl:result.imageUrl,imagePath:result.storagePath,archivedAt:null});
+    const publicItems=JSON.parse(sql(`select public.menu_snapshot('${owner.storeId}',false,false)->'items'`));
+    const publicItem=publicItems.find((i:{id:string})=>i.id===created.id);
+    expect(publicItem).toMatchObject({imageUrl:result.imageUrl,priceMode:'variants',priceVnd:15000,variants:[{name:'Large',priceVnd:15000}]});
+    expect(publicItem).not.toHaveProperty('imagePath');
+    expect(publicItem).not.toHaveProperty('archivedAt');
   }
 });
 

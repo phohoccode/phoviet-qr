@@ -104,9 +104,9 @@ it("explicitly converts legacy with existing grant/orders, preserves scopes and 
   expect((await listManagedTables(owner)).tables.find(x => x.id === t.id)?.session?.pinState).toBe("legacy");
   const order = await createDineInOrder({ qrCode: t.code, clientRequestId: randomUUID(), menuRevision: sql(`select menu_revision from public.stores where id='${stores[0]}'`), items: [{ menuItemId: item, quantity: 1, optionIds: [], note: null }], note: null }, guest);
   await expect(revealTablePin(owner, id)).rejects.toMatchObject({ code: "INVALID_STATE_TRANSITION" });
-  const beforeGrant = sql(`select to_jsonb(g) from public.guest_access g where scope_id='${id}'`), cmd = { ...key(), expectedVersion: 1, confirm: true as const };
+  const beforeGrant = sql(`select to_jsonb(g) from public.guest_access g where scope_id='${id}'`), version = Number(sql(`select version from public.table_sessions where id='${id}'`)), cmd = { ...key(), expectedVersion: version, confirm: true as const };
   const converted = await rotateTablePin(owner, id, cmd);
-  expect(converted).toMatchObject({ sessionId: id, generation: 1, sessionVersion: 2 });
+  expect(converted).toMatchObject({ sessionId: id, generation: 1, sessionVersion: version + 1 });
   expect(sql(`select code_hash from public.table_sessions where id='${id}'`)).toBe(pinVerifier(converted.pin, stores[0], id, 1, "v1"));
   expect(sql(`select code_hash from public.table_sessions where id='${id}'`)).not.toBe(hashSecret(legacy));
   expect(sql(`select to_jsonb(g) from public.guest_access g where scope_id='${id}'`)).toBe(beforeGrant);
@@ -116,7 +116,7 @@ it("explicitly converts legacy with existing grant/orders, preserves scopes and 
   await expect(verifyTableSession(t.code, legacy, browser())).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
   const oldPath = await rpc.rpc("p2_execute", { action: "verify", input: { qrCode: t.code, codeHash: hashSecret(legacy), browserHash: guest.browserHash, grantProof: guest.grantProof } });
   expect(oldPath.data).toEqual({ error: "INVALID_STATE_TRANSITION" });
-  expect((await verifyTableSession(t.code, converted.pin, browser())).session?.id).toBe(id);
+  expect((await verifyTableSession(t.code, converted.pin, guest)).session?.id).toBe(id);
   const claimed = (await claimNextOrder(owner, key()))!; expect(claimed.id).toBe(order.id);
   const ready = await markOwnerOrderReady(owner, claimed.id, { ...key(), expectedVersion: claimed.version });
   const completed = await completeOwnerOrder(owner, ready.id, { ...key(), expectedVersion: ready.version, type: "dine_in" });

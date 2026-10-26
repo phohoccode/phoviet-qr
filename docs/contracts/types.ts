@@ -206,13 +206,14 @@ export interface TableSessionDetail {
 /** Public QR resolve cannot reveal session IDs or bypass session verification. */
 export type QRResolution =
   | { type: 'table'; mode: 'dine_in'; store: StoreView; table: TableRef;
-      requiresSessionCode: true; session: null; orderingAccess?: TableOrderingAccess; canPlaceOrder?: boolean }
+      requiresSessionCode: true; session: null; effectiveTableEntryMode?: TableEntryMode; entryAuthorized?: boolean; canAttemptFirstOrder?: boolean; canPlaceOrder?: boolean; canReadOwnOrders?: boolean; isSessionHolder?: boolean; locationRequired?: boolean; orderingAccess?: TableOrderingAccess }
   | { type: 'table'; mode: 'dine_in'; store: StoreView; table: TableRef;
-      requiresSessionCode: false; session: { id: Id; status: 'open' | 'checkout_pending' }; orderingAccess?: TableOrderingAccess; canPlaceOrder?: boolean }
+      requiresSessionCode: false; session?: { id: Id; status: 'open' | 'checkout_pending' } | null; effectiveTableEntryMode?: TableEntryMode; entryAuthorized?: boolean; canAttemptFirstOrder?: boolean; canPlaceOrder?: boolean; canReadOwnOrders?: boolean; isSessionHolder?: boolean; locationRequired?: boolean; orderingAccess?: TableOrderingAccess }
   | { type: 'takeaway'; mode: 'takeaway'; store: StoreView; table: null;
       requiresSessionCode: false; session: null };
 export type TableOrderingAccess = 'eligible_unclaimed' | 'claimed_by_me' | 'table_in_use' | 'checkout_pending'
   | 'session_closed' | 'grant_expired' | 'verification_required' | 'admission_disabled';
+export type TableEntryMode = 'PIN_REQUIRED' | 'QR_QUICK' | 'QR_QUICK_WITH_LOCATION';
 /** Authenticated owner/store only. No pending_payment/payment_exception orders. */
 export interface OwnerQueueView {
   storeId: Id;
@@ -234,7 +235,7 @@ export type ApiErrorCode =
   | 'BILL_CHANGED' | 'SESSION_ORDERS_OUTSTANDING'
   | 'RECEIPT_NOT_READY' | 'RECEIPT_ACCESS_DENIED' | 'RECEIPT_EXPIRED'
   | 'RATE_LIMITED' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'VALIDATION_ERROR'
-  | 'STORE_NOT_ACCEPTING_ORDERS' | 'RESOURCE_NOT_FOUND' | 'INTERNAL_ERROR';
+  | 'STORE_NOT_ACCEPTING_ORDERS' | 'LOCATION_REQUIRED' | 'LOCATION_OUTSIDE_ALLOWED_AREA' | 'LOCATION_ACCURACY_INSUFFICIENT' | 'RESOURCE_NOT_FOUND' | 'INTERNAL_ERROR';
 export interface ApiErrorDetails {
   menuItemIds?: Id[];
   currentPrices?: { menuItemId: Id; priceVnd: MoneyVnd }[];
@@ -312,6 +313,7 @@ export type SettleSessionInput = RequestCommand & (
   | { action: 'begin_checkout'; expectedVersion: number; expectedBillVersion: string }
   | { action: 'cancel_checkout'; expectedVersion: number }
   | { action: 'confirm_received'; expectedVersion: number; expectedBillVersion: string; paymentMethod: PaymentMethod; receivedConfirmed: true }
+  | { action: 'close'; expectedVersion: number; confirm: true }
 );
 /** Server computed financial revision. Fulfillment-only changes do not change billVersion. */
 export interface TableBillView {
@@ -426,12 +428,19 @@ export interface OrderingSettingsView {
   acceptTakeaway: boolean;
   pausedAt: IsoTimestamp | null;
   availability: OrderingAvailability[];
+  tableEntryMode: TableEntryMode;
+  locationPolicy: { latitude: number; longitude: number; radiusMeters: number; maxAccuracyMeters: number } | null;
+  policyAppliesTo: 'new_sessions';
 }
 export interface PatchOrderingSettingsInput extends RequestCommand {
   expectedVersion: number;
   acceptingOrders?: boolean;
   acceptDineIn?: boolean;
   acceptTakeaway?: boolean;
+  tableEntryMode?: TableEntryMode;
+  locationPolicy?: { latitude: number; longitude: number; radiusMeters: number; maxAccuracyMeters: number } | null;
+  acknowledgeRemoteQrRisk?: true;
+  reason?: string;
 }
 /** Generic application ACK. Actual provider wire ACK remains an adapter decision. */
 export interface WebhookReceipt {

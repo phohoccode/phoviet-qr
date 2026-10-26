@@ -58,7 +58,8 @@ export async function settleSession(owner: OwnerContext, sessionId: string, inpu
   const command = validate(settleSessionInput, input);
   const result = await execute<SessionSettlementResult>(command.action, { ...scope(owner), sessionId: validate(resourceId, sessionId), ...command });
   const snapshot = bill(result.bill);
-  if (command.action === "confirm_received" && (!result.settlement || snapshot.session.paymentStatus !== "paid" || snapshot.session.status !== "closed" ||
+  if ((command.action === "confirm_received" || command.action === "close") && (!result.settlement || snapshot.session.paymentStatus !== "paid" ||
+    snapshot.session.status !== (command.action === "close" ? "closed" : "checkout_pending") ||
     result.settlement.tableSessionId !== snapshot.session.id || result.settlement.totalVnd !== snapshot.totalVnd ||
     result.settlement.paymentMethod !== snapshot.paymentMethod || result.settlement.settledAt !== snapshot.settledAt || result.settlement.status !== "succeeded")) throw new ApiFault("INTERNAL_ERROR");
   return { ...result, bill: snapshot };

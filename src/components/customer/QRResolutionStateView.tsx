@@ -23,7 +23,12 @@ export type QRResolutionUiState =
   | 'table_in_use'
   | 'rate_limited'
   | 'network_error'
-  | 'offline';
+  | 'offline'
+  | 'guest_grant_expired'
+  | 'qr_invalid_or_rotated'
+  | 'admission_disabled'
+  | 'session_closed'
+  | 'checkout_pending';
 
 interface QRResolutionStateViewProps {
   state: QRResolutionUiState;
@@ -286,7 +291,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Bàn đang được sử dụng
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.
+            Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.
           </p>
           {onRetry && (
             <div className="mt-5 flex items-center justify-center">
@@ -299,6 +304,146 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
                 <span>Kiểm tra lại bàn</span>
               </button>
             </div>
+          )}
+        </main>
+      );
+
+    // 10. Phiên truy cập hết hạn (GUEST_GRANT_EXPIRED)
+    case 'guest_grant_expired':
+      return (
+        <main
+          className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#FFE082] shadow-sm mx-4 my-8 text-center bg-[#FFF8E6]/40 ${className}`}
+          role="alert"
+          aria-live="polite"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-[#FFF3CD] text-[#8A5A00] flex items-center justify-center mx-auto mb-3.5 shadow-xs">
+            <ShieldAlert className="w-7 h-7" aria-hidden="true" />
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-[#664D03]">
+            Phiên truy cập hết hạn
+          </h2>
+          <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
+            Phiên truy cập hết hạn. Vui lòng xác minh hoặc nhờ quán hỗ trợ.
+          </p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-5 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white active:scale-95 transition-all inline-flex items-center gap-2"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Kiểm tra lại</span>
+            </button>
+          )}
+        </main>
+      );
+
+    // 11. Mã QR không còn hiệu lực (QR_INVALID_OR_ROTATED)
+    case 'qr_invalid_or_rotated':
+      return (
+        <main
+          className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#FECDCA] shadow-sm mx-4 my-8 text-center ${className}`}
+          role="alert"
+          aria-live="polite"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-[#FEF3F2] text-[#B42318] flex items-center justify-center mx-auto mb-3.5 shadow-xs">
+            <QrCode className="w-7 h-7" aria-hidden="true" />
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-[#912018]">
+            Mã QR không còn hiệu lực
+          </h2>
+          <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
+            Mã QR này không còn hiệu lực hoặc đã được đổi mã mới. Vui lòng quét lại mã QR tại bàn.
+          </p>
+        </main>
+      );
+
+    // 12. Quán tạm ngừng nhận đơn tại bàn (ADMISSION_DISABLED)
+    case 'admission_disabled':
+      return (
+        <main
+          className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#F9DBAF] shadow-sm mx-4 my-8 text-center bg-[#FEF6EE]/30 ${className}`}
+          role="status"
+          aria-live="polite"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-[#FFF4E5] text-[#8A4D00] flex items-center justify-center mx-auto mb-3.5 shadow-xs">
+            <Store className="w-7 h-7" aria-hidden="true" />
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-[#8A4D00]">
+            Quán đang tạm ngừng nhận đơn tại bàn
+          </h2>
+          <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
+            Hiện tại quán đang tạm ngưng tiếp nhận đơn tại bàn. Quý khách vui lòng kiểm tra lại sau hoặc liên hệ nhân viên.
+          </p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-5 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white active:scale-95 transition-all inline-flex items-center gap-2"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Kiểm tra lại</span>
+            </button>
+          )}
+        </main>
+      );
+
+    // 13. Phiên bàn đã kết thúc (SESSION_CLOSED)
+    case 'session_closed':
+      return (
+        <main
+          className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#E9ECEA] shadow-sm mx-4 my-8 text-center ${className}`}
+          role="alert"
+          aria-live="polite"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-[#F7F8F7] text-[#55605C] flex items-center justify-center mx-auto mb-3.5 shadow-xs">
+            <Clock className="w-7 h-7" aria-hidden="true" />
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-[#1D2522]">
+            Phiên bàn đã kết thúc
+          </h2>
+          <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
+            Phiên bàn đã kết thúc. Vui lòng quét lại QR khi bàn được phục vụ phiên mới.
+          </p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-5 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white active:scale-95 transition-all inline-flex items-center gap-2"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Kiểm tra lại</span>
+            </button>
+          )}
+        </main>
+      );
+
+    // 14. Bàn đang thanh toán (CHECKOUT_PENDING)
+    case 'checkout_pending':
+      return (
+        <main
+          className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#F9DBAF] shadow-sm mx-4 my-8 text-center bg-[#FEF6EE]/30 ${className}`}
+          role="alert"
+          aria-live="polite"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-[#FEF6EE] text-[#B54708] flex items-center justify-center mx-auto mb-3.5 shadow-xs">
+            <Clock className="w-7 h-7" aria-hidden="true" />
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-[#8A4D00]">
+            Bàn đang thanh toán
+          </h2>
+          <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
+            Bàn đang thanh toán. Hiện không thể gọi thêm món.
+          </p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-5 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white active:scale-95 transition-all inline-flex items-center gap-2"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Kiểm tra lại</span>
+            </button>
           )}
         </main>
       );

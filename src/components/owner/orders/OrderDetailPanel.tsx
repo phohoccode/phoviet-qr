@@ -239,9 +239,9 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
             {/* 1. Trạng thái ACCEPTED: Tuyệt đối không có nút per-card Start */}
             {order.status === "accepted" && (
               <div className="p-3 rounded-xl bg-[#F1F3F2] text-[#55605C] text-xs leading-relaxed text-center">
-                Đơn đang ở hàng đợi chờ làm. Bấm{" "}
+                Đơn đang chờ làm. Bấm{" "}
                 <strong>&ldquo;Nhận đơn tiếp theo&rdquo;</strong> ở danh sách để
-                tiếp nhận chế biến theo đúng thứ tự FIFO.
+                tiếp nhận theo đúng thứ tự.
               </div>
             )}
 

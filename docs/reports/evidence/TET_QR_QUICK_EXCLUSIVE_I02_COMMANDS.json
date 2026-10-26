@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-26T12:02:20.211Z",
+  "target": "E:/Project/QR-Ordering-PV source worktree; no remote contacted",
+  "commands": [
+    {
+      "command": "npx supabase migration up --local",
+      "exitCode": 0,
+      "notes": "applied 20261026000400 locally"
+    },
+    {
+      "command": "node tests/integration/exclusive-session/runtime.mjs",
+      "exitCode": 0,
+      "notes": "I01 regression with explicit I02 close"
+    },
+    {
+      "command": "node tests/integration/exclusive-session/i02-runtime.mjs",
+      "exitCode": 0,
+      "notes": "22 dedicated disposable DB groups"
+    },
+    {
+      "command": "node tests/integration/exclusive-session/i02-http.mjs",
+      "exitCode": 0,
+      "notes": "7 dedicated HTTP cases"
+    },
+    {
+      "command": "node tests/integration/exclusive-session/i02-browser-acceptance.mjs",
+      "exitCode": 0,
+      "notes": "12 browser acceptance cases"
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "notes": "Next typegen + tsc"
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "notes": "ESLint max warnings 0"
+    },
+    {
+      "command": "npx vitest run --config tests/unit/vitest.config.mts",
+      "exitCode": 0,
+      "notes": "29 files/205 tests"
+    },
+    {
+      "command": "npm run test:auth",
+      "exitCode": 0,
+      "notes": "9 files/53 tests"
+    },
+    {
+      "command": "npx vitest run --config tests/ui/vitest.config.mts",
+      "exitCode": 0,
+      "notes": "41 files/414 tests"
+    },
+    {
+      "command": "npm run test:db",
+      "exitCode": 0,
+      "notes": "2 files/9 tests"
+    },
+    {
+      "command": "npx vitest run --config tests/integration/vitest.config.mts",
+      "exitCode": 1,
+      "notes": "25 files/181 tests, 137 pass/44 fail; legacy/infra suite"
+    }
+  ]
+}

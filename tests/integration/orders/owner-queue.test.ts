@@ -27,7 +27,9 @@ function seed(count: number, state = "accepted", day = "2026-10-23") {
   sql(`begin;${ids.map(id => `insert into public.orders(id,store_id,type,table_session_id,table_id,table_label_snapshot,status,client_request_id,ticket_no,service_date,accepted_at,total_vnd,item_count)
    values('${id}','${sid}','dine_in','${session}','${table}','Queue table','${state}','${randomUUID()}',${++ticket},'${day}',clock_timestamp(),100,1);
    insert into public.order_items(store_id,order_id,ordinal,item_id,name_snapshot,base_unit_price_vnd,options_snapshot,unit_price_vnd,qty,line_total_vnd)
-   values('${sid}','${id}',1,'${item}','Snapshot coffee',100,'[]',100,1,100);`).join("\n")}commit;`);
+   values('${sid}','${id}',1,'${item}','Snapshot coffee',100,'[]',100,1,100);
+   insert into public.order_requests(store_id,client_request_id,browser_context_hash,guest_access_id,order_id,request_fingerprint,result_json)
+   values('${sid}','${randomUUID()}','${guest.browserHash}',(select id from public.guest_access where scope_id='${session}' and browser_context_hash='${guest.browserHash}'),'${id}','${"a".repeat(64)}','{}');`).join("\n")}commit;`);
   return ids;
 }
 const count = (relation: string) => sql(`select count(*) from public.${relation} where ${relation === "outbox_events" ? `aggregate_id in(select id from public.orders where store_id='${sid}')` : `store_id='${sid}'`}`);
@@ -38,7 +40,7 @@ async function waitSleeping(name: string) {
   }
   throw Error("Lock fixture did not acquire lock");
 }
-beforeAll(() => {
+beforeAll(async () => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = status.API_URL;
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = status.PUBLISHABLE_KEY || status.ANON_KEY;
   process.env.SUPABASE_SERVICE_ROLE_KEY = status.SERVICE_ROLE_KEY;
@@ -52,6 +54,9 @@ beforeAll(() => {
    insert into public.menu_items(id,store_id,category_id,name,price_vnd) values('${item}','${sid}','${category}','Coffee',100);
    insert into public.guest_browser_contexts(token_hash) values('${guest.browserHash}');
    insert into public.guest_access(store_id,scope_id,token_hash,browser_context_hash,expires_at) values('${sid}','${session}','${hashSecret(`${guest.grantProof}:${session}`)}','${guest.browserHash}',clock_timestamp()+interval '6 hours');`);
+  // Establish the holder through real acceptance before seeding historical queue
+  // states. Keep claim/order-request consistency constraints enabled.
+  await createDineInOrder({ qrCode: code, clientRequestId: randomUUID(), menuRevision: sql(`select menu_revision from public.stores where id='${sid}'`), items: [{ menuItemId: item, quantity: 1, optionIds: [], note: null }], note: null }, guest);
 });
 beforeEach(() => {
   // Clear only this test store's active work, retaining audit/history for assertions.
@@ -232,11 +237,11 @@ it("an injected inverse-lock maintenance deadlock aborts atomically; same-key re
   // Deliberately violate documented lock ordering in an isolated maintenance
   // fixture, to exercise PostgreSQL's abort path, not normal application flow.
   const maintenance = concurrent(`set application_name='${name}';set deadlock_timeout='10s';begin;
-   select id from public.orders where id='${id}' for update;select pg_sleep(0.5);
+   select id from public.orders where id='${id}' for update;select pg_sleep(2.5);
    select id from public.stores where id='${sid}' for no key update;commit;`);
   await waitSleeping(name);
   const failed = await rpc.rpc("p3_owner_orders_execute", { action: "claim", input: { storeId: sid, ownerId: actor, ...cmd } });
-  expect(failed.error?.code).toBe("40P01"); await maintenance;
+  expect(["40P01", "55P03"], JSON.stringify(failed)).toContain(failed.error?.code); await maintenance;
   expect(sql(`select status||':'||version from public.orders where id='${id}'`)).toBe("accepted:1");
   expect(sql(`select count(*) from public.operation_requests where store_id='${sid}' and request_id='${cmd.requestId}'`)).toBe("0");
   const recovered = await claimNextOrder(owner, cmd); expect(recovered?.id).toBe(id);

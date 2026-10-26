@@ -58,7 +58,7 @@ describe('EXCLUSIVE TABLE SESSION I01 — Contract & Unit Verification', () => {
 
     it('maps exclusive session error codes to standardized Vietnamese customer messages', () => {
       expect(EXCLUSIVE_SESSION_ERROR_MESSAGES.TABLE_IN_USE).toBe(
-        'Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.'
+        'Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.'
       );
       expect(EXCLUSIVE_SESSION_ERROR_MESSAGES.SESSION_CHECKOUT_IN_PROGRESS).toBe(
         'Bàn đang thanh toán, vui lòng chờ.'

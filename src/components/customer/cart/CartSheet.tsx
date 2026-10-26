@@ -25,6 +25,7 @@ import {
   RefreshCw,
   Receipt,
   CheckCircle2,
+  Lock,
 } from "lucide-react";
 import type { MenuItem } from "../../../../docs/contracts/types";
 import type {
@@ -69,6 +70,7 @@ interface CartSheetProps {
   onTrackOrder?: (orderId: string) => void;
   isCheckoutPending?: boolean;
   isSessionClosed?: boolean;
+  isTableInUse?: boolean;
   onOpenBill?: () => void;
 }
 
@@ -94,6 +96,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   onTrackOrder,
   isCheckoutPending = false,
   isSessionClosed = false,
+  isTableInUse = false,
   onOpenBill,
 }) => {
   // Hook xử lý checkout đặt món Dine-in được lift lên CartSheet để giữ nguyên intent (F01)
@@ -240,6 +243,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
             isDemo={isDemo}
             isCheckoutPending={isCheckoutPending}
             isSessionClosed={isSessionClosed}
+            isTableInUse={isTableInUse}
           />
         ) : (
           /* ===================================================================
@@ -583,6 +587,23 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                       className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#F1F3F2] text-[#A0A8A5] cursor-not-allowed flex items-center justify-center"
                     >
                       Phiên bàn đã kết thúc
+                    </button>
+                  </div>
+                ) : isTableInUse ? (
+                  <div className="space-y-2">
+                    <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-[11px] text-[#8A4D00]">
+                      <p className="font-bold">Bàn đang được sử dụng</p>
+                      <p className="mt-0.5 leading-relaxed">
+                        Bàn này đã có khách đặt món. Vui lòng dùng điện thoại đại diện của bàn hoặc liên hệ quán để được hỗ trợ.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={true}
+                      className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#F1F3F2] text-[#A0A8A5] cursor-not-allowed flex items-center justify-center gap-1.5"
+                    >
+                      <Lock className="w-4 h-4 text-[#A0A8A5]" />
+                      <span>Bàn đang có khách đặt món</span>
                     </button>
                   </div>
                 ) : checkout.status === "uncertain" ? (

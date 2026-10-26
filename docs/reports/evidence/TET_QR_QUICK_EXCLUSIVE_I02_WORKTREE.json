@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-26T12:05:10.944Z",
+  "target": "Source worktree plus concurrent Gemini edits; local validation only; no remote contacted",
+  "baseline": "06cfa920bb2a419a3bb62c212388205ce4c7e34a",
+  "excludedSelf": "docs/reports/evidence/TET_QR_QUICK_EXCLUSIVE_I02_WORKTREE.json",
+  "changedFiles": {
+    "docs/contracts/types.ts": {
+      "status": " M",
+      "sha256": "6f2bd4b3a4298eb9cb7079910393a86b60baec47ca7cc59a3360e94f5fdaf359",
+      "bytes": 20875
+    },
+    "docs/handoffs/evidence/P4_C04_LOCAL_STRESS.json": {
+      "status": " M",
+      "sha256": "50df875f6e60a608c0629ac5adff3347822260b053ff0c0ca41340b56725cb6a",
+      "bytes": 334
+    },
+    "docs/reports/evidence/EXCLUSIVE_SESSION_I01_BROWSER.json": {
+      "status": " M",
+      "sha256": "f5680771e3dab69c57a5cd0befc46add38e36f363dbecb395824d88ad159f4e7",
+      "bytes": 3732
+    },
+    "docs/reports/evidence/EXCLUSIVE_TABLE_SESSION_I01_RUNTIME.json": {
+      "status": " M",
+      "sha256": "333d3638bc09589cec4ac20d2c13207cba2aaa7a9b3c1b1705d8168bb737b2d6",
+      "bytes": 3667
+    },
+    "src/components/customer/CustomerModeBadge.tsx": {
+      "status": " M",
+      "sha256": "2677e147c40eaaf465d2687c61b1e025501b503c65c181c1f9249f683fa4688c",
+      "bytes": 2642
+    },
+    "src/components/customer/CustomerOrderModeHeader.tsx": {
+      "status": " M",
+      "sha256": "7529b3abb19cb73465a0657e46811dc81ce03b76fad4f75028f66e5157ff44ce",
+      "bytes": 6829
+    },
+    "src/components/customer/CustomerQRContainer.tsx": {
+      "status": " M",
+      "sha256": "5b9e6c61c8315830c1c3c8b6b168d1d78e0ca8d72584b1496efcdf71fa470c95",
+      "bytes": 35605
+    },
+    "src/components/customer/QRResolutionStateView.tsx": {
+      "status": " M",
+      "sha256": "8e7dd0622b62bf3a5190bb1bfcdf71d9d1c6df482c1144ce479654596249aff1",
+      "bytes": 20091
+    },
+    "src/components/customer/cart/CartSheet.tsx": {
+      "status": " M",
+      "sha256": "505cb79c14a6aac4084a5d4410c0ce568828b9012a8b6937d7da259bb32c58c2",
+      "bytes": 30299
+    },
+    "src/components/customer/cart/PreCheckoutReview.tsx": {
+      "status": " M",
+      "sha256": "9f657b25f2ffc3570ffa5486e4ab608c6c5fc90b46193f8d82592c546ac53ced",
+      "bytes": 44460
+    },
+    "src/components/owner/OwnerShell.tsx": {
+      "status": " M",
+      "sha256": "d08b50206cac2f58271d0c44789578e87c454d7d0d7b420ea597eea358f8c4d6",
+      "bytes": 15956
+    },
+    "src/components/owner/tables/TableBillSettlementSheet.tsx": {
+      "status": " M",
+      "sha256": "c7b5cd3482ca3102800ab74632220a08fbf10aed965076feb62ea8b223e99c0b",
+      "bytes": 60823
+    },
+    "src/components/owner/tables/TableManagementView.tsx": {
+      "status": " M",
+      "sha256": "fe76bb34f2edbcf74033f5eda74ce11fa960d7bac78d17207818c3a6f4450882",
+      "bytes": 61031
+    },
+    "src/components/owner/tables/billing-types.ts": {
+      "status": " M",
+      "sha256": "8afb577bdcf66fd61ee16e5dae109a55984251e942cc1a69e9d6ba817afb6172",
+      "bytes": 1631
+    },
+    "src/features/cart/domain.ts": {
+      "status": " M",
+      "sha256": "a2cc31402fed1bd310b96e4dbaaf1b7f5e9b30407b1e78810c84836f931269c5",
+      "bytes": 16883
+    },
+    "src/features/customer/api-client.ts": {
+      "status": " M",
+      "sha256": "72061588deadb80b55baee48b18fbcb465deff446a0b3a0c378fadd7108ca845",
+      "bytes": 3917
+    },
+    "src/lib/validations/cart.ts": {
+      "status": " M",
+      "sha256": "98559b5e685299b0b6464f195a3b132f6b571bc59bf85695efe7f0e81b5af17d",
+      "bytes": 5545
+    },
+    "src/lib/validations/ordering-settings.ts": {
+      "status": " M",
+      "sha256": "4c9865ed52bef695d0eb1bb968feb1f0f00fb54ef6daa1da9a054c6699a4312e",
+      "bytes": 1174
+    },
+    "src/lib/validations/session-billing.ts": {
+      "status": " M",
+      "sha256": "145b0b0898a5acacb2debac2b62caea7f5dc0b08e4c44255493802c0b67ade33",
+      "bytes": 3565
+    },
+    "src/lib/validations/table-sessions.ts": {
+      "status": " M",
+      "sha256": "9b74a9e102240e7a24fc243f06f7f1707e6cba1085c3fdb507c138f67001df38",
+      "bytes": 906
+    },
+    "src/server/qr/service.ts": {
+      "status": " M",
+      "sha256": "1e604482bd0121ceb19a8816bcaaa76a69b1f400d03e1ecd1152ba97a1c426e8",
+      "bytes": 2312
+    },
+    "src/server/security/api.ts": {
+      "status": " M",
+      "sha256": "6f0bca4114f051400dfa83ec55eb8755840d6bb30042331a13e5c4ebe98bb1fe",
+      "bytes": 6987
+    },
+    "src/server/security/database.ts": {
+      "status": " M",
+      "sha256": "4d7fe17894ef76f9cb20e3a592f132445339b1c76b579dede6ea52c57256303a",
+      "bytes": 2056
+    },
+    "src/server/table-sessions/billing.ts": {
+      "status": " M",
+      "sha256": "1cb9e98a7d927693cd77d8f9a004d3bfa7c1457cf58372c307caba5e79813cba",
+      "bytes": 4677
+    },
+    "src/server/table-sessions/service.ts": {
+      "status": " M",
+      "sha256": "0574e98520945bcdfcc3c4fc2f188fa9eb4927ea8e7dfb8566ed3678e8f3d611",
+      "bytes": 2084
+    },
+    "src/types/contracts/exclusive-table-session.ts": {
+      "status": " M",
+      "sha256": "db83a0d8e5dba4cabd23203c7158a11d352a1bd48eb4e20c7b3d586332acbea1",
+      "bytes": 5952
+    },
+    "tests/integration/exclusive-session/runtime.mjs": {
+      "status": " M",
+      "sha256": "0f5b04c7cff16e7cf72e8868cfe8798f8819dc8851256f9023e6aac4dffdf564",
+      "bytes": 22868
+    },
+    "docs/handoffs/TET_QR_QUICK_EXCLUSIVE_I02_CODEX_CONTRACT.md": {
+      "status": "??",
+      "sha256": "5ca116ddac2545d712e7df171a9644fc6d5888e63c6c33c65cafbba9243a734f",
+      "bytes": 8068
+    },
+    "docs/handoffs/TET_QR_QUICK_EXCLUSIVE_I02_GEMINI_CODEX_INTEGRATION_NOTES.md": {
+      "status": "??",
+      "sha256": "35a312f30bc20fa77a27ef551297eaabb5813292213a8716f89e936f37fddf30",
+      "bytes": 6980
+    },
+    "docs/reports/TET_QR_QUICK_EXCLUSIVE_I02_CODEX_IMPLEMENTATION_QA.md": {
+      "status": "??",
+      "sha256": "b928832bdd86521a612995ad1b7794c1ed0df07f5e28919b2d2b6f2e16883c42",
+      "bytes": 8423
+    },
+    "docs/reports/TET_QR_QUICK_EXCLUSIVE_I02_GEMINI_BROWSER_QA.md": {
+      "status": "??",
+      "sha256": "1644585d6633d7cbb666f584a34561225ec93d9ebc77eb416bafabae082835a9",
+      "bytes": 12379
+    },
+    "docs/reports/TET_QR_QUICK_EXCLUSIVE_I02_GEMINI_UI_IMPLEMENTATION.md": {
+      "status": "??",
+      "sha256": "c9bb731abcda39a45913fa38bbe4173dd9d1c26bf1dc90cf0bbd676060a674f6",
+      "bytes": 14157
+    },
+    "docs/reports/TET_QR_QUICK_EXCLUSIVE_I02_RACE_SECURITY_QA.md": {
+      "status": "??",
+      "sha256": "e3ed3f1186c45605cdf253a979bf74cbfdf4c44bf7f0394a105bd8aa7cb431bd",
+      "bytes": 2961
+    },
+    "docs/reports/TET_QR_QUICK_EXCLUSIVE_I02_ROLLOUT_RUNBOOK.md": {
+      "status": "??",
+      "sha256": "599ceeed70d92be82426a5511c4096cbccbaaf6a360b57fa9dae05383faac2d2",
+      "bytes": 3810
+    },
+    "docs/reports/evidence/TET_QR_QUICK_EXCLUSIVE_I02_BROWSER.json": {
+      "status": "??",
+      "sha256": "7227bdb3193c68d33fdfdd22afbd6d0954529a4d305ac771b14eac4e9ed67c19",
+      "bytes": 1649
+    },
+    "docs/reports/evidence/TET_QR_QUICK_EXCLUSIVE_I02_BROWSER_API.json": {
+      "status": "??",
+      "sha256": "ac01561770e3495ba4a109445b28e04b9b027c9ff192c76ca8c2e684598f92f3",
+      "bytes": 2506
+    },
+    "docs/reports/evidence/TET_QR_QUICK_EXCLUSIVE_I02_COMMANDS.json": {
+      "status": "??",
+      "sha256": "c9bb2bc199466d4a3366e6cc815b7561192160f275f660f0d599a715a8a6040a",
+      "bytes": 1838
+    },
+    "docs/reports/evidence/TET_QR_QUICK_EXCLUSIVE_I02_RUNTIME.json": {
+      "status": "??",
+      "sha256": "8ee2c5210067b8c80dfa42eb3d6a153b98457736386ee63adf8c2252f5dcbfaa",
+      "bytes": 4631
+    },
+    "src/app/api/public/table-sessions/authorize/route.ts": {
+      "status": "??",
+      "sha256": "b00688a47533825045760c7f0cb88b98620f69ac45e66f4e1f265160b2328ae4",
+      "bytes": 1169
+    },
+    "src/components/owner/settings/TableOrderingModeCard.tsx": {
+      "status": "??",
+      "sha256": "83f69f89b834e5251d74a57278a5c86b13dba2b653c130aa6f782436c27eab2c",
+      "bytes": 25720
+    },
+    "supabase/migrations/20261026000300_qr_quick_exclusive_i02.sql": {
+      "status": "??",
+      "sha256": "9a2ce24070f68fdf0a04e5e01e967fc7e41d3391502184b9f6d3d6843b24bcf8",
+      "bytes": 28051
+    },
+    "supabase/migrations/20261026000400_i02_location_constraint_acl.sql": {
+      "status": "??",
+      "sha256": "2bc736ffde618b86a6f68f596dcf9bd1dddcbf6924ec4b3eb24878f1f07bdafe",
+      "bytes": 754
+    },
+    "tests/integration/exclusive-session/i02-browser-acceptance.mjs": {
+      "status": "??",
+      "sha256": "9e4c10d75cfa8f230c8e104b9f1563c607ae755b3efa9f4237f1f2fec1e0bf97",
+      "bytes": 26232
+    },
+    "tests/integration/exclusive-session/i02-http.mjs": {
+      "status": "??",
+      "sha256": "62a68f12592845089c543cc84923ec3ccc51cf2f9c033be4fa20a9bcefc0bc92",
+      "bytes": 11017
+    },
+    "tests/integration/exclusive-session/i02-runtime.mjs": {
+      "status": "??",
+      "sha256": "4c257bccc996f974c5178d4c0f7fabce4ed08af9fc40b2ed9f235b9c48a57f9a",
+      "bytes": 33928
+    },
+    "tests/ui/customer/tet-qr-quick-exclusive.test.ts": {
+      "status": "??",
+      "sha256": "734c9ca496e260a9e342081235be0598c359a4eb0066feef08c30c325678e276",
+      "bytes": 6422
+    },
+    "tests/ui/owner/table-ordering-mode.test.ts": {
+      "status": "??",
+      "sha256": "7abd51deb146bba8d098cbeef183c32977a09830d9a671834189458011392d61",
+      "bytes": 2374
+    }
+  },
+  "migrations": [
+    "supabase/migrations/20261026000300_qr_quick_exclusive_i02.sql",
+    "supabase/migrations/20261026000400_i02_location_constraint_acl.sql"
+  ]
+}

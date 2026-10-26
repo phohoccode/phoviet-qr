@@ -1,0 +1,128 @@
+{
+  "baseline": "06cfa920bb2a419a3bb62c212388205ce4c7e34a",
+  "target": "disposable PostgreSQL database in verified local Docker container; not remote",
+  "startedAt": "2026-10-26T11:57:08.412Z",
+  "tests": [
+    {
+      "name": "owner policy defaults PIN; acknowledgement/auth/store/version/idempotency/audit; new sessions pin policy",
+      "status": "PASS"
+    },
+    {
+      "name": "Quick resolve/authorize issue attempt only, zero PIN, no private empty bill, holder refresh/add rounds and B isolation",
+      "status": "PASS"
+    },
+    {
+      "name": "GPS assist validates server radius/accuracy; policy snapshot; no claim before valid order; holder needs no repeated GPS",
+      "status": "PASS"
+    },
+    {
+      "name": "emergency admission stops resolve issuance and holder orders immediately without losing bill; grants never renew",
+      "status": "PASS"
+    },
+    {
+      "name": "multiple Quick tables concurrently accept one winner each; bounded latency/no deadlock",
+      "status": "PASS"
+    },
+    {
+      "name": "migration drift abort/rollback; secure legacy single-holder backfill; ambiguous legacy quarantined",
+      "status": "PASS"
+    },
+    {
+      "name": "A/B QR + PIN + public menu never claim",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid menu/stale revision/empty cart/admission create no claim, ticket or outbox",
+      "status": "PASS"
+    },
+    {
+      "name": "holder reload/additional rounds, private order/bill, idempotency and attacker replay",
+      "status": "PASS"
+    },
+    {
+      "name": "2 QR Quick principals race: one order/holder/ticket, loser has no outbox",
+      "status": "PASS"
+    },
+    {
+      "name": "5 QR Quick principals race: one order/holder/ticket, loser has no outbox",
+      "status": "PASS"
+    },
+    {
+      "name": "10 QR Quick principals race: one order/holder/ticket, loser has no outbox",
+      "status": "PASS"
+    },
+    {
+      "name": "20 QR Quick principals race: one order/holder/ticket, loser has no outbox",
+      "status": "PASS"
+    },
+    {
+      "name": "forced DB failure rolls back claim/order/FIFO/outbox",
+      "status": "PASS"
+    },
+    {
+      "name": "checkout freezes new intents but permits winner replay; cancel reopens same holder",
+      "status": "PASS"
+    },
+    {
+      "name": "order versus checkout real concurrent race preserves every committed bill item",
+      "status": "PASS"
+    },
+    {
+      "name": "expired/revoked holder grant never reassigns; browser expiry is authoritative",
+      "status": "PASS"
+    },
+    {
+      "name": "owner recovery consumes scoped challenge, revokes old holder and audits; wrong-store/replay rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Takeaway QR admits two independent buyers while dine-in claim stays empty",
+      "status": "PASS"
+    },
+    {
+      "name": "failed ownership claims are rate-limited without payload disclosure",
+      "status": "PASS"
+    },
+    {
+      "name": "settlement/receipt real RPC avoids 42703; receipt only holder; reopen has new ownership",
+      "status": "PASS"
+    },
+    {
+      "name": "RLS/ACL, cross-session FK and active-session uniqueness remain enforced",
+      "status": "PASS"
+    }
+  ],
+  "migrations": [
+    "20261023000100_foundation.sql",
+    "20261023000200_owner_bootstrap_privileges.sql",
+    "20261023000300_table_sessions_guest_access.sql",
+    "20261023000400_session_row_lock_privileges.sql",
+    "20261023000500_menu.sql",
+    "20261023000600_owner_table_qr_lifecycle.sql",
+    "20261023000700_dine_in_orders_fifo.sql",
+    "20261023000800_owner_order_queue.sql",
+    "20261024000900_six_digit_table_pin.sql",
+    "20261024001000_takeaway_payments.sql",
+    "20261024001100_takeaway_pickup.sql",
+    "20261024001200_payment_review_queue.sql",
+    "20261024001300_pickup_alias_resolution.sql",
+    "20261024001400_payment_worker_legacy_column.sql",
+    "20261024001500_dinein_session_settlement.sql",
+    "20261024001600_closed_session_receipts.sql",
+    "20261024001700_capacity_admission_rate_limits.sql",
+    "20261024001800_owner_hotfix_01.sql",
+    "20261025000100_menu_variants.sql",
+    "20261025000800_query_hotpath_indexes.sql",
+    "20261026000100_payment_reference_sequence_floor.sql",
+    "20261026000200_exclusive_table_session_i01.sql",
+    "20261026000300_qr_quick_exclusive_i02.sql",
+    "20261026000400_i02_location_constraint_acl.sql"
+  ],
+  "excludedInfrastructureMigrations": [
+    "20261024001900_menu_images_bucket.sql",
+    "20261024002000_private_realtime_outbox.sql"
+  ],
+  "multitableLatencyMs": 2161,
+  "exitCode": 0,
+  "finishedAt": "2026-10-26T11:58:32.142Z"
+}

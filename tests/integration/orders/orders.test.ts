@@ -1,6 +1,6 @@
 import { execFile, execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 import { createDineInOrder, getGuestOrder } from "../../../src/server/orders/service";
 import { hashSecret } from "../../../src/server/security/crypto";
@@ -52,6 +52,16 @@ beforeAll(() => {
    insert into public.menu_items(id,store_id,category_id,name,price_vnd,price_mode) values('${items[0]}','${stores[0]}','${categories[0]}','Coffee',29000,'single'),('${items[1]}','${stores[0]}','${categories[0]}','Tea',32000,'single'),('${items[2]}','${stores[1]}','${categories[1]}','Other coffee',100,'single'),('${variantItem}','${stores[0]}','${categories[0]}','Sized coffee',20000,'variants');
    insert into public.menu_item_options(id,store_id,item_id,name,price_delta_vnd) values('${option}','${stores[0]}','${items[0]}','Milk',3000),('${variantOption}','${stores[0]}','${variantItem}','Pearl',5000);
    insert into public.menu_item_variants(id,store_id,menu_item_id,name,price_vnd,is_default,is_active,sort_order) values('${variantRegular}','${stores[0]}','${variantItem}','Thường',20000,true,true,0),('${variantMedium}','${stores[0]}','${variantItem}','Vừa',25000,false,true,1),('${randomUUID()}','${stores[0]}','${variantItem}','Đặc biệt',30000,false,false,2);update public.menu_items set price_mode='variants' where id='${variantItem}';commit;`);
+  guest = device(); otherTable = device(sessions[1]); secondStore = device(sessions[2], stores[1]);
+});
+beforeEach(() => {
+  // Each case gets fresh sessions. A previous case's legitimate holder must not
+  // turn unrelated validation coverage into a TABLE_IN_USE short circuit.
+  sql(`update public.table_sessions set status='closed' where store_id in('${stores.join("','")}') and status in('open','checkout_pending');`);
+  for (let i = 0; i < 3; i++) {
+    sessions[i] = randomUUID();
+    sql(`insert into public.table_sessions(id,store_id,table_id,code_hash,code_expires_at) values('${sessions[i]}','${stores[i === 2 ? 1 : 0]}','${tables[i]}','${"a".repeat(64)}',clock_timestamp()+interval '24 hours')`);
+  }
   guest = device(); otherTable = device(sessions[1]); secondStore = device(sessions[2], stores[1]);
 });
 afterAll(() => {
@@ -139,7 +149,7 @@ it("rejects checkout-pending/store pause and expired grants before any ticket", 
   try { await expect(createDineInOrder(command(), context)).rejects.toMatchObject({ code: "STORE_NOT_ACCEPTING_ORDERS" }); }
   finally { sql(`update public.stores set accepting_orders=true where id='${stores[0]}'`); }
   sql(`update public.guest_access set expires_at=clock_timestamp()-interval '1 second' where browser_context_hash='${context.browserHash}'`);
-  await expect(createDineInOrder(command(), context)).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
+  await expect(createDineInOrder(command(), context)).rejects.toMatchObject({ code: "GUEST_GRANT_EXPIRED" });
   expect(counterTotal()).toBe(before);
 });
 it("rejects hidden/sold-out/foreign items and foreign/inactive options, prior to revision conflict", async () => {
@@ -157,10 +167,14 @@ it("rejects hidden/sold-out/foreign items and foreign/inactive options, prior to
   await expect(createDineInOrder(command({ menuRevision: "stale" }), context)).rejects.toMatchObject({ code: "PRICE_CHANGED" });
   expect(counterTotal()).toBe(count);
 });
-it("sixty simultaneous valid orders across two sessions get unique sequential tickets with no lost rows", async () => {
-  const devices = Array.from({ length: 12 }, (_, i) => device(sessions[i % 2])), before = orderCount(), counter = Number(counterTotal());
+it("sixty simultaneous holder orders across twelve sessions get unique sequential tickets with no lost rows", async () => {
+  const devices = Array.from({ length: 12 }, () => {
+    const table = randomUUID(), session = randomUUID(), code = randomUUID();
+    sql(`insert into public.dining_tables(id,store_id,label)values('${table}','${stores[0]}','Burst ${table}');insert into public.table_sessions(id,store_id,table_id,code_hash,code_expires_at)values('${session}','${stores[0]}','${table}','${"a".repeat(64)}',clock_timestamp()+interval '24 hours');insert into public.qr_codes(store_id,type,table_id,public_code)values('${stores[0]}','table','${table}','${code}')`);
+    return { context: device(session), code };
+  }), before = orderCount(), counter = Number(counterTotal());
   const started = performance.now();
-  const results = await Promise.all(Array.from({ length: 60 }, (_, i) => createDineInOrder(command({ qrCode: codes[i % 2] }), devices[i % 12])));
+  const results = await Promise.all(Array.from({ length: 60 }, (_, i) => createDineInOrder(command({ qrCode: devices[i % 12].code }), devices[i % 12].context)));
   const tickets = results.map(o => o.ticketNo!).sort((a, b) => a - b);
   expect(tickets).toEqual(Array.from({ length: 60 }, (_, i) => counter + i + 1));
   expect(new Set(results.map(o => o.id)).size).toBe(60); expect(orderCount()).toBe(before + 60); expect(Number(counterTotal())).toBe(counter + 60);
@@ -216,15 +230,15 @@ it("two stores and two local business dates have independent row counters, inclu
   expect(sql(`select public.p3_service_date('2026-10-23 16:59:59+00','Asia/Ho_Chi_Minh'),public.p3_service_date('2026-10-23 17:00:00+00','Asia/Ho_Chi_Minh')`)).toBe("2026-10-23|2026-10-24");
   expect(sql(`begin;select public.p3_next_ticket('${stores[0]}','2000-01-01');select public.p3_next_ticket('${stores[0]}','2000-01-02');select public.p3_next_ticket('${stores[0]}','2000-01-01');rollback;`)).toBe("1\n1\n2");
 });
-it("GET denies unrelated browser/session, allows a second verified device in the same session, and scopes pickup projection", async () => {
+it("GET denies unrelated browser/session and a second verified device; holder pickup projection stays scoped", async () => {
   const context = device(), input = command(), order = await createDineInOrder(input, context);
   for (const unauthorized of [otherTable, secondStore]) await expect(getGuestOrder(order.id, unauthorized)).rejects.toMatchObject({ code: "ORDER_NOT_FOUND" });
-  const peer = device(); expect((await getGuestOrder(order.id, peer)).id).toBe(order.id);
-  await expect(getGuestOrder(order.id, peer, true)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  const peer = device(); await expect(getGuestOrder(order.id, peer)).rejects.toMatchObject({ code: "ORDER_NOT_FOUND" });
+  await expect(getGuestOrder(order.id, peer, true)).rejects.toMatchObject({ code: "ORDER_NOT_FOUND" });
   await expect(getGuestOrder(randomUUID(), context)).rejects.toMatchObject({ code: "ORDER_NOT_FOUND" });
   sql(`update public.guest_access set revoked_at=clock_timestamp() where browser_context_hash='${context.browserHash}'`);
-  await expect(getGuestOrder(order.id, context)).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
-  await expect(createDineInOrder(input, context)).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
+  await expect(getGuestOrder(order.id, context)).rejects.toMatchObject({ code: "GUEST_GRANT_EXPIRED" });
+  await expect(createDineInOrder(input, context)).rejects.toMatchObject({ code: "GUEST_GRANT_EXPIRED" });
 });
 it("create and session close serialize: close first rejects, create first commits before revoke", async () => {
   for (const closeFirst of [true, false]) {

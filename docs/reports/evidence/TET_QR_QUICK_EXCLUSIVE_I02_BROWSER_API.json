@@ -1,0 +1,121 @@
+{
+  "target": "verified local Supabase loopback + isolated Next dev + Chromium API",
+  "startedAt": "2026-10-26T12:36:31.570Z",
+  "checks": [
+    {
+      "path": "/api/owner/settings/ordering",
+      "method": "GET",
+      "status": 200,
+      "code": null,
+      "ms": 2930
+    },
+    {
+      "path": "/api/owner/settings/ordering",
+      "method": "PATCH",
+      "status": 200,
+      "code": null,
+      "ms": 54
+    },
+    {
+      "path": "/api/owner/tables/[ID]/sessions",
+      "method": "POST",
+      "status": 201,
+      "code": null,
+      "ms": 1937
+    },
+    {
+      "path": "/api/public/qr/[QR]",
+      "method": "GET",
+      "status": 200,
+      "code": null,
+      "ms": 1752
+    },
+    {
+      "path": "/api/public/qr/[QR]",
+      "method": "GET",
+      "status": 200,
+      "code": null,
+      "ms": 60
+    },
+    {
+      "path": "/api/public/table-sessions/authorize",
+      "method": "POST",
+      "status": 200,
+      "code": null,
+      "ms": 636
+    },
+    {
+      "path": "/api/public/orders",
+      "method": "POST",
+      "status": 201,
+      "code": null,
+      "ms": 1401
+    },
+    {
+      "path": "/api/public/orders",
+      "method": "POST",
+      "status": 409,
+      "code": "TABLE_IN_USE",
+      "ms": 30
+    },
+    {
+      "path": "/api/public/qr/[QR]",
+      "method": "GET",
+      "status": 200,
+      "code": null,
+      "ms": 46
+    },
+    {
+      "path": "/api/owner/table-sessions/[ID]/bill",
+      "method": "GET",
+      "status": 200,
+      "code": null,
+      "ms": 1570
+    },
+    {
+      "path": "/api/owner/table-sessions/[ID]/settle",
+      "method": "POST",
+      "status": 200,
+      "code": null,
+      "ms": 1258
+    },
+    {
+      "path": "/api/owner/table-sessions/[ID]/settle",
+      "method": "POST",
+      "status": 200,
+      "code": null,
+      "ms": 63
+    },
+    {
+      "path": "/api/owner/table-sessions/[ID]/settle",
+      "method": "POST",
+      "status": 200,
+      "code": null,
+      "ms": 56
+    },
+    {
+      "path": "/api/public/table-sessions/[ID]/receipt",
+      "method": "GET",
+      "status": 200,
+      "code": null,
+      "ms": 1166
+    },
+    {
+      "path": "/api/public/table-sessions/[ID]/receipt",
+      "method": "GET",
+      "status": 403,
+      "code": "RECEIPT_ACCESS_DENIED",
+      "ms": 30
+    }
+  ],
+  "result": "PASS",
+  "chromiumVersion": "156.0.8078.4",
+  "cookie": {
+    "httpOnly": true,
+    "sameSite": "Lax",
+    "path": "/",
+    "secure": false
+  },
+  "finishedAt": "2026-10-26T12:36:56.357Z",
+  "exitCode": 0
+}

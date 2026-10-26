@@ -11,6 +11,7 @@ export const settleSessionInput = z.discriminatedUnion("action", [
   z.strictObject({ ...command, action: z.literal("cancel_checkout") }),
   z.strictObject({ ...command, action: z.literal("confirm_received"), expectedBillVersion: billVersion,
     paymentMethod: z.enum(["cash", "bank_transfer"]), receivedConfirmed: z.literal(true) }),
+  z.strictObject({ ...command, action: z.literal("close"), confirm: z.literal(true) }),
 ]) satisfies z.ZodType<SettleSessionInput>;
 export const guestBillQuery = z.strictObject({ qrCode: publicQrCode, sessionId: resourceId.optional() });
 const money = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);

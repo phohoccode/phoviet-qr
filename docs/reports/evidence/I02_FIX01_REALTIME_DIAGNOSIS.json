@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-10-26T12:40:34.483Z",
+  "target": "Verified local Supabase loopback15421, Docker supabase_db_qr-ordering-p1c02-local only",
+  "noHostedMutation": true,
+  "rootCause": "http-snapshot.test.ts assumed installed pg_cron jobs; current fresh local DB had available/preloaded pg_cron1.6.4 but no installed extension or cron.job, so store.updated remained unpublished and line123 waiting for applied snapshots timed out.",
+  "applicationBuildRegression": "Current Gemini close error handler compared ApiErrorCode with nonexistent SESSION_NOT_SETTLED; minimal removal resolves TS2367 without adding a new backend code.",
+  "before": {
+    "startedAt": "2026-10-26T12:34:32.839Z",
+    "target": "verified local Docker loopback only",
+    "state": {
+      "delivery": {
+        "failed": 0,
+        "pending": 277,
+        "skipped": 0,
+        "archived": 0,
+        "attempts": 0,
+        "published": 0,
+        "archiveReady": 0,
+        "ownerEnabled": true,
+        "oldestPendingSeconds": 32712.136531
+      },
+      "cronJobTable": null,
+      "pgCronInstalled": false
+    }
+  },
+  "schedulerInstall": {
+    "command": "Get-Content -Raw supabase/operations/realtime_scheduler.sql | docker exec -i supabase_db_qr-ordering-p1c02-local psql -U postgres -d postgres -Atq -v ON_ERROR_STOP=1",
+    "exitCode": 0,
+    "duplicatePublisher": false
+  },
+  "withoutScheduler": {
+    "path": "I02_FIX01_REALTIME_WITHOUT_SCHEDULER.json",
+    "reportedStartTimeMs": 1793018074604,
+    "numTotalTests": 1,
+    "numPassedTests": 0,
+    "numFailedTests": 1,
+    "tests": [
+      {
+        "name": "real private hint -> authorized HTTP snapshot; socket failure polls/recovery; disabled/auth and guest isolation",
+        "status": "failed",
+        "durationMs": 24230.647999999997,
+        "failureMessages": [
+          "Error: Condition timeout\n    at wait (E:/Project/QR-Ordering-PV/tests/integration/realtime/http-snapshot.test.ts:28:110)\n    at E:/Project/QR-Ordering-PV/tests/integration/realtime/http-snapshot.test.ts:123:2\n    at async file:///E:/Project/QR-Ordering-PV/node_modules/vitest/dist/chunks/run.BPv-BBRv.js:2801:20"
+        ]
+      }
+    ]
+  },
+  "withScheduler": {
+    "path": "I02_FIX01_REALTIME_WITH_SCHEDULER.json",
+    "reportedStartTimeMs": 1793018271122,
+    "numTotalTests": 1,
+    "numPassedTests": 1,
+    "numFailedTests": 0,
+    "tests": [
+      {
+        "name": "real private hint -> authorized HTTP snapshot; socket failure polls/recovery; disabled/auth and guest isolation",
+        "status": "passed",
+        "durationMs": 27561.7785,
+        "failureMessages": []
+      }
+    ]
+  },
+  "privateBroadcast": {
+    "command": "node tests/integration/realtime/private-broadcast.mjs",
+    "exitCode": 0,
+    "cases": {
+      "rerunnableMigration": "PASS",
+      "rerunnableSchedulerStableJobIds": "PASS",
+      "ownerIsolationGuestAndMalformedJoin": "PASS",
+      "realPrivateHintAndMinimalEnvelope": "PASS",
+      "postCommitAndAtomicPublication": "PASS",
+      "realDisconnectRejoinSnapshot": "PASS",
+      "expiredJwtJoin": "PASS",
+      "openSocketJwtExpiryStopsDelivery": "PASS",
+      "durableRetryNoBusinessRollback": "PASS",
+      "burst100NoOutboxLoss": "PASS",
+      "pgCronAutomaticPublication": "PASS",
+      "revokedMembershipSnapshotAndRejoin": "PASS"
+    },
+    "benchmark": {
+      "events": 100,
+      "errors": 0,
+      "publishBatchMs": 200,
+      "p50EventToHintMs": 369,
+      "p95EventToHintMs": 378,
+      "throughputPerSecond": 246.91358024691357,
+      "snapshotLatency": "measured separately by controller tests; this number is WS hint latency only"
+    }
+  },
+  "after": {
+    "jobs": [
+      {
+        "jobid": 2,
+        "active": true,
+        "jobname": "qr-realtime-archive",
+        "schedule": "* * * * *"
+      },
+      {
+        "jobid": 1,
+        "active": true,
+        "jobname": "qr-realtime-publish",
+        "schedule": "1 second"
+      },
+      {
+        "jobid": 3,
+        "active": true,
+        "jobname": "qr-realtime-runlog-cleanup",
+        "schedule": "15 * * * *"
+      }
+    ],
+    "delivery": {
+      "failed": 0,
+      "pending": 6,
+      "skipped": 24,
+      "archived": 0,
+      "attempts": 337,
+      "published": 337,
+      "archiveReady": 0,
+      "ownerEnabled": false,
+      "oldestPendingSeconds": 89.294491
+    },
+    "pgCronVersion": "1.6.4",
+    "pgCronInstalled": true
+  },
+  "sourceFixes": [
+    "tests/integration/realtime/http-snapshot.test.ts now runs existing named local scheduler prerequisite before enabling flag",
+    "src/components/owner/tables/TableBillSettlementSheet.tsx removes nonexistent SESSION_NOT_SETTLED comparison"
+  ],
+  "limits": [
+    "HTTP smoke uses Node SDK WebSocket + production SnapshotController and HTTP, not mounted browser rendering",
+    "pg_cron delivery demonstrated local only; hosted job state, publication, proxy and quotas unverified",
+    "VPS compose has app only; vercel.json cron is not evidence of VPS payment schedule"
+  ]
+}

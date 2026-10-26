@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { ShoppingBag, Receipt } from 'lucide-react';
-import type { StoreView, OrderType } from '../../../docs/contracts/types';
+import type { StoreView, OrderType, TableOrderingAccess, TableEntryMode } from '../../../docs/contracts/types';
 import { CustomerModeBadge } from './CustomerModeBadge';
 
 interface CustomerOrderModeHeaderProps {
@@ -16,6 +16,8 @@ interface CustomerOrderModeHeaderProps {
   activeOrderStatus?: string | null;
   onTrackOrder?: () => void;
   onOpenBill?: () => void;
+  orderingAccess?: TableOrderingAccess;
+  effectiveTableEntryMode?: TableEntryMode;
   className?: string;
 }
 
@@ -24,7 +26,8 @@ interface CustomerOrderModeHeaderProps {
  * Tuân thủ triệt để phong cách Minimal Emerald POS:
  * - Logo quán bên trái bo góc 12px, nền #E8F4F0, icon #1D725E.
  * - Tên quán đậm, kèm nhãn ngữ cảnh Bàn XX hoặc Mang đi.
- * - Mô tả ngắn gọn ngữ cảnh: "Đặt món tại bàn" vs "Đặt và thanh toán trước — nhận món tại quầy".
+ * - Mô tả ngắn gọn ngữ cảnh: "Bàn 01 · Sẵn sàng đặt món" (QR Quick chưa claim),
+ *   "Bạn đang gọi món tại Bàn 01" (claimed_by_me), "Bàn đang được sử dụng" (table_in_use)...
  * - Nút Hóa đơn bàn (Dine-in) & Nút giỏ hàng nhỏ trên header đạt touch target >= 44x44px.
  */
 export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = ({
@@ -34,12 +37,32 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
   cartItemCount = 0,
   onOpenCart,
   onOpenBill,
+  orderingAccess,
+  effectiveTableEntryMode,
   className = '',
 }) => {
   const isDineIn = mode === 'dine_in';
-  const subtitle = isDineIn
+  let subtitle = isDineIn
     ? 'Đặt món trực tiếp tại bàn'
     : 'Đặt và thanh toán trước — nhận món tại quầy';
+
+  if (isDineIn) {
+    if (orderingAccess === 'eligible_unclaimed' || (effectiveTableEntryMode === 'QR_QUICK' && !orderingAccess)) {
+      subtitle = tableLabel ? `${tableLabel} · Sẵn sàng đặt món` : 'Sẵn sàng đặt món';
+    } else if (orderingAccess === 'claimed_by_me') {
+      subtitle = tableLabel ? `Bạn đang gọi món tại ${tableLabel}` : 'Bạn đang gọi món tại bàn';
+    } else if (orderingAccess === 'table_in_use') {
+      subtitle = 'Bàn đang được sử dụng';
+    } else if (orderingAccess === 'checkout_pending') {
+      subtitle = 'Bàn đang thanh toán';
+    } else if (orderingAccess === 'session_closed') {
+      subtitle = 'Phiên bàn đã kết thúc';
+    } else if (orderingAccess === 'grant_expired') {
+      subtitle = 'Phiên truy cập hết hạn';
+    } else if (orderingAccess === 'admission_disabled') {
+      subtitle = 'Quán đang tạm ngừng nhận đơn tại bàn';
+    }
+  }
 
   return (
     <header
@@ -62,7 +85,12 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
             <h1 className="text-sm sm:text-base font-bold text-[#1D2522] truncate leading-tight">
               {store.name}
             </h1>
-            <CustomerModeBadge mode={mode} tableLabel={tableLabel} />
+            <CustomerModeBadge
+              mode={mode}
+              tableLabel={tableLabel}
+              orderingAccess={orderingAccess}
+              effectiveTableEntryMode={effectiveTableEntryMode}
+            />
           </div>
           <p className="text-[11px] text-[#727B77] mt-0.5 truncate">{subtitle}</p>
         </div>

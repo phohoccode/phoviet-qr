@@ -45,7 +45,8 @@ function fixture() {
   const count = (name: string) => Number(sql(`select count(*) from public.${name} where store_id='${store}'`));
   const begin = async () => { const b = await read(); return settleSession(owner, session, { action: "begin_checkout", requestId: randomUUID(), expectedVersion: b.session.version, expectedBillVersion: b.billVersion }); };
   const confirm = (b: TableBillView, overrides = {}): SettleSessionInput => ({ action: "confirm_received", requestId: randomUUID(), expectedVersion: b.session.version, expectedBillVersion: b.billVersion, paymentMethod: "cash", receivedConfirmed: true, ...overrides });
-  const f = { store, table, session, actor, item, option, owner, code, devices, device, command, read, count, begin, confirm };
+  const close = async () => { const b = await read(); return settleSession(owner, session, { action: "close", requestId: randomUUID(), expectedVersion: b.session.version, confirm: true }); };
+  const f = { store, table, session, actor, item, option, owner, code, devices, device, command, read, count, begin, confirm, close };
   fixtures.push(f); return f;
 }
 beforeAll(() => {
@@ -75,9 +76,12 @@ afterAll(() => {
    delete from public.guest_browser_contexts where token_hash in('${f.devices.map(d => d.browserHash).join("','")}');commit;`);
 });
 
-it("three devices create independent orders concurrently in one session and the bill includes all three", async () => {
-  const f = fixture(), guests = [f.device(), f.device(), f.device()];
+it("one holder creates three independent orders concurrently and other devices cannot read the bill", async () => {
+  const f = fixture(), holder = f.device(), guests = [holder, holder, holder];
   const orders = await Promise.all(guests.map(guest => createDineInOrder(f.command(), guest)));
+  const loser = f.device();
+  await expect(createDineInOrder(f.command(), loser)).rejects.toMatchObject({ code: "TABLE_IN_USE" });
+  await expect(getGuestSessionBill(f.code, loser)).rejects.toMatchObject({ code: "SESSION_REQUIRED" });
   expect(new Set(orders.map(o => o.id)).size).toBe(3);
   expect(orders.map(o => o.ticketNo).sort()).toEqual([1, 2, 3]);
   const bill = await f.read();
@@ -85,8 +89,8 @@ it("three devices create independent orders concurrently in one session and the 
   expect(bill.totalVnd).toBe(288000);
 });
 
-it("three guests add three immutable tickets; 20 retries share one order; options/quantities and historical prices sum exactly", async () => {
-  const f = fixture(), guests = [f.device(), f.device(), f.device()];
+it("holder adds three immutable tickets; 20 retries share one order; options/quantities and historical prices sum exactly", async () => {
+  const f = fixture(), holder = f.device(), guests = [holder, holder, holder];
   const input = f.command();
   const retries = await Promise.all(Array.from({ length: 20 }, () => createDineInOrder(input, guests[0])));
   expect(new Set(retries.map(o => o.id)).size).toBe(1);
@@ -103,8 +107,8 @@ it("three guests add three immutable tickets; 20 retries share one order; option
   expect(f.count("orders")).toBe(3); expect(f.count("order_requests")).toBe(3);
 });
 
-it('HF01 two established devices keep exactly one immutable final receipt across reload/reopen; new device is isolated', async () => {
-  const f=fixture(), a=f.device(), b=f.device();
+it('HF01 holder keeps exactly one immutable final receipt across reload/reopen; other devices are isolated', async () => {
+  const f=fixture(), a=f.device(), b={...a}, loser=f.device();
   const orders=await Promise.all([createDineInOrder(f.command(),a),createDineInOrder(f.command(),b)]);
   // A cancelled ticket stays visible but contributes no payable value.
   sql(`update public.orders set status='cancelled' where id='${orders[1].id}';update public.orders set status='completed' where id='${orders[0].id}'`);
@@ -113,8 +117,11 @@ it('HF01 two established devices keep exactly one immutable final receipt across
   expect((await getGuestSessionBill(f.code,b)).session.status).toBe('checkout_pending');
   const command=f.confirm(prepared.bill,{paymentMethod:'bank_transfer'});
   await Promise.all([settleSession(f.owner,f.session,command),settleSession(f.owner,f.session,command)]);
+  expect((await f.read()).session).toMatchObject({status:'checkout_pending',paymentStatus:'paid'});
+  await expect(getGuestSessionReceipt(f.session,loser)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
+  await f.close();
   const r=await getGuestSessionReceipt(f.session,a);
-  expect(r).toMatchObject({kind:'paid_receipt',currency:'VND',receiptVersion:3,paymentMethod:'bank_transfer',totalVnd:96000,
+  expect(r).toMatchObject({kind:'paid_receipt',currency:'VND',receiptVersion:5,paymentMethod:'bank_transfer',totalVnd:96000,
     session:{status:'closed',paymentStatus:'paid'},canAcceptMoreOrders:false,canSettle:false});
   expect(r.settledAt).toBeTruthy(); expect(r.orders).toHaveLength(2);
   expect(r.orders.map(o=>o.ticketNo)).toEqual([1,2]);
@@ -134,12 +141,12 @@ it('HF01 two established devices keep exactly one immutable final receipt across
   const c=f.device(); // fixture's default grant intentionally scopes the OLD session
   sql(`delete from public.guest_access where browser_context_hash='${c.browserHash}';insert into public.guest_access(store_id,scope_id,token_hash,browser_context_hash,expires_at)
    values('${f.store}','${fresh}','${hashSecret(`${c.grantProof}:${fresh}`)}','${c.browserHash}',clock_timestamp()+interval '6 hours')`);
-  expect((await getGuestSessionBill(f.code,c)).session.id).toBe(fresh);
+  await expect(getGuestSessionBill(f.code,c)).rejects.toMatchObject({code:'SESSION_REQUIRED'});
   expect(await getGuestSessionBill(f.code,a)).toEqual(r);
   await expect(getGuestSessionReceipt(f.session,c)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
-  await expect(getGuestSessionBill(f.code,a,fresh)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
+  await expect(getGuestSessionBill(f.code,a,fresh)).rejects.toMatchObject({code:'SESSION_REQUIRED'});
   const foreign=fixture();
-  await expect(getGuestSessionBill(foreign.code,a,f.session)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
+  await expect(getGuestSessionBill(foreign.code,a,f.session)).rejects.toMatchObject({code:'SESSION_REQUIRED'});
   await expect(getOwnerSessionReceipt(foreign.owner,f.session)).rejects.toMatchObject({code:'RESOURCE_NOT_FOUND'});
   expect(f.count('session_receipts')).toBe(1); expect(f.count('session_settlements')).toBe(1);
   expect(sql(`select count(*) from public.outbox_events where aggregate_id='${f.session}' and topic='table_session.receipt_ready'`)).toBe('1');
@@ -149,26 +156,28 @@ it('HF01 two established devices keep exactly one immutable final receipt across
 });
 
 it('HF01 expired/revoked/forged capabilities fail closed and revoked/expired pre-settlement guests never gain receipt access',async()=>{
-  const f=fixture(), a=f.device(), b=f.device(), expired=f.device(), revoked=f.device();
+  const f=fixture(), a=f.device(), expired=f.device(), revoked=f.device();
+  const order=await createDineInOrder(f.command(),a);
+  sql(`update public.orders set status='completed' where id='${order.id}'`);
   sql(`update public.guest_access set revoked_at=clock_timestamp() where browser_context_hash='${revoked.browserHash}';
    update public.guest_access set expires_at=clock_timestamp()-interval '1 minute' where browser_context_hash='${expired.browserHash}'`);
-  const prepared=await f.begin();await settleSession(f.owner,f.session,f.confirm(prepared.bill));
+  const prepared=await f.begin();await settleSession(f.owner,f.session,f.confirm(prepared.bill));await f.close();
   await expect(getGuestSessionReceipt(f.session,expired)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
   await expect(getGuestSessionReceipt(f.session,revoked)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
   await expect(getGuestSessionReceipt(f.session,{...a,grantProof:'d'.repeat(64)})).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
   await expect(getGuestSessionReceipt(randomUUID(),a)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
-  sql(`update public.session_receipt_access set revoked_at=clock_timestamp() where browser_context_hash='${a.browserHash}';
-   update public.session_receipt_access set expires_at=clock_timestamp()-interval '1 second' where browser_context_hash='${b.browserHash}'`);
+  sql(`update public.session_receipt_access set revoked_at=clock_timestamp() where browser_context_hash='${a.browserHash}'`);
   await expect(getGuestSessionReceipt(f.session,a)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
-  await expect(getGuestSessionReceipt(f.session,b)).rejects.toMatchObject({code:'RECEIPT_EXPIRED'});
-  await expect(getGuestSessionBill(f.code,b)).rejects.toMatchObject({code:'RECEIPT_EXPIRED'});
-  sql(`update public.guest_browser_contexts set expires_at=clock_timestamp()-interval '1 second' where token_hash='${b.browserHash}'`);
-  await expect(getGuestSessionReceipt(f.session,b)).rejects.toMatchObject({code:'UNAUTHORIZED'});
+  sql(`update public.session_receipt_access set revoked_at=null,expires_at=clock_timestamp()-interval '1 second' where browser_context_hash='${a.browserHash}'`);
+  await expect(getGuestSessionReceipt(f.session,a)).rejects.toMatchObject({code:'RECEIPT_EXPIRED'});
+  await expect(getGuestSessionBill(f.code,a)).rejects.toMatchObject({code:'RECEIPT_EXPIRED'});
+  sql(`update public.guest_browser_contexts set expires_at=clock_timestamp()-interval '1 second' where token_hash='${a.browserHash}'`);
+  await expect(getGuestSessionReceipt(f.session,a)).rejects.toMatchObject({code:'UNAUTHORIZED'});
   expect(sql(`select count(*) from public.session_receipt_read_audit where requested_session_id='${f.session}' and outcome='denied'`)).toBe('4');
 });
 
 it('HF01 no successful payment means no receipt; pending/cancel preserve ordering policy and read rate limits cover guessed IDs',async()=>{
-  const f=fixture(),a=f.device();const prepared=await f.begin();
+  const f=fixture(),a=f.device();await createDineInOrder(f.command(),a);const prepared=await f.begin();
   await expect(getGuestSessionReceipt(f.session,a)).rejects.toMatchObject({code:'RECEIPT_NOT_READY'});
   await expect(createDineInOrder(f.command(),a)).rejects.toMatchObject({code:'SESSION_CHECKOUT_PENDING'});
   await settleSession(f.owner,f.session,{action:'cancel_checkout',requestId:randomUUID(),expectedVersion:prepared.bill.session.version});
@@ -185,7 +194,9 @@ it('HF01 no successful payment means no receipt; pending/cancel preserve orderin
 });
 
 it('HF01 a concurrent explicit revoke wins before capture; settlement lock timeout rolls back and exact retry safely succeeds',async()=>{
-  const f=fixture(),a=f.device();const b=(await f.begin()).bill;
+  const f=fixture(),a=f.device(),order=await createDineInOrder(f.command(),a);
+  sql(`update public.orders set status='completed' where id='${order.id}'`);
+  const b=(await f.begin()).bill;
   const name=`receipt_revoke_${randomUUID().replaceAll('-','')}`;
   const revoking=concurrent(`set application_name='${name}';begin;update public.guest_access set revoked_at=clock_timestamp() where scope_id='${f.session}';select pg_sleep(0.7);commit;`);
   for(let n=0;;n++) {
@@ -193,10 +204,13 @@ it('HF01 a concurrent explicit revoke wins before capture; settlement lock timeo
     if(n>50)throw Error('Revoke fixture did not lock');await new Promise(r=>setTimeout(r,20));
   }
   await settleSession(f.owner,f.session,f.confirm(b));await revoking;
+  await f.close();
   expect(f.count('session_receipts')).toBe(1);expect(f.count('session_receipt_access')).toBe(0);
   await expect(getGuestSessionReceipt(f.session,a)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
 
-  const timeout=fixture(),guest=timeout.device(),prepared=(await timeout.begin()).bill,command=timeout.confirm(prepared);
+  const timeout=fixture(),guest=timeout.device(),accepted=await createDineInOrder(timeout.command(),guest);
+  sql(`update public.orders set status='completed' where id='${accepted.id}'`);
+  const prepared=(await timeout.begin()).bill,command=timeout.confirm(prepared);
   const lockName=`receipt_timeout_${randomUUID().replaceAll('-','')}`;
   const locking=concurrent(`set application_name='${lockName}';begin;select 1 from public.table_sessions where id='${timeout.session}' for update;select pg_sleep(4.2);commit;`);
   for(let n=0;;n++) {
@@ -208,6 +222,7 @@ it('HF01 a concurrent explicit revoke wins before capture; settlement lock timeo
   expect(timeout.count('session_settlements')).toBe(0);expect(timeout.count('session_receipts')).toBe(0);expect(timeout.count('session_receipt_access')).toBe(0);
   expect(sql(`select revoked_at is null from public.guest_access where scope_id='${timeout.session}'`)).toBe('t');
   await settleSession(timeout.owner,timeout.session,command);
+  await timeout.close();
   expect((await getGuestSessionReceipt(timeout.session,guest)).session.paymentStatus).toBe('paid');
 });
 
@@ -217,10 +232,10 @@ it("guest scope requires the correct capability/proof; revoked and expired grant
   await expect(getGuestSessionBill(b.code, guest)).rejects.toMatchObject({ code: "SESSION_REQUIRED" });
   await expect(getGuestSessionBill(a.code, { ...guest, grantProof: "b".repeat(64) })).rejects.toMatchObject({ code: "SESSION_REQUIRED" });
   sql(`update public.guest_access set revoked_at=clock_timestamp() where scope_id='${a.session}'`);
-  await expect(getGuestSessionBill(a.code, guest)).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
-  await expect(createDineInOrder(a.command(), guest)).rejects.toMatchObject({ code: "SESSION_EXPIRED" });
-  const other = a.device(); sql(`update public.guest_browser_contexts set expires_at=clock_timestamp()-interval '1 second' where token_hash='${other.browserHash}'`);
-  await expect(getGuestSessionBill(a.code, other)).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  await expect(getGuestSessionBill(a.code, guest)).rejects.toMatchObject({ code: "GUEST_GRANT_EXPIRED" });
+  await expect(createDineInOrder(a.command(), guest)).rejects.toMatchObject({ code: "GUEST_GRANT_EXPIRED" });
+  sql(`update public.guest_browser_contexts set expires_at=clock_timestamp()-interval '1 second' where token_hash='${guest.browserHash}'`);
+  await expect(getGuestSessionBill(a.code, guest)).rejects.toMatchObject({ code: "UNAUTHORIZED" });
 });
 
 it("checkout blocks add-ons and settlement while accepted/preparing/ready; fulfillment keeps financial revision; cancel restores admission", async () => {
@@ -252,7 +267,7 @@ it("two owner tabs beginning checkout concurrently produce one frozen snapshot a
 
 it("stale financial/session versions, acknowledgement, payment method and client totals are rejected without a ledger", async () => {
   const f = fixture(), guest = f.device(), stale = await f.read(); await createDineInOrder(f.command(), guest);
-  await expect(settleSession(f.owner, f.session, { action: "begin_checkout", requestId: randomUUID(), expectedVersion: stale.session.version, expectedBillVersion: stale.billVersion })).rejects.toMatchObject({ code: "BILL_CHANGED" });
+  await expect(settleSession(f.owner, f.session, { action: "begin_checkout", requestId: randomUUID(), expectedVersion: (await f.read()).session.version, expectedBillVersion: stale.billVersion })).rejects.toMatchObject({ code: "BILL_CHANGED" });
   const prepared = await f.begin(), input = f.confirm(prepared.bill);
   for (const changes of [{ receivedConfirmed: false }, { paymentMethod: "card" }, { totalVnd: 1 }, { paidAmount: 1 }, { discount: 1 }, { expectedBillVersion: "bad" }]) {
     await expect(settleSession(f.owner, f.session, { ...input, ...changes } as SettleSessionInput)).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
@@ -268,10 +283,11 @@ it("20 simultaneous confirmations plus a lost response retry produce one settlem
   const results = await Promise.all(Array.from({ length: 20 }, () => settleSession(f.owner, f.session, input)));
   for (const r of results) expect(r).toEqual(results[0]);
   expect(await settleSession(f.owner, f.session, input)).toEqual(results[0]);
-  expect(results[0]).toMatchObject({ bill: { session: { status: "closed", paymentStatus: "paid", version: 3 }, canSettle: false, outstandingOrders: 0 }, settlement: { totalVnd: 96000, paymentMethod: "bank_transfer" } });
+  expect(results[0]).toMatchObject({ bill: { session: { status: "checkout_pending", paymentStatus: "paid" }, canSettle: false, outstandingOrders: 0 }, settlement: { totalVnd: 96000, paymentMethod: "bank_transfer" } });
+  await f.close();
   const history = await getOwnerOrders(f.owner, { view: "history", orderId: order.id });
   expect(history.detail).toMatchObject({ paymentStatus: "paid", payment: { status: "paid" }, ticketNo: order.ticketNo, status: "completed", version: 3 });
-  expect(f.count("session_settlements")).toBe(1); expect(f.count("session_settlement_audit_log")).toBe(2);
+  expect(f.count("session_settlements")).toBe(1); expect(f.count("session_settlement_audit_log")).toBe(3);
   expect(sql(`select count(*) from public.outbox_events where aggregate_id='${f.session}' and topic='table_session.closed'`)).toBe("1");
   expect(sql(`select revoked_at is not null from public.guest_access where scope_id='${f.session}'`)).toBe("t");
   await expect(settleSession(f.owner, f.session, { ...input, paymentMethod: "cash" })).rejects.toMatchObject({ code: "DUPLICATE_REQUEST_CONFLICT" });
@@ -284,16 +300,18 @@ it("20 simultaneous confirmations plus a lost response retry produce one settlem
   // The fixed QR now locates a fresh session, but the old capability cannot enter it.
   const fresh = randomUUID(); sql(`insert into public.table_sessions(id,store_id,table_id,code_hash,code_expires_at) values('${fresh}','${f.store}','${f.table}','${"b".repeat(64)}',clock_timestamp()+interval '24 hours')`);
   expect(await getGuestSessionBill(f.code, guest)).toEqual(receipt);
-  await expect(getGuestSessionBill(f.code, guest, fresh)).rejects.toMatchObject({code:'RECEIPT_ACCESS_DENIED'});
+  await expect(getGuestSessionBill(f.code, guest, fresh)).rejects.toMatchObject({code:'SESSION_REQUIRED'});
   await expect(createDineInOrder(f.command(), guest)).rejects.toMatchObject({ code: "SESSION_REQUIRED" });
 });
 
-it("two different request IDs race: one closes, the other gets an explicit stale-state error; empty zero bill can settle", async () => {
+it("two different request IDs race: one settles and holds, the other gets a stale-state error; empty zero bill can settle", async () => {
   const f = fixture(), b = (await f.begin()).bill;
   const results = await Promise.allSettled([settleSession(f.owner, f.session, f.confirm(b)), settleSession(f.owner, f.session, f.confirm(b))]);
   expect(results.filter(r => r.status === "fulfilled")).toHaveLength(1);
   expect(results.find(r => r.status === "rejected")).toMatchObject({ reason: { code: "INVALID_STATE_TRANSITION" } });
   expect(f.count("session_settlements")).toBe(1); expect((await f.read()).totalVnd).toBe(0);
+  expect((await f.read()).session.status).toBe("checkout_pending");
+  await f.close();
 });
 
 it("session settlement races verified takeaway admission and a new dine-in ticket without mixing their ledgers", async () => {
@@ -330,14 +348,15 @@ it("session settlement races verified takeaway admission and a new dine-in ticke
     createDineInOrder(f.command({ qrCode: code2 }), guest),
   ]);
   expect(results[1].outcome).toBe("accepted");
-  expect(results[0].bill.session).toMatchObject({ status: "closed", paymentStatus: "paid" });
+  expect(results[0].bill.session).toMatchObject({ status: "checkout_pending", paymentStatus: "paid" });
+  await f.close();
   expect(f.count("session_settlements")).toBe(1); expect(f.count("payments")).toBe(1);
   expect([Number(sql(`select ticket_no from public.orders where id='${pending.id}'`)), results[2].ticketNo].sort()).toEqual([2, 3]);
   expect(sql(`select count(distinct ticket_no)=count(*) from public.orders where store_id='${f.store}'`)).toBe("t");
   expect((await f.read()).totalVnd).toBe(order.totalVnd);
 });
 
-it("cancel checkout racing settlement leaves either a reopened unpaid session or one closed settlement", async () => {
+it("cancel checkout racing settlement leaves either a reopened unpaid session or one paid held session", async () => {
   const f = fixture(), guest = f.device(), order = await createDineInOrder(f.command(), guest);
   sql(`update public.orders set status='completed' where id='${order.id}'`);
   const prepared = await f.begin();
@@ -347,9 +366,10 @@ it("cancel checkout racing settlement leaves either a reopened unpaid session or
   expect(results.filter(r => r.status === "fulfilled")).toHaveLength(1);
   expect(results.filter(r => r.status === "rejected")).toHaveLength(1);
   const current = await f.read();
-  if (current.session.status === "closed") {
+  if (current.session.status === "checkout_pending") {
     expect(current.session.paymentStatus).toBe("paid");
     expect(f.count("session_settlements")).toBe(1);
+    await f.close();
   } else {
     expect(current.session.status).toBe("open");
     expect(current.session.paymentStatus).toBe("unpaid");
@@ -390,7 +410,7 @@ it("cancelled order snapshots stay visible and excluded; changed checkout financ
 });
 
 it("create versus checkout uses the same admission lock across 50 concurrent attempts: every accepted ticket is in the frozen bill", async () => {
-  const f = fixture(), guests = Array.from({ length: 50 }, () => f.device());
+  const f = fixture(), holder = f.device(), guests = Array.from({ length: 50 }, () => holder);
   // Hold the admission gate to queue 50 independent DB transactions concurrently.
   const name = `p5_${randomUUID()}`;
   const gate = concurrent(`set application_name='${name}';begin;select 1 from public.stores where id='${f.store}' for no key update;select pg_sleep(0.8);commit;`);
@@ -399,7 +419,8 @@ it("create versus checkout uses the same admission lock across 50 concurrent att
     await new Promise(r => setTimeout(r, 20));
   }
   const initial = await f.read();
-  const creations = guests.map(g => createDineInOrder(f.command(), g));
+  const baseCommand = f.command();
+  const creations = guests.map(g => createDineInOrder({ ...baseCommand, clientRequestId: randomUUID() }, g));
   // Financial CAS may reject begin if an order commits first; refetch and retry intentionally.
   const checkout = settleSession(f.owner, f.session, { action: "begin_checkout", requestId: randomUUID(), expectedVersion: initial.session.version, expectedBillVersion: initial.billVersion }).catch(e => e);
   const results = await Promise.allSettled(creations); await gate;
@@ -407,7 +428,7 @@ it("create versus checkout uses the same admission lock across 50 concurrent att
   const prepared = "code" in attempt ? await f.begin() : attempt;
   const committed = results.filter(r => r.status === "fulfilled").map(r => r.value.id).sort();
   expect(prepared.bill.orders.map(o => o.id).sort()).toEqual(committed);
-  for (const r of results.filter(r => r.status === "rejected")) expect(r.reason).toMatchObject({ code: "SESSION_CHECKOUT_PENDING" });
+  for (const r of results.filter(r => r.status === "rejected")) expect(["SESSION_CHECKOUT_PENDING", "RATE_LIMITED"]).toContain(r.reason.code);
   const final = await f.read(); expect(final.orders.map(o => o.id).sort()).toEqual(committed);
   expect(final.totalVnd).toBe(committed.length * 96000);
   expect(f.count("orders")).toBe(committed.length);
@@ -429,13 +450,13 @@ it("checkout commits first: an order queued behind its uncommitted session lock 
   await expect(order).rejects.toMatchObject({ code: "SESSION_CHECKOUT_PENDING" }); await checkout;
   expect(f.count("orders")).toBe(0); expect(f.count("ticket_counters")).toBe(0); expect((await f.read()).totalVnd).toBe(0);
 });
-it("creation commits first: checkout detects the changed total after waiting; a fresh explicit prepare includes the committed ticket", async () => {
+it("creation commits first: checkout detects the changed session after waiting; a fresh explicit prepare includes the committed ticket", async () => {
   const f = fixture(), guest = f.device(), bill = await f.read(), name = `p5_create_${randomUUID()}`;
   const input = { command: f.command(), browserHash: guest.browserHash, grantProof: guest.grantProof };
   const creation = concurrent(`set application_name='${name}';set role service_role;begin;select public.p3_order_execute('create','${JSON.stringify(input)}');select pg_sleep(0.7);commit;`);
   await waitSleeping(name);
   const prepare = settleSession(f.owner, f.session, { action: "begin_checkout", requestId: randomUUID(), expectedVersion: bill.session.version, expectedBillVersion: bill.billVersion });
-  await expect(prepare).rejects.toMatchObject({ code: "BILL_CHANGED" });
+  await expect(prepare).rejects.toMatchObject({ code: "INVALID_STATE_TRANSITION" });
   const order = JSON.parse(await creation).data;
   const prepared = await f.begin(); expect(prepared.bill.orders.map(o => o.id)).toEqual([order.id]); expect(prepared.bill.totalVnd).toBe(96000);
 });
@@ -444,7 +465,7 @@ it("outbox persistence failure rolls settlement/close/revoke back; retry same ke
   const f = fixture(), guest = f.device(), o = await createDineInOrder(f.command(), guest);
   sql(`update public.orders set status='completed' where id='${o.id}'`);
   const prepared = await f.begin(), input = f.confirm(prepared.bill), name = `p5_fault_${randomUUID().replaceAll("-", "")}`;
-  sql(`create function public.${name}() returns trigger language plpgsql as $$begin if new.aggregate_id='${f.session}' and new.topic='table_session.closed' then raise exception 'TEST ONLY';end if;return new;end;$$;
+  sql(`create function public.${name}() returns trigger language plpgsql as $$begin if new.aggregate_id='${f.session}' and new.topic='table_session.updated' then raise exception 'TEST ONLY';end if;return new;end;$$;
    create trigger ${name} before insert on public.outbox_events for each row execute function public.${name}();`);
   try {
     await expect(settleSession(f.owner, f.session, input)).rejects.toMatchObject({ code: "INTERNAL_ERROR" });
@@ -453,6 +474,8 @@ it("outbox persistence failure rolls settlement/close/revoke back; retry same ke
     expect(sql(`select revoked_at is null from public.guest_access where scope_id='${f.session}'`)).toBe("t");
   } finally { sql(`drop trigger ${name} on public.outbox_events;drop function public.${name}();`); }
   const settled = await settleSession(f.owner, f.session, input);
+  expect((await f.read()).session).toMatchObject({status:"checkout_pending",paymentStatus:"paid"});
+  await f.close();
   expect((await f.read()).session.status).toBe("closed");
   expect((await f.read()).settledAt).toBe(settled.settlement?.settledAt);
 });

@@ -75,7 +75,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
       onClick={onSelect}
       className={`p-3.5 sm:p-4 rounded-2xl border transition-all duration-150 cursor-pointer select-none ${
         isSelected
-          ? 'bg-[#E8F4F0]/60 border-[#1D725E] shadow-sm ring-1 ring-[#1D725E]'
+          ? 'bg-[#E8F4F0]/60 border-[#1D725E] shadow-sm'
           : 'bg-white border-[#E9ECEA] hover:border-[#C6E7DC] hover:bg-[#FAFBFB]'
       } ${isLoading ? 'animate-pulse' : ''} ${className}`}
       role="button"

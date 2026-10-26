@@ -28,10 +28,12 @@ const secondActor = randomUUID();
 const secondOwner = { storeId: store, authUserId: secondActor };
 const devices: GuestRequestContext[] = [];
 const transactionIds: string[] = [];
-function device() {
+function device(persist = true) {
   const token = randomBytes(32).toString("base64url");
   const context = { token, browserHash: hashSecret(token), grantProof: hashSecret(`qr-guest-grant-v1:${token}`), isNew: false };
-  devices.push(context); sql(`insert into public.guest_browser_contexts(token_hash) values('${context.browserHash}')`); return context;
+  devices.push(context);
+  if (persist) sql(`insert into public.guest_browser_contexts(token_hash) values('${context.browserHash}')`);
+  return context;
 }
 function cmd(extra: Partial<CreateOrderV1Input> = {}): CreateOrderV1Input {
   return { qrCode: qr, clientRequestId: randomUUID(), menuRevision: sql(`select menu_revision from public.stores where id='${store}'`),
@@ -115,13 +117,35 @@ it("20 concurrent verified duplicate webhooks create exactly one ledger and one 
 });
 
 it("50 concurrent checkouts remain outside FIFO and never share reference/intent/order", async () => {
-  const inputs = Array.from({ length: 50 }, () => ({ input: cmd(), guest: device() }));
+  const setupStarted = performance.now();
+  const queueBefore = (await getOwnerOrders(owner)).orders.map(o => ({ id: o.id, status: o.status }));
+  // The old setup launched Docker/psql twice per buyer, consuming the 30s
+  // test budget before the actual load. Batch only fixture creation, preserving
+  // all 50 independent principals and simultaneous real checkout requests.
+  const template = cmd();
+  const inputs = Array.from({ length: 50 }, () => ({ input: { ...template, clientRequestId: randomUUID() }, guest: device(false) }));
+  sql(`insert into public.guest_browser_contexts(token_hash) values ${inputs.map(({ guest }) => `('${guest.browserHash}')`).join(",")}`);
+  const setupMs = performance.now() - setupStarted;
   const before = count("orders");
-  const orders = await Promise.all(inputs.map(({ input, guest }) => createCustomerOrder(input, guest)));
+  const latencies: number[] = [], started = performance.now();
+  const orders = await Promise.all(inputs.map(async ({ input, guest }) => {
+    const sent = performance.now();
+    try { return await createCustomerOrder(input, guest); }
+    finally { latencies.push(performance.now() - sent); }
+  }));
+  latencies.sort((a, b) => a - b);
+  mkdirSync("docs/reports/evidence", { recursive: true });
+  writeFileSync("docs/reports/evidence/I02_FIX01_PAYMENT_CHECKOUT50_TIMINGS.json", JSON.stringify({
+    environment: "LOCAL_ONLY Docker PostgreSQL + PostgREST + Node22; no provider IO",
+    concurrency: 50, successes: orders.length, applicationRetries: 0,
+    setupMs: Math.round(setupMs), requestDurationMs: Math.round(performance.now() - started),
+    p50Ms: Math.round(latencies[24]), p95Ms: Math.round(latencies[47]),
+  }, null, 2) + "\n");
   expect(new Set(orders.map(o => o.id)).size).toBe(50); expect(new Set(orders.map(intent)).size).toBe(50);
   expect(count("orders")).toBe(before + 50); expect(orders.every(o => o.ticketNo === null)).toBe(true);
   expect(sql(`select count(distinct provider_reference)=count(*) from public.payment_intents where store_id='${store}'`)).toBe("t");
-  expect((await getOwnerOrders(owner)).orders.map(o => o.status)).toEqual(["accepted"]);
+  // Pending takeaway orders stay outside the owner FIFO until verified payment.
+  expect((await getOwnerOrders(owner)).orders.map(o => ({ id: o.id, status: o.status }))).toEqual(queueBefore);
 });
 it("mismatch/late/unknown evidence never issues tickets, failure cannot downgrade paid", async () => {
   for (const extra of [{ amount: 1 }, { currency: "USD" }]) {
@@ -466,11 +490,21 @@ it("C04: faults before ledger and before/after acceptance outbox leave no partia
 it("C04: 100 simultaneous mixed real DB acceptances share unique ordered tickets (LOCAL ONLY)", async () => {
   const fixtures = [];
   for (let n = 0; n < 50; n++) {
-    const guest = device(), command = cmd(), pending = await createCustomerOrder(command, guest);
-    fixtures.push({ guest, command: cmd({ qrCode: tableQr }), pending, event: await webhook(pending) });
+    // Each dine-in attempt must use its own table/session. Reusing the global
+    // session (already claimed by an earlier test) made all 50 attempts fail
+    // TABLE_IN_USE and did not exercise mixed acceptance load.
+    const dineTable = randomUUID(), dineSession = randomUUID(), dineQr = randomUUID();
+    sql(`insert into public.dining_tables(id,store_id,label) values('${dineTable}','${store}','C04-${n + 1}');
+      insert into public.table_sessions(id,store_id,table_id,code_hash,code_expires_at)
+        values('${dineSession}','${store}','${dineTable}','${"b".repeat(64)}',clock_timestamp()+interval '24 hours');
+      insert into public.qr_codes(store_id,type,public_code,table_id)
+        values('${store}','table','${dineQr}','${dineTable}');`);
+    const guest = device(), takeawayCommand = cmd(), pending = await createCustomerOrder(takeawayCommand, guest);
+    const dineCommand = cmd({ qrCode: dineQr });
+    sql(`insert into public.guest_access(store_id,scope_id,token_hash,browser_context_hash,expires_at)
+      values('${store}','${dineSession}','${hashSecret(`${guest.grantProof}:${dineSession}`)}','${guest.browserHash}',clock_timestamp()+interval '6 hours')`);
+    fixtures.push({ guest, command: dineCommand, pending, event: await webhook(pending) });
   }
-  sql(`insert into public.guest_access(store_id,scope_id,token_hash,browser_context_hash,expires_at) values
-    ${fixtures.map(f => `('${store}','${session}','${hashSecret(`${f.guest.grantProof}:${session}`)}','${f.guest.browserHash}',clock_timestamp()+interval '6 hours')`).join(",")}`);
   const counterBefore = Number(sql(`select last_ticket from public.ticket_counters where store_id='${store}'`));
   const latencies: number[] = [], ids = fixtures.map(f => f.pending.id);
   const started = performance.now();

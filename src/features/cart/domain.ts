@@ -83,7 +83,7 @@ export function getCheckoutReadiness(state: CartState): CheckoutReadiness {
   if (state.context.orderType === "dine_in") {
     const resolution = state.resolution;
     if (resolution.type !== "table" || resolution.requiresSessionCode) return { status: "verify_table_session", issues: [cartIssue("SESSION_NOT_VERIFIED")] };
-    if (resolution.session.status !== "open") return { status: "cart_invalid", issues: [cartIssue("SESSION_CHECKOUT_PENDING")] };
+    if (resolution.session && resolution.session.status !== "open") return { status: "cart_invalid", issues: [cartIssue("SESSION_CHECKOUT_PENDING")] };
   }
   return { status: "ready_to_review", issues: [] };
 }

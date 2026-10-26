@@ -65,6 +65,7 @@ interface PreCheckoutReviewProps {
   onCloseSheet?: () => void;
   isCheckoutPending?: boolean;
   isSessionClosed?: boolean;
+  isTableInUse?: boolean;
   isDemo?: boolean;
   className?: string;
 }
@@ -89,6 +90,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
   onCloseSheet,
   isCheckoutPending = false,
   isSessionClosed = false,
+  isTableInUse: isTableInUseProp = false,
   isDemo = false,
   className = '',
 }) => {
@@ -162,6 +164,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
 
   // 5. Kiểm tra bàn đang được sử dụng bởi thiết bị khác (HTTP 409 TABLE_IN_USE)
   const isTableInUse = Boolean(
+    isTableInUseProp ||
     checkout.error?.code === 'TABLE_IN_USE' ||
     checkout.error?.isTableInUse
   );
@@ -496,7 +499,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               <div className="flex-1">
                 <p className="font-bold text-sm text-[#8A4D00]">Bàn đang được sử dụng</p>
                 <p className="text-xs text-[#8A4D00] mt-0.5 leading-relaxed">
-                  Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.
+                  Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.
                 </p>
                 <p className="text-[11px] text-[#A76200] mt-1.5 leading-relaxed">
                   Mỗi bàn chỉ cho phép một thiết bị đại diện đặt món. Nếu quý khách đi cùng nhóm, vui lòng nhờ thiết bị đã đặt món gọi thêm; hoặc liên hệ nhân viên để được hỗ trợ.

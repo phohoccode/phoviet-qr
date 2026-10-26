@@ -1,0 +1,10 @@
+{
+  "environment": "LOCAL_ONLY Docker PostgreSQL + PostgREST + Node22; no provider IO",
+  "concurrency": 50,
+  "successes": 50,
+  "applicationRetries": 0,
+  "setupMs": 277,
+  "requestDurationMs": 476,
+  "p50Ms": 322,
+  "p95Ms": 463
+}

@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "suite": "EXCLUSIVE_TABLE_SESSION_I01",
-  "startedAt": "2026-10-26T02:34:47.995Z",
+  "startedAt": "2026-10-26T11:24:39.717Z",
   "environment": "Local Supabase (15421) + Isolated Next.js Development App + Playwright Chromium",
   "cases": {
     "case01_scan_and_pin_unclaimed": "PASS",
     "case02_winner_claims_session": "PASS",
     "case02b_same_device_additional_order": "PASS",
-    "case03_race_loser_409_table_in_use": "BLOCKED (pending Codex backend atomic lock migration 20261026000200)",
+    "case03_race_loser_409_table_in_use": "PASS",
     "case04_failed_order_does_not_lock_table": "PASS",
     "case05_reload_rehydrate_without_replay": "PASS",
     "case07_guest_b_privacy_no_leak": "PASS",
     "case08_owner_begin_checkout_locks_orders": "BLOCKED (checkout API returned 404)",
-    "case11_owner_recovery_flow": "BLOCKED (pending Codex recovery challenge endpoint /api/public/table-sessions/recovery)",
+    "case11_owner_recovery_flow": "PASS",
     "case12_takeaway_multi_client_no_lock": "PASS",
     "case13_mobile_responsiveness": "PASS",
     "case14_browser_trace_no_secret_leak": "PASS"
@@ -22,27 +22,27 @@
       "status": 201,
       "payload": {
         "data": {
-          "id": "aa1c1ae6-c62e-4f0c-baaa-119623ee67c3",
-          "storeId": "c5dccde7-1e37-4ea9-9bd2-727d9726cbef",
+          "id": "192d774b-2689-47bd-8e13-e4b2d863ffc0",
+          "storeId": "9fc0307c-f155-449e-9ae6-14c2e47cee10",
           "type": "dine_in",
-          "tableSessionId": "47d8c158-9599-486b-b607-9ec981635291",
+          "tableSessionId": "bac317ed-f586-4790-aa22-0c921ebbd862",
           "table": {
-            "id": "d39bf225-8724-4f91-8263-fd13c7cf5f47",
+            "id": "ca01f963-c0b6-4a92-986c-123c8308034b",
             "label": "Bàn I01"
           },
           "ticketNo": 1,
           "serviceDate": "2026-10-26",
-          "acceptedAt": "2026-10-26T02:35:21.701353+00:00",
+          "acceptedAt": "2026-10-26T11:25:15.605602+00:00",
           "paymentStatus": "unpaid",
           "totalVnd": 65000,
           "itemCount": 1,
-          "createdAt": "2026-10-26T02:35:21.701353+00:00",
-          "updatedAt": "2026-10-26T02:35:21.701353+00:00",
+          "createdAt": "2026-10-26T11:25:15.605602+00:00",
+          "updatedAt": "2026-10-26T11:25:15.605602+00:00",
           "version": 1,
           "lines": [
             {
-              "id": "2d14343b-2a25-4dec-82bd-55f6b95dfc1a",
-              "menuItemId": "0b5c692f-369b-473c-8b69-b63396f5e949",
+              "id": "dd371c12-a927-4a1d-81d1-659872026a08",
+              "menuItemId": "36c0f222-01d6-43af-a7b0-a6928c1bdb4b",
               "name": "Phở Bò Tái Nạm",
               "variantId": null,
               "variantName": null,
@@ -57,14 +57,14 @@
           "note": "Đơn đầu bàn A",
           "payment": {
             "kind": "table_session",
-            "tableSessionId": "47d8c158-9599-486b-b607-9ec981635291",
+            "tableSessionId": "bac317ed-f586-4790-aa22-0c921ebbd862",
             "intentId": null,
             "intentStatus": null,
             "status": "unpaid",
             "statusLabel": "Chưa thanh toán",
             "amountVnd": 65000,
             "currency": "VND",
-            "updatedAt": "2026-10-26T02:35:21.701353+00:00",
+            "updatedAt": "2026-10-26T11:25:15.605602+00:00",
             "reconciliationRequired": false
           },
           "status": "accepted",
@@ -75,85 +75,39 @@
       }
     },
     "orderB": {
-      "status": 201,
-      "payload": {
-        "data": {
-          "id": "af89840f-840c-49b6-a60f-17301fcd8194",
-          "storeId": "c5dccde7-1e37-4ea9-9bd2-727d9726cbef",
-          "type": "dine_in",
-          "tableSessionId": "47d8c158-9599-486b-b607-9ec981635291",
-          "table": {
-            "id": "d39bf225-8724-4f91-8263-fd13c7cf5f47",
-            "label": "Bàn I01"
-          },
-          "ticketNo": 3,
-          "serviceDate": "2026-10-26",
-          "acceptedAt": "2026-10-26T02:35:21.780527+00:00",
-          "paymentStatus": "unpaid",
-          "totalVnd": 65000,
-          "itemCount": 1,
-          "createdAt": "2026-10-26T02:35:21.780527+00:00",
-          "updatedAt": "2026-10-26T02:35:21.780527+00:00",
-          "version": 1,
-          "lines": [
-            {
-              "id": "393246d9-0e09-47f7-aa7d-488e504ea0c5",
-              "menuItemId": "0b5c692f-369b-473c-8b69-b63396f5e949",
-              "name": "Phở Bò Tái Nạm",
-              "variantId": null,
-              "variantName": null,
-              "baseUnitPriceVnd": 65000,
-              "options": [],
-              "unitPriceVnd": 65000,
-              "quantity": 1,
-              "lineTotalVnd": 65000,
-              "note": null
-            }
-          ],
-          "note": "Khách B cố đặt sau khi A đã claim",
-          "payment": {
-            "kind": "table_session",
-            "tableSessionId": "47d8c158-9599-486b-b607-9ec981635291",
-            "intentId": null,
-            "intentStatus": null,
-            "status": "unpaid",
-            "statusLabel": "Chưa thanh toán",
-            "amountVnd": 65000,
-            "currency": "VND",
-            "updatedAt": "2026-10-26T02:35:21.780527+00:00",
-            "reconciliationRequired": false
-          },
-          "status": "accepted",
-          "statusLabel": "Chờ làm",
-          "fulfillmentStatus": "awaiting_preparation"
-        },
-        "error": null
-      }
-    },
-    "billResB": {
-      "status": 500,
+      "status": 409,
       "payload": {
         "data": null,
         "error": {
-          "code": "INTERNAL_ERROR",
-          "message": "Dịch vụ tạm thời không khả dụng. Vui lòng thử lại."
+          "code": "TABLE_IN_USE",
+          "message": "Bàn đang được sử dụng. Vui lòng liên hệ quán để được hỗ trợ."
+        }
+      }
+    },
+    "billResB": {
+      "status": 403,
+      "payload": {
+        "data": null,
+        "error": {
+          "code": "SESSION_REQUIRED",
+          "message": "Vui lòng xác minh mã phiên bàn."
         }
       }
     },
     "recoveryProbe": {
-      "status": 500,
+      "status": 201,
       "payload": {
-        "data": null,
-        "error": {
-          "code": "INTERNAL_ERROR",
-          "message": "Dịch vụ tạm thời không khả dụng. Vui lòng thử lại."
-        }
+        "data": {
+          "challenge": "tEBsrx_DANyEblR7y9fwyYkHHlQvfMbYZ3npOPaZY_w",
+          "expiresAt": "2026-10-26T11:30:21.28546+00:00"
+        },
+        "error": null
       }
     }
   },
   "notes": [],
-  "backendLockMigrated": false,
+  "backendLockMigrated": true,
   "chromiumVersion": "156.0.8078.4",
   "result": "PARTIAL_BLOCKED_BY_BACKEND",
-  "completedAt": "2026-10-26T02:35:37.034Z"
+  "completedAt": "2026-10-26T11:25:28.805Z"
 }

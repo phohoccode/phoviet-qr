@@ -79,6 +79,11 @@ export interface TableManagementViewProps {
     expectedBillVersion?: string,
     requestId?: string,
   ) => Promise<TableBillView | void>;
+  onCloseTableSession?: (
+    sessionId: string,
+    expectedVersion: string | number,
+    requestId?: string,
+  ) => Promise<TableBillView | void>;
   onNavigateToOrders?: () => void;
   // Exclusive Session Owner Recovery props
   onTransferDevice?: (
@@ -118,6 +123,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   onBeginTableCheckout,
   onCancelTableCheckout,
   onConfirmTableSettlement,
+  onCloseTableSession,
   onNavigateToOrders,
   onTransferDevice,
 }) => {
@@ -586,7 +592,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
             onClick={() => setFilterMode("all")}
@@ -877,7 +883,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Badges trạng thái bàn: Chữ + Icon + Màu */}
+                  {/* Badges trạng thái bàn: Chữ + Icon + Màu (Chuẩn TET I02) */}
                   <div className="flex flex-wrap items-center gap-1.5 mb-3">
                     {isInactive ? (
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F1F3F2] text-[#727B77] flex items-center gap-1">
@@ -885,25 +891,37 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                         <span>Ngưng dùng</span>
                       </span>
                     ) : isOccupied ? (
-                      isCheckoutPending ? (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FEE4E2] text-[#B42318] border border-[#FECDCA] flex items-center gap-1 animate-pulse">
-                          <Clock className="w-2.5 h-2.5" />
-                          <span>Chờ thanh toán</span>
+                      (t.session as { status?: string } | null)?.status === "closed" ? (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F1F3F2] text-[#55605C] border border-[#DDE2E0] flex items-center gap-1">
+                          <CheckCircle2 className="w-2.5 h-2.5 text-[#727B77]" />
+                          <span>Đã đóng / chờ mở phiên</span>
                         </span>
+                      ) : isCheckoutPending ? (
+                        (t.session as { paymentStatus?: string })?.paymentStatus === "paid" ? (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FEF6EE] text-[#8A4D00] border border-[#F9DBAF] flex items-center gap-1">
+                            <Clock className="w-2.5 h-2.5 text-[#B54708]" />
+                            <span>Đã thanh toán · Chờ giải phóng</span>
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FEE4E2] text-[#B42318] border border-[#FECDCA] flex items-center gap-1 animate-pulse">
+                            <Clock className="w-2.5 h-2.5" />
+                            <span>Đang thanh toán / Chờ thanh toán</span>
+                          </span>
+                        )
                       ) : (
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] flex items-center gap-1">
                           <UtensilsCrossed className="w-2.5 h-2.5" />
                           <span>
                             {t.session?.orderCount && t.session.orderCount > 0
-                              ? "Đang phục vụ khách"
-                              : `Có khách (${t.session?.orderCount ?? 0} món)`}
+                              ? `Đang phục vụ (${t.session.orderCount} món)`
+                              : "Đang phục vụ · Có khách (0 món)"}
                           </span>
                         </span>
                       )
                     ) : (
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA] flex items-center gap-1">
                         <UtensilsCrossed className="w-2.5 h-2.5 text-[#A0A8A5]" />
-                        <span>Bàn trống</span>
+                        <span>Trống / chưa có đơn</span>
                       </span>
                     )}
 
@@ -1145,6 +1163,18 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                 expectedBillVersion: String(expectedBillVersion || ""),
                 paymentMethod,
                 receivedConfirmed: true,
+              });
+              return res.bill;
+            })
+          }
+          onCloseSession={
+            onCloseTableSession ||
+            (async (sessionId, expectedVersion, requestId) => {
+              const res = await settleOwnerSession(sessionId, {
+                requestId: requestId || crypto.randomUUID(),
+                action: "close",
+                expectedVersion: Number(expectedVersion),
+                confirm: true,
               });
               return res.bill;
             })

@@ -33,6 +33,11 @@ export interface OwnerTableBillSettlementProps {
     expectedBillVersion?: string,
     requestId?: string
   ) => Promise<TableBillView | void>;
+  onCloseSession?: (
+    sessionId: string,
+    expectedVersion: string | number,
+    requestId?: string
+  ) => Promise<TableBillView | void>;
   onNavigateToOrders?: () => void;
   // Phase 2 PIN Lifecycle preserved props
   onRevealPin?: (tableId: string) => Promise<{ pin: string; isLegacy?: boolean }>;

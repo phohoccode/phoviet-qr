@@ -18,6 +18,7 @@ import { TableManagementView } from "./tables/TableManagementView";
 import { TakeawayQrCard } from "./settings/TakeawayQrCard";
 import { VietQrPaymentSettingsCard } from "./settings/VietQrPaymentSettingsCard";
 import { StoreAdmissionControlCard } from "./settings/StoreAdmissionControlCard";
+import { TableOrderingModeCard } from "./settings/TableOrderingModeCard";
 import { VoiceNotificationSettingsCard, useVoiceControlFacade } from "@/components/voice";
 import { OwnerOrdersView } from "./orders/OwnerOrdersView";
 import { SettingsTabSkeleton } from "./OwnerTabSkeletons";
@@ -342,7 +343,22 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                     initialVersion={orderingSettings?.version ?? 1}
                   />
 
-                  {/* CARD 2: QR Mua mang đi tại quầy (P2-G04, lọc chính xác mã active chưa thu hồi theo UI-01) */}
+                  {/* CARD 2: Quy trình đặt món tại bàn — TẾT QR QUICK + EXCLUSIVE I02 */}
+                  <TableOrderingModeCard
+                    initialMode={orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"}
+                    initialVersion={orderingSettings?.version ?? 1}
+                    locationPolicy={orderingSettings?.locationPolicy ?? null}
+                    isDineInAccepting={
+                      orderingSettings
+                        ? orderingSettings.acceptDineIn
+                        : acceptingOrders !== false
+                    }
+                    onModeUpdated={(newSettings) => {
+                      setOrderingSettings(newSettings);
+                    }}
+                  />
+
+                  {/* CARD 3: QR Mua mang đi tại quầy (P2-G04, lọc chính xác mã active chưa thu hồi theo UI-01) */}
                   <TakeawayQrCard
                     storeName={storeName}
                     initialQrCode={qrCodesList.find(

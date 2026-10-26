@@ -62,6 +62,7 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
   onBeginCheckout,
   onCancelCheckout,
   onConfirmSettlement,
+  onCloseSession,
   onNavigateToOrders,
   onRevealPin,
   onRotatePin,
@@ -79,9 +80,12 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
   const [isSubmittingCheckout, setIsSubmittingCheckout] = useState(false);
   const [isSubmittingCancel, setIsSubmittingCancel] = useState(false);
   const [isSubmittingSettle, setIsSubmittingSettle] = useState(false);
+  const [isSubmittingClose, setIsSubmittingClose] = useState(false);
+  const [showConfirmClose, setShowConfirmClose] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const beginRequestIdRef = useRef<string | null>(null);
   const cancelRequestIdRef = useRef<string | null>(null);
+  const closeRequestIdRef = useRef<string | null>(null);
   const settlePendingCommandRef = useRef<{
     requestId: string;
     paymentMethod: TablePaymentMethod;
@@ -133,6 +137,7 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
     beginRequestIdRef.current = null;
     cancelRequestIdRef.current = null;
     settlePendingCommandRef.current = null;
+    closeRequestIdRef.current = null;
   }, [session?.id]);
 
   // Dọn sạch PIN khỏi RAM khi đóng hoặc unmount
@@ -167,6 +172,7 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
   const currentStatus = localBill?.session.status || session?.status || 'open';
   const isCheckoutPending = currentStatus === 'checkout_pending';
   const isClosed = currentStatus === 'closed';
+  const isPaid = (localBill?.session.paymentStatus === 'paid' || session?.paymentStatus === 'paid') || isClosed;
   const hasOrders = (localBill?.orders && localBill.orders.length > 0) || (session?.orderCount && session.orderCount > 0);
   const outstandingCount = localBill?.outstandingOrders ?? 0;
   const canSettleBackend = localBill ? localBill.canSettle : outstandingCount === 0;
@@ -289,7 +295,7 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
         settlePendingCommandRef.current = null;
         setShowConfirmSettlement(false);
         setIsAcknowledged(false);
-        onTableSessionClosed?.(table.id);
+        // I02: paid alone does NOT release the table. Owner must explicitly close the session.
         await onRefreshBill?.();
       } else {
         // Tuyệt đối không tự suy diễn paid nếu server không trả về kết quả; bắt buộc gọi refresh từ server
@@ -325,6 +331,52 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
       }
     } finally {
       setIsSubmittingSettle(false);
+    }
+  };
+
+  // 4. Hành động Giải Phóng Bàn / Đóng Phiên (close)
+  const handleCloseSession = async () => {
+    if (!session || isSubmittingClose) return;
+    setIsSubmittingClose(true);
+    setActionError(null);
+    if (!closeRequestIdRef.current) closeRequestIdRef.current = crypto.randomUUID();
+    const requestId = closeRequestIdRef.current;
+    try {
+      const version = localBill?.session.version ?? session.version;
+      if (!onCloseSession) {
+        throw new Error('Chưa cấu hình hàm giải phóng bàn.');
+      }
+      const res = await onCloseSession(session.id, version, requestId);
+      if (res) {
+        setActionBill(res);
+        closeRequestIdRef.current = null;
+      }
+      setShowConfirmClose(false);
+      onTableSessionClosed?.(table.id);
+      await onRefreshBill?.();
+      handleAnimatedClose();
+    } catch (err: unknown) {
+      if (err instanceof MenuApiError) {
+        closeRequestIdRef.current = null;
+        if (err.status === 400 && err.error.code === 'INVALID_STATE_TRANSITION') {
+          setActionError('Bàn chưa hoàn tất thanh toán. Vui lòng thu tiền trước khi đóng phiên.');
+          await onRefreshBill?.();
+        } else if (err.error.code === 'SESSION_ORDERS_OUTSTANDING') {
+          setActionError('Còn món ăn chưa hoàn tất phục vụ. Không thể đóng phiên bàn.');
+          await onRefreshBill?.();
+        } else if (err.status === 409 || err.error.code === 'BILL_CHANGED') {
+          setActionError('Dữ liệu bàn đã thay đổi từ thiết bị khác. Đang tải lại dữ liệu mới nhất...');
+          await onRefreshBill?.();
+        } else {
+          setActionError(err.error.message || 'Không thể giải phóng bàn. Vui lòng thử lại.');
+        }
+      } else {
+        setActionError(
+          err instanceof Error ? err.message : 'Không thể giải phóng bàn. Vui lòng thử lại.'
+        );
+      }
+    } finally {
+      setIsSubmittingClose(false);
     }
   };
 
@@ -430,7 +482,11 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                     </h2>
                     {isClosed ? (
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]">
-                        Đã thanh toán
+                        Đã đóng phiên
+                      </span>
+                    ) : isPaid ? (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]">
+                        Đã thanh toán · Chờ giải phóng
                       </span>
                     ) : isCheckoutPending ? (
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] animate-pulse">
@@ -546,8 +602,23 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                   </div>
                 )}
 
-                {/* Banner cảnh báo khi phiên đang ở trạng thái checkout_pending */}
-                {isCheckoutPending && (
+                {/* Banner khi phiên đã thanh toán nhưng chưa giải phóng bàn */}
+                {isPaid && !isClosed && (
+                  <div className="p-4 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] space-y-2 animate-dialog-card-in">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#027A48] flex-shrink-0" />
+                      <h4 className="text-xs font-bold text-[#027A48]">
+                        Đã xác nhận thu tiền thành công
+                      </h4>
+                    </div>
+                    <p className="text-[11px] text-[#55605C] leading-relaxed pl-6">
+                      Đã xác nhận thu tiền ({formattedTotal}). Bàn vẫn đang được giữ cho phiên này. Bấm &quot;Giải phóng bàn (Đóng phiên)&quot; khi khách rời bàn để mở cho lượt khách tiếp theo.
+                    </p>
+                  </div>
+                )}
+
+                {/* Banner cảnh báo khi phiên đang ở trạng thái checkout_pending nhưng chưa thanh toán */}
+                {isCheckoutPending && !isPaid && (
                   <div className="p-4 rounded-2xl bg-[#FEF3F2] border border-[#FECDCA] space-y-2 animate-dialog-card-in">
                     <div className="flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4 text-[#D92D20] flex-shrink-0" />
@@ -771,8 +842,8 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                       </span>
                     </div>
 
-                    {/* Lựa chọn phương thức thanh toán khi đang checkout_pending */}
-                    {isCheckoutPending && (
+                    {/* Lựa chọn phương thức thanh toán khi đang checkout_pending và chưa paid */}
+                    {isCheckoutPending && !isPaid && (
                       <div className="pt-3 border-t border-[#E9ECEA] space-y-2">
                         <span className="text-xs font-bold text-[#1D2522] block">
                           Phương thức thanh toán đã nhận:
@@ -955,6 +1026,27 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                   >
                     <span>Hoàn tất & Đóng</span>
                   </button>
+                ) : isPaid ? (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled={isSubmittingClose}
+                      onClick={() => setShowConfirmClose(true)}
+                      className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white flex items-center justify-center gap-2 shadow-xs transition-all disabled:opacity-50"
+                    >
+                      {isSubmittingClose ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Đang giải phóng bàn...</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>Hoàn tất & Giải phóng bàn</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 ) : isCheckoutPending ? (
                   <div className="space-y-2">
                     <button
@@ -1158,6 +1250,65 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                 className="w-full h-10 rounded-xl text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7] transition-colors"
               >
                 Hủy bỏ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* AlertDialog Hoàn tất & Giải phóng bàn */}
+      {showConfirmClose && (
+        <div
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="close-dialog-title"
+          aria-describedby="close-dialog-desc"
+        >
+          <div className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in">
+            <div className="w-10 h-10 rounded-2xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+
+            <div>
+              <h4 id="close-dialog-title" className="text-base font-bold text-[#1D2522]">
+                Hoàn tất & Giải phóng {table.label || 'bàn'}?
+              </h4>
+              <p id="close-dialog-desc" className="text-xs text-[#727B77] mt-1.5 leading-relaxed">
+                Phiên bàn đã được thanh toán đầy đủ. Bấm xác nhận để đóng phiên hiện tại và giải phóng bàn cho lượt khách mới.
+              </p>
+            </div>
+
+            {actionError && (
+              <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#912018]">
+                {actionError}
+              </div>
+            )}
+
+            <div className="pt-2 flex flex-col gap-2">
+              <button
+                type="button"
+                disabled={isSubmittingClose}
+                onClick={handleCloseSession}
+                className="w-full h-11 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+              >
+                {isSubmittingClose ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Đang giải phóng bàn...</span>
+                  </>
+                ) : (
+                  <span>Xác nhận giải phóng bàn</span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                disabled={isSubmittingClose}
+                onClick={() => setShowConfirmClose(false)}
+                className="w-full h-10 rounded-xl text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7] transition-colors"
+              >
+                Quay lại
               </button>
             </div>
           </div>

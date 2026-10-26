@@ -1,5 +1,5 @@
 import "server-only";
-import type { OwnerTablesView } from "@contracts";
+import type { OwnerTablesView, QRResolution } from "@contracts";
 import type { OwnerContext } from "@/server/auth/verify-owner";
 import { resourceId, verifySessionInput } from "@/lib/validations/table-sessions";
 import { validate } from "@/server/security/api";
@@ -7,6 +7,9 @@ import { executePhase2 } from "@/server/security/database";
 import type { GuestRequestContext } from "@/server/security/request-context";
 
 export { openPinTableSession as openTableSession, verifyTablePin as verifyTableSession, revealTablePin, rotateTablePin } from "./pin-service";
+export async function authorizeQuickSession(qrCode: string, context: GuestRequestContext, location?: { latitude: number; longitude: number; accuracyMeters: number }): Promise<QRResolution> {
+  return (await executePhase2<QRResolution>("authorize", { qrCode, browserHash: context.browserHash, grantProof: context.grantProof, newBrowser: context.isNew, ipHash: context.ipHash, ...(location ? { location } : {}) })).data;
+}
 export async function listOwnerTables(owner: OwnerContext, tableId?: string): Promise<OwnerTablesView> {
   if (tableId) validate(resourceId, tableId);
   return (await executePhase2<OwnerTablesView>("owner_tables", { ownerId: owner.authUserId, storeId: owner.storeId, tableId })).data;

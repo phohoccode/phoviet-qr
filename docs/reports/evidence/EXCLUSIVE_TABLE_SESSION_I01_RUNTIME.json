@@ -1,7 +1,7 @@
 {
-  "baseline": "9c8f017ba7ffacf19ea0580066b1d481f5f99b9b",
+  "baseline": "06cfa920bb2a419a3bb62c212388205ce4c7e34a",
   "target": "disposable PostgreSQL database in verified local Docker container; not remote",
-  "startedAt": "2026-10-26T03:23:36.020Z",
+  "startedAt": "2026-10-26T11:58:19.978Z",
   "tests": [
     {
       "name": "migration drift abort/rollback; secure legacy single-holder backfill; ambiguous legacy quarantined",
@@ -90,12 +90,14 @@
     "20261025000100_menu_variants.sql",
     "20261025000800_query_hotpath_indexes.sql",
     "20261026000100_payment_reference_sequence_floor.sql",
-    "20261026000200_exclusive_table_session_i01.sql"
+    "20261026000200_exclusive_table_session_i01.sql",
+    "20261026000300_qr_quick_exclusive_i02.sql",
+    "20261026000400_i02_location_constraint_acl.sql"
   ],
   "excludedInfrastructureMigrations": [
     "20261024001900_menu_images_bucket.sql",
     "20261024002000_private_realtime_outbox.sql"
   ],
   "exitCode": 0,
-  "finishedAt": "2026-10-26T03:25:38.032Z"
+  "finishedAt": "2026-10-26T12:00:03.660Z"
 }
