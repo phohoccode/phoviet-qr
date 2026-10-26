@@ -7,6 +7,8 @@ import { getServerEnv } from "@/lib/env/server";
 import { apiFailure, ApiFault } from "@/server/security/api";
 
 const errors = {
+  TABLE_IN_USE: [409, "Bàn đang được sử dụng. Vui lòng liên hệ quán để được hỗ trợ."],
+  GUEST_GRANT_EXPIRED: [410, "Quyền truy cập đã hết hiệu lực. Vui lòng liên hệ quán để được hỗ trợ."],
   INVALID_QR: [404, "Mã QR không hợp lệ hoặc đã bị khóa."],
   UNAUTHORIZED: [401, "Vui lòng quét QR và xác minh lại quyền truy cập."],
   FORBIDDEN: [403, "Bạn không có quyền thực hiện thao tác này."],

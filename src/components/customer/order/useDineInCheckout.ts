@@ -35,6 +35,8 @@ export interface CheckoutErrorState {
   canRetrySameKey?: boolean;
   isSessionError?: boolean;
   isMenuError?: boolean;
+  isTableInUse?: boolean;
+  isGrantExpired?: boolean;
   retryAfterSeconds?: number;
 }
 
@@ -222,7 +224,47 @@ export function useDineInCheckout({
             return;
           }
 
-          if (
+          if (code === 'TABLE_IN_USE') {
+            clearPendingIntentFromStorage(qrCode);
+            // Giữ giỏ hàng an toàn (không xóa), chặn retry vô hạn
+            setStatus('error');
+            setError({
+              code,
+              message: 'Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.',
+              isTableInUse: true,
+              canRetrySameKey: false,
+            });
+          } else if (
+            code === 'SESSION_CHECKOUT_IN_PROGRESS' ||
+            code === 'SESSION_CHECKOUT_PENDING'
+          ) {
+            clearPendingIntentFromStorage(qrCode);
+            setStatus('error');
+            setError({
+              code,
+              message: 'Bàn đang thanh toán, vui lòng chờ.',
+              isSessionError: true,
+              canRetrySameKey: false,
+            });
+          } else if (code === 'SESSION_CLOSED') {
+            clearPendingIntentFromStorage(qrCode);
+            setStatus('error');
+            setError({
+              code,
+              message: 'Phiên bàn đã kết thúc, hãy quét lại mã khi quán mở phiên mới.',
+              isSessionError: true,
+              canRetrySameKey: false,
+            });
+          } else if (code === 'GUEST_GRANT_EXPIRED') {
+            clearPendingIntentFromStorage(qrCode);
+            setStatus('error');
+            setError({
+              code,
+              message: 'Phiên xác minh đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ khôi phục quyền gọi món.',
+              isGrantExpired: true,
+              canRetrySameKey: false,
+            });
+          } else if (
             code === 'SESSION_EXPIRED' ||
             code === 'SESSION_REQUIRED' ||
             statusHttp === 410 ||
@@ -234,15 +276,6 @@ export function useDineInCheckout({
             setError({
               code,
               message: 'Phiên bàn đã hết hạn hoặc chưa được xác thực. Vui lòng xác thực lại mã bàn.',
-              isSessionError: true,
-              canRetrySameKey: false,
-            });
-          } else if (code === 'SESSION_CHECKOUT_PENDING') {
-            clearPendingIntentFromStorage(qrCode);
-            setStatus('error');
-            setError({
-              code,
-              message: 'Bàn đang trong quá trình tính tiền. Không thể gửi thêm đơn mới.',
               isSessionError: true,
               canRetrySameKey: false,
             });
@@ -328,9 +361,11 @@ export function useDineInCheckout({
           // Vào trạng thái UNCERTAIN, bảo lưu nguyên vẹn clientRequestId và payload
           savePendingIntentToStorage(payload);
           setStatus('uncertain');
+          const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
           setError({
-            message:
-              'Kết nối mạng bị gián đoạn. Chưa rõ quán đã nhận đơn hay chưa. Bạn có thể bấm "Kiểm tra lại / Thử lại" để xác nhận lại đơn bằng đúng mã yêu cầu ban đầu.',
+            message: isOffline
+              ? 'Không có kết nối Internet. Vui lòng kiểm tra lại kết nối mạng rồi bấm "Kiểm tra lại / Thử lại".'
+              : 'Máy chủ gặp sự cố trong khi tiếp nhận đơn. Chưa rõ quán đã nhận đơn hay chưa. Bạn có thể bấm "Kiểm tra lại / Thử lại" để xác nhận lại đơn bằng đúng mã yêu cầu ban đầu.',
             canRetrySameKey: true,
           });
         }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   X,
   Plus,
@@ -28,6 +28,7 @@ export interface AddEditTableDialogProps {
  * - Validation: không rỗng, 1-80 ký tự, hiển thị lỗi trùng nhãn tại field.
  * - Giữ nguyên form state khi lỗi mạng hoặc xung đột.
  * - Giữ nguyên requestId khi retry sau lỗi mạng cùng intent; tạo key mới khi đổi intent.
+ * - Tự động reset toàn bộ state (successResult, label, error) khi mở lại hoặc đóng modal.
  */
 export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
   isOpen,
@@ -37,6 +38,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
   onSuccess,
   onViewQr,
 }) => {
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const [prevKey, setPrevKey] = useState<string>(`${mode}-${tableToEdit?.id ?? 'new'}`);
   const [label, setLabel] = useState(mode === 'edit' && tableToEdit ? tableToEdit.label : '');
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -50,27 +52,47 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
   // requestId gắn với intent hiện tại; giữ nguyên khi retry mạng, sinh mới khi thay đổi nội dung
   const [requestId, setRequestId] = useState<string>(() => crypto.randomUUID());
 
+  // Reset sạch state khi đổi mode/bàn hoặc khi mở lại modal (isOpen chuyển từ false sang true)
   const currentKey = `${mode}-${tableToEdit?.id ?? 'new'}`;
-  if (currentKey !== prevKey) {
+  if (currentKey !== prevKey || (isOpen && !prevIsOpen)) {
     setPrevKey(currentKey);
+    setPrevIsOpen(isOpen);
     setLabel(mode === 'edit' && tableToEdit ? tableToEdit.label : '');
     setFieldError(null);
     setFormError(null);
     setIsSubmitting(false);
     setSuccessResult(null);
     setRequestId(crypto.randomUUID());
+  } else if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
   }
 
   const [isClosing, setIsClosing] = useState(false);
 
-  const handleAnimatedClose = () => {
+  const handleAnimatedClose = useCallback(() => {
     if (isClosing) return;
     setIsClosing(true);
     setTimeout(() => {
-      onClose();
+      setSuccessResult(null);
+      setFieldError(null);
+      setFormError(null);
+      setLabel('');
+      setIsSubmitting(false);
       setIsClosing(false);
+      onClose();
     }, 180);
-  };
+  }, [isClosing, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) {
+        handleAnimatedClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isSubmitting, handleAnimatedClose]);
 
   if (!isOpen) return null;
 
@@ -226,8 +248,11 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  const table = successResult.table;
+                  setSuccessResult(null);
+                  setLabel('');
                   onClose();
-                  onViewQr?.(successResult.table);
+                  onViewQr?.(table);
                 }}
                 className="flex-1 min-h-11 px-4 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
               >
@@ -236,7 +261,11 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
               </button>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={() => {
+                  setSuccessResult(null);
+                  setLabel('');
+                  onClose();
+                }}
                 className="h-11 px-4 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] transition-colors"
               >
                 Hoàn tất

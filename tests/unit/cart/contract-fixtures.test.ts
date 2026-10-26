@@ -37,4 +37,37 @@ describe("shared Gemini cart scenarios", () => {
     expect(getCheckoutReadiness(removed).issues.some(issue => issue.code === "INVALID_OPTION")).toBe(true);
     expect(cartReducer(removed, { type: "confirm_review" }).lastIssue?.code).toBe("INVALID_OPTION");
   });
+
+  it("parses I01 exclusive session payload with orderingAccess and without store.acceptingOrders", () => {
+    const rawPayload = {
+      type: "table",
+      mode: "dine_in",
+      store: {
+        id: "d9e875bf-4001-4475-b6ec-77a8eb97e2f1",
+        name: "Phở Việt Nam",
+        timezone: "Asia/Ho_Chi_Minh"
+      },
+      table: {
+        id: "e4444444-4444-4444-a444-444444444444",
+        label: "Bàn 1"
+      },
+      requiresSessionCode: true,
+      session: null,
+      tableEntryMode: "pin_required",
+      canPlaceOrder: false,
+      orderingAccess: "verification_required"
+    };
+
+    const parsed = cartResolutionSchema.safeParse(rawPayload);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.type).toBe("table");
+      if (parsed.data.type === "table") {
+        expect(parsed.data.orderingAccess).toBe("verification_required");
+        expect(parsed.data.canPlaceOrder).toBe(false);
+        expect(parsed.data.store.acceptingOrders).toBe(true);
+      }
+    }
+  });
 });
+

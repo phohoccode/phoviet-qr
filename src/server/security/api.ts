@@ -5,7 +5,8 @@ import { z } from "zod";
 import type { ApiErrorCode, ApiErrorDetails, ApiResponse } from "@contracts";
 
 const messages: Partial<Record<ApiErrorCode, string>> = {
-  TABLE_IN_USE: "Bàn còn phiên đang mở, đơn chưa phục vụ hoặc hóa đơn chưa thanh toán.",
+  TABLE_IN_USE: "Bàn đang được sử dụng. Vui lòng liên hệ quán để được hỗ trợ.",
+  GUEST_GRANT_EXPIRED: "Quyền truy cập đã hết hiệu lực. Vui lòng liên hệ quán để được hỗ trợ.",
   CATEGORY_NOT_EMPTY: "Danh mục vẫn còn món. Hãy chuyển món trước khi xóa danh mục.",
   ITEM_UNAVAILABLE: "Một số món trong giỏ không còn bán. Vui lòng chọn lại.",
   FILE_TOO_LARGE: "Ảnh phải có kích thước tối đa 5 MiB.",
@@ -37,7 +38,7 @@ const messages: Partial<Record<ApiErrorCode, string>> = {
   INTERNAL_ERROR: "Dịch vụ tạm thời không khả dụng. Vui lòng thử lại.",
 };
 const statuses: Partial<Record<ApiErrorCode, number>> = {
-  TABLE_IN_USE: 409, CATEGORY_NOT_EMPTY: 409, ITEM_UNAVAILABLE: 409,
+  TABLE_IN_USE: 409, GUEST_GRANT_EXPIRED: 410, CATEGORY_NOT_EMPTY: 409, ITEM_UNAVAILABLE: 409,
   FILE_TOO_LARGE: 413, UNSUPPORTED_MEDIA_TYPE: 415, UPLOAD_FAILED: 503,
   BILL_CHANGED: 409, SESSION_ORDERS_OUTSTANDING: 409,
   INVALID_PICKUP_CODE: 422, PICKUP_NOT_ALLOWED: 409,

@@ -195,6 +195,7 @@ export interface TableSummary {
   id: Id;
   label: string;
   active: boolean;
+  ownership?: { claimed: boolean; claimedAt: IsoTimestamp | null; claimVersion: number; recoveryRequired: boolean };
   session: (TableSessionView & { status: 'open' | 'checkout_pending'; closedAt: null }) | null;
 }
 export interface TableSessionDetail {
@@ -205,11 +206,13 @@ export interface TableSessionDetail {
 /** Public QR resolve cannot reveal session IDs or bypass session verification. */
 export type QRResolution =
   | { type: 'table'; mode: 'dine_in'; store: StoreView; table: TableRef;
-      requiresSessionCode: true; session: null }
+      requiresSessionCode: true; session: null; orderingAccess?: TableOrderingAccess; canPlaceOrder?: boolean }
   | { type: 'table'; mode: 'dine_in'; store: StoreView; table: TableRef;
-      requiresSessionCode: false; session: { id: Id; status: 'open' | 'checkout_pending' } }
+      requiresSessionCode: false; session: { id: Id; status: 'open' | 'checkout_pending' }; orderingAccess?: TableOrderingAccess; canPlaceOrder?: boolean }
   | { type: 'takeaway'; mode: 'takeaway'; store: StoreView; table: null;
       requiresSessionCode: false; session: null };
+export type TableOrderingAccess = 'eligible_unclaimed' | 'claimed_by_me' | 'table_in_use' | 'checkout_pending'
+  | 'session_closed' | 'grant_expired' | 'verification_required' | 'admission_disabled';
 /** Authenticated owner/store only. No pending_payment/payment_exception orders. */
 export interface OwnerQueueView {
   storeId: Id;
@@ -219,7 +222,7 @@ export interface OwnerQueueView {
 }
 
 export type ApiErrorCode =
-  | 'INVALID_QR' | 'SESSION_REQUIRED' | 'SESSION_EXPIRED' | 'SESSION_CHECKOUT_PENDING' | 'INVALID_SESSION_CODE'
+  | 'INVALID_QR' | 'SESSION_REQUIRED' | 'SESSION_EXPIRED' | 'SESSION_CHECKOUT_PENDING' | 'SESSION_CHECKOUT_IN_PROGRESS' | 'SESSION_CLOSED' | 'GUEST_GRANT_EXPIRED' | 'INVALID_SESSION_CODE'
   | 'OUT_OF_STOCK' | 'PRICE_CHANGED' | 'ORDER_NOT_FOUND'
   | 'TABLE_IN_USE' | 'CATEGORY_NOT_EMPTY' | 'ITEM_UNAVAILABLE'
   | 'FILE_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'UPLOAD_FAILED'

@@ -70,7 +70,10 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
 
   // Lưu giữ thông tin đơn hàng vừa đặt để khách luôn theo dõi được tiến độ
   const [activeOrder, setActiveOrder] = useState<ActiveOrderSummary | null>(() => {
-    return getActiveOrderSummary(qrCode);
+    return getActiveOrderSummary(
+      qrCode,
+      initialResolution?.type === 'table' ? initialResolution.session?.id : undefined
+    );
   });
 
   // The store owns both R01 and R03. Rendering/subscribing never fetches again.
@@ -88,6 +91,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     : loadError?.stage !== 'resolution' ? null
     : loadError.status === 429 ? 'rate_limited'
     : loadError.status === 400 || loadError.status === 404 ? 'invalid_qr'
+    : loadError.status === 409 || loadError.code === 'TABLE_IN_USE' ? 'table_in_use'
     : loadError.status === 410 ? 'session_locked_or_closed'
     : 'network_error';
   const menuCategories = menu?.categories ?? categories;
@@ -270,6 +274,10 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       if (error instanceof MenuApiError) {
         if (error.status === 401 || error.status === 400 || error.error.code === 'INVALID_SESSION_CODE') {
           setVerifyError('Mã chưa đúng, vui lòng thử lại.');
+        } else if (error.error.code === 'TABLE_IN_USE' || error.status === 409) {
+          setVerifyError('Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.');
+        } else if (error.error.code === 'GUEST_GRANT_EXPIRED') {
+          setVerifyError('Phiên xác minh đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ khôi phục quyền gọi món.');
         } else if (error.status === 429 || error.error.code === 'RATE_LIMITED') {
           setVerifyError('Bạn thử quá nhiều lần. Hãy đợi một chút rồi thử lại.');
         } else if (error.status === 410 || error.error.code === 'SESSION_EXPIRED' || error.error.code === 'SESSION_CHECKOUT_PENDING') {
@@ -440,6 +448,21 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
                 >
                   Xem hóa đơn bàn →
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Cảnh báo bàn đang có khách đặt món (TABLE_IN_USE) */}
+        {customerBillState.errorCode === 'TABLE_IN_USE' && (
+          <div className="px-4 pt-2">
+            <div className="p-3.5 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-3 shadow-xs animate-dialog-card-in">
+              <AlertCircle className="w-5 h-5 text-[#B54708] flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-bold text-[#B54708]">Bàn đang được sử dụng</p>
+                <p className="text-xs text-[#8A4D00] mt-0.5 leading-relaxed">
+                  Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.
+                </p>
               </div>
             </div>
           </div>

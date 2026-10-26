@@ -5,7 +5,7 @@ import { getServerEnv } from "@/lib/env/server";
 import { ApiFault } from "@/server/security/api";
 import type { ApiErrorCode } from "@contracts";
 export type PinResult<T> = { data: T; delivery?: unknown; keyId?: string };
-const codes = new Set<ApiErrorCode>(["INVALID_QR", "SESSION_EXPIRED", "SESSION_CHECKOUT_PENDING", "INVALID_SESSION_CODE", "INVALID_STATE_TRANSITION", "RESOURCE_NOT_FOUND", "FORBIDDEN", "UNAUTHORIZED", "DUPLICATE_REQUEST_CONFLICT", "RATE_LIMITED", "VALIDATION_ERROR"]);
+const codes = new Set<ApiErrorCode>(["TABLE_IN_USE", "GUEST_GRANT_EXPIRED", "INVALID_QR", "SESSION_EXPIRED", "SESSION_CHECKOUT_PENDING", "INVALID_SESSION_CODE", "INVALID_STATE_TRANSITION", "RESOURCE_NOT_FOUND", "FORBIDDEN", "UNAUTHORIZED", "DUPLICATE_REQUEST_CONFLICT", "RATE_LIMITED", "VALIDATION_ERROR"]);
 export async function executePin<T>(action: "open" | "inspect" | "reveal" | "rotate" | "locate" | "verify", input: Record<string, unknown>): Promise<PinResult<T>> {
   try {
     const client = createClient(getClientEnv().NEXT_PUBLIC_SUPABASE_URL, getServerEnv().SUPABASE_SERVICE_ROLE_KEY, {

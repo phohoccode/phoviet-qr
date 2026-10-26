@@ -26,17 +26,22 @@ export const getActiveOrderStorageKey = (qrCode?: string): string => {
 /**
  * Lấy thông tin tóm tắt đơn hàng đang hoạt động từ sessionStorage
  */
-export const getActiveOrderSummary = (qrCode?: string): ActiveOrderSummary | null => {
+export const getActiveOrderSummary = (
+  qrCode?: string,
+  expectedSessionId?: string
+): ActiveOrderSummary | null => {
   if (typeof window === 'undefined') return null;
   try {
     const key = getActiveOrderStorageKey(qrCode);
-    let stored = window.sessionStorage.getItem(key);
-    if (!stored && qrCode) {
-      // Fallback sang global key nếu key riêng chưa kịp ghi
-      stored = window.sessionStorage.getItem(GLOBAL_STORAGE_KEY);
-    }
+    const stored = window.sessionStorage.getItem(key);
     if (stored) {
-      return JSON.parse(stored) as ActiveOrderSummary;
+      const parsed = JSON.parse(stored) as ActiveOrderSummary;
+      // Tránh rò rỉ đơn hàng từ phiên cũ hoặc bàn khác
+      if (expectedSessionId && parsed.sessionId && parsed.sessionId !== expectedSessionId) {
+        clearActiveOrderSummary(qrCode);
+        return null;
+      }
+      return parsed;
     }
   } catch {
     // ignore parse or storage errors

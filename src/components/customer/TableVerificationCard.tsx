@@ -100,8 +100,8 @@ export const TableVerificationCard: React.FC<TableVerificationCardProps> = ({
             <h3 className="text-sm font-bold text-[#165B4B]">
               Đã xác nhận {tableLabel}
             </h3>
-            <p className="text-xs text-[#1D725E]/80">
-              Phiên gọi món đã sẵn sàng. Bạn có thể chọn món và gửi đơn.
+            <p className="text-xs text-[#1D725E]/90 mt-0.5">
+              Phiên gọi món đã sẵn sàng. Bàn sẽ được giữ cho bạn sau khi đơn đầu tiên được xác nhận.
             </p>
           </div>
         </div>

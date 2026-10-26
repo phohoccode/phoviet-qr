@@ -57,3 +57,16 @@ export const uploadMenuItemImage = async (file: File): Promise<{ url: string }> 
   return payload.data;
 };
 
+export const recoverOwnerTableSession = (
+  sessionId: string,
+  input: {
+    challenge: string;
+    requestId: string;
+    expectedVersion: number;
+    reason: string;
+    confirm: true;
+  }
+): Promise<{ sessionId: string; sessionVersion: number; revokedOldDevice: boolean; transferredAt: string }> =>
+  menuRequest(`/api/owner/table-sessions/${encodeURIComponent(sessionId)}/recover`, "POST", input);
+
+

@@ -9,12 +9,22 @@ export const cartContextSchema = z.discriminatedUnion("orderType", [
   z.strictObject({ storeId: resourceId, qrCode: publicQrCode, orderType: z.literal("dine_in"), tableId: resourceId }),
   z.strictObject({ storeId: resourceId, qrCode: publicQrCode, orderType: z.literal("takeaway"), tableId: z.null() }),
 ]);
-const store = z.strictObject({ id: resourceId, name: z.string().min(1).max(120), timezone: z.string().min(1).max(100), acceptingOrders: z.boolean() });
-const table = z.strictObject({ id: resourceId, label: z.string().min(1).max(80) });
+const store = z.object({ id: resourceId, name: z.string().min(1).max(120), timezone: z.string().min(1).max(100), acceptingOrders: z.boolean().optional().default(true) }).passthrough();
+const table = z.object({ id: resourceId, label: z.string().min(1).max(80) }).passthrough();
+const tableOrderingAccessSchema = z.enum([
+  "eligible_unclaimed",
+  "claimed_by_me",
+  "table_in_use",
+  "checkout_pending",
+  "session_closed",
+  "grant_expired",
+  "verification_required",
+  "admission_disabled",
+]);
 export const cartResolutionSchema = z.union([
-  z.strictObject({ type: z.literal("table"), mode: z.literal("dine_in"), store, table, requiresSessionCode: z.literal(true), session: z.null(), tableEntryMode: z.string().optional() }),
-  z.strictObject({ type: z.literal("table"), mode: z.literal("dine_in"), store, table, requiresSessionCode: z.literal(false), session: z.strictObject({ id: resourceId, status: z.enum(["open", "checkout_pending"]) }), tableEntryMode: z.string().optional() }),
-  z.strictObject({ type: z.literal("takeaway"), mode: z.literal("takeaway"), store, table: z.null(), requiresSessionCode: z.literal(false), session: z.null(), tableEntryMode: z.string().optional() }),
+  z.object({ type: z.literal("table"), mode: z.literal("dine_in"), store, table, requiresSessionCode: z.literal(true), session: z.null(), tableEntryMode: z.string().optional(), orderingAccess: tableOrderingAccessSchema.optional(), canPlaceOrder: z.boolean().optional() }).passthrough(),
+  z.object({ type: z.literal("table"), mode: z.literal("dine_in"), store, table, requiresSessionCode: z.literal(false), session: z.object({ id: resourceId, status: z.enum(["open", "checkout_pending"]) }).passthrough(), tableEntryMode: z.string().optional(), orderingAccess: tableOrderingAccessSchema.optional(), canPlaceOrder: z.boolean().optional() }).passthrough(),
+  z.object({ type: z.literal("takeaway"), mode: z.literal("takeaway"), store, table: z.null(), requiresSessionCode: z.literal(false), session: z.null(), tableEntryMode: z.string().optional(), orderingAccess: tableOrderingAccessSchema.optional(), canPlaceOrder: z.boolean().optional() }).passthrough(),
 ]);
 const money = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 export const priceSnapshotSchema = z.strictObject({ basePriceVnd: money, variantId: resourceId.nullable().default(null), variantName: z.string().min(1).max(120).nullable().default(null), options: z.array(z.strictObject({ id: resourceId, priceDeltaVnd: money })).max(CART_LIMITS.maxOptions) });

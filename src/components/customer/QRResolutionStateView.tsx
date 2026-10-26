@@ -20,6 +20,7 @@ export type QRResolutionUiState =
   | 'no_active_session'
   | 'session_locked_or_closed'
   | 'store_closed'
+  | 'table_in_use'
   | 'rate_limited'
   | 'network_error'
   | 'offline';
@@ -266,6 +267,38 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               <span>Thử kết nối lại</span>
             </button>
+          )}
+        </main>
+      );
+
+    // 9. Bàn đang được sử dụng (TABLE_IN_USE)
+    case 'table_in_use':
+      return (
+        <main
+          className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#F9DBAF] shadow-sm mx-4 my-8 text-center bg-[#FEF6EE]/30 ${className}`}
+          role="alert"
+          aria-live="polite"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-[#FEF6EE] text-[#B54708] flex items-center justify-center mx-auto mb-3.5 shadow-xs">
+            <Lock className="w-7 h-7" aria-hidden="true" />
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-[#8A4D00]">
+            Bàn đang được sử dụng
+          </h2>
+          <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
+            Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.
+          </p>
+          {onRetry && (
+            <div className="mt-5 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={onRetry}
+                className="h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white active:scale-95 transition-all inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+              >
+                <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                <span>Kiểm tra lại bàn</span>
+              </button>
+            </div>
           )}
         </main>
       );

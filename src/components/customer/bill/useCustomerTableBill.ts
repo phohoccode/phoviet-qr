@@ -24,7 +24,7 @@ export interface UseCustomerTableBillResult {
   isBlockedByApi: boolean;
   connectionState: ConnectionViewState;
 }
-const deniedCodes = new Set(['RECEIPT_ACCESS_DENIED','RECEIPT_EXPIRED','UNAUTHORIZED','FORBIDDEN','SESSION_REQUIRED','SESSION_EXPIRED']);
+const deniedCodes = new Set(['TABLE_IN_USE','RECEIPT_ACCESS_DENIED','RECEIPT_EXPIRED','UNAUTHORIZED','FORBIDDEN','SESSION_REQUIRED','SESSION_EXPIRED','GUEST_GRANT_EXPIRED']);
 export function useCustomerTableBill({ qrCode, sessionId, initialBill = null, enabled = true, refetchIntervalMs = 10000 }: UseCustomerTableBillOptions): UseCustomerTableBillResult {
   const key = qrCode + ':' + (sessionId ?? initialBill?.session.id ?? '');
   const [snapshot, setSnapshot] = useState<{ key: string; bill: TableBillView | null; pinnedSessionId?: string }>({ key, bill: initialBill, pinnedSessionId: sessionId ?? initialBill?.session.id });

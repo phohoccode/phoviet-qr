@@ -5,6 +5,7 @@ import { createTableInput, updateTableInput } from "@/lib/validations/table-qr";
 import { resourceId } from "@/lib/validations/table-sessions";
 import { validate } from "@/server/security/api";
 import { executeTableQr } from "@/server/qr/database";
+import { executePhase2 } from "@/server/security/database";
 import { qrBaseUrl, qrPublicUrl } from "@/server/qr/public-url";
 
 const scope = (owner: OwnerContext) => ({ ownerId: owner.authUserId, storeId: owner.storeId });
@@ -14,7 +15,8 @@ function project(table: OwnerTable, base: URL): OwnerTable {
 export async function listManagedTables(owner: OwnerContext, tableId?: string): Promise<OwnerTableList> {
   const base = qrBaseUrl();
   const data = await executeTableQr<OwnerTableList>("tables", { ...scope(owner), ...(tableId ? { tableId: validate(resourceId, tableId) } : {}) });
-  return { ...data, tables: data.tables.map(table => project(table, base)) };
+  const claims = (await executePhase2<Record<string, NonNullable<OwnerTable["ownership"]>>>("owner_claims", scope(owner))).data;
+  return { ...data, tables: data.tables.map(table => ({ ...project(table, base), ...(claims[table.id] ? { ownership: claims[table.id] } : {}) })) };
 }
 export async function createTable(owner: OwnerContext, input: CreateTableInput): Promise<OwnerTable> {
   const base = qrBaseUrl(); // Fail before any committed mutation if config is missing.

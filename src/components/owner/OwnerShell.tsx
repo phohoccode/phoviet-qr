@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback, useEffect } from "react";
 import { useAuthorizedSnapshot } from "@/features/realtime/use-authorized-snapshot";
-import { fetchOwnerTables, fetchOwnerQrCodes, fetchOrderingSettings, MenuApiError } from "@/features/owner/api-client";
+import { fetchOwnerTables, fetchOwnerQrCodes, fetchOrderingSettings, recoverOwnerTableSession, MenuApiError } from "@/features/owner/api-client";
 import type {
   OrderDetail,
   TableSummary,
@@ -279,7 +279,30 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                     t.id === updatedTable.id ? updatedTable : t,
                   ),
                 );
+                if (updatedTable.qr) {
+                  const newQr = updatedTable.qr;
+                  setQrCodesList((prev) => {
+                    const retiredPrev = prev.map((q) =>
+                      q.type === 'table' && q.table?.id === updatedTable.id && q.id !== newQr.id
+                        ? { ...q, active: false, retiredAt: q.retiredAt || new Date().toISOString() }
+                        : q,
+                    );
+                    const withoutSameId = retiredPrev.filter((q) => q.id !== newQr.id);
+                    return [...withoutSameId, newQr];
+                  });
+                }
                 fetchTablesAndQRs();
+              }}
+              onTransferDevice={async (tableId, sessionId, input) => {
+                const requestId = crypto.randomUUID();
+                await recoverOwnerTableSession(sessionId, {
+                  challenge: input.challenge,
+                  requestId,
+                  expectedVersion: input.expectedVersion,
+                  reason: input.reason,
+                  confirm: true,
+                });
+                await fetchTablesAndQRs();
               }}
               onNavigateToOrders={() => handleTabChange("orders")}
             />

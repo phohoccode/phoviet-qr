@@ -30,6 +30,11 @@ import {
   RefreshCw,
   ArrowRight,
   Clock,
+  Lock,
+  Users,
+  KeyRound,
+  Copy,
+  Check,
 } from 'lucide-react';
 import type { CustomerCartItem, CartReadiness, CustomerCartActions } from './types';
 import { calculateLineTotalVnd } from './types';
@@ -38,6 +43,7 @@ import type { OrderAdmissionView, SubmitAvailability } from '../../shared/admiss
 import { useDineInCheckout, type DineInCheckoutInstance } from '../order/useDineInCheckout';
 import { OrderConfirmedView } from '../order/OrderConfirmedView';
 import { TakeawayPaymentView } from '../payment/TakeawayPaymentView';
+import { requestRecoveryChallenge } from '@/features/customer/api-client';
 
 interface PreCheckoutReviewProps {
   items: CustomerCartItem[];
@@ -154,6 +160,45 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
     submitAvailability?.state === 'unavailable'
   );
 
+  // 5. Kiểm tra bàn đang được sử dụng bởi thiết bị khác (HTTP 409 TABLE_IN_USE)
+  const isTableInUse = Boolean(
+    checkout.error?.code === 'TABLE_IN_USE' ||
+    checkout.error?.isTableInUse
+  );
+
+  const [showAssistanceModal, setShowAssistanceModal] = useState<boolean>(false);
+  const [isRequestingChallenge, setIsRequestingChallenge] = useState<boolean>(false);
+  const [recoveryChallengeData, setRecoveryChallengeData] = useState<{ challenge: string; expiresAt: string } | null>(null);
+  const [recoveryChallengeError, setRecoveryChallengeError] = useState<string | null>(null);
+  const [copiedChallenge, setCopiedChallenge] = useState<boolean>(false);
+
+  const handleRequestChallenge = async () => {
+    if (!qrCode || isRequestingChallenge) return;
+    setIsRequestingChallenge(true);
+    setRecoveryChallengeError(null);
+    try {
+      const res = await requestRecoveryChallenge(qrCode);
+      setRecoveryChallengeData(res);
+    } catch (err: unknown) {
+      setRecoveryChallengeError(
+        err instanceof Error ? err.message : 'Không thể tạo mã ghép đôi lúc này. Vui lòng thử lại.'
+      );
+    } finally {
+      setIsRequestingChallenge(false);
+    }
+  };
+
+  const handleCopyChallenge = async () => {
+    if (!recoveryChallengeData?.challenge) return;
+    try {
+      await navigator.clipboard.writeText(recoveryChallengeData.challenge);
+      setCopiedChallenge(true);
+      setTimeout(() => setCopiedChallenge(false), 2000);
+    } catch {
+      // Fallback
+    }
+  };
+
   const formattedSubtotal =
     subtotalVnd === null
       ? 'Không tính được tổng (vượt giới hạn)'
@@ -213,6 +258,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
     !isSessionClosed &&
     !isPaused &&
     !isMenuChanged &&
+    !isTableInUse &&
     countdown === 0 &&
     checkout.status !== 'submitting';
 
@@ -436,8 +482,49 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
           </div>
         )}
 
+        {/* Cảnh báo Bàn đang được sử dụng (TABLE_IN_USE) */}
+        {isTableInUse && (
+          <div
+            role="alert"
+            aria-live="polite"
+            className="p-4 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] space-y-3 animate-dialog-card-in"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#FFF4E5] text-[#B54708] flex items-center justify-center flex-shrink-0 shadow-xs">
+                <Lock className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div className="flex-1">
+                <p className="font-bold text-sm text-[#8A4D00]">Bàn đang được sử dụng</p>
+                <p className="text-xs text-[#8A4D00] mt-0.5 leading-relaxed">
+                  Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.
+                </p>
+                <p className="text-[11px] text-[#A76200] mt-1.5 leading-relaxed">
+                  Mỗi bàn chỉ cho phép một thiết bị đại diện đặt món. Nếu quý khách đi cùng nhóm, vui lòng nhờ thiết bị đã đặt món gọi thêm; hoặc liên hệ nhân viên để được hỗ trợ.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-[#F9DBAF]/60 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onBackToCart}
+                className="flex-1 h-9 rounded-xl bg-white hover:bg-[#F7F8F7] border border-[#F9DBAF] text-xs font-bold text-[#8A4D00] transition-colors"
+              >
+                Xem lại giỏ hàng (chỉ xem)
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAssistanceModal(true)}
+                className="flex-1 h-9 rounded-xl bg-[#B54708] hover:bg-[#93370D] text-xs font-bold text-white transition-colors shadow-xs"
+              >
+                Nhờ quán hỗ trợ
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Lỗi thông thường khác từ checkout hook */}
-        {checkout.error && !isMenuChanged && !isRateLimited && !isOverloaded && (
+        {checkout.error && !isMenuChanged && !isRateLimited && !isOverloaded && !isTableInUse && (
           <div className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318] space-y-2">
             <div className="flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-[#D92D20] flex-shrink-0 mt-0.5" />
@@ -693,6 +780,21 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               Hóa đơn đã được thanh toán và phiên bàn đã đóng.
             </p>
           </div>
+        ) : !isTakeaway && isTableInUse ? (
+          <div className="space-y-2">
+            <button
+              type="button"
+              disabled={true}
+              className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#FAFBFB] text-[#A0A8A5] border border-[#E9ECEA] flex items-center justify-center gap-2 cursor-not-allowed"
+              aria-label="Bàn đang có khách đặt món — Không thể gửi đơn"
+            >
+              <Lock className="w-4 h-4 text-[#A0A8A5]" />
+              <span>Bàn đang có khách đặt món</span>
+            </button>
+            <p className="text-[11px] text-[#B54708] text-center leading-tight font-medium">
+              Vui lòng nhờ người đã đặt món gọi thêm hoặc liên hệ nhân viên quán.
+            </p>
+          </div>
         ) : isTakeaway ? (
           <div className="space-y-2">
             <button
@@ -740,9 +842,117 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
         >
           {checkout.status === 'uncertain'
             ? '← Xem giỏ hàng (giỏ hàng đang khóa)'
+            : isTableInUse
+            ? '← Xem lại giỏ hàng (chỉ xem)'
             : '← Quay lại chỉnh sửa giỏ hàng'}
         </button>
       </div>
+
+      {/* Modal Hướng dẫn Hỗ trợ khi bàn đang được sử dụng */}
+      {showAssistanceModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-dialog-backdrop-in"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="assistance-dialog-title"
+          onClick={() => setShowAssistanceModal(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-[#E9ECEA] space-y-4 animate-dialog-card-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-12 h-12 rounded-2xl bg-[#FEF6EE] text-[#B54708] flex items-center justify-center mx-auto shadow-xs">
+              <Users className="w-6 h-6" aria-hidden="true" />
+            </div>
+
+            <div className="text-center space-y-1.5">
+              <h3 id="assistance-dialog-title" className="text-base font-bold text-[#1D2522]">
+                Hỗ trợ tại {tableLabel}
+              </h3>
+              <p className="text-xs text-[#55605C] leading-relaxed">
+                Để bảo đảm an toàn và không tạo đơn trùng lặp, mỗi bàn chỉ cho phép một thiết bị đại diện đặt món.
+              </p>
+            </div>
+
+            <div className="p-3.5 bg-[#FAFBFB] border border-[#E9ECEA] rounded-2xl text-xs space-y-2.5 text-[#55605C]">
+              <div className="flex items-start gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#E8F4F0] text-[#1D725E] font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
+                <span><strong>Đi cùng bạn bè:</strong> Nhờ người đã gửi đơn đầu tiên chọn <em>&quot;Gọi thêm món&quot;</em> trên máy của họ.</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#E8F4F0] text-[#1D725E] font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
+                <span><strong>Đổi điện thoại / Hết pin:</strong> Lấy mã ghép đôi bên dưới và cung cấp cho nhân viên quán để được chuyển quyền sang máy này.</span>
+              </div>
+
+              {/* Khối hiển thị / tạo mã ghép đôi chuyển thiết bị */}
+              <div className="pt-2 border-t border-[#E9ECEA]">
+                {recoveryChallengeData ? (
+                  <div className="p-3 rounded-xl bg-white border border-[#35977D] text-center space-y-2">
+                    <span className="text-[11px] font-bold text-[#1D725E] uppercase tracking-wider block">
+                      MÃ GHÉP ĐÔI THIẾT BỊ
+                    </span>
+                    <div className="font-mono font-bold text-xs sm:text-sm text-[#1D2522] break-all select-all p-2 bg-[#F7F8F7] rounded-lg border border-[#E9ECEA]">
+                      {recoveryChallengeData.challenge}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyChallenge}
+                      className="h-8 px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 bg-[#1D725E] text-white hover:bg-[#165B4B] transition-colors"
+                    >
+                      {copiedChallenge ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Đã sao chép</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Sao chép mã</span>
+                        </>
+                      )}
+                    </button>
+                    <p className="text-[10px] text-[#727B77]">
+                      Mã có hiệu lực 5 phút. Vui lòng đọc mã này cho nhân viên quán tại bàn.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {recoveryChallengeError && (
+                      <p className="text-[11px] text-[#B42318]">{recoveryChallengeError}</p>
+                    )}
+                    <button
+                      type="button"
+                      disabled={isRequestingChallenge}
+                      onClick={handleRequestChallenge}
+                      className="w-full h-9 rounded-xl border border-[#35977D] text-[#1D725E] bg-white hover:bg-[#E8F4F0] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                    >
+                      {isRequestingChallenge ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                          <span>Đang lấy mã ghép đôi...</span>
+                        </>
+                      ) : (
+                        <>
+                          <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Lấy mã ghép đôi thiết bị</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowAssistanceModal(false)}
+              className="w-full h-11 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold transition-all shadow-xs"
+            >
+              Đã hiểu
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -9,7 +9,7 @@ import { resourceId } from "@/lib/validations/table-sessions";
 import { guestBillQuery, settleSessionInput, tableBillResponse } from "@/lib/validations/session-billing";
 import { ApiFault, validate } from "@/server/security/api";
 
-const known = new Set<ApiErrorCode>(["RESOURCE_NOT_FOUND", "SESSION_REQUIRED", "SESSION_EXPIRED", "UNAUTHORIZED", "FORBIDDEN",
+const known = new Set<ApiErrorCode>(["TABLE_IN_USE", "GUEST_GRANT_EXPIRED", "RESOURCE_NOT_FOUND", "SESSION_REQUIRED", "SESSION_EXPIRED", "UNAUTHORIZED", "FORBIDDEN",
   "INVALID_STATE_TRANSITION", "DUPLICATE_REQUEST_CONFLICT", "VALIDATION_ERROR", "RATE_LIMITED", "BILL_CHANGED", "SESSION_ORDERS_OUTSTANDING",
   "RECEIPT_NOT_READY", "RECEIPT_ACCESS_DENIED", "RECEIPT_EXPIRED"]);
 async function execute<T>(action: string, input: Record<string, unknown>): Promise<T> {
