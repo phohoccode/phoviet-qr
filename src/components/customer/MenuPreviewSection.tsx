@@ -34,6 +34,12 @@ export function removeVietnameseDiacritics(str: string): string {
     .toLowerCase();
 }
 
+/** Public menus use `available`; keep compatibility with older previews that exposed `active`. */
+function isPreviewItemActive(item: MenuItem): boolean {
+  if ("active" in item && typeof item.active === "boolean") return item.active;
+  return item.available !== false;
+}
+
 /**
  * MenuPreviewSkeleton — Khung xương nạp trước thực đơn
  */
@@ -165,9 +171,7 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
 
   // 1. Memoize active items (lọc bỏ inactive do server trả dư thừa nếu có)
   const activeItems = useMemo(() => {
-    return items.filter(
-      (item) => (item as unknown as { active?: boolean }).active !== false
-    );
+    return items.filter(isPreviewItemActive);
   }, [items]);
 
   // 2. Memoize normalized search query

@@ -4,6 +4,12 @@ import { menuRequest, MenuApiError } from "@/features/customer/api-client";
 
 export { MenuApiError };
 
+function normalizeChannel(channel: string): "dine_in" | "takeaway" {
+  if (channel === "DINE_IN") return "dine_in";
+  if (channel === "TAKEAWAY") return "takeaway";
+  throw new Error("Báo cáo trả về kênh không hợp lệ.");
+}
+
 /**
  * Lấy Báo cáo Doanh thu cuối ngày của chủ quán theo ngày kinh doanh (Asia/Ho_Chi_Minh).
  * Gọi endpoint chuẩn GET /api/owner/reports/daily-revenue?date=YYYY-MM-DD
@@ -32,7 +38,7 @@ export async function fetchDailyRevenueReport(
       categoryName: category.categoryName || "Chưa phân loại",
     })),
     channels: (report.channels || []).map((channel) => ({
-      channel: channel.channel?.toLowerCase() as "dine_in" | "takeaway",
+      channel: normalizeChannel(channel.channel),
       channelLabel:
         channel.channel?.toUpperCase() === "DINE_IN" ? "Tại bàn" : "Mang đi",
       channelName:
@@ -66,5 +72,5 @@ export async function fetchDailyRevenueReport(
       refundSupport: report.reconciliation?.refundSupport ?? false,
       difference: report.reconciliation?.difference ?? 0,
     },
-  } as unknown as DailyRevenueReportView;
+  } satisfies DailyRevenueReportView;
 }

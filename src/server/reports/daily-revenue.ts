@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { DailyRevenueReport } from "@contracts";
 import { getClientEnv } from "@/lib/env/client";
 import { getServerEnv } from "@/lib/env/server";
+import { dailyRevenueReportSchema } from "@/lib/validations/daily-revenue";
 import { ApiFault } from "@/server/security/api";
 import type { OwnerContext } from "@/server/auth/verify-owner";
 
@@ -18,8 +19,9 @@ export async function getDailyRevenue(owner: OwnerContext, date?: string, channe
   if (data.error === "FORBIDDEN") throw new ApiFault("FORBIDDEN");
   if (data.error === "VALIDATION_ERROR") throw new ApiFault("VALIDATION_ERROR");
   if (data.error === "RESOURCE_NOT_FOUND") throw new ApiFault("RESOURCE_NOT_FOUND");
-  if (!data.data || typeof data.data !== "object") throw new ApiFault("INTERNAL_ERROR");
-  return data.data as DailyRevenueReport;
+  const parsed = dailyRevenueReportSchema.safeParse(data.data);
+  if (!parsed.success) throw new ApiFault("INTERNAL_ERROR");
+  return parsed.data as DailyRevenueReport;
 }
 
 function csvCell(value: unknown): string {

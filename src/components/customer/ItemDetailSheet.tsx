@@ -19,6 +19,7 @@ import type {
   MenuVariant,
 } from "../../../docs/contracts/types";
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
+import type { CartResult } from "../../features/cart/types";
 
 export interface SelectedItemPayload {
   menuItemId: string;
@@ -37,7 +38,7 @@ interface ItemDetailSheetProps {
   canAddToCart?: boolean;
   isTableVerified?: boolean;
   isTakeaway?: boolean;
-  onSelectItem?: (selection: SelectedItemPayload) => void;
+  onSelectItem?: (selection: SelectedItemPayload) => CartResult | void;
   className?: string;
 }
 
@@ -194,9 +195,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
         optionIds: Array.from(selectedOptionIds),
         note: note.trim() || undefined,
         previewTotalVnd,
-      }) as unknown as
-        | { ok?: boolean; issue?: { message?: string } }
-        | undefined;
+      });
 
       if (res && res.ok === false) {
         setActionError(
