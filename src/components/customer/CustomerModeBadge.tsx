@@ -26,7 +26,7 @@ export const CustomerModeBadge: React.FC<CustomerModeBadgeProps> = ({
     if (orderingAccess === 'table_in_use') {
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FEF6EE] text-[#B54708] border border-[#F9DBAF] ${className}`}
+          className={`inline-flex items-center whitespace-nowrap gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FEF6EE] text-[#B54708] border border-[#F9DBAF] ${className}`}
           role="status"
           aria-label={`Ngữ cảnh gọi món: ${rawLabel} đang có khách sử dụng`}
         >

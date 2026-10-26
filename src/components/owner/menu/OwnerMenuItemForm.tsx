@@ -1256,7 +1256,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
         {/* 7. Danh sách Tùy chọn món (Options Editor - Toppings / Phụ phí) */}
         <div className="pt-2 border-t border-[#E9ECEA] space-y-2.5">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <h4 className="text-xs font-bold text-[#1D2522] uppercase tracking-wider">
                 Tùy chọn kèm theo ({options.length})
@@ -1272,7 +1272,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               className="px-2.5 py-1 rounded-lg bg-[#E8F4F0] text-[#1D725E] hover:bg-[#1D725E] hover:text-white text-xs font-bold flex items-center gap-1 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Thêm tùy chọn</span>
+              <span className='whitespace-nowrap'>Thêm tùy chọn</span>
             </button>
           </div>
 

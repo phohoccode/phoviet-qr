@@ -157,7 +157,6 @@ export const VoiceControlPill: React.FC<VoiceControlPillProps> = ({
       `}
     >
       {config.icon}
-      {/* Hiển thị nhãn: nếu compactOnMobile thì ẩn chữ trên mobile, hiện trên sm; nếu không thì luôn hiện */}
       <span className={compactOnMobile ? 'hidden sm:inline whitespace-nowrap' : 'inline whitespace-nowrap'}>
         {config.label}
       </span>

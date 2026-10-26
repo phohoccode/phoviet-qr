@@ -160,9 +160,7 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
   onItemAdd,
   className = '',
 }) => {
-  const [activeCategoryId, setActiveCategoryId] = useState<string>(
-    categories[0]?.id || 'cat-all'
-  );
+  const [activeCategoryId, setActiveCategoryId] = useState<string>('cat-all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // 1. Memoize active items (lọc bỏ inactive do server trả dư thừa nếu có)

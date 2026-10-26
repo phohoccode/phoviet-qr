@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import {
   KeyRound,
   Zap,
-  MapPin,
   CheckCircle2,
   AlertTriangle,
   AlertCircle,
@@ -251,7 +250,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               id="table-ordering-mode-heading"
               className="text-sm font-bold text-[#1D2522]"
             >
-              Quy trình đặt món tại bàn (Dine-in Admission)
+              Quy trình đặt món tại bàn
             </h4>
             <span
               className={`text-[10px] whitespace-nowrap font-bold px-2 py-0.5 rounded-full border ${

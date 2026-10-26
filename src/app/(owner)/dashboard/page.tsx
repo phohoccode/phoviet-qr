@@ -29,7 +29,7 @@ interface OwnerDashboardPageProps {
 export default async function OwnerDashboardPage({ searchParams }: OwnerDashboardPageProps) {
   const params = await searchParams;
 
-  const validTabs: OwnerTabType[] = ['orders', 'tables', 'menu', 'settings'];
+  const validTabs: OwnerTabType[] = ['orders', 'tables', 'menu', 'reports', 'settings'];
   const tabParam = params?.tab as OwnerTabType | undefined;
   const initialTab = tabParam && validTabs.includes(tabParam) ? tabParam : 'orders';
 

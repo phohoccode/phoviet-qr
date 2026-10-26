@@ -177,7 +177,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
       </div>
 
       {/* Hàng 2: Trạng thái đơn (Pill tags) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-semibold text-[#727B77]">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-semibold text-[#727B77] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           disabled={isLoading && statusFilter === "all"}

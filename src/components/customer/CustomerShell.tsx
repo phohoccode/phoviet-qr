@@ -55,9 +55,7 @@ export const CustomerShell: React.FC<CustomerShellProps> = ({
   onItemAdd,
   className = '',
 }) => {
-  const [activeCategoryId, setActiveCategoryId] = useState<string>(
-    categories[0]?.id || 'cat-all'
-  );
+  const [activeCategoryId, setActiveCategoryId] = useState<string>('cat-all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // 1. Nếu đang ở trạng thái loading (Skeleton loading)

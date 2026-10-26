@@ -252,6 +252,34 @@ export interface ApiSuccess<T> { data: T; error: null }
 export interface ApiFailure { data: null; error: ApiError }
 export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
 
+export interface DailyRevenueCategory {
+  categoryId: Id | null;
+  categoryName: string;
+  quantity: number;
+  grossItemSales: MoneyVnd;
+  attributedNet: MoneyVnd;
+}
+export interface DailyRevenueReport {
+  businessDate: ServiceDate;
+  timezone: string;
+  currency: 'VND';
+  generatedAt: IsoTimestamp;
+  sourceOfTruth: string;
+  totals: {
+    grossItemSales: MoneyVnd;
+    netCollected: MoneyVnd;
+    attributedCategoryNet: MoneyVnd;
+    unallocatedAdjustments: number;
+    paidOrderCount: number;
+    paidSessionCount: number;
+    quantitySold: number;
+  };
+  categories: DailyRevenueCategory[];
+  channels: { channel: string; netCollected: MoneyVnd; paidOrderCount: number; grossItemSales: MoneyVnd; quantitySold: number }[];
+  paymentMethods: { method: string; netCollected: MoneyVnd; paidOrderCount: number }[];
+  reconciliation: { difference: number; warnings: string[]; refundSupport: false; unallocatedAdjustments: number };
+}
+
 // P0-C02 additions; BEFORE/AFTER and draft assumptions: P0_C02_REVIEW.md.
 export type ContractVersion = 'v1-draft';
 export interface MenuV1View extends MenuView {
@@ -454,3 +482,6 @@ export interface CreateMenuCategoryInput extends RequestCommand { name: string; 
 export type PatchMenuCategoryInput = RequestCommand & Partial<Pick<CreateMenuCategoryInput, 'name' | 'sortOrder' | 'active'>> & { expectedUpdatedAt: IsoTimestamp };
 export type PublicMenuResponse = MenuV1View;
 export type OwnerMenuResponse = OwnerMenuView;
+
+// DAILY REVENUE R01 Contract
+export * from '@/types/contracts/daily-revenue';

@@ -93,21 +93,21 @@ export const VoiceNotificationSettingsCard: React.FC<
         {/* Trạng thái hiện tại badge */}
         <div>
           {status === "on" ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
+            <span className="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#1D725E] animate-pulse" />
               Đang bật
             </span>
           ) : status === "enabling" ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F0FDF4] text-[#1D725E] border border-[#BBF7D0]">
+            <span className="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F0FDF4] text-[#1D725E] border border-[#BBF7D0]">
               <Loader2 className="w-3 h-3 animate-spin" />
               Đang kiểm tra
             </span>
           ) : status === "unsupported" ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F5F6F5] text-[#A0A8A5] border border-[#E9ECEA]">
+            <span className="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F5F6F5] text-[#A0A8A5] border border-[#E9ECEA]">
               Chưa hỗ trợ
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA]">
+            <span className="inline-flex whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA]">
               Đang tắt
             </span>
           )}

@@ -103,10 +103,10 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
           <button
             type="button"
             onClick={onOpenBill}
-            className="h-11 px-2.5 sm:px-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:border-[#35977D]/40 text-[#1D725E] text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="h-11 px-2.5 w-11 sm:px-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:border-[#35977D]/40 text-[#1D725E] text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             aria-label="Xem hóa đơn phiên bàn hiện tại"
           >
-            <Receipt className="w-4 h-4 text-[#1D725E]" aria-hidden="true" />
+            <Receipt className="w-5 h-5 text-[#1D725E]" aria-hidden="true" />
             <span className="hidden xs:inline">Hóa đơn</span>
           </button>
         )}

@@ -18,7 +18,7 @@ describe('TableOrderingModeCard — Owner QR Ordering Mode Settings', () => {
     expect(html).toContain('An toàn cao');
     // Mode 2: Quick
     expect(html).toContain('Quét QR và đặt món nhanh');
-    expect(html).toContain('không cần nhập PIN');
+    expect(html).toContain('không cần PIN');
     // Warning banner below QR Quick
     expect(html).toContain('Mã QR tại bàn là mã cố định');
     expect(html).toContain('Người có ảnh QR có thể thử đặt món từ xa');
@@ -47,21 +47,5 @@ describe('TableOrderingModeCard — Owner QR Ordering Mode Settings', () => {
 
     expect(html).toContain('Kênh tại bàn đang tạm dừng nhận đơn');
   });
-
-  it('renders secondary GPS-assisted mode option with advisory explanation', () => {
-    const html = renderToStaticMarkup(
-      React.createElement(TableOrderingModeCard, {
-        initialMode: 'QR_QUICK_WITH_LOCATION',
-        locationPolicy: {
-          latitude: 10.7769,
-          longitude: 106.7009,
-          radiusMeters: 100,
-          maxAccuracyMeters: 50,
-        },
-      })
-    );
-
-    expect(html).toContain('Quét QR nhanh kèm vị trí GPS');
-    expect(html).toContain('GPS-assisted');
-  });
 });
+

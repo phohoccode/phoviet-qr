@@ -21,6 +21,7 @@ import { StoreAdmissionControlCard } from "./settings/StoreAdmissionControlCard"
 import { TableOrderingModeCard } from "./settings/TableOrderingModeCard";
 import { VoiceNotificationSettingsCard, useVoiceControlFacade } from "@/components/voice";
 import { OwnerOrdersView } from "./orders/OwnerOrdersView";
+import { DailyRevenueReportView } from "./reports/DailyRevenueReportView";
 import { SettingsTabSkeleton } from "./OwnerTabSkeletons";
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
@@ -315,7 +316,16 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           {activeTab === "menu" && <OwnerMenuView />}
 
           {/* =================================================================
-              TAB 4: CÀI ĐẶT (Thiết lập quán & QR Mua mang đi tại quầy)
+              TAB 4: BÁO CÁO (Doanh thu cuối ngày R01, phân bổ danh mục, kênh, đối soát)
+             ================================================================= */}
+          {activeTab === "reports" && (
+            <div className="flex-1 max-w-5xl mx-auto w-full py-2 sm:py-4 space-y-4">
+              <DailyRevenueReportView />
+            </div>
+          )}
+
+          {/* =================================================================
+              TAB 5: CÀI ĐẶT (Thiết lập quán & QR Mua mang đi tại quầy)
              ================================================================= */}
           {activeTab === "settings" && (
             <div className="flex-1 max-w-3xl mx-auto w-full py-4 space-y-4">

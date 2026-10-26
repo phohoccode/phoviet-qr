@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { ClipboardList, LayoutGrid, BookOpen, Settings } from 'lucide-react';
+import { ClipboardList, LayoutGrid, BookOpen, BarChart3, Settings } from 'lucide-react';
 
-export type OwnerTabType = 'orders' | 'tables' | 'menu' | 'settings';
+export type OwnerTabType = 'orders' | 'tables' | 'menu' | 'reports' | 'settings';
 
 interface OwnerHeaderPillsProps {
   activeTab: OwnerTabType;
@@ -21,6 +21,7 @@ const TABS: TabItem[] = [
   { id: 'orders', label: 'Đơn hàng', icon: ClipboardList },
   { id: 'tables', label: 'Bàn', icon: LayoutGrid },
   { id: 'menu', label: 'Menu', icon: BookOpen },
+  { id: 'reports', label: 'Báo cáo', icon: BarChart3 },
   { id: 'settings', label: 'Cài đặt', icon: Settings },
 ];
 
