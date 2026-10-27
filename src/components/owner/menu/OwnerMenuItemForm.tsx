@@ -19,14 +19,20 @@ import {
 import type {
   OwnerMenuItem,
   MenuCategory,
-  CreateMenuItemInput,
-  PatchMenuItemInput,
   MenuOptionWrite,
   MenuVariantWrite,
   MenuPriceMode,
 } from '../../../../docs/contracts/types';
 import { createMenuItem, updateMenuItem, uploadMenuItemImage, MenuApiError } from '../../../features/owner/api-client';
 import { QUICK_PRESET_SIZES } from '../../../types/contracts/menu-variants';
+import {
+  createMenuItemWriteInput,
+  createOwnerMenuItemDraft,
+  formatMenuNumberInput as formatNumberInput,
+  parseMenuNumberInput as parseNumberInput,
+  patchMenuItemWriteInput,
+  validateOwnerMenuItemDraft,
+} from './owner-menu-item-form-model';
 
 interface OwnerMenuItemFormProps {
   item: OwnerMenuItem | null;
@@ -37,23 +43,6 @@ interface OwnerMenuItemFormProps {
   onUploadImage?: (file: File) => Promise<{ url: string }>;
   isSidePanel?: boolean;
   className?: string;
-}
-
-/**
- * Hàm định dạng số nguyên thành chuỗi phân cách hàng ngàn kiểu Việt Nam (35000 -> "35.000")
- */
-function formatNumberInput(value: number | string): string {
-  const digits = String(value).replace(/\D/g, '');
-  if (!digits) return '';
-  return new Intl.NumberFormat('vi-VN').format(Number(digits));
-}
-
-/**
- * Hàm phân tích chuỗi nhập về số nguyên an toàn
- */
-function parseNumberInput(formatted: string): number {
-  const digits = formatted.replace(/\D/g, '');
-  return digits ? parseInt(digits, 10) : 0;
 }
 
 /**
@@ -72,42 +61,21 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   className = '',
 }) => {
   const isEditing = Boolean(item);
+  const initialDraft = createOwnerMenuItemDraft(item, categories[0]?.id ?? '');
 
   // Form states - khởi tạo trực tiếp từ item được truyền vào
-  const [name, setName] = useState<string>(() => item?.name || '');
-  const [categoryId, setCategoryId] = useState<string>(
-    () => item?.categoryId || (categories[0]?.id ?? '')
-  );
-  const [priceMode, setPriceMode] = useState<MenuPriceMode>(() => item?.priceMode || 'single');
-  const [priceDisplay, setPriceDisplay] = useState<string>(
-    () => (item && item.priceVnd !== null ? formatNumberInput(item.priceVnd) : '')
-  );
-  const [variants, setVariants] = useState<MenuVariantWrite[]>(
-    () =>
-      item?.variants?.map((v, idx) => ({
-        id: v.id,
-        name: v.name,
-        priceVnd: v.priceVnd,
-        isDefault: v.isDefault,
-        isActive: v.isActive !== false,
-        sortOrder: v.sortOrder ?? idx + 1,
-      })) || []
-  );
+  const [name, setName] = useState<string>(() => initialDraft.name);
+  const [categoryId, setCategoryId] = useState<string>(() => initialDraft.categoryId);
+  const [priceMode, setPriceMode] = useState<MenuPriceMode>(() => initialDraft.priceMode);
+  const [priceDisplay, setPriceDisplay] = useState<string>(() => initialDraft.priceDisplay);
+  const [variants, setVariants] = useState<MenuVariantWrite[]>(() => initialDraft.variants);
   const [showModeSwitchConfirm, setShowModeSwitchConfirm] = useState<boolean>(false);
 
-  const [description, setDescription] = useState<string>(() => item?.description || '');
-  const [imageUrl, setImageUrl] = useState<string>(() => item?.imageUrl || '');
-  const [isAvailable, setIsAvailable] = useState<boolean>(() => item?.available ?? true);
-  const [isActive, setIsActive] = useState<boolean>(() => item?.active ?? true);
-  const [options, setOptions] = useState<MenuOptionWrite[]>(
-    () =>
-      item?.options?.map((opt) => ({
-        id: opt.id,
-        name: opt.name,
-        priceDeltaVnd: opt.priceDeltaVnd,
-        available: opt.available,
-      })) || []
-  );
+  const [description, setDescription] = useState<string>(() => initialDraft.description);
+  const [imageUrl, setImageUrl] = useState<string>(() => initialDraft.imageUrl);
+  const [isAvailable, setIsAvailable] = useState<boolean>(() => initialDraft.isAvailable);
+  const [isActive, setIsActive] = useState<boolean>(() => initialDraft.isActive);
+  const [options, setOptions] = useState<MenuOptionWrite[]>(() => initialDraft.options);
 
   // Image Upload state (HF01)
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -144,6 +112,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   const [prevItem, setPrevItem] = useState<OwnerMenuItem | null>(item);
 
   if (item !== prevItem) {
+    const draft = createOwnerMenuItemDraft(item, categories[0]?.id ?? '');
     setPrevItem(item);
     cleanupPreview();
     setSelectedFile(null);
@@ -151,61 +120,42 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     setUploadError(null);
     setIsObjectUrl(false);
     setShowModeSwitchConfirm(false);
-
-    if (item) {
-      setName(item.name || '');
-      setCategoryId(item.categoryId || (categories[0]?.id ?? ''));
-      setPriceMode(item.priceMode || 'single');
-      setPriceDisplay(item.priceVnd !== null ? formatNumberInput(item.priceVnd) : '');
-      setVariants(
-        item.variants?.map((v, idx) => ({
-          id: v.id,
-          name: v.name,
-          priceVnd: v.priceVnd,
-          isDefault: v.isDefault,
-          isActive: v.isActive !== false,
-          sortOrder: v.sortOrder ?? idx + 1,
-        })) || []
-      );
-      setDescription(item.description || '');
-      setImageUrl(item.imageUrl || '');
-      setPreviewUrl(item.imageUrl || null);
-      setIsAvailable(item.available);
-      setIsActive(item.active);
-      setOptions(
-        item.options?.map((opt) => ({
-          id: opt.id,
-          name: opt.name,
-          priceDeltaVnd: opt.priceDeltaVnd,
-          available: opt.available,
-        })) || []
-      );
-    } else {
-      setName('');
-      setCategoryId(categories[0]?.id ?? '');
-      setPriceMode('single');
-      setPriceDisplay('');
-      setVariants([]);
-      setDescription('');
-      setImageUrl('');
-      setPreviewUrl(null);
-      setIsAvailable(true);
-      setIsActive(true);
-      setOptions([]);
-    }
+    setName(draft.name);
+    setCategoryId(draft.categoryId);
+    setPriceMode(draft.priceMode);
+    setPriceDisplay(draft.priceDisplay);
+    setVariants(draft.variants);
+    setDescription(draft.description);
+    setImageUrl(draft.imageUrl);
+    setPreviewUrl(draft.imageUrl || null);
+    setIsAvailable(draft.isAvailable);
+    setIsActive(draft.isActive);
+    setOptions(draft.options);
     setErrors({});
     setServerError(null);
     setSuccessMessage(null);
   }
 
   const [isClosing, setIsClosing] = useState<boolean>(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, []);
 
   // Đóng dialog với animation thoát nhẹ nhàng
   const handleAnimatedClose = useCallback(() => {
     if (isSubmitting) return;
     cleanupPreview();
     setIsClosing(true);
-    setTimeout(() => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null;
       onClose?.();
       setIsClosing(false);
     }, 180);
@@ -453,88 +403,22 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
   // Kiểm tra tính hợp lệ trước khi gửi
   const validate = (): boolean => {
-    const errs: Record<string, string> = {};
-    const trimmedName = name.trim();
-    if (!trimmedName || trimmedName.length > 120) {
-      errs.name = 'Tên món ăn bắt buộc từ 1 đến 120 ký tự.';
-    }
-    if (!categoryId) {
-      errs.categoryId = 'Vui lòng chọn danh mục cho món ăn.';
-    }
-
-    if (priceMode === 'single') {
-      const parsedPrice = parseNumberInput(priceDisplay);
-      if (priceDisplay.trim() === '' || parsedPrice < 0 || !Number.isSafeInteger(parsedPrice)) {
-        errs.price = 'Giá món phải là số nguyên VND lớn hơn hoặc bằng 0.';
-      }
-    } else {
-      if (variants.length === 0) {
-        errs.variants = 'Vui lòng thêm ít nhất một size / biến thể cho món ăn.';
-      } else {
-        const namesSet = new Set<string>();
-        let hasDuplicateName = false;
-        let hasDefault = false;
-        let hasActive = false;
-
-        variants.forEach((v, idx) => {
-          const trimmedVariantName = v.name.trim();
-          if (!trimmedVariantName) {
-            errs[`variant_name_${idx}`] = 'Tên size không được để trống.';
-          } else if (trimmedVariantName.length > 120) {
-            errs[`variant_name_${idx}`] = 'Tên size không quá 120 ký tự.';
-          } else {
-            const lowerName = trimmedVariantName.toLowerCase();
-            if (namesSet.has(lowerName)) {
-              errs[`variant_name_${idx}`] = 'Tên size bị trùng lặp với size khác.';
-              hasDuplicateName = true;
-            } else {
-              namesSet.add(lowerName);
-            }
-          }
-
-          const price = Number(v.priceVnd);
-          if (price < 0 || !Number.isSafeInteger(price)) {
-            errs[`variant_price_${idx}`] = 'Giá bán phải là số nguyên VND >= 0.';
-          }
-
-          if (v.isDefault) hasDefault = true;
-          if (v.isActive) hasActive = true;
-        });
-
-        if (hasDuplicateName) {
-          errs.variants = 'Các size không được trùng tên nhau.';
-        } else if (!hasDefault) {
-          errs.variants = 'Vui lòng chọn một size làm mặc định.';
-        } else if (!hasActive) {
-          errs.variants = 'Món cần ít nhất một size đang bán (còn hàng).';
-        }
-      }
-    }
-
-    if (description.trim().length > 1000) {
-      errs.description = 'Mô tả không được vượt quá 1000 ký tự.';
-    }
-
-    const trimmedImg = imageUrl.trim();
-    if (trimmedImg && trimmedImg.length > 2048) {
-      errs.imageUrl = 'Đường dẫn ảnh không được vượt quá 2048 ký tự.';
-    }
-
-    if (uploadStatus === 'uploading' || uploadStatus === 'validating') {
-      errs.upload = 'Ảnh đang được tải lên. Vui lòng đợi hoàn tất trước khi lưu.';
-    }
-
-    // Kiểm tra tên các tùy chọn nếu có
-    options.forEach((opt, idx) => {
-      if (!opt.name.trim()) {
-        errs[`option_${idx}`] = 'Tên tùy chọn không được để trống.';
-      }
-    });
-
+    const errs = validateOwnerMenuItemDraft(
+      {
+        name,
+        categoryId,
+        priceMode,
+        priceDisplay,
+        variants,
+        description,
+        imageUrl,
+        options,
+      },
+      uploadStatus,
+    );
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
-
   // Submit form
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -544,33 +428,6 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     if (!validate()) return;
 
     setIsSubmitting(true);
-    const parsedPrice = parseNumberInput(priceDisplay);
-    const trimmedImg = imageUrl.trim();
-
-    const validVariants: MenuVariantWrite[] = variants.map((v, idx) => ({
-      ...(v.id ? { id: v.id } : {}),
-      name: v.name.trim(),
-      priceVnd: Number(v.priceVnd) || 0,
-      isDefault: v.isDefault,
-      isActive: v.isActive !== false,
-      sortOrder: v.sortOrder ?? idx + 1,
-    }));
-
-    const validOptions: MenuOptionWrite[] = options.map((opt) => ({
-      ...(opt.id ? { id: opt.id } : {}),
-      name: opt.name.trim(),
-      priceDeltaVnd: Number(opt.priceDeltaVnd) || 0,
-      available: opt.available !== false,
-    }));
-
-    // Giá đại diện VND gửi máy chủ
-    let submitPriceVnd: number;
-    if (priceMode === 'variants') {
-      const defaultVar = validVariants.find((v) => v.isDefault) || validVariants[0];
-      submitPriceVnd = defaultVar ? defaultVar.priceVnd : 0;
-    } else {
-      submitPriceVnd = parsedPrice;
-    }
 
     // Giữ nguyên command requestId qua retry / timeout
     if (!pendingRequestIdRef.current) {
@@ -583,38 +440,40 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
       if (isEditing && item) {
         // Gửi mutation PATCH
-        const patchInput: PatchMenuItemInput = {
+        const patchInput = patchMenuItemWriteInput(
+          {
+            name,
+            categoryId,
+            priceMode,
+            priceDisplay,
+            variants,
+            description,
+            imageUrl,
+            isAvailable,
+            isActive,
+            options,
+          },
           requestId,
-          expectedUpdatedAt: item.updatedAt,
-          name: name.trim(),
-          categoryId,
-          priceMode,
-          priceVnd: submitPriceVnd,
-          variants: priceMode === 'variants' ? validVariants : [],
-          description: description.trim() || null,
-          imageUrl: trimmedImg || null,
-          available: isAvailable,
-          active: isActive,
-          options: validOptions,
-        };
-
+          item.updatedAt,
+        );
         savedItem = await updateMenuItem(item.id, patchInput);
       } else {
         // Gửi mutation POST
-        const createInput: CreateMenuItemInput = {
+        const createInput = createMenuItemWriteInput(
+          {
+            name,
+            categoryId,
+            priceMode,
+            priceDisplay,
+            variants,
+            description,
+            imageUrl,
+            isAvailable,
+            isActive,
+            options,
+          },
           requestId,
-          name: name.trim(),
-          categoryId,
-          priceMode,
-          priceVnd: submitPriceVnd,
-          variants: priceMode === 'variants' ? validVariants : [],
-          description: description.trim() || null,
-          imageUrl: trimmedImg || null,
-          available: isAvailable,
-          active: isActive,
-          options: validOptions,
-        };
-
+        );
         savedItem = await createMenuItem(createInput);
       }
 
@@ -626,7 +485,9 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       onSaved?.(savedItem);
 
       if (!isSidePanel && onClose) {
-        setTimeout(() => {
+        if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = setTimeout(() => {
+          closeTimerRef.current = null;
           setIsSubmitting(false);
           handleAnimatedClose();
         }, 500);

@@ -1,6 +1,6 @@
 import { traceEvent } from "@/server/security/trace";
 import "server-only";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash } from "node:crypto";
 import type {
   CreateOrderV1Input,
   OrderDetail,
@@ -20,6 +20,7 @@ import { OrderFault } from "@/server/orders/database";
 import { PayosGateway, paymentConfig } from "./payos";
 import type { PaymentIntent } from "./gateway";
 import { paymentDatabase, paymentRpc } from "./database";
+import { verifyInternalBearerSecret } from "@/server/security/internal-auth";
 import {
   getPrivateTakeawayTracking,
   issuePickupAfterPayment,
@@ -177,33 +178,13 @@ export async function receivePayosWebhook(
   return receipt;
 }
 export function verifyReconcileSecret(request: Request) {
-  const secret = process.env.PAYMENT_RECONCILE_SECRET;
-  const supplied = request.headers.get("authorization") ?? "";
-  if (
-    !secret ||
-    secret.length < 32 ||
-    !timingSafeEqual(
-      createHash("sha256").update(supplied).digest(),
-      createHash("sha256").update(`Bearer ${secret}`).digest(),
-    )
-  )
-    throw new ApiFault("UNAUTHORIZED");
+  verifyInternalBearerSecret(request, "PAYMENT_RECONCILE_SECRET");
 }
 /** Vercel Cron sends CRON_SECRET as a Bearer Authorization header. Keep this
  * separate from the manual maintenance secret so rotation/runbook ownership is
  * explicit and a public URL never carries credentials. */
 export function verifyReconcileCronSecret(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  const supplied = request.headers.get("authorization") ?? "";
-  if (
-    !secret ||
-    secret.length < 32 ||
-    !timingSafeEqual(
-      createHash("sha256").update(supplied).digest(),
-      createHash("sha256").update(`Bearer ${secret}`).digest(),
-    )
-  )
-    throw new ApiFault("UNAUTHORIZED");
+  verifyInternalBearerSecret(request, "CRON_SECRET");
 }
 export async function reconcilePayments() {
   const scope = channel();

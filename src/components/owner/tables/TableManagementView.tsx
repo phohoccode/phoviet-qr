@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { useAuthorizedSnapshot } from "@/features/realtime/use-authorized-snapshot";
 import {
   Plus,
@@ -37,6 +37,13 @@ import type {
 import { OwnerErrorState } from "../OwnerErrorState";
 import { OwnerEmptyState } from "../OwnerEmptyState";
 import { TablesGridSkeleton } from "../OwnerTabSkeletons";
+import {
+  canDeleteOwnerTable,
+  filterOwnerTables,
+  getActiveTableQr,
+  getOwnerTableCounts,
+  type TableFilterMode,
+} from "./table-management-view-model";
 
 export interface TableManagementViewProps {
   tables: OwnerTable[];
@@ -129,9 +136,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
 }) => {
   // Bộ lọc & tìm kiếm
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterMode, setFilterMode] = useState<
-    "all" | "empty" | "occupied" | "inactive"
-  >("all");
+  const [filterMode, setFilterMode] = useState<TableFilterMode>("all");
 
   // Modals state
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -141,44 +146,8 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   const [selectedTableForDetail, setSelectedTableForDetail] =
     useState<OwnerTable | null>(null);
 
-  // Helper đồng bộ mã QR đang hoạt động (active, chưa thu hồi) của bàn
-  const getActiveTableQr = useCallback(
-    (tableId?: string | null): OwnerQrCode | null => {
-      if (!tableId) return null;
-
-      // 1. Tìm trong qrCodes danh sách QR có type === 'table', đúng tableId, active !== false, và chưa thu hồi (!retiredAt)
-      const matchingQrs = qrCodes.filter(
-        (q) =>
-          q.type === "table" &&
-          q.table?.id === tableId &&
-          q.active !== false &&
-          !q.retiredAt,
-      );
-      if (matchingQrs.length > 0) {
-        return matchingQrs[matchingQrs.length - 1];
-      }
-
-      // 2. Fallback sang đối tượng bàn tương ứng trong danh sách tables
-      const matchedTable = tables.find((t) => t.id === tableId);
-      if (
-        matchedTable?.qr &&
-        matchedTable.qr.active !== false &&
-        !matchedTable.qr.retiredAt
-      ) {
-        return matchedTable.qr;
-      }
-
-      // 3. Fallback cấp 3: nếu vẫn chưa có, lấy QR active bất kỳ của bàn trong qrCodes
-      const anyActive = qrCodes.find(
-        (q) =>
-          q.type === "table" && q.table?.id === tableId && q.active !== false,
-      );
-      if (anyActive) return anyActive;
-
-      return matchedTable?.qr ?? null;
-    },
-    [qrCodes, tables],
-  );
+  const resolveActiveTableQr = (tableId?: string | null) =>
+    getActiveTableQr(tableId, qrCodes, tables);
 
   // Phase 5 Hóa đơn bàn state
   const [tableBill, setTableBill] = useState<TableBillView | null>(null);
@@ -215,7 +184,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     },
   });
   const handleOpenTableDetail = (table: OwnerTable) => {
-    const currentActiveQr = getActiveTableQr(table.id);
+    const currentActiveQr = resolveActiveTableQr(table.id);
     setSelectedTableForDetail(
       currentActiveQr ? { ...table, qr: currentActiveQr } : table,
     );
@@ -314,18 +283,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   };
 
   // Lọc bàn
-  const filteredTables = tables.filter((t) => {
-    const matchesSearch = t.label
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase().trim());
-    if (!matchesSearch) return false;
-
-    if (filterMode === "all") return true;
-    if (filterMode === "empty") return t.active && t.session === null;
-    if (filterMode === "occupied") return t.active && t.session !== null;
-    if (filterMode === "inactive") return !t.active;
-    return true;
-  });
+  const filteredTables = filterOwnerTables(tables, searchQuery, filterMode);
 
   // Xóa bàn trống (Giao diện A - Owner HF01)
   const [tableToDelete, setTableToDelete] = useState<OwnerTable | null>(null);
@@ -410,7 +368,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       delete pendingOpenSessionRequestIdsRef.current[table.id];
 
       // Cập nhật lại table state
-      const currentActiveQr = getActiveTableQr(table.id);
+      const currentActiveQr = resolveActiveTableQr(table.id);
       onTableUpdated?.({
         ...table,
         qr: currentActiveQr ?? table.qr,
@@ -509,10 +467,8 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     }
   };
 
-  const occupiedCount = tables.filter((t) => t.session !== null).length;
-  const emptyCount = tables.filter(
-    (t) => t.active && t.session === null,
-  ).length;
+  const { occupied: occupiedCount, empty: emptyCount, inactive: inactiveCount } =
+    getOwnerTableCounts(tables);
 
   return (
     <div className="flex-1 flex flex-col gap-4">
@@ -635,7 +591,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                 : "bg-white border border-[#E9ECEA] text-[#55605C] hover:bg-[#F7F8F7]"
             }`}
           >
-            Ngưng dùng ({tables.filter((t) => !t.active).length})
+            Ngưng dùng ({inactiveCount})
           </button>
         </div>
       </div>
@@ -708,7 +664,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             const isOccupied = t.session !== null;
             const isCheckoutPending = t.session?.status === "checkout_pending";
             const isInactive = !t.active;
-            const matchedQr = getActiveTableQr(t.id);
+            const matchedQr = resolveActiveTableQr(t.id);
             const isOpening = openingTableId === t.id;
             const isToggling = togglingTableId === t.id;
             const isMenuOpen = openMenuTableId === t.id;
@@ -842,10 +798,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
 
                           {/* Xóa bàn trống (HF01) */}
                           {(() => {
-                            const canDeleteTable =
-                              !isOccupied &&
-                              (t as { canDelete?: boolean }).canDelete !==
-                                false;
+                            const canDeleteTable = canDeleteOwnerTable(t);
                             return (
                               <button
                                 type="button"
@@ -858,8 +811,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                                 title={
                                   isOccupied
                                     ? "Không thể xóa bàn đang có khách hoặc phiên hoạt động"
-                                    : (t as { canDelete?: boolean })
-                                          .canDelete === false
+                                    : "canDelete" in t && t.canDelete === false
                                       ? "Bàn không được phép xóa"
                                       : `Xóa ${t.label}`
                                 }
@@ -1048,7 +1000,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         <TableQrModal
           table={selectedTableForQr}
           qrCode={
-            getActiveTableQr(selectedTableForQr.id) ?? selectedTableForQr.qr
+            resolveActiveTableQr(selectedTableForQr.id) ?? selectedTableForQr.qr
           }
           storeName={storeName}
           isOpen={Boolean(selectedTableForQr)}
@@ -1070,7 +1022,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       {openedSessionView && (
         <TableSessionOpenedDialog
           openedView={openedSessionView}
-          qrCode={getActiveTableQr(openedSessionView.table.id)}
+          qrCode={resolveActiveTableQr(openedSessionView.table.id)}
           onClose={() => setOpenedSessionView(null)}
         />
       )}
@@ -1108,7 +1060,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             }
           }}
           qrCode={
-            getActiveTableQr(selectedTableForDetail.id) ??
+            resolveActiveTableQr(selectedTableForDetail.id) ??
             (selectedTableForDetail.qr?.active !== false &&
             !selectedTableForDetail.qr?.retiredAt
               ? selectedTableForDetail.qr

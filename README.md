@@ -22,25 +22,28 @@ Phở Việt là ứng dụng web đặt món bằng QR dành cho quán ăn. Kh�
 
 | Tại bàn | Mang đi |
 | --- | --- |
-| Quét QR tại bàn và nhập mã phiên | Quét QR dành cho khách mang đi |
-| Xem thực đơn, chọn món và tùy chọn | Chọn món và thanh toán qua payOS |
-| Gửi đơn, gọi thêm trong cùng phiên | Nhận số thứ tự sau khi hệ thống xác nhận thanh toán |
-| Theo dõi tiến độ, xem hóa đơn và biên lai | Theo dõi tiến độ và dùng mã nhận món khi lấy hàng |
+| Quét QR tại bàn: hỗ trợ **Chế độ QR Nhanh (không cần nhập PIN)** hoặc mã PIN bảo mật; khóa phiên độc quyền tránh xung đột khi bàn đang sử dụng | Quét QR hoặc mở liên kết dành cho khách mang đi |
+| Xem thực đơn trực quan với tùy chọn **"Tất cả"** và phân loại danh mục; tìm kiếm món ăn nhanh bằng tiếng Việt không dấu | Chọn món, thêm ghi chú và thanh toán trực tuyến qua payOS / VietQR |
+| Chọn món, tùy chọn topping và gửi đơn; gọi thêm món nhiều đợt trong cùng một phiên bàn | Nhận mã nhận món và số thứ tự ngay sau khi hệ thống xác nhận thanh toán thành công |
+| Theo dõi tiến độ chế biến thời gian thực, xem tạm tính và xem lại biên lai trong 48 giờ sau khi thanh toán | Theo dõi tiến độ làm món và dùng mã xác nhận để nhận hàng chuẩn xác |
 
 ## Dành cho chủ quán
 
 | Khu vực | Chức năng |
 | --- | --- |
-| **Đơn hàng** | Xử lý đơn theo thứ tự được chấp nhận, cập nhật tiến độ chế biến và xác nhận giao món. |
-| **Bàn & QR** | Tạo bàn, quản lý mã QR, mở phiên, xem hóa đơn và thanh toán cuối phiên. |
-| **Thực đơn** | Quản lý danh mục, món, ảnh, giá và tùy chọn; bật/tắt bán hoặc đánh dấu hết hàng. |
-| **Cài đặt** | Tạm ngừng hoặc mở lại việc nhận đơn riêng cho khách tại bàn và khách mang đi. |
+| **Đơn hàng** | Xử lý đơn theo thứ tự chấp nhận (FIFO), cập nhật trạng thái chế biến thời gian thực và xác nhận hoàn tất giao món. |
+| **Bàn & QR** | Tạo bàn, cấp/xoay mã QR, chuyển đổi linh hoạt giữa chế độ bảo mật PIN và **QR Nhanh không cần PIN**; quản lý phiên và thanh toán đóng bàn. |
+| **Thực đơn** | Quản lý danh mục, món ăn, biến thể, giá và ảnh tải lên; bật/tắt phục vụ hoặc đánh dấu hết hàng ngay lập tức. |
+| **Báo cáo doanh thu** | Báo cáo thực thu cuối ngày theo múi giờ Việt Nam; phân tích doanh thu và sản lượng theo từng danh mục món; so sánh kênh Tại bàn vs Mang đi; cơ cấu phương thức thanh toán; cảnh báo đối soát chênh lệch và hỗ trợ xuất báo cáo file CSV (UTF-8 BOM). |
+| **Cài đặt & Vận hành** | Kiểm soát tiếp nhận đơn (tạm dừng/mở lại riêng biệt cho Tại bàn hoặc Mang đi khi quán quá tải); cấu hình thông báo bằng giọng nói (Voice Notifications). |
 
 ## Đặt món rõ ràng, vận hành nhất quán
 
 - **Một hàng đợi chung:** đơn tại bàn và mang đi được xử lý theo thứ tự chấp nhận của hệ thống.
+- **Phiên bàn độc quyền (Exclusive Table Session):** thiết bị gửi đơn đầu tiên xác thực phiên bàn, ngăn ngừa tình trạng quét trùng hoặc can thiệp đơn từ khách ngoài bàn.
 - **Xác nhận tiền trước khi làm:** đơn mang đi chỉ vào hàng đợi sau khi backend xác nhận thanh toán hợp lệ.
 - **Nhận đúng đơn:** khách mang đi dùng mã nhận món để chủ quán xác minh khi giao hàng.
+- **Số liệu doanh thu chuẩn xác:** bóc tách rõ ràng giảm giá, phụ thu, hoàn tiền và cảnh báo món chưa phân loại; tuyệt đối không dùng số liệu ước tính.
 - **Giữ nguyên hóa đơn cũ:** thông tin món và giá được lưu tại thời điểm đặt; cập nhật thực đơn không thay đổi lịch sử.
 
 ## Công nghệ

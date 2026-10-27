@@ -24,6 +24,8 @@ export const DailyRevenueReconciliationBanner: React.FC<DailyRevenueReconciliati
     return null;
   }
 
+  return null;
+
   return (
     <div
       role="alert"
