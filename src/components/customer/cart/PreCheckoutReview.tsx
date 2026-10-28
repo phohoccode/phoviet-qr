@@ -200,9 +200,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
           onTrackOrder={(orderId) => {
             router.push(`/order/${encodeURIComponent(orderId)}?qrCode=${encodeURIComponent(qrCode)}`);
           }}
-          onRetryNewPayment={() => {
-            checkout.resetCheckout();
-            onBackToCart();
+          onPaymentRenewed={(order) => {
+            router.replace(`/order/${encodeURIComponent(order.id)}?qrCode=${encodeURIComponent(qrCode)}`);
           }}
         />
       );

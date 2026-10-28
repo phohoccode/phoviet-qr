@@ -2,15 +2,17 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import type { OrderDetail, TakeawayPaymentViewState } from '@contracts';
 import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
 import { paymentUiFromOrder } from '@/features/realtime/payment-snapshot';
-import { getCustomerPayment, getCustomerOrderTracking } from '@/features/orders/api-client';
+import { getCustomerPayment, getCustomerOrderTracking, renewCustomerPayment, OrderApiError } from '@/features/orders/api-client';
 import type { PaymentUiStatus, TakeawayPaymentDetails, TakeawayPaymentViewProps } from './types';
 
-type Input = Pick<TakeawayPaymentViewProps, 'order' | 'payment' | 'uiStatus' | 'onCheckStatus' | 'onRetryNewPayment'>;
+type Input = Pick<TakeawayPaymentViewProps, 'order' | 'payment' | 'uiStatus' | 'onCheckStatus' | 'onRetryNewPayment' | 'onPaymentRenewed'>;
+const paymentScope = (payment: TakeawayPaymentViewState | TakeawayPaymentDetails | null, orderId: string) =>
+  `${orderId}:${payment?.intentId ?? ''}:${payment?.expiresAt ?? ''}`;
 
 /** Synchronizes payment projections; paid/denied decisions always come from the server. */
 export function useTakeawayPayment({
   order: initialOrder, payment: paymentProp, uiStatus: externalUiStatus,
-  onCheckStatus, onRetryNewPayment,
+  onCheckStatus, onRetryNewPayment, onPaymentRenewed,
 }: Input) {
   const [storedOrder, setCurrentOrder] = useState<OrderDetail>(initialOrder);
 
@@ -22,12 +24,13 @@ export function useTakeawayPayment({
   const [storedPayment, setCurrentPayment] = useState<TakeawayPaymentViewState | TakeawayPaymentDetails | null>(initialPayment);
   const [instructionPayment, setInstructionPayment] = useState<TakeawayPaymentViewState | TakeawayPaymentDetails | null>(null);
   const basePayment = usesParentSnapshot ? initialPayment : storedPayment;
-  const currentPayment = instructionPayment && instructionPayment.intentId && basePayment?.intentId === instructionPayment.intentId && (!basePayment.status || basePayment.status === 'pending')
+  const currentPayment = instructionPayment && instructionPayment.intentId && basePayment?.intentId === instructionPayment.intentId && basePayment.expiresAt === instructionPayment.expiresAt &&
+    !('qrPayload' in basePayment && basePayment.qrPayload) && !('checkoutUrl' in basePayment && basePayment.checkoutUrl) && (!basePayment.status || basePayment.status === 'pending')
     ? instructionPayment
     : basePayment;
   const [deniedOrderId, setDeniedOrderId] = useState<string | null>(null);
   const [expiredScope, setExpiredScope] = useState<string | null>(() => (
-    initialPayment?.status === 'expired' ? initialPayment.intentId ?? initialOrder.id : null
+    initialPayment?.status === 'expired' ? paymentScope(initialPayment, initialOrder.id) : null
   ));
 
   // Suy luận trạng thái UI từ backend snapshot hoặc override từ bên ngoài
@@ -50,15 +53,20 @@ export function useTakeawayPayment({
     return 'pending_payment';
   });
 
-  const expiryScope = currentPayment?.intentId ?? initialOrder.id;
+  const expiryScope = paymentScope(currentPayment, currentOrder.id);
   const isExpiredLocal = expiredScope === expiryScope;
   const projectedStatus = paymentUiFromOrder(currentOrder);
   const baseStatus = externalUiStatus || (usesParentSnapshot ? projectedStatus : internalStatus);
   const activeStatus: PaymentUiStatus = projectedStatus === 'review_required' || projectedStatus === 'paid'
     ? projectedStatus
-    : isExpiredLocal || baseStatus === 'expired' ? 'expired' : baseStatus;
+    : isExpiredLocal || projectedStatus === 'expired' || baseStatus === 'expired' ? 'expired' : baseStatus;
   const [isChecking, setIsChecking] = useState<boolean>(false);
   const [isRetryingNewPayment, setIsRetryingNewPayment] = useState<boolean>(false);
+  const renewalInFlight = useRef(false);
+  const renewalController = useRef<AbortController | null>(null);
+  useEffect(() => () => { renewalController.current?.abort(); }, [initialOrder.id]);
+  const [renewalError, setRenewalError] = useState<string | null>(null);
+  const [renewalReviewRequired, setRenewalReviewRequired] = useState(false);
 
   const amountVnd = currentPayment?.amountVnd ?? currentOrder.totalVnd;
   // Theo handoff Codex P4-C01: intentId và order.id không phải là nội dung chuyển khoản, không dùng làm reference
@@ -90,12 +98,13 @@ export function useTakeawayPayment({
         setInstructionPayment(fresh);
         const expiresAtMs = Date.parse(fresh.expiresAt);
         if (fresh.status === 'expired' || (Number.isFinite(expiresAtMs) && expiresAtMs <= Date.now())) {
-          setExpiredScope(paymentIntentId);
+          setExpiredScope(paymentScope(fresh, currentOrder.id));
           setInternalStatus('expired');
           return;
         }
         if (fresh.status === 'pending' && (fresh.qrPayload || fresh.checkoutUrl)) {
-          setExpiredScope(scope => scope === paymentIntentId ? null : scope);
+          setExpiredScope(scope => scope === paymentScope(fresh, currentOrder.id) ? null : scope);
+          setInternalStatus('pending_payment');
           return;
         }
         if (fresh.status === 'pending') timer = setTimeout(poll, 2500);
@@ -109,7 +118,7 @@ export function useTakeawayPayment({
       controller.abort();
       if (timer) clearTimeout(timer);
     };
-  }, [paymentIntentId, needsPaymentInstructions]);
+  }, [paymentIntentId, needsPaymentInstructions, currentOrder.id, expiresAt]);
 
   // Order GET projects payment and order together. Parent tracking owns its
   // own scheduler when embedded, so this view never creates a second loop.
@@ -126,16 +135,16 @@ export function useTakeawayPayment({
       if (fresh.payment?.kind === 'takeaway') {
         setCurrentPayment(fresh.payment);
         if (fresh.payment.status === 'expired') {
-          setExpiredScope(fresh.payment.intentId);
+          setExpiredScope(paymentScope(fresh.payment, fresh.id));
           setInternalStatus('expired');
         } else if (fresh.payment.status === 'pending' && (!fresh.payment.expiresAt || Date.parse(fresh.payment.expiresAt) > Date.now())) {
-          setExpiredScope(scope => scope === fresh.payment.intentId ? null : scope);
+          setExpiredScope(scope => scope === paymentScope(fresh.payment as TakeawayPaymentViewState, fresh.id) ? null : scope);
         }
       }
       setInternalStatus(paymentUiFromOrder(fresh));
     },
     onError: error => {
-      if ([401,403,404,410].includes((error as { status?: number }).status ?? 0)) {
+      if ([401, 403, 404, 410].includes((error as { status?: number }).status ?? 0)) {
         setCurrentPayment(null); setDeniedOrderId(initialOrder.id);
       }
       setInternalStatus('network_error');
@@ -158,22 +167,42 @@ export function useTakeawayPayment({
     await handleCheckStatus();
   };
   const handleExpiredRefresh = useCallback(async () => {
-    if (onRetryNewPayment) {
-      if (isRetryingNewPayment) return;
-      setIsRetryingNewPayment(true);
-      try {
-        await onRetryNewPayment();
-      } finally {
-        setIsRetryingNewPayment(false);
+    if (renewalInFlight.current) return;
+    renewalInFlight.current = true;
+    const controller = new AbortController();
+    renewalController.current = controller;
+    setIsRetryingNewPayment(true);
+    setRenewalError(null);
+    try {
+      if (onRetryNewPayment) await onRetryNewPayment();
+      else if (paymentIntentId) {
+        const renewed = await renewCustomerPayment(paymentIntentId, controller.signal);
+        if (controller.signal.aborted) return;
+        // A fresh, still-valid intent or a payment that won the race is returned
+        // unchanged; it remains authoritative and is never locally marked paid.
+        if (renewed.id === currentOrder.id) {
+          setCurrentOrder(renewed);
+          setCurrentPayment(renewed.payment as TakeawayPaymentViewState);
+          setInstructionPayment(null);
+          setExpiredScope(null);
+          setInternalStatus(paymentUiFromOrder(renewed));
+          if (onCheckStatus) await onCheckStatus();
+        } else onPaymentRenewed?.(renewed);
       }
-      return;
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setRenewalReviewRequired(error instanceof OrderApiError && error.error.code === 'PAYMENT_REVIEW_REQUIRED');
+      setRenewalError(error instanceof OrderApiError ? error.message : 'Chưa thể làm mới mã thanh toán. Vui lòng thử lại.');
+    } finally {
+      renewalInFlight.current = false;
+      setIsRetryingNewPayment(false);
     }
-    await handleCheckStatus();
-  }, [handleCheckStatus, isRetryingNewPayment, onRetryNewPayment]);
-  const isExpiredRetrying = onRetryNewPayment ? isRetryingNewPayment : isChecking;
+  }, [paymentIntentId, currentOrder.id, onCheckStatus, onRetryNewPayment, onPaymentRenewed]);
+  const isExpiredRetrying = isRetryingNewPayment;
 
   return {
-    currentOrder, activeStatus, isExpiredLocal, isChecking, isExpiredRetrying,
+    currentOrder, activeStatus: renewalReviewRequired ? 'review_required' as const : activeStatus,
+    isExpiredLocal, isChecking, isExpiredRetrying, renewalError,
     amountVnd, reference, expiresAt, checkoutUrl, qrPayload,
     accessDenied: deniedOrderId === initialOrder.id,
     handleCheckStatus, handleExpiredTrigger, handleExpiredRefresh,

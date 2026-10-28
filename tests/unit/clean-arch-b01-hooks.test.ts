@@ -378,6 +378,17 @@ it('checks expiry once per payment deadline even when the parent recreates its c
   expect(vi.getTimerCount()).toBe(0);
 });
 
+it('resets the QR countdown immediately when an expired deadline is replaced', async () => {
+  vi.useFakeTimers();
+  let expiresAt = new Date(Date.now() - 1000).toISOString();
+  const Harness = () => usePaymentQrPresentation({ amountVnd: 45000, expiresAt });
+  expect(render(Harness).remainingSeconds).toBe(0);
+  expiresAt = new Date(Date.now() + 600000).toISOString();
+  expect(render(Harness).remainingSeconds).toBe(600);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(render(Harness).remainingSeconds).toBe(599);
+});
+
 it('does not display an old revealed PIN after the owner selects a different session', async () => {
   const pending = Promise.withResolvers<{ pin: string }>();
   const reveal = vi.fn(() => pending.promise);

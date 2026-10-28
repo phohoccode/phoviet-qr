@@ -20,6 +20,7 @@ import {
   pickupKeys,
   pickupVerifier,
 } from "./crypto";
+import { matchesOwnerTakeawayQuickPin } from "./quick-pin";
 
 async function rpc<T>(
   action: string,
@@ -148,6 +149,7 @@ export async function completeTakeawayPickup(
     .maybeSingle();
   if (error) throw new OrderFault("INTERNAL_ERROR");
   const hmacKeyId = data?.hmac_key_id ?? pickupKeys().hmacKeyId;
+  const ownerQuickPinVerified = matchesOwnerTakeawayQuickPin(input.pickupCode);
   const fingerprint = pickupCommandFingerprint(
     input.pickupCode,
     owner.storeId,
@@ -168,6 +170,7 @@ export async function completeTakeawayPickup(
       hmacKeyId,
       fingerprint,
       codeProof: pickupVerifier(input.pickupCode, owner.storeId, id, hmacKeyId),
+      ownerQuickPinVerified,
     }),
   );
 }

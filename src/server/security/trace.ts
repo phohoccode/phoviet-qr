@@ -5,7 +5,8 @@ import { incrementMetric } from "./metrics";
 
 const context = new AsyncLocalStorage<{ correlationId: string }>();
 export type TraceEvent = "api.internal_failure" | "payment.provision_pending" | "pickup.recovery_pending" |
-  "payment.reconcile_failed" | "realtime.publish_failed" | "receipt.read_denied" | "supabase.timeout";
+  "payment.reconcile_failed" | "realtime.publish_failed" | "receipt.read_denied" | "supabase.timeout" |
+  "pickup.quick_pin_config_invalid";
 export function currentCorrelationId(): string | undefined { return context.getStore()?.correlationId; }
 // Deliberately accepts no arbitrary fields, request headers, provider errors or bodies.
 export function traceEvent(event: TraceEvent) {

@@ -308,17 +308,18 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   }
 
   // Nếu là đơn Takeaway đang chờ thanh toán hoặc cần đối soát -> hiển thị TakeawayPaymentView
-  if (order.type === 'takeaway' && order.status === 'pending_payment') {
+  if (order.type === 'takeaway' && (order.status === 'pending_payment' ||
+    (order.status === 'cancelled' && order.payment.status === 'expired'))) {
     return (
       <TakeawayPaymentView
         order={order}
         qrCode={qrCode}
-        uiStatus="pending_payment"
         connectionState={tracking.connectionState}
         onRetryConnection={onRetryConnection}
         onCheckStatus={() => loadOrder(true)}
         onBackToMenu={handleOrderMore}
         onTrackOrder={() => loadOrder(true)}
+        onPaymentRenewed={(replacement) => router.replace(`/order/${encodeURIComponent(replacement.id)}${qrCode ? `?qrCode=${encodeURIComponent(qrCode)}` : ''}`)}
         voiceFacade={activeVoiceFacade}
         className={className || 'h-screen h-[100dvh] max-h-screen max-h-[100dvh]'}
       />
@@ -336,6 +337,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         onCheckStatus={() => loadOrder(true)}
         onBackToMenu={handleOrderMore}
         onTrackOrder={() => loadOrder(true)}
+        onPaymentRenewed={(replacement) => router.replace(`/order/${encodeURIComponent(replacement.id)}${qrCode ? `?qrCode=${encodeURIComponent(qrCode)}` : ''}`)}
         voiceFacade={activeVoiceFacade}
         className={className || 'h-screen h-[100dvh] max-h-screen max-h-[100dvh]'}
       />

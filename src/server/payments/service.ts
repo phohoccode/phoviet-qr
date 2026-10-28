@@ -104,6 +104,14 @@ export async function getCustomerPayment(
   );
 }
 
+/** Explicit guest command, separate from read-only polling. The database owns
+ * authorization, expiry, reconciliation checks and one replacement per intent. */
+export async function renewCustomerPayment(id: string, context: GuestRequestContext): Promise<OrderDetail> {
+  return validate(orderResponse, await paymentRpc("p4_renew_payment", {
+    input: { intentId: validate(orderId, id), ...proof(context), ...channel() },
+  }));
+}
+
 export async function provisionPayment(intentId: string) {
   const gateway = new PayosGateway();
   const scope = channel();

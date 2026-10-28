@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { beforeAll, beforeEach, afterAll, expect, it, vi } from "vitest";
 import { PayOS } from "@payos/node";
-import { createCustomerOrder, getCustomerPayment, getTakeawayOrder, receivePayosWebhook, provisionPayment } from "../../../src/server/payments/service";
+import { createCustomerOrder, getCustomerPayment, getTakeawayOrder, receivePayosWebhook, provisionPayment, renewCustomerPayment } from "../../../src/server/payments/service";
 import { PayosGateway } from "../../../src/server/payments/payos";
 import { paymentRpc } from "../../../src/server/payments/database";
 import { hashSecret } from "../../../src/server/security/crypto";
@@ -68,6 +68,8 @@ beforeAll(() => {
    insert into public.menu_items(id,store_id,category_id,name,price_vnd) values('${item}','${store}','${category}','Coffee',35000);`);
 });
 beforeEach(() => {
+  vi.stubEnv("OWNER_TAKEAWAY_QUICK_PIN_ENABLED", "false");
+  vi.stubEnv("OWNER_TAKEAWAY_QUICK_PIN", "");
   sql(`delete from public.security_rate_buckets where key_hash in(select encode(extensions.digest(k,'sha256'),'hex') from unnest(array['pickup-owner:${actor}','pickup-command:${actor}','owner:${actor}:write','owner:${actor}:read']) k)`);
 });
 afterAll(() => {
@@ -76,6 +78,7 @@ afterAll(() => {
    delete from public.operation_requests where store_id='${store}';delete from public.order_events where store_id='${store}';
    delete from public.pickup_attempt_log where store_id='${store}';delete from public.pickup_credentials where store_id='${store}';
    delete from public.payments where store_id='${store}';delete from public.payment_webhook_inbox where transaction_id in('${transactionIds.join("','")}');
+   delete from public.takeaway_payment_renewals where store_id='${store}';
    delete from public.payment_intents where store_id='${store}';delete from public.takeaway_requests where store_id='${store}';
    delete from public.order_requests where store_id='${store}';delete from public.order_items where store_id='${store}';delete from public.orders where store_id='${store}';
    delete from public.ticket_counters where store_id='${store}';delete from public.guest_access where store_id='${store}';delete from public.table_sessions where store_id='${store}';
@@ -240,6 +243,73 @@ it("server-observed underpayment cannot issue a ticket and becomes reconciliatio
   expect(await getCustomerPayment(id, guest)).toMatchObject({ status: "exception", reconciliationRequired: true });
   expect(await getTakeawayOrder(o.id, guest, false)).toMatchObject({ status: "payment_exception", ticketNo: null });
 });
+
+it("expired takeaway renewal creates one new order/intent and keeps late-payment evidence isolated", async () => {
+  const guest = device(), original = await createCustomerOrder(cmd(), guest), originalIntent = intent(original);
+  sql(`begin;set local session_replication_role=replica;update public.payment_intents set expires_at=clock_timestamp()-interval '1 second' where id='${originalIntent}';commit;`);
+  await paymentRpc("p4_payment_execute", { action: "expire", input: { intentId: originalIntent } });
+  const replacement = await renewCustomerPayment(originalIntent, guest);
+  expect(replacement).toMatchObject({ type: "takeaway", status: "pending_payment", totalVnd: original.totalVnd, paymentStatus: "pending" });
+  expect(replacement.id).not.toBe(original.id);
+  expect(intent(replacement)).not.toBe(originalIntent);
+  const same = await Promise.all(Array.from({ length: 6 }, () => renewCustomerPayment(originalIntent, guest)));
+  expect(new Set(same.map(order => order.id))).toEqual(new Set([replacement.id]));
+  expect(Number(sql(`select count(*) from public.takeaway_payment_renewals where source_intent_id='${originalIntent}'`))).toBe(1);
+  expect(Number(sql(`select count(*) from public.payment_intents where order_id in('${original.id}','${replacement.id}')`))).toBe(2);
+  expect(reference(replacement)).not.toBe(reference(original));
+  const link = randomBytes(16).toString('hex');
+  const create = vi.spyOn(PayosGateway.prototype, 'createPayment').mockResolvedValue({
+    paymentLinkId: link, accountNumber: account, checkoutUrl: `https://pay.payos.vn/web/${link}`, qrPayload: 'TEST_ONLY_RENEWED_QR',
+  });
+  try { await provisionPayment(intent(replacement)); } finally { create.mockRestore(); }
+  expect(await getCustomerPayment(intent(replacement), guest)).toMatchObject({ status: 'pending', qrPayload: 'TEST_ONLY_RENEWED_QR' });
+  expect(Date.parse(replacement.payment.kind === 'takeaway' ? replacement.payment.expiresAt : '')).toBeGreaterThan(Date.now());
+  expect(await receivePayosWebhook(await webhook(original))).toMatchObject({ outcome: 'recorded_exception' });
+  expect((await getTakeawayOrder(original.id, guest, false))?.ticketNo).toBeNull();
+  expect(await getTakeawayOrder(replacement.id, guest, false)).toMatchObject({ status: 'pending_payment', ticketNo: null });
+  expect(await receivePayosWebhook(await webhook(replacement, { paymentLinkId: link }))).toMatchObject({ outcome: 'accepted' });
+});
+
+it('renewal rejects foreign/expired grants and provider evidence; valid intents are reused and RPC is service-only', async () => {
+  const guest = device(), o = await createCustomerOrder(cmd(), guest);
+  await expect(renewCustomerPayment(intent(o), device())).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
+  expect((await renewCustomerPayment(intent(o), guest)).id).toBe(o.id);
+  await paymentRpc('p4_payment_execute', { action: 'observe', input: { intentId: intent(o), channelHash: hashSecret('TEST_ONLY_CLIENT'), status: 'UNDERPAID' } });
+  sql(`begin;set local session_replication_role=replica;update public.payment_intents set expires_at=clock_timestamp()-interval '1 second' where id='${intent(o)}';commit;`);
+  await expect(renewCustomerPayment(intent(o), guest)).rejects.toMatchObject({ code: 'PAYMENT_REVIEW_REQUIRED' });
+  sql(`update public.takeaway_requests set access_expires_at=clock_timestamp()-interval '1 second' where order_id='${o.id}'`);
+  await expect(renewCustomerPayment(intent(o), guest)).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
+  expect(sql("select has_function_privilege('anon','public.p4_renew_payment(jsonb)','execute'),has_function_privilege('authenticated','public.p4_renew_payment(jsonb)','execute'),has_function_privilege('service_role','public.p4_renew_payment(jsonb)','execute')")).toBe('f|f|t');
+});
+
+it('renewal revalidates price, availability and admission without committing partial orders', async () => {
+  const guest = device(), o = await createCustomerOrder(cmd(), guest);
+  sql(`begin;set local session_replication_role=replica;update public.payment_intents set expires_at=clock_timestamp()-interval '1 second' where id='${intent(o)}';commit;`);
+  const before = count('orders');
+  sql(`update public.menu_items set price_vnd=price_vnd+1000 where id='${item}'`);
+  try { await expect(renewCustomerPayment(intent(o), guest)).rejects.toMatchObject({ code: 'PRICE_CHANGED' }); }
+  finally { sql(`update public.menu_items set price_vnd=price_vnd-1000 where id='${item}'`); }
+  expect(count('orders')).toBe(before);
+  sql(`update public.menu_items set available=false where id='${item}'`);
+  try { await expect(renewCustomerPayment(intent(o), guest)).rejects.toMatchObject({ code: 'OUT_OF_STOCK' }); }
+  finally { sql(`update public.menu_items set available=true where id='${item}'`); }
+  sql(`update public.stores set accepting_orders=false where id='${store}'`);
+  try { await expect(renewCustomerPayment(intent(o), guest)).rejects.toMatchObject({ code: 'STORE_NOT_ACCEPTING_ORDERS' }); }
+  finally { sql(`update public.stores set accepting_orders=true where id='${store}'`); }
+  expect(count('orders')).toBe(before);
+  expect((await renewCustomerPayment(intent(o), guest)).id).not.toBe(o.id);
+});
+
+it('renewal waits for an unprocessed verified webhook instead of asking the buyer to pay twice', async () => {
+  const guest = device(), o = await createCustomerOrder(cmd(), guest), body = await webhook(o);
+  const gateway = new PayosGateway();
+  const event = gateway.parseEvent(await gateway.verifyWebhook(body));
+  await paymentRpc('p4_ingest', { input: { event, evidence: body, channelHash: hashSecret('TEST_ONLY_CLIENT') } });
+  sql(`begin;set local session_replication_role=replica;update public.payment_intents set expires_at=clock_timestamp()-interval '1 second' where id='${intent(o)}';commit;`);
+  const before = count('orders');
+  await expect(renewCustomerPayment(intent(o), guest)).rejects.toMatchObject({ code: 'PAYMENT_REVIEW_REQUIRED' });
+  expect(count('orders')).toBe(before);
+});
 it("mixed dine-in/takeaway share admission order, owner claim and ready; pause does not reject already funded intent", async () => {
   const guest = device(), pending = await createCustomerOrder(cmd(), guest);
   sql(`insert into public.guest_access(store_id,scope_id,token_hash,browser_context_hash,expires_at)
@@ -270,17 +340,135 @@ async function paid() {
   expect(view.pickup?.code).toMatch(/^[0-9]{6}$/);
   return { guest, order: view.order, code: view.pickup!.code, body };
 }
-async function ready(o: OrderDetail) {
+async function preparing(o: OrderDetail) {
   for (let n = 0; n < 100; n++) {
     const claimed = await claimNextOrder(owner, { requestId: randomUUID() });
     if (!claimed) throw Error("Target not found in FIFO");
-    if (claimed.id === o.id) return markOwnerOrderReady(owner, o.id, { requestId: randomUUID(), expectedVersion: claimed.version });
+    if (claimed.id === o.id) return claimed;
   }
   throw Error("Target outside fixture queue bound");
+}
+async function ready(o: OrderDetail) {
+  const claimed = await preparing(o);
+  return markOwnerOrderReady(owner, o.id, { requestId: randomUUID(), expectedVersion: claimed.version });
 }
 const complete = (o: OrderDetail, code: string, requestId = randomUUID()) => completeOwnerOrder(owner, o.id,
   { requestId, expectedVersion: o.version, type: "takeaway", pickupCode: code });
 const state = (o: OrderDetail) => sql(`select status from public.orders where id='${o.id}'`);
+
+function enableQuickPin(code = pickupCrypto.newPickupCode()) {
+  vi.stubEnv("OWNER_TAKEAWAY_QUICK_PIN_ENABLED", "true");
+  vi.stubEnv("OWNER_TAKEAWAY_QUICK_PIN", code);
+  return code;
+}
+
+it("FIX01 T02/T04/T14: disabled fallback rejects; enabled fallback and customer proof share atomic completion", async () => {
+  const p = await paid(), o = await ready(p.order);
+  const candidate = p.code === "000000" ? "000001" : "000000";
+  vi.stubEnv("OWNER_TAKEAWAY_QUICK_PIN", candidate);
+  await expect(complete(o, candidate)).rejects.toMatchObject({ code: "INVALID_PICKUP_CODE" });
+  enableQuickPin(candidate);
+  const result = await complete(o, candidate);
+  expect(result.status).toBe("completed");
+  const evidence = sql(`select row_to_json(x) from (select * from public.operation_requests where store_id='${store}' and operation='owner_order.complete_takeaway') x`);
+  expect(evidence.includes(candidate)).toBe(false);
+  expect(sql(`select count(*) from public.order_events where order_id='${o.id}' and event_type='order.completed'`)).toBe("1");
+  const other = await paid(), otherReady = await ready(other.order);
+  expect((await complete(otherReady, other.code)).status).toBe("completed");
+});
+
+it("FIX01 T03: missing/malformed ENV fails closed while customer code still works", async () => {
+  vi.stubEnv("OWNER_TAKEAWAY_QUICK_PIN_ENABLED", "true");
+  for (const invalid of ["", "12345", "1234567", "abcdef", " 123456"]) {
+    const p = await paid(), o = await ready(p.order);
+    vi.stubEnv("OWNER_TAKEAWAY_QUICK_PIN", invalid);
+    expect((await complete(o, p.code)).status).toBe("completed");
+  }
+});
+
+it("FIX01 T05/T12: wrong candidates are audited, per-order locked and failed-key replay is stable", async () => {
+  const p = await paid(), o = await ready(p.order), quick = enableQuickPin();
+  let wrong = pickupCrypto.newPickupCode();
+  while (wrong === quick || wrong === p.code) wrong = pickupCrypto.newPickupCode();
+  const request = randomUUID();
+  for (let n = 0; n < 5; n++) await expect(complete(o, wrong, n ? randomUUID() : request)).rejects.toMatchObject({ code: "INVALID_PICKUP_CODE" });
+  await expect(complete(o, wrong, request)).rejects.toMatchObject({ code: "INVALID_PICKUP_CODE" });
+  expect(sql(`select failed_attempts from public.pickup_credentials where order_id='${o.id}'`)).toBe("5");
+  await expect(complete(o, quick)).rejects.toMatchObject({ code: "RATE_LIMITED" });
+  expect(state(o)).toBe("ready");
+  expect(sql(`select count(*) from public.pickup_attempt_log where order_id='${o.id}'`)).toBe("6");
+});
+
+it("FIX01 T07/T10: owner PIN cannot target another store, a missing order or forged identity", async () => {
+  const p = await paid(), o = await ready(p.order), quick = enableQuickPin();
+  const elsewhere = randomUUID(), stranger = randomUUID();
+  sql(`insert into auth.users(id) values('${stranger}');insert into public.stores(id,name) values('${elsewhere}','FIX01 foreign');insert into public.owner_members(store_id,auth_user_id) values('${elsewhere}','${stranger}')`);
+  const input = { requestId: randomUUID(), expectedVersion: o.version, type: "takeaway" as const, pickupCode: quick };
+  try {
+    await expect(completeOwnerOrder({ storeId: elsewhere, authUserId: stranger }, o.id, input)).rejects.toMatchObject({ code: "ORDER_NOT_FOUND" });
+    await expect(completeOwnerOrder({ storeId: store, authUserId: stranger }, o.id, input)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(completeOwnerOrder(owner, randomUUID(), input)).rejects.toMatchObject({ code: "ORDER_NOT_FOUND" });
+    await expect(completeOwnerOrder(owner, "invalid", input)).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+    expect(state(o)).toBe("ready");
+  } finally { sql(`delete from public.owner_members where store_id='${elsewhere}';delete from public.stores where id='${elsewhere}';delete from auth.users where id='${stranger}'`); }
+});
+
+it("FIX01 T08/T09: quick PIN preserves type, READY, payment hold, credential TTL and version gates", async () => {
+  const quick = enableQuickPin(), p = await paid();
+  await expect(complete(p.order, quick)).rejects.toMatchObject({ code: "PICKUP_NOT_ALLOWED" });
+  const o = await ready(p.order);
+  await expect(complete({ ...o, version: o.version - 1 }, quick)).rejects.toMatchObject({ code: "INVALID_STATE_TRANSITION" });
+  sql(`update public.payment_intents set needs_reconciliation=true where id='${intent(o)}'`);
+  await expect(complete(o, quick)).rejects.toMatchObject({ code: "PICKUP_NOT_ALLOWED" });
+  sql(`update public.payment_intents set needs_reconciliation=false where id='${intent(o)}'`);
+  sql(`begin;set local session_replication_role=replica;update public.pickup_credentials set created_at=clock_timestamp()-interval '2 hours',expires_at=clock_timestamp()-interval '1 second' where order_id='${o.id}';commit;`);
+  await expect(complete(o, quick)).rejects.toMatchObject({ code: "INVALID_PICKUP_CODE" });
+  const guest = device(), pending = await createCustomerOrder(cmd(), guest);
+  await expect(complete(pending, quick)).rejects.toMatchObject({ code: "PICKUP_NOT_ALLOWED" });
+  const dineTable = randomUUID(), dineSession = randomUUID(), dineQr = randomUUID();
+  sql(`insert into public.dining_tables(id,store_id,label) values('${dineTable}','${store}','FIX01 isolated dine-in');
+    insert into public.table_sessions(id,store_id,table_id,code_hash,code_expires_at) values('${dineSession}','${store}','${dineTable}','${"a".repeat(64)}',clock_timestamp()+interval '24 hours');
+    insert into public.qr_codes(store_id,type,public_code,table_id) values('${store}','table','${dineQr}','${dineTable}');
+    insert into public.guest_access(store_id,scope_id,token_hash,browser_context_hash,expires_at) values('${store}','${dineSession}','${hashSecret(`${guest.grantProof}:${dineSession}`)}','${guest.browserHash}',clock_timestamp()+interval '6 hours')`);
+  const dine = await createDineInOrder(cmd({ qrCode: dineQr }), guest);
+  await expect(complete(dine, quick)).rejects.toMatchObject({ code: "PICKUP_NOT_ALLOWED" });
+  expect(state(dine)).toBe("accepted");
+});
+
+it("FIX01 T11: quick/customer concurrent requests create one event; quick replay survives config disable", async () => {
+  const p = await paid(), o = await ready(p.order), quick = enableQuickPin();
+  const results = await Promise.allSettled(Array.from({ length: 8 }, (_, n) => complete(o, n % 2 ? p.code : quick)));
+  expect(results.filter(r => r.status === "fulfilled")).toHaveLength(1);
+  expect(sql(`select count(*) from public.order_events where order_id='${o.id}' and event_type='order.completed'`)).toBe("1");
+  expect(sql(`select count(*) from public.outbox_events where aggregate_id='${o.id}' and topic='order.completed'`)).toBe("1");
+  const next = await paid(), nextReady = await ready(next.order), request = randomUUID();
+  const response = await complete(nextReady, quick, request);
+  vi.stubEnv("OWNER_TAKEAWAY_QUICK_PIN_ENABLED", "false");
+  expect(await complete(nextReady, quick, request)).toEqual(response);
+  await expect(complete(nextReady, quick)).rejects.toMatchObject({ code: "ORDER_ALREADY_COMPLETED" });
+});
+
+it("FIX01 T11: customer/owner numeric collision completes one order once without changing the credential", async () => {
+  const p = await paid(), o = await ready(p.order);
+  enableQuickPin(p.code);
+  const request = randomUUID();
+  const results = await Promise.all(Array.from({ length: 12 }, () => complete(o, p.code, request)));
+  expect(results.every(r => r.id === o.id && r.status === "completed")).toBe(true);
+  expect(sql(`select count(*) from public.order_events where order_id='${o.id}' and event_type='order.completed'`)).toBe("1");
+});
+
+it("FIX01 T09: preparing, expired/cancelled and completed cannot be jumped with quick PIN", async () => {
+  const quick = enableQuickPin(), p = await paid(), claimed = await preparing(p.order);
+  await expect(complete(claimed, quick)).rejects.toMatchObject({ code: "PICKUP_NOT_ALLOWED" });
+  const o = await markOwnerOrderReady(owner, claimed.id, { requestId: randomUUID(), expectedVersion: claimed.version });
+  expect((await complete(o, quick)).status).toBe("completed");
+  await expect(complete(o, quick)).rejects.toMatchObject({ code: "ORDER_ALREADY_COMPLETED" });
+  const pending = await createCustomerOrder(cmd(), device());
+  sql(`begin;set local session_replication_role=replica;update public.payment_intents set expires_at=clock_timestamp()-interval '1 second' where id='${intent(pending)}';commit;`);
+  await paymentRpc("p4_payment_execute", { action: "expire", input: { intentId: intent(pending) } });
+  expect(state(pending)).toBe("cancelled");
+  await expect(complete(pending, quick)).rejects.toMatchObject({ code: "PICKUP_NOT_ALLOWED" });
+});
 
 it("pickup: GET pending never issues, accepted recovers leading zeros only to correct guest, reload never mutates credential", async () => {
   const guest = device(), o = await createCustomerOrder(cmd(), guest);

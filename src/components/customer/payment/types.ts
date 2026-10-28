@@ -59,6 +59,7 @@ export interface TakeawayPaymentViewProps {
   onRetryConnection?: () => void;
   onCheckStatus?: () => Promise<void> | void;
   onRetryNewPayment?: () => void;
+  onPaymentRenewed?: (order: OrderDetail) => void;
   onBackToMenu?: () => void;
   onTrackOrder?: (orderId: string) => void;
   voiceFacade?: VoiceControlFacade;

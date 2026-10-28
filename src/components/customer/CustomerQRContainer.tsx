@@ -459,7 +459,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-xs relative ${
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs relative ${
                       isDone
                         ? 'bg-[#027A48] text-white'
                         : isReady
@@ -486,7 +486,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
                           : `Đơn #${activeOrder.id.slice(0, 6).toUpperCase()}`}
                       </span>
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusConfig.badgeClass}`}
+                        className={`text-[10px] whitespace-nowrap font-semibold px-2 py-0.5 rounded-full border ${statusConfig.badgeClass}`}
                       >
                         {statusConfig.label}
                       </span>

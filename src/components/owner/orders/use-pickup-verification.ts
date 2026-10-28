@@ -12,7 +12,7 @@ export function usePickupVerification({ order, onClose, onConfirmPickup, onRefre
   const [retryAfterSeconds, setRetryAfterSeconds] = useState<number | null>(null);
   const { isClosing, handleAnimatedClose: closeDialog } = useAnimatedDialogClose(onClose);
 
-  // Stable requestId per verification session
+  // Stable requestId per command, including retries with an uncertain outcome.
   const requestIdRef = useRef<string>(crypto.randomUUID());
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -67,6 +67,9 @@ export function usePickupVerification({ order, onClose, onConfirmPickup, onRefre
       if (err instanceof MenuApiError) {
         const status = err.status;
         const code = err.error.code;
+        // A definitive rejection ends this intent. A correction/retry must not
+        // reuse its fingerprint; network/5xx uncertainty retains the same key.
+        if (status >= 400 && status < 500) requestIdRef.current = crypto.randomUUID();
 
         if (code === 'INVALID_PICKUP_CODE' || status === 422 || status === 400) {
           setErrorMessage('Mã chưa chính xác, vui lòng kiểm tra lại.');

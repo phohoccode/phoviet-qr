@@ -1,0 +1,15 @@
+{
+  "environment": "LOCAL_ONLY Auth/API/PostgreSQL/Chromium; signed fixture webhook; no provider IO",
+  "cases": {
+    "T06_T07_T08_T10_auth_origin_public_acl_forged_flag": "PASS",
+    "T04_T05_existing_form_correction_owner_pin_leading_zero": "PASS",
+    "T14_existing_form_customer_code_enabled": "PASS",
+    "T12_actor_throttle_survives_order_ip_request_id_changes": "PASS",
+    "T13_reload_reconnect_polling_outbox": "PASS",
+    "secret_absent_client_bundle_response_logs_db_evidence": "PASS"
+  },
+  "viewport": "1280x900",
+  "result": "PASS",
+  "finishedAt": "2026-10-28T02:44:34.494Z",
+  "exitCode": 0
+}

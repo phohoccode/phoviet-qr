@@ -237,7 +237,7 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
         </div>
 
         {ticketDisplay && (
-          <span className="text-xs font-extrabold text-[#1D725E] bg-[#E8F4F0] px-2.5 py-1 rounded-lg border border-[#C6E7DC]">
+          <span className="whitespace-nowrap text-xs font-extrabold text-[#1D725E] bg-[#E8F4F0] px-2.5 py-1 rounded-lg border border-[#C6E7DC]">
             Số phiếu {ticketDisplay}
           </span>
         )}

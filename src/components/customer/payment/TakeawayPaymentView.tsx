@@ -38,6 +38,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   uiStatus: externalUiStatus,
   onCheckStatus,
   onRetryNewPayment,
+  onPaymentRenewed,
   onBackToMenu,
   onTrackOrder,
   voiceFacade,
@@ -49,12 +50,13 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   });
   const activeVoiceFacade = voiceFacade || defaultVoiceFacade;
   const {
-    currentOrder, activeStatus, isExpiredLocal, isChecking, isExpiredRetrying,
+    currentOrder, activeStatus, isExpiredLocal, isChecking, isExpiredRetrying, renewalError,
     amountVnd, reference, expiresAt, checkoutUrl, qrPayload, accessDenied,
     handleCheckStatus, handleExpiredTrigger, handleExpiredRefresh,
   } = useTakeawayPayment({
     order: initialOrder, payment: paymentProp, uiStatus: externalUiStatus,
     onCheckStatus, onRetryNewPayment,
+    onPaymentRenewed,
   });
   const [showItemDetails, setShowItemDetails] = useState(false);
 
@@ -109,7 +111,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             />
             <span className="text-xs font-bold text-[#026AA2] bg-[#F0F9FF] px-2.5 py-1 rounded-full border border-[#B9E6FE] flex items-center gap-1">
               <ShoppingBag className="w-3.5 h-3.5" />
-              <span>Mang đi</span>
+              <span className='whitespace-nowrap'>Mang đi</span>
             </span>
           </div>
         </header>
@@ -132,6 +134,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
               alertBox?.scrollIntoView({ behavior: 'smooth' });
             }}
           />
+          {renewalError && <p role="alert" className="text-xs text-[#D92D20]">{renewalError}</p>}
 
           {/* Panel hiển thị mã VietQR & Copy actions (chỉ hiện khi chưa thanh toán xong) */}
           {activeStatus !== 'paid' && (

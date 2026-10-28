@@ -58,7 +58,7 @@ export const DailyRevenueChannelComparison: React.FC<DailyRevenueChannelComparis
                   >
                     <Icon className="w-4 h-4" />
                   </div>
-                  <span className="font-bold text-sm text-[#1D2522]">
+                  <span className="font-bold text-sm text-[#1D2522] whitespace-nowrap">
                     {ch.channelName || ch.channelLabel || (isDineIn ? "Tại bàn" : "Mang đi")}
                   </span>
                 </div>

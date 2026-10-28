@@ -1,0 +1,12 @@
+{
+  "environment": "LOCAL_ONLY production build/API/PostgreSQL/Chromium; signed local payOS HTTP fixture",
+  "cases": {
+    "production_build": "PASS",
+    "local_expired_click_new_vietqr_delayed_reload": "PASS",
+    "worker_expired_click_hosted_qr_reload": "PASS",
+    "renewal_http_auth_origin_query": "PASS"
+  },
+  "result": "PASS",
+  "providerCalls": 2,
+  "finishedAt": "2026-10-28T03:39:24.148Z"
+}
