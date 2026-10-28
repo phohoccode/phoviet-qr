@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-10-27T19:00:15.587Z",
+  "result": "FAIL",
+  "environment": "local Supabase + isolated Next development HTTP + Chromium",
+  "session": "UI login and PIN; server Set-Cookie only; no storageState/addCookies",
+  "cases": {
+    "ownerRealUiLoginAndAuthorizedSnapshot": "PASS",
+    "twoIndependentGuestPinSessionsViaSetCookie": "PASS",
+    "privateOrderHintAuthorizedGetAndVisibleCard": "PASS",
+    "nonHolderCannotOrderDuringWsOutage": "PASS",
+    "wsOnlyOutageStillPollsAndRenders": "PASS",
+    "ownerSessionSurvivesReload": "PASS",
+    "mountedBillPollsToPaid": "PASS",
+    "paidSessionRequiresExplicitClose": "PASS",
+    "mountedBillPollsToPaidReceipt": "PASS",
+    "paidReceiptSurvivesReload": "PASS"
+  },
+  "trace": {
+    "live": {
+      "outboxId": "f082fe18-31f2-494c-9196-79c9f74fd148",
+      "orderId": "e9881358-24c1-48b7-a5b9-21f4f50e766f",
+      "privateTopic": "owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+      "version": 1,
+      "wsReceivedAt": 1793127649086,
+      "getStartedAt": 1793127649290.821,
+      "getFinishedAt": 1793127649358,
+      "domObservedAt": 1793127649406
+    },
+    "fallback": {
+      "orderId": "72b193ab-b116-402b-af48-34d4c129b63f",
+      "wsBlocked": true,
+      "httpOnline": true,
+      "elapsedToVisibleMs": 11507
+    }
+  },
+  "chromium": "156.0.8078.4",
+  "failedPhase": "bill settlement and S1/S2 isolation",
+  "wsDiagnostics": {
+    "joins": [
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "private": true,
+        "at": 1793127633702
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "private": true,
+        "at": 1793127641782
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "private": true,
+        "at": 1793127647775
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "private": true,
+        "at": 1793127663877
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "private": true,
+        "at": 1793127670179
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "private": true,
+        "at": 1793127685089
+      }
+    ],
+    "replies": [
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "status": "ok",
+        "at": 1793127633715
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "status": "ok",
+        "at": 1793127641798
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "status": "ok",
+        "at": 1793127647785
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "status": "ok",
+        "at": 1793127663893
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "status": "ok",
+        "at": 1793127670200
+      },
+      {
+        "topic": "realtime:owner:ba5dd2de-00d8-493b-8ec5-ca171c655197",
+        "status": "ok",
+        "at": 1793127685109
+      }
+    ],
+    "receivedEvents": [
+      "phx_reply",
+      "broadcast"
+    ],
+    "hints": [
+      {
+        "eventId": "2d9c5a31-dd89-4472-b1c6-f123d8f1fcd9",
+        "type": "table_session.opened",
+        "aggregateId": "7f42e8c4-c03f-4175-ae43-f7cc0b0bef15",
+        "version": 1,
+        "receivedAt": 1793127635419
+      },
+      {
+        "eventId": "a206e550-27ab-4d19-8e0a-95d1beab0061",
+        "type": "table_session.updated",
+        "aggregateId": "7f42e8c4-c03f-4175-ae43-f7cc0b0bef15",
+        "version": 2,
+        "receivedAt": 1793127649086
+      },
+      {
+        "eventId": "e4144cc7-14ab-4023-ae20-c2cb0307af80",
+        "type": "order.created",
+        "aggregateId": "e9881358-24c1-48b7-a5b9-21f4f50e766f",
+        "version": 1,
+        "receivedAt": 1793127649086
+      },
+      {
+        "eventId": "f082fe18-31f2-494c-9196-79c9f74fd148",
+        "type": "order.accepted",
+        "aggregateId": "e9881358-24c1-48b7-a5b9-21f4f50e766f",
+        "version": 1,
+        "receivedAt": 1793127649086
+      },
+      {
+        "eventId": "c79db005-114e-47e5-8e17-43a28b88ea26",
+        "type": "order.preparing",
+        "aggregateId": "e9881358-24c1-48b7-a5b9-21f4f50e766f",
+        "version": 2,
+        "receivedAt": 1793127665705
+      },
+      {
+        "eventId": "2273f07d-bff2-4f7f-8ca8-11c48749278a",
+        "type": "order.completed",
+        "aggregateId": "e9881358-24c1-48b7-a5b9-21f4f50e766f",
+        "version": 4,
+        "receivedAt": 1793127670759
+      },
+      {
+        "eventId": "85e64029-ecaf-47f2-954f-dc12bea8bfbe",
+        "type": "order.preparing",
+        "aggregateId": "72b193ab-b116-402b-af48-34d4c129b63f",
+        "version": 2,
+        "receivedAt": 1793127670760
+      },
+      {
+        "eventId": "dd9d7510-bb14-445e-be5d-f6c126d859f6",
+        "type": "order.ready",
+        "aggregateId": "72b193ab-b116-402b-af48-34d4c129b63f",
+        "version": 3,
+        "receivedAt": 1793127671789
+      },
+      {
+        "eventId": "e935f5af-433e-4ce4-9868-348b37578855",
+        "type": "order.completed",
+        "aggregateId": "72b193ab-b116-402b-af48-34d4c129b63f",
+        "version": 4,
+        "receivedAt": 1793127671789
+      },
+      {
+        "eventId": "94544ed9-02dd-4672-ba51-e98b53f7e37d",
+        "type": "table_session.updated",
+        "aggregateId": "7f42e8c4-c03f-4175-ae43-f7cc0b0bef15",
+        "version": 3,
+        "receivedAt": 1793127677822
+      },
+      {
+        "eventId": "9d8dee15-87dc-4197-8884-43023bf0e020",
+        "type": "order.payment_updated",
+        "aggregateId": "e9881358-24c1-48b7-a5b9-21f4f50e766f",
+        "version": 5,
+        "receivedAt": 1793127677823
+      },
+      {
+        "eventId": "4a85a7cf-3b9e-4318-964c-4bfdce946d2b",
+        "type": "order.payment_updated",
+        "aggregateId": "72b193ab-b116-402b-af48-34d4c129b63f",
+        "version": 5,
+        "receivedAt": 1793127677824
+      },
+      {
+        "eventId": "d91237cd-c15d-4bba-883a-c3f372dec613",
+        "type": "table_session.updated",
+        "aggregateId": "7f42e8c4-c03f-4175-ae43-f7cc0b0bef15",
+        "version": 4,
+        "receivedAt": 1793127677824
+      },
+      {
+        "eventId": "9cc4c953-5e5d-46f8-82db-5d360e188ba3",
+        "type": "table_session.receipt_ready",
+        "aggregateId": "7f42e8c4-c03f-4175-ae43-f7cc0b0bef15",
+        "version": 5,
+        "receivedAt": 1793127682863
+      },
+      {
+        "eventId": "59362898-69ca-460e-ab5b-d687cb6f407d",
+        "type": "table_session.closed",
+        "aggregateId": "7f42e8c4-c03f-4175-ae43-f7cc0b0bef15",
+        "version": 5,
+        "receivedAt": 1793127682864
+      }
+    ],
+    "frameFormats": {
+      "string:String:91": 6,
+      "object:Buffer:4": 15
+    },
+    "decodeErrors": []
+  },
+  "outboxDiagnostics": [
+    {
+      "error": null,
+      "topic": "order.created",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.accepted",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.created",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.accepted",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.preparing",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.ready",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.completed",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.preparing",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.completed",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.ready",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.payment_updated",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.payment_updated",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    }
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: HTTP /api/public/table-sessions/current/bill: SESSION_REQUIRED\n\n403 !== 200\n\n    at api (file:///E:/Project/QR-Ordering-PV/tests/integration/realtime/browser-acceptance.mjs:80:10)\n    at async file:///E:/Project/QR-Ordering-PV/tests/integration/realtime/browser-acceptance.mjs:314:19",
+  "finishedAt": "2026-10-27T19:01:28.970Z",
+  "limits": "Development HTTP only. No hosted verification, production HTTPS cookie proof, full offline/focus/history/token expiry or capacity claim. Domain writes via page fetch use real browser sessions; login/PIN and observed UI are mounted."
+}

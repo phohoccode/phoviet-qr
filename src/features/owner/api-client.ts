@@ -2,7 +2,7 @@ import type { OwnerMenuView, OwnerMenuItem, OwnerMenuCategory, CreateMenuItemInp
 import { menuRequest, MenuApiError } from "@/features/customer/api-client";
 import { prepareMenuImage } from "./menu-image";
 import type { OwnerTablePinView, RotateTablePinInput } from "@contracts";
-import type { TableBillView, SettleSessionInput, SessionSettlementResult } from "@contracts";
+import type { TableBillView, SettleSessionInput, SessionSettlementResult, CloseEmptySessionInput, SessionLifecycleResult } from "@contracts";
 import type { OwnerOrdersQuery, OwnerOrdersView, RequestCommand, OrderDetail, OrderTransitionInput, CompleteOrderInput } from "@contracts";
 import type { OwnerTableList, OwnerTable, OwnerQrCode, CreateTableInput, UpdateTableInput, WriteQrInput, RotateQrInput } from "@/types/contracts/table-qr";
 export { MenuApiError };
@@ -31,6 +31,7 @@ export const markOrderReady = (id: string, input: OrderTransitionInput): Promise
 export const completeOrder = (id: string, input: CompleteOrderInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/complete`, "POST", input);
 export const fetchOwnerSessionBill = (id: string, signal?: AbortSignal): Promise<TableBillView> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/bill`, "GET", undefined, signal);
 export const settleOwnerSession = (id: string, input: SettleSessionInput): Promise<SessionSettlementResult> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/settle`, "POST", input);
+export const closeEmptyOwnerSession = (id: string, input: CloseEmptySessionInput): Promise<SessionLifecycleResult> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/close-empty`, "POST", input);
 export const fetchOrderingSettings = (): Promise<OrderingSettingsView> => menuRequest("/api/owner/settings/ordering");
 export const patchOrderingSettings = (input: PatchOrderingSettingsInput): Promise<OrderingSettingsView> => menuRequest("/api/owner/settings/ordering", "PATCH", input);
 

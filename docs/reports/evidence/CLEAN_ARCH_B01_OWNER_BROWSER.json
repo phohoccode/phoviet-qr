@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "suite": "CLEAN_ARCH_B01_OWNER_UI_BROWSER",
+  "environment": "Local Supabase 15421 + isolated Next.js server + Playwright Chromium",
+  "viewport": "390x844",
+  "cases": {
+    "owner_login": "PASS",
+    "table_search_and_qr_modal": "PASS",
+    "menu_create_variant_submit": "PASS",
+    "menu_edit_and_image_upload": "PASS",
+    "category_create": "PASS",
+    "table_create": "PASS",
+    "report_date_channel_future": "PASS",
+    "takeaway_qr_create": "PASS"
+  },
+  "consoleErrorCount": 0,
+  "uploadResponses": [
+    {
+      "status": 201,
+      "body": "{\"data\":{\"url\":\"http://127.0.0.1:15421/storage/v1/object/public/menu-images/stores/8ef8babb-e8c2-446b-b0d2-9d9c1afcb35c/uploads/e3b41160-6344-4b8c-bae2-13a11a81e5d6.webp\",\"imageUrl\":\"http://127.0.0.1:15421/storage/v1/object/public/menu-images/stores/8ef8babb-e8c2-446b-b0d2-9d9c1afcb35c/uploads/e3b41160-6344-4b8c-bae2-13a11a81e5d6.webp\",\"storagePath\":\"stores/8ef8babb-e8c2-446b-b0d2-9d9c1afcb35c/uploads/e3b41160-6344-4b8c-bae2-13a11a81e5d6.webp\",\"expiresAt\":\"2026-10-28T18:40:39.735654+00:00\"},\"err"
+    }
+  ],
+  "result": "PASS",
+  "completedAt": "2026-10-27T18:40:46.425Z"
+}

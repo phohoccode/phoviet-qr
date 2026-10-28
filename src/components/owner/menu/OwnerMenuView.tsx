@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import {
   Plus,
@@ -17,39 +17,19 @@ import {
 } from 'lucide-react';
 import type {
   OwnerMenuItem,
-  MenuCategory,
 } from '../../../../docs/contracts/types';
-import {
-  fetchOwnerMenu,
-  updateMenuItem,
-  fetchCategories,
-  deleteCategory,
-  deleteMenuItem,
-  MenuApiError,
-} from '../../../features/owner/api-client';
 import { OwnerMenuItemForm } from './OwnerMenuItemForm';
 import { getMenuItemPriceDisplay } from '../../../types/contracts/menu-variants';
 import { OwnerCategoryDialog } from './OwnerCategoryDialog';
 
-type CategoryItem = MenuCategory & { active: boolean; updatedAt?: string };
-type StatusFilter = 'all' | 'available' | 'out_of_stock' | 'hidden';
+import { filterOwnerMenuItems, type CategoryItem, type StatusFilter } from './owner-menu-view-model';
+import { useOwnerMenuData } from './use-owner-menu-data';
+import { useOwnerMenuCommands } from './use-owner-menu-commands';
 
 export interface OwnerMenuViewProps {
   onDeleteCategory?: (categoryId: string) => Promise<boolean | void>;
   onDeleteMenuItem?: (itemId: string) => Promise<boolean | void>;
   onUploadImage?: (file: File) => Promise<{ url: string }>;
-}
-
-/**
- * Hàm chuẩn hóa loại bỏ dấu tiếng Việt để tìm kiếm không phân biệt hoa/thường và dấu
- */
-function removeVietnameseDiacritics(str: string): string {
-  return str
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase();
 }
 
 /**
@@ -90,10 +70,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   onUploadImage,
 }) => {
   // Menu data states
-  const [categories, setCategories] = useState<CategoryItem[]>([]);
-  const [items, setItems] = useState<OwnerMenuItem[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { categories, setCategories, items, setItems, isLoading, errorMessage, loadMenu } = useOwnerMenuData();
 
   // Filter states
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -105,183 +82,10 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState<boolean>(false);
 
-  // Quick toggle mutating state & Idempotent request IDs (UI-02)
-  const [mutatingItemId, setMutatingItemId] = useState<string | null>(null);
-  const toggleRequestIdsRef = useRef<Record<string, string>>({});
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
   );
 
-  // HF01: Xóa danh mục state
-  const [categoryToDelete, setCategoryToDelete] = useState<{
-    category: CategoryItem;
-    itemCount: number;
-  } | null>(null);
-  const [isDeletingCategory, setIsDeletingCategory] = useState(false);
-  const [deleteCategoryError, setDeleteCategoryError] = useState<string | null>(null);
-
-  // HF01: Xóa món ăn state
-  const [itemToDelete, setItemToDelete] = useState<OwnerMenuItem | null>(null);
-  const [isDeletingItem, setIsDeletingItem] = useState(false);
-  const [deleteItemError, setDeleteItemError] = useState<string | null>(null);
-
-  const handleRequestDeleteCategory = (cat: CategoryItem) => {
-    const count = items.filter((i) => i.categoryId === cat.id).length;
-    setDeleteCategoryError(null);
-    setCategoryToDelete({ category: cat, itemCount: count });
-  };
-
-  const handleConfirmDeleteCategory = async () => {
-    if (!categoryToDelete) return;
-    const cat = categoryToDelete.category;
-
-    // Kiểm tra xem danh mục có món hay không
-    const count = items.filter((i) => i.categoryId === cat.id).length;
-    if (count > 0) {
-      setDeleteCategoryError('Danh mục vẫn chứa món. Hãy chuyển hoặc xóa các món trước.');
-      return;
-    }
-
-    setIsDeletingCategory(true);
-    setDeleteCategoryError(null);
-
-    try {
-      if (onDeleteCategory) {
-        await onDeleteCategory(cat.id);
-      } else {
-        await deleteCategory(cat.id);
-      }
-
-      setCategories((prev) => prev.filter((c) => c.id !== cat.id));
-      if (selectedCategoryId === cat.id) {
-        setSelectedCategoryId('all');
-      }
-      setNotification({
-        type: 'success',
-        message: `Đã xóa danh mục "${cat.name}" thành công.`,
-      });
-      setCategoryToDelete(null);
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        if (err.status === 409 || err.status === 400) {
-          const msg = 'Danh mục vẫn chứa món. Hãy chuyển hoặc xóa các món trước.';
-          setDeleteCategoryError(msg);
-          setNotification({ type: 'error', message: msg });
-          return;
-        }
-        const msg = err.error?.message || 'Không thể xóa danh mục trên máy chủ.';
-        setDeleteCategoryError(msg);
-        setNotification({ type: 'error', message: msg });
-      } else {
-        const msg = err instanceof Error ? err.message : 'Lỗi kết nối khi xóa danh mục.';
-        setDeleteCategoryError(msg);
-        setNotification({ type: 'error', message: msg });
-      }
-    } finally {
-      setIsDeletingCategory(false);
-    }
-  };
-
-  const handleConfirmDeleteItem = async () => {
-    if (!itemToDelete) return;
-    setIsDeletingItem(true);
-    setDeleteItemError(null);
-
-    try {
-      if (onDeleteMenuItem) {
-        await onDeleteMenuItem(itemToDelete.id);
-      } else {
-        await deleteMenuItem(itemToDelete.id);
-      }
-
-      setItems((prev) => prev.filter((it) => it.id !== itemToDelete.id));
-      setNotification({
-        type: 'success',
-        message: `Đã xóa món "${itemToDelete.name}" thành công.`,
-      });
-      setItemToDelete(null);
-    } catch (err: unknown) {
-      const msg =
-        err instanceof MenuApiError
-          ? err.error?.message || 'Không thể xóa món ăn trên máy chủ.'
-          : err instanceof Error
-          ? err.message
-          : 'Lỗi kết nối khi xóa món ăn.';
-      setDeleteItemError(msg);
-      setNotification({ type: 'error', message: msg });
-    } finally {
-      setIsDeletingItem(false);
-    }
-  };
-
-  // Tải dữ liệu thực đơn từ API R16 (GET /api/owner/menu?includeInactive=true) và R17 categories
-  const loadMenu = useCallback(async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
-
-    try {
-      const [menuRes, catRes] = await Promise.allSettled([
-        fetchOwnerMenu(true),
-        fetchCategories(),
-      ]);
-
-      if (menuRes.status === 'fulfilled' && menuRes.value) {
-        setItems(menuRes.value.items);
-        if (catRes.status === 'fulfilled' && catRes.value && catRes.value.length > 0) {
-          setCategories(catRes.value);
-        } else {
-          setCategories(menuRes.value.categories);
-        }
-      } else {
-        throw new Error('Không thể tải thực đơn');
-      }
-    } catch {
-      setCategories([]);
-      setItems([]);
-      setErrorMessage('Không thể tải thực đơn chủ quán từ máy chủ.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    let ignore = false;
-    (async () => {
-      try {
-        const [menuRes, catRes] = await Promise.allSettled([
-          fetchOwnerMenu(true),
-          fetchCategories(),
-        ]);
-
-        if (!ignore && menuRes.status === 'fulfilled' && menuRes.value) {
-          setItems(menuRes.value.items);
-          if (catRes.status === 'fulfilled' && catRes.value && catRes.value.length > 0) {
-            setCategories(catRes.value);
-          } else {
-            setCategories(menuRes.value.categories);
-          }
-        } else if (!ignore) {
-          throw new Error('Không thể tải thực đơn');
-        }
-      } catch {
-        if (!ignore) {
-          setCategories([]);
-          setItems([]);
-          setErrorMessage('Không thể tải thực đơn chủ quán từ máy chủ.');
-        }
-      } finally {
-        if (!ignore) {
-          setIsLoading(false);
-        }
-      }
-    })();
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  // Xóa thông báo sau 3 giây
   useEffect(() => {
     if (notification) {
       const timer = setTimeout(() => setNotification(null), 3000);
@@ -290,98 +94,23 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   }, [notification]);
 
   // Bộ lọc dữ liệu món ăn
-  const filteredItems = useMemo(() => {
-    const normalizedQuery = removeVietnameseDiacritics(searchQuery.trim());
-
-    return items.filter((item) => {
-      // Lọc danh mục
-      if (selectedCategoryId !== 'all' && item.categoryId !== selectedCategoryId) {
-        return false;
-      }
-
-      // Lọc trạng thái
-      if (statusFilter === 'available' && (!item.active || !item.available)) {
-        return false;
-      }
-      if (statusFilter === 'out_of_stock' && (!item.active || item.available)) {
-        return false;
-      }
-      if (statusFilter === 'hidden' && item.active) {
-        return false;
-      }
-
-      // Lọc từ khóa tìm kiếm
-      if (normalizedQuery) {
-        const normName = removeVietnameseDiacritics(item.name);
-        const normDesc = item.description ? removeVietnameseDiacritics(item.description) : '';
-        if (!normName.includes(normalizedQuery) && !normDesc.includes(normalizedQuery)) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [items, selectedCategoryId, statusFilter, searchQuery]);
 
   // Thao tác Bật / Tắt nhanh tình trạng còn hàng (available) — chỉ đổi switch sau khi server xác nhận thành công
-  const handleToggleAvailable = async (item: OwnerMenuItem, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (mutatingItemId) return;
-
-    const newAvailable = !item.available;
-    setMutatingItemId(item.id);
-
-    // Giữ nguyên command requestId qua retry / timeout (UI-02)
-    if (!toggleRequestIdsRef.current[item.id]) {
-      toggleRequestIdsRef.current[item.id] = crypto.randomUUID();
-    }
-    const requestId = toggleRequestIdsRef.current[item.id];
-
-    try {
-      // Gọi mutation PATCH R16 trực tiếp, giữ nguyên expectedUpdatedAt từ server
-      const updated = await updateMenuItem(item.id, {
-        requestId,
-        expectedUpdatedAt: item.updatedAt,
-        available: newAvailable,
-      });
-
-      // Thành công -> xóa requestId chờ
-      delete toggleRequestIdsRef.current[item.id];
-
-      // Chỉ cập nhật trạng thái switch khi server xác nhận thành công
-      setItems((prev) => prev.map((it) => (it.id === item.id ? updated : it)));
-      setNotification({
-        type: 'success',
-        message: `Đã đổi trạng thái "${item.name}" sang ${newAvailable ? 'Còn hàng' : 'Hết hàng'}.`,
-      });
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError && err.status === 409) {
-        // CAS conflict: nạp lại menu mới nhất từ server
-        delete toggleRequestIdsRef.current[item.id];
-        loadMenu();
-        setNotification({
-          type: 'error',
-          message: 'Dữ liệu món đã được cập nhật bởi phiên làm việc khác (CAS stale). Đang làm mới...',
-        });
-      } else if (err instanceof MenuApiError) {
-        delete toggleRequestIdsRef.current[item.id];
-        setNotification({
-          type: 'error',
-          message: err.error.message || `Không thể đổi trạng thái món "${item.name}".`,
-        });
-      } else {
-        // Lỗi mạng: Giữ lại requestId để khi người dùng click lại sẽ replay cùng key (UI-02)
-        setNotification({
-          type: 'error',
-          message: `Lỗi kết nối máy chủ khi cập nhật "${item.name}". Vui lòng thử lại.`,
-        });
-      }
-    } finally {
-      setMutatingItemId(null);
-    }
-  };
-
   // Mở form thêm món mới
+  const filteredItems = useMemo(
+    () => filterOwnerMenuItems(items, selectedCategoryId, statusFilter, searchQuery),
+    [items, selectedCategoryId, statusFilter, searchQuery],
+  );
+  const {
+    mutatingItemId, categoryToDelete, setCategoryToDelete, isDeletingCategory,
+    deleteCategoryError, itemToDelete, setItemToDelete, isDeletingItem,
+    deleteItemError, setDeleteItemError, handleRequestDeleteCategory,
+    handleConfirmDeleteCategory, handleConfirmDeleteItem, handleToggleAvailable,
+  } = useOwnerMenuCommands({
+    items, setItems, setCategories, selectedCategoryId, setSelectedCategoryId,
+    setNotification, loadMenu, onDeleteCategory, onDeleteMenuItem,
+  });
+
   const handleOpenCreate = () => {
     setSelectedItemForEdit(null);
     setIsFormOpen(true);

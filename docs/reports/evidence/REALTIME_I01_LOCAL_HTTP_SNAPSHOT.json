@@ -11,12 +11,12 @@
   "benchmark": {
     "eventsPerMode": 20,
     "errorRate": 0,
-    "eventToSnapshotP50Ms": 591,
-    "eventToSnapshotP95Ms": 1151,
-    "liveFetches": 9,
+    "eventToSnapshotP50Ms": 517,
+    "eventToSnapshotP95Ms": 937,
+    "liveFetches": 8,
     "fallbackPollMs": 6000,
-    "fallbackEventToSnapshotP50Ms": 4586,
-    "fallbackEventToSnapshotP95Ms": 6455,
+    "fallbackEventToSnapshotP50Ms": 4398,
+    "fallbackEventToSnapshotP95Ms": 6798,
     "measurement": "Database writer timestamp to applied authorized HTTP snapshot; sequential burst per mode, correlated samples, not browser render/capacity"
   },
   "notification": "No notification callback exists in controller; snapshot read cannot emit toast/voice",

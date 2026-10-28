@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-10-27T19:05:37.856102+00:00",
+  "head": "27ce98bc8558fdf2adb8d5197395f2079880fd81",
+  "localRefactorGate": "GO",
+  "hostedRelease": "NOT VERIFIED / NO DEPLOY",
+  "sourceChecks": {
+    "typecheck": 0,
+    "lint": 0,
+    "build": 0,
+    "diffCheck": 0
+  },
+  "suites": {
+    "unit": {
+      "passed": 231,
+      "files": 33,
+      "exit": 0
+    },
+    "auth": {
+      "passed": 55,
+      "files": 10,
+      "exit": 0
+    },
+    "ui": {
+      "passed": 466,
+      "files": 45,
+      "exit": 0
+    },
+    "integration": {
+      "passed": 191,
+      "files": 27,
+      "exit": 0
+    },
+    "db": {
+      "passed": 9,
+      "files": 2,
+      "exit": 0
+    },
+    "paymentHttp": {
+      "exit": 0
+    },
+    "privateBroadcast": {
+      "exit": 0
+    },
+    "ownerBrowser": {
+      "cases": 8,
+      "exit": 0
+    },
+    "lifecycleBrowser": {
+      "cases": 10,
+      "exit": 0
+    },
+    "i02Browser": {
+      "cases": 16,
+      "exit": 0
+    },
+    "realtimeBrowser": {
+      "cases": 12,
+      "exit": 0
+    }
+  },
+  "reportLinksValid": true,
+  "staleReportPlaceholders": false,
+  "protectedTrackedChanges": [],
+  "sourceAndTestSha256": {
+    "src/components/owner/tables/TableManagementView.tsx": "caf502e768723f5d3729b17296a05d49170c424fb49ab995acf478f86eda778e",
+    "src/components/owner/tables/TableBillSettlementSheet.tsx": "131f3f66a4c7662425a87dad8668b1e2a24c8dfb468e39cf86e04576db2e6be3",
+    "src/components/owner/menu/OwnerMenuItemForm.tsx": "1d4947078e8f941b3334412ba1e0af8b2ea0e4f2df42712039d545887d486c9d",
+    "src/components/customer/CustomerQRContainer.tsx": "b37340a68612a795df60f2b56b073268d5fd1e10d066d4a72e2d717251ba48bd",
+    "src/components/customer/cart/PreCheckoutReview.tsx": "2a3858bb4245f860924fd7db3546f31a5e7ea602aac7e9a0b2b58d0cf266300b",
+    "src/components/owner/menu/OwnerMenuView.tsx": "5f9ba4c942f2c0367772e9de47ba5326eb893c122a16d987ad667e1bf108977e",
+    "src/components/owner/orders/OwnerOrdersView.tsx": "29ebb2cb65cc805e637688d33cfb01f065665fc1c026f1b2fe80327616259796",
+    "src/components/owner/reports/DailyRevenueReportView.tsx": "dd9d0d466c515d704b265c3649baf0e8c58249bda3f6bbcb1a40b93a31552d25",
+    "src/components/owner/TableSessionDialog.tsx": "23ac0f725eec64c6eb46e65a6f46dbbda19be24df1db04e90b9ab8aed9f77847",
+    "src/components/owner/tables/TableQrModal.tsx": "3e49e3a106188c319029a42dffd97dd4e2706e423c29495d59c662b1cad0a205",
+    "src/components/owner/settings/StoreAdmissionControlCard.tsx": "e8e3559cab75ded2d4e74ecc61389f899e566d65f1a30771127c23e2095cabab",
+    "src/components/owner/settings/TableOrderingModeCard.tsx": "a3ead60cd2a4025c10f0854bc747251af6bd0bf3b815aaa91614d66975a7a985",
+    "src/components/owner/settings/TakeawayQrCard.tsx": "ba1be6fdc48aa6d985fe03c94da222034bfac4e4abb826be7d6c5e957b4303af",
+    "src/components/customer/payment/TakeawayPaymentView.tsx": "10a0520c13f2c0b3abc82366fa01d5d6ff22334b7eb2a090ffc8f7375d30b55f",
+    "src/components/customer/payment/PaymentQrPanel.tsx": "76d12871d11650ca6b6557cd8af1e998f7e6f9dde4d551c96dd8561762d1b5b3",
+    "src/components/owner/OwnerShell.tsx": "45428263fc31fc3aaf1b2307aab68f77f7eb0dcd5c6c08cafc02c71998f9c9a9",
+    "src/components/owner/menu/OwnerCategoryDialog.tsx": "f3a1138689383c4215f955f8de5f72edf0ea231acb710d74cc500c83518c91b1",
+    "src/components/owner/tables/AddEditTableDialog.tsx": "7b557ab630c8df72c18ff17ee2a5c2337618f3f17b5037f8f2a360ffc261846c",
+    "src/components/owner/orders/TakeawayPickupVerificationDialog.tsx": "498e1c587ac55aa79516f5b3884d4c652fbcec4eb233c92f4195f95ef367a0c6",
+    "src/components/owner/reports/DailyRevenueReconciliationBanner.tsx": "db5b1cd83e37496e3fa5ee1892d2bd97b9896933c1552541f14b18267d9c5a00",
+    "src/components/customer/cart/use-table-recovery-assistance.ts": "0f9964117a4afee9aab18860405c2b34802693c00131f3eb1f9c6a0880e755b2",
+    "src/components/customer/order/use-active-order-sync.ts": "d30a137f2eb657ba119c4d66a755f73e9940cebaf74db01e83ab9e90e00ed052",
+    "src/components/customer/payment/payment-qr-view-model.ts": "c584ca426a08464a2fc1d3f52d08e066f1da3b784b205ab0e36e585e03c1940f",
+    "src/components/customer/payment/use-payment-qr-presentation.ts": "c205982fc9d70b78aec83f46f3d51c4af8faf1716db5ff8a588ed3f69e37dabc",
+    "src/components/customer/payment/use-takeaway-payment.ts": "dc0babcf22c761696ef5471f063d83a0227d29421004bf3bb014806128f30a5c",
+    "src/components/customer/use-customer-table-entry.ts": "f02a5f3b1001c23a49244dc18bbadfeb3270fbcc50d4c7cd3238546747bf3db0",
+    "src/components/owner/menu/owner-menu-view-model.ts": "3ff3a05ee41791dc072c0c66e7b0f2ea5d40e3afea48167dfddf280dbb01fea1",
+    "src/components/owner/menu/use-owner-category-form.ts": "5d8b41f45a40f2e458cb7ee7b626ceaa3eaa800700e2a6c8c3b305e0cb016885",
+    "src/components/owner/menu/use-owner-menu-commands.ts": "2ad00f5d65ea98cb1d7c9909d7262a7cb5e1709ed6a82b592f95e8c7c5710c80",
+    "src/components/owner/menu/use-owner-menu-data.ts": "b04307627045fa93c1e1e568880be2587d991169d3174fb6597e4191cc5a5fad",
+    "src/components/owner/menu/use-owner-menu-item-draft.ts": "2d4b60628463fc357cc6f550c4dfefc0f4389a577e3b2285be1a882645d58538",
+    "src/components/owner/menu/use-owner-menu-item-form.ts": "5fedd1aa82c84839b76e2cf9c5fc74cb8e392a116bbbd23651bd700dc9c84719",
+    "src/components/owner/menu/use-owner-menu-item-image.ts": "a19dd704e0cf9cd667c9450cfd99deb295ff8d729183659e2729ca80ba4e92a0",
+    "src/components/owner/orders/use-owner-order-actions.ts": "e9e87de3a1d388be1b255527f6806708a77f02684f43ac756b187813b066e0b1",
+    "src/components/owner/orders/use-owner-orders-query.ts": "a62c9cd6326493bda7c5685203bacddca91ad9358ae01259499f4fa3107f58ae",
+    "src/components/owner/orders/use-pickup-verification.ts": "927e66c2e931eec7d534c5fbb5665838f59857bdfbcc63f763780f936f867307",
+    "src/components/owner/qr/qr-view-model.ts": "5fe1121f0e58107ef7f87cfc480fc03e92edcbff86ffe592a4fc806e67123fb9",
+    "src/components/owner/qr/use-qr-output.ts": "adfb8127a8a4acad7dabe0d57c4e61e0b7b187d6a12abd90a4a0c56935e45475",
+    "src/components/owner/reports/use-daily-revenue-report.ts": "7a000734018c69fc78dbf8fc8d5162932070e595b8ceeae0118ada83f6412323",
+    "src/components/owner/settings/use-store-admission.ts": "ea6356bceacfa3e2d231a805f52637ec37e0a7cbb16718fcd1d7b52eee093e1e",
+    "src/components/owner/settings/use-table-ordering-mode.ts": "a634911104d24f44518a241e92e846d42ceec5beb07b362ec7cd705e8747d9cf",
+    "src/components/owner/settings/use-takeaway-qr.ts": "9a4cd0e401e69b065c6d7cc0810bfd629b0de8bc86d0ad17747f855877a3461b",
+    "src/components/owner/tables/owner-bill-selector.ts": "94a461eafeae6d907541879660223ce902132b8a867943a6204218f7e1291652",
+    "src/components/owner/tables/table-pin-format.ts": "619517108f533ad04cd6909fdd6e4735461e78bdefccf43268e5c1ea635f0cd0",
+    "src/components/owner/tables/use-owner-session-pin.ts": "e432e3ae9447dd18d41065826e2ed83f85dbe722d614c78f090a18314bb123f2",
+    "src/components/owner/tables/use-owner-table-bill.ts": "85cb4916e4b1399b9658b8f7fdad7f149e8d3220a1381e3e1bdf8ba8df64f53c",
+    "src/components/owner/tables/use-owner-table-commands.ts": "054d078e47583df316d3f44cfb40835bf311a021c07495998add64f586a9f2fa",
+    "src/components/owner/tables/use-owner-table-recovery.ts": "00916f744a4454b4c279728d0d59a8d3c9d730ed22903ef494daaafc877aa01a",
+    "src/components/owner/tables/use-table-checkout-actions.ts": "d5ff3ebfb2ffc60dbad77b0bae69684312296eec3c01a52e0477e5e0c6ac6534",
+    "src/components/owner/tables/use-table-editor.ts": "2c3de425e6803f3532d6f9465e36172d4bf0a8821f77e05c65acabfad2b644e8",
+    "src/components/owner/tables/use-table-management-lifecycle.ts": "a14bc898dcb8fc7a062673877abf03cef5ac965af0af9a1872b47bfaef127ea3",
+    "src/components/owner/tables/use-table-pin-actions.ts": "e58dba5ff08e15560ddd37980580483d92c01b7f3d6ee5dbd93d63b5aec8f942",
+    "src/components/owner/tables/use-table-qr.ts": "3ef113d807bac3368f7d189e174346e527714e4968ea4efbcadc508c58786591",
+    "src/components/owner/tables/use-table-session-close-actions.ts": "d64ff7503cda21c62bdd0d68ee9f7cba7a7107212d69812709cfaf8692d80954",
+    "src/components/owner/use-animated-dialog-close.ts": "6fa1ed77d4bac359f958d2288354acb7b504c25632cedb2a7cfb0926930cc792",
+    "src/components/owner/use-owner-dashboard-commands.ts": "90a79af4a081f603591c9673c40e0921c5c7ce8788ed8bce5ce3183bbb60b890",
+    "src/components/owner/use-owner-dashboard-data.ts": "bfba89b273bd1e422b9edb54c2dea80511d860249a42c5be68fd16f68b075995",
+    "tests/integration/exclusive-session/clean-code-a02-owner-ui-browser.mjs": "bd5b4d782f39628dc9578049ee826b133b8f1df7671b8a5969f393f5a38fb2c4",
+    "tests/integration/realtime/browser-acceptance.mjs": "ef6f4ce422c082d888b095e28bb47b5eaacc850e3e0c9c9e7eee4b9ff91285bd",
+    "tests/unit/customer-active-order-sync.test.ts": "afb51307875de3502e056f04b15edd3da4be67097b0b88caafba9643933343a5",
+    "tests/unit/clean-arch-b01-hooks.test.ts": "b51074011630746cc1f058c48f010c058e2cf623bc541aa085d3521999ddd2db"
+  },
+  "limits": "Exit codes transcribed from executed tool results; suite counts verified in raw logs/JSON. Integration/DB/HTTP predate final client-only bill read change; final source gates and lifecycle rerun cover it. Provider simulations and failed-run history are in QA. This file is a handoff record, not an independent execution of all suites."
+}

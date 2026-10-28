@@ -10,6 +10,7 @@ export interface OwnerTableBillSettlementProps {
   bill?: TableBillView | null;
   qrCode?: QRCodeView | null;
   isOpen: boolean;
+  initialTab?: 'billing' | 'pin';
   onClose: () => void;
   isLoadingBill?: boolean;
   billErrorMessage?: string | null;
@@ -45,4 +46,10 @@ export interface OwnerTableBillSettlementProps {
   onMigrateLegacyPin?: (tableId: string) => Promise<{ pin: string }>;
   onSessionUpdated?: (tableId: string, pinView: OwnerTablePinView) => void;
   onTableSessionClosed?: (tableId: string) => void;
+  // Lifecycle Fix01: Hỗ trợ kết thúc phiên trống / hết hạn mà không cần thanh toán giả
+  onEndEmptySession?: (
+    tableId: string,
+    sessionId: string,
+    expectedVersion: number,
+  ) => Promise<void>;
 }

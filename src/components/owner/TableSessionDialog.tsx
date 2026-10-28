@@ -24,36 +24,11 @@ import type {
   QRCodeView,
   OwnerTablePinView,
 } from '../../../docs/contracts/types';
-import {
-  revealOwnerTablePin,
-  rotateOwnerTablePin,
-  MenuApiError,
-} from '@/features/owner/api-client';
+import { useOwnerSessionPin } from './tables/use-owner-session-pin';
+import { useAnimatedDialogClose } from './use-animated-dialog-close';
 
-/**
- * Format mã PIN 6 số cho giao diện người dùng (XXX XXX).
- * Ví dụ: '482619' -> '482 619', '012345' -> '012 345'.
- * Nếu là chuỗi không phải 6 số (legacy), giữ nguyên.
- */
-export function formatTablePin(pin: string): string {
-  const digitsOnly = pin.replace(/\D/g, '');
-  if (digitsOnly.length === 6) {
-    return `${digitsOnly.slice(0, 3)} ${digitsOnly.slice(3, 6)}`;
-  }
-  return pin;
-}
-
-/**
- * Trích xuất 6 chữ số liền nhau để sao chép vào clipboard hoặc gửi API,
- * bảo toàn số 0 ở đầu.
- */
-export function extractContiguousPin(pin: string): string {
-  const digitsOnly = pin.replace(/\D/g, '');
-  if (digitsOnly.length === 6) {
-    return digitsOnly;
-  }
-  return pin.trim();
-}
+import { formatTablePin, extractContiguousPin } from './tables/table-pin-format';
+export { formatTablePin, extractContiguousPin } from './tables/table-pin-format';
 
 interface TableSessionOpenedDialogProps {
   openedView: OwnerSessionOpenedView;
@@ -76,16 +51,7 @@ export const TableSessionOpenedDialog: React.FC<TableSessionOpenedDialogProps> =
 }) => {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedQrLink, setCopiedQrLink] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
-
-  const handleAnimatedClose = () => {
-    if (isClosing) return;
-    setIsClosing(true);
-    setTimeout(() => {
-      onClose();
-      setIsClosing(false);
-    }, 180);
-  };
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
 
   const rawSessionCode = openedView.sessionCredential.sessionCode;
   const displayPin = formatTablePin(rawSessionCode);
@@ -97,11 +63,14 @@ export const TableSessionOpenedDialog: React.FC<TableSessionOpenedDialogProps> =
       : qrCode.path
     : null;
 
+  const copyTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => { copyTimers.current.forEach(clearTimeout); }, []);
+
   const handleCopyCode = async () => {
     try {
       await navigator.clipboard.writeText(copyablePin);
       setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
+      copyTimers.current.push(setTimeout(() => setCopiedCode(false), 2000));
     } catch {
       // Fallback nếu clipboard API bị chặn
     }
@@ -112,7 +81,7 @@ export const TableSessionOpenedDialog: React.FC<TableSessionOpenedDialogProps> =
     try {
       await navigator.clipboard.writeText(qrUrl);
       setCopiedQrLink(true);
-      setTimeout(() => setCopiedQrLink(false), 2000);
+      copyTimers.current.push(setTimeout(() => setCopiedQrLink(false), 2000));
     } catch {
       // Fallback
     }
@@ -301,210 +270,15 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
   const isOccupied = session !== null;
   const isCheckoutPending = session?.status === 'checkout_pending';
 
-  const [isClosing, setIsClosing] = useState(false);
-
-  // Trạng thái PIN bí mật trong bộ nhớ tạm thời
-  const [revealedPin, setRevealedPin] = useState<string | null>(null);
-  const [isRevealing, setIsRevealing] = useState(false);
-  const [revealError, setRevealError] = useState<string | null>(null);
-  const [copiedPin, setCopiedPin] = useState(false);
-
-  // Trạng thái phiên legacy
-  const [isLegacySession, setIsLegacySession] = useState(session?.pinState === 'legacy');
-  const [isMigrating, setIsMigrating] = useState(false);
-  const [migrateError, setMigrateError] = useState<string | null>(null);
-  const [currentVersion, setCurrentVersion] = useState<number>(session?.version ?? 1);
-
-  // Xác nhận tạo PIN mới
-  const [showRotateConfirm, setShowRotateConfirm] = useState(false);
-  const [isRotating, setIsRotating] = useState(false);
-  const [rotateError, setRotateError] = useState<string | null>(null);
-  const rotateRequestIdRef = useRef<string | null>(null);
-  const migrateRequestIdRef = useRef<string | null>(null);
-
-  // Tự động xóa PIN khỏi RAM khi unmount hoặc đóng dialog
-  useEffect(() => {
-    return () => {
-      setRevealedPin(null);
-    };
-  }, []);
-
-  const handleAnimatedClose = () => {
-    if (isClosing) return;
-    setRevealedPin(null);
-    setIsClosing(true);
-    setTimeout(() => {
-      onClose();
-      setIsClosing(false);
-    }, 180);
-  };
-
-  // Thao tác Hiện PIN
-  const handleRevealPin = async () => {
-    if (isRevealing) return;
-    if (!session) {
-      setRevealError('Bàn chưa có phiên hoạt động.');
-      return;
-    }
-    setIsRevealing(true);
-    setRevealError(null);
-    try {
-      if (onRevealPin) {
-        const res = await onRevealPin(table.id);
-        setRevealedPin(res.pin);
-        setIsLegacySession(Boolean(res.isLegacy));
-      } else {
-        const res = await revealOwnerTablePin(session.id);
-        setRevealedPin(res.pin);
-        setIsLegacySession(res.pinFormat !== 'numeric_6');
-        if (res.sessionVersion) {
-          setCurrentVersion(res.sessionVersion);
-        }
-      }
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        if (err.status === 404 || err.status === 410) {
-          setRevealError('Phiên bàn đã kết thúc hoặc không tìm thấy.');
-        } else if (err.status === 429) {
-          setRevealError('Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.');
-        } else {
-          setRevealError(err.error.message || 'Không thể lấy mã PIN. Vui lòng thử lại.');
-        }
-      } else {
-        setRevealError(
-          err instanceof Error ? err.message : 'Không thể lấy mã PIN. Vui lòng thử lại.'
-        );
-      }
-    } finally {
-      setIsRevealing(false);
-    }
-  };
-
-  // Thao tác Ẩn PIN
-  const handleHidePin = () => {
-    setRevealedPin(null);
-    setCopiedPin(false);
-  };
-
-  // Sao chép PIN
-  const handleCopyPin = async () => {
-    if (!revealedPin) return;
-    try {
-      const cleanDigits = extractContiguousPin(revealedPin);
-      await navigator.clipboard.writeText(cleanDigits);
-      setCopiedPin(true);
-      setTimeout(() => setCopiedPin(false), 2000);
-    } catch {
-      // Fallback
-    }
-  };
-
-  // Thao tác Tạo PIN mới
-  const handleConfirmRotatePin = async () => {
-    if (isRotating) return;
-    if (!session) {
-      setRotateError('Bàn chưa có phiên hoạt động.');
-      return;
-    }
-    setIsRotating(true);
-    setRotateError(null);
-    if (!rotateRequestIdRef.current) {
-      rotateRequestIdRef.current = crypto.randomUUID();
-    }
-    const requestId = rotateRequestIdRef.current;
-    const expectedVersion = currentVersion;
-
-    try {
-      if (onRotatePin) {
-        const res = await onRotatePin(table.id);
-        setRevealedPin(res.pin);
-        setIsLegacySession(false);
-      } else {
-        const res = await rotateOwnerTablePin(session.id, {
-          requestId,
-          expectedVersion,
-          confirm: true,
-        });
-        setRevealedPin(res.pin);
-        setIsLegacySession(false);
-        setCurrentVersion(res.sessionVersion);
-        onSessionUpdated?.(table.id, res);
-        onRefresh?.();
-      }
-      rotateRequestIdRef.current = null;
-      setShowRotateConfirm(false);
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        if (err.status === 409) {
-          rotateRequestIdRef.current = null;
-          setRotateError('Xung đột phiên bàn hoặc phiên đã thay đổi. Vui lòng thử lại sau.');
-          onRefresh?.();
-        } else if (err.status === 429) {
-          setRotateError('Bạn thao tác quá nhanh. Vui lòng đợi một lát.');
-        } else {
-          setRotateError(err.error.message || 'Không thể tạo PIN mới. Vui lòng thử lại.');
-        }
-      } else {
-        setRotateError(
-          err instanceof Error ? err.message : 'Không thể tạo PIN mới. Vui lòng thử lại.'
-        );
-      }
-    } finally {
-      setIsRotating(false);
-    }
-  };
-
-  // Thao tác Chuyển đổi Legacy sang PIN 6 số
-  const handleMigrateLegacy = async () => {
-    if (isMigrating) return;
-    if (!session) {
-      setMigrateError('Bàn chưa có phiên hoạt động.');
-      return;
-    }
-    setIsMigrating(true);
-    setMigrateError(null);
-    if (!migrateRequestIdRef.current) {
-      migrateRequestIdRef.current = crypto.randomUUID();
-    }
-    const requestId = migrateRequestIdRef.current;
-    const expectedVersion = currentVersion;
-
-    try {
-      if (onMigrateLegacyPin) {
-        const res = await onMigrateLegacyPin(table.id);
-        setRevealedPin(res.pin);
-        setIsLegacySession(false);
-      } else {
-        const res = await rotateOwnerTablePin(session.id, {
-          requestId,
-          expectedVersion,
-          confirm: true,
-        });
-        setRevealedPin(res.pin);
-        setIsLegacySession(false);
-        setCurrentVersion(res.sessionVersion);
-        onSessionUpdated?.(table.id, res);
-        onRefresh?.();
-      }
-      migrateRequestIdRef.current = null;
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        if (err.status === 409) {
-          migrateRequestIdRef.current = null;
-          setMigrateError('Xung đột phiên bàn hoặc phiên đã thay đổi. Vui lòng thử lại.');
-          onRefresh?.();
-        } else {
-          setMigrateError(err.error.message || 'Không thể chuyển đổi sang PIN 6 số. Vui lòng thử lại.');
-        }
-      } else {
-        setMigrateError(
-          err instanceof Error ? err.message : 'Không thể chuyển đổi sang PIN 6 số. Vui lòng thử lại.'
-        );
-      }
-    } finally {
-      setIsMigrating(false);
-    }
-  };
+  const {
+    revealedPin, setRevealedPin, isRevealing, revealError, copiedPin,
+    isLegacySession, isMigrating, migrateError, showRotateConfirm, setShowRotateConfirm,
+    isRotating, rotateError, setRotateError, handleRevealPin, handleHidePin, handleCopyPin,
+    handleConfirmRotatePin, handleMigrateLegacy,
+  } = useOwnerSessionPin({
+    table, onClose, onSessionUpdated, onRefresh, onRevealPin, onRotatePin, onMigrateLegacyPin,
+  });
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose, () => setRevealedPin(null));
 
   const openedAtDate = session ? new Date(session.openedAt) : null;
   const formattedOpenedAt =

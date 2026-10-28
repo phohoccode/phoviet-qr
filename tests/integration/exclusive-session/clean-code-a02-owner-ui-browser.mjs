@@ -9,6 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { chromium } from "playwright";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const b01 = process.argv.includes('--b01');
 const supabaseUrl = "http://127.0.0.1:15421";
 const anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0";
 const serviceRoleKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
@@ -61,7 +62,7 @@ let consoleErrors = [];
 const uploadResponses = [];
 const evidence = {
   schemaVersion: 1,
-  suite: "CLEAN_CODE_A02_OWNER_UI_BROWSER",
+  suite: b01 ? "CLEAN_ARCH_B01_OWNER_UI_BROWSER" : "CLEAN_CODE_A02_OWNER_UI_BROWSER",
   environment: "Local Supabase 15421 + isolated Next.js server + Playwright Chromium",
   viewport: "390x844",
   cases: {},
@@ -163,6 +164,57 @@ try {
   await uploadResponsePromise;
   await page.getByText("Đã tải lên", { exact: false }).waitFor({ timeout: 15000 });
   evidence.cases.menu_edit_and_image_upload = "PASS";
+  if (b01) {
+    // The B01 extension uses the same isolated owner/store; it never signs in
+    // to a developer's existing server or intercepts backend responses.
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('button', { name: 'Thêm danh mục', exact: true }).click();
+    await page.locator('#cat-name-input').fill('B01 Danh mục mới');
+    const categoryWrite = page.waitForResponse(response => response.url().endsWith('/api/owner/menu/categories') && response.request().method() === 'POST');
+    await page.getByRole('dialog').locator('button[type="submit"]').click();
+    assert.equal((await categoryWrite).status(), 201);
+    await page.locator('#cat-name-input').waitFor({ state: 'detached' });
+    evidence.cases.category_create = 'PASS';
+
+    await page.getByRole('button', { name: 'Bàn', exact: true }).click();
+    await page.getByRole('button', { name: 'Thêm bàn', exact: true }).click();
+    await page.locator('#table-label-input').fill('B01 Bàn mới');
+    const tableWrite = page.waitForResponse(response => response.url().endsWith('/api/owner/tables') && response.request().method() === 'POST');
+    await page.getByRole('button', { name: 'Tạo bàn', exact: true }).click();
+    assert.equal((await tableWrite).status(), 201);
+    await page.getByRole('dialog').getByRole('button', { name: 'Đóng hộp thoại' }).click();
+    await page.getByText('B01 Bàn mới', { exact: true }).waitFor();
+    evidence.cases.table_create = 'PASS';
+
+    const reportRead = page.waitForResponse(response => response.url().includes('/api/owner/reports/daily-revenue'));
+    await page.getByRole('button', { name: 'Báo cáo', exact: true }).click();
+    const reportResponse = await reportRead;
+    assert.equal(reportResponse.status(), 200);
+    const reportBody = await reportResponse.json();
+    assert.equal(reportBody.data.totals.netCollected, 0);
+    await page.getByRole('heading', { name: 'Báo cáo doanh thu cuối ngày', exact: true }).waitFor();
+    const channelRead = page.waitForResponse(response => response.url().includes('/api/owner/reports/daily-revenue') && response.url().includes('channel=takeaway'));
+    await page.getByRole('button', { name: 'Mang đi', exact: true }).click();
+    assert.equal((await channelRead).status(), 200);
+    const future = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+    await page.getByLabel('Chọn ngày xem báo cáo').fill(future);
+    await page.getByText('ở tương lai', { exact: false }).waitFor();
+    assert.equal(await page.getByLabel('Xuất CSV báo cáo doanh thu').isDisabled(), true);
+    evidence.cases.report_date_channel_future = 'PASS';
+    await page.screenshot({ path: join(root, 'docs/reports/evidence/CLEAN_ARCH_B01_REPORT_MOBILE.png'), fullPage: true });
+
+    await page.getByRole('button', { name: 'Cài đặt', exact: true }).click();
+    await page.getByRole('button', { name: 'Tạo mã QR mang đi', exact: true }).waitFor();
+    const qrWrite = page.waitForResponse(response => response.url().endsWith('/api/owner/qr-codes') && response.request().method() === 'POST');
+    await page.getByRole('button', { name: 'Tạo mã QR mang đi', exact: true }).click();
+    assert.equal((await qrWrite).status(), 201);
+    await page.getByRole('button', { name: 'Tạo mã QR mang đi', exact: true }).waitFor({ state: 'detached' });
+    evidence.cases.takeaway_qr_create = 'PASS';
+    await page.screenshot({ path: join(root, 'docs/reports/evidence/CLEAN_ARCH_B01_SETTINGS_MOBILE.png'), fullPage: true });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
+    assert.equal(consoleErrors.length, 0, 'unexpected browser console errors');
+  }
   evidence.consoleErrorCount = consoleErrors.length;
   evidence.uploadResponses = uploadResponses;
   evidence.result = "PASS";
@@ -189,6 +241,6 @@ try {
   if (dirname(resolve(appDir)) !== dirname(root) || !basename(appDir).startsWith("qr-a02-owner-browser-")) throw new Error("unsafe cleanup path");
   try { rmSync(appDir, { recursive: true, force: true }); } catch {}
   mkdirSync(join(root, "docs/reports/evidence"), { recursive: true });
-  writeFileSync(join(root, "docs/reports/evidence/CLEAN_CODE_A02_OWNER_BROWSER.json"), `${JSON.stringify(evidence, null, 2)}\n`, "utf8");
+  writeFileSync(join(root, b01 ? "docs/reports/evidence/CLEAN_ARCH_B01_OWNER_BROWSER.json" : "docs/reports/evidence/CLEAN_CODE_A02_OWNER_BROWSER.json"), `${JSON.stringify(evidence, null, 2)}\n`, "utf8");
   console.log(JSON.stringify(evidence));
 }

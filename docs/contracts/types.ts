@@ -196,7 +196,24 @@ export interface TableSummary {
   label: string;
   active: boolean;
   ownership?: { claimed: boolean; claimedAt: IsoTimestamp | null; claimVersion: number; recoveryRequired: boolean };
-  session: (TableSessionView & { status: 'open' | 'checkout_pending'; closedAt: null }) | null;
+  session: TableSessionView | null;
+  /** Owner-only authoritative lifecycle projection. Never used to authorize a close locally. */
+  sessionLifecycle?: TableSessionLifecycleView | null;
+}
+export interface TableSessionLifecycleView {
+  sessionStatus: TableSessionStatus;
+  expiresAt: IsoTimestamp;
+  isExpired: boolean;
+  orderCount: number;
+  outstandingOrderCount: number;
+  paymentStatus: 'unpaid' | 'paid';
+  hasPaymentIntent: boolean;
+  hasSuccessfulSettlement: boolean;
+  canCloseEmpty: boolean;
+  canClosePaid: boolean;
+  canOpenNew: false;
+  blockedReason: 'expired' | 'has_orders' | 'payment_pending' | 'payment_review' | 'paid_checkout_pending' | 'state_changed' | null;
+  version: number;
 }
 export interface TableSessionDetail {
   table: TableRef;
@@ -231,7 +248,7 @@ export type ApiErrorCode =
   | 'PAYMENT_PROVIDER_UNAVAILABLE' | 'PAYMENT_REVIEW_REQUIRED'
   | 'INVALID_PICKUP_CODE' | 'PICKUP_CREDENTIAL_UNAVAILABLE' | 'PICKUP_NOT_ALLOWED' | 'ORDER_ALREADY_COMPLETED'
   | 'VARIANT_REQUIRED' | 'VARIANT_NOT_FOUND' | 'VARIANT_UNAVAILABLE' | 'INVALID_VARIANT_PRICE' | 'MENU_PRICE_CHANGED'
-  | 'INVALID_STATE_TRANSITION' | 'DUPLICATE_REQUEST_CONFLICT'
+  | 'INVALID_STATE_TRANSITION' | 'SESSION_STATE_CHANGED' | 'SESSION_ALREADY_CLOSED' | 'SESSION_HAS_ORDERS' | 'DUPLICATE_REQUEST_CONFLICT'
   | 'BILL_CHANGED' | 'SESSION_ORDERS_OUTSTANDING'
   | 'RECEIPT_NOT_READY' | 'RECEIPT_ACCESS_DENIED' | 'RECEIPT_EXPIRED'
   | 'RATE_LIMITED' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'VALIDATION_ERROR'
@@ -242,6 +259,9 @@ export interface ApiErrorDetails {
   retryAfterSeconds?: number;
   field?: string;
   count?: number;
+  currentStatus?: TableSessionStatus;
+  currentVersion?: number;
+  tableSessionId?: Id;
 }
 export interface ApiError {
   code: ApiErrorCode;
@@ -315,6 +335,18 @@ export interface OwnerOrdersView {
 }
 export interface OwnerTablesView { tables: TableSummary[]; detail: TableSessionDetail | null }
 export interface OpenTableSessionInput extends RequestCommand { }
+export interface CloseEmptySessionInput extends RequestCommand {
+  expectedVersion: number;
+  reason: 'empty' | 'expired';
+  confirm: true;
+}
+export interface SessionLifecycleResult {
+  action: 'close_empty';
+  alreadyClosed?: boolean;
+  table: TableRef;
+  session: TableSessionView & { status: 'closed'; closedAt: IsoTimestamp };
+  closedAt: IsoTimestamp;
+}
 /** PRIVATE owner command result, no-store, no analytics/audit plaintext. Not TableSummary. */
 export interface OwnerSessionOpenedView {
   table: TableRef;

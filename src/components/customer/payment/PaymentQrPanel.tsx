@@ -11,7 +11,9 @@
  * - Tối ưu mobile-first (360-430px), không tràn màn hình, nút chạm >= 44px.
  */
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useMemo } from 'react';
+import { usePaymentQrPresentation } from './use-payment-qr-presentation';
+import { paymentQrSvg } from './payment-qr-view-model';
 import Image from 'next/image';
 import {
   Copy,
@@ -22,7 +24,6 @@ import {
   ShieldCheck,
   ExternalLink,
 } from 'lucide-react';
-import { generateQrMatrix, matrixToSvg } from '@/lib/qr/qr-code';
 import type { PaymentQrPanelProps } from './types';
 
 export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
@@ -35,93 +36,13 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
   onExpired,
   className = '',
 }) => {
-  const [copiedAmount, setCopiedAmount] = useState<boolean>(false);
-  const [copiedRef, setCopiedRef] = useState<boolean>(false);
-  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(() => {
-    if (!expiresAt) return null;
-    const diff = Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000);
-    return Math.max(0, diff);
-  });
-
-  // Countdown timer
-  useEffect(() => {
-    if (!expiresAt || isExpired) return;
-
-    const updateTimer = () => {
-      const diff = Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000);
-      if (diff <= 0) {
-        setRemainingSeconds(0);
-        onExpired?.();
-      } else {
-        setRemainingSeconds(diff);
-      }
-    };
-
-    updateTimer();
-    const interval = setInterval(updateTimer, 1000);
-    return () => clearInterval(interval);
-  }, [expiresAt, isExpired, onExpired]);
-
-  // Tạo SVG QR từ payload
-  const qrSvgDataUri = useMemo(() => {
-    if (!qrPayload) return null;
-    // Nếu qrPayload đã là URL ảnh (http/https hoặc data:)
-    if (qrPayload.startsWith('http') || qrPayload.startsWith('data:image')) {
-      return null;
-    }
-    try {
-      const matrix = generateQrMatrix(qrPayload);
-      const svg = matrixToSvg(matrix, {
-        size: 260,
-        margin: 2,
-        fgColor: '#1D2522',
-        bgColor: '#FFFFFF',
-      });
-      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-    } catch {
-      return null;
-    }
-  }, [qrPayload]);
-
-  // payOS may provide the hosted link before its dedicated QR payload. A QR
-  // containing that verified link is still directly scannable and avoids a
-  // blank panel while the provider finishes its asynchronous response.
-  const checkoutQrSvgDataUri = useMemo(() => {
-    if (!checkoutUrl || qrPayload) return null;
-    try {
-      const matrix = generateQrMatrix(checkoutUrl);
-      const svg = matrixToSvg(matrix, {
-        size: 260,
-        margin: 2,
-        fgColor: '#1D2522',
-        bgColor: '#FFFFFF',
-      });
-      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-    } catch {
-      return null;
-    }
-  }, [checkoutUrl, qrPayload]);
-
-  const handleCopyAmount = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(String(amountVnd));
-      setCopiedAmount(true);
-      setTimeout(() => setCopiedAmount(false), 2000);
-    } catch {
-      // fallback
-    }
-  }, [amountVnd]);
-
-  const handleCopyReference = useCallback(async () => {
-    if (!reference) return;
-    try {
-      await navigator.clipboard.writeText(reference);
-      setCopiedRef(true);
-      setTimeout(() => setCopiedRef(false), 2000);
-    } catch {
-      // fallback
-    }
-  }, [reference]);
+  const { copiedAmount, copiedRef, remainingSeconds, handleCopyAmount, handleCopyReference } =
+    usePaymentQrPresentation({ amountVnd, reference, expiresAt, isExpired, onExpired });
+  const qrSvgDataUri = useMemo(() => paymentQrSvg(qrPayload), [qrPayload]);
+  const checkoutQrSvgDataUri = useMemo(
+    () => !qrPayload ? paymentQrSvg(checkoutUrl, true) : null,
+    [checkoutUrl, qrPayload],
+  );
 
   const formattedAmount = new Intl.NumberFormat('vi-VN').format(amountVnd) + ' đ';
 

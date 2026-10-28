@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "suite": "TET_QR_QUICK_EXCLUSIVE_I02_FULL_MATRIX",
-  "startedAt": "2026-10-26T17:06:31.483Z",
+  "startedAt": "2026-10-27T18:42:33.553Z",
   "environment": "Local Supabase (15421) + Isolated Next.js dev server + Playwright Chromium",
   "cases": {
     "case10_owner_edits_settings_persisted_stale_version_validation": "PASS",
@@ -48,6 +48,6 @@
   "backendMigrated": true,
   "chromiumVersion": "156.0.8078.4",
   "result": "PASS",
-  "completedAt": "2026-10-26T17:07:43.818Z",
+  "completedAt": "2026-10-27T18:43:41.765Z",
   "exitCode": 0
 }

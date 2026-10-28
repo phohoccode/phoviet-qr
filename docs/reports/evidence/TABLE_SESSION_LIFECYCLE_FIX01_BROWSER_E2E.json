@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "suite": "TABLE_SESSION_LIFECYCLE_FIX02_BROWSER_E2E",
+  "environment": "Local Supabase 15421 + isolated Next.js dev server + Playwright Chromium",
+  "startedAt": "2026-10-27T18:58:23.756Z",
+  "cases": {
+    "UI1_active_empty_session_close": "PASS",
+    "UI2_expired_empty_session_close_and_reopen": "PASS",
+    "UI3_expired_with_unpaid_order_protection": "PASS",
+    "UI4_paid_occupied_table": "PASS",
+    "UI5_multi_tab_stale_detection": "PASS",
+    "UI6_seamless_refresh_after_reopen": "PASS",
+    "UI7_conflict_and_error_handling": "PASS",
+    "UI8_pin_rotation_disclaimer_and_no_ttl_extension": "PASS",
+    "UI9_guest_isolation_and_no_leak": "PASS",
+    "UI10_responsive_and_accessibility": "PASS"
+  },
+  "viewportsTested": [
+    {
+      "name": "320px (iPhone SE small)",
+      "width": 320,
+      "scrollWidth": 320,
+      "overflow": false
+    },
+    {
+      "name": "375px (iPhone standard)",
+      "width": 375,
+      "scrollWidth": 375,
+      "overflow": false
+    },
+    {
+      "name": "390px (iPhone 14)",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": false
+    },
+    {
+      "name": "430px (iPhone Pro Max)",
+      "width": 430,
+      "scrollWidth": 430,
+      "overflow": false
+    },
+    {
+      "name": "1280px (Desktop)",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "overflow": false
+    }
+  ],
+  "networkObservations": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/764440ae-58e7-4f73-9eba-8ca63d6271ca/bill"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/764440ae-58e7-4f73-9eba-8ca63d6271ca/close-empty"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/805cb4af-828a-410f-909b-ef206129cf31/bill"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/805cb4af-828a-410f-909b-ef206129cf31/close-empty"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/de2222ad-b06c-43cb-9af3-b59aae91494f/bill"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/b8fe466b-186b-49dd-baba-71880218e930/bill"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/b8fe466b-186b-49dd-baba-71880218e930/settle"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/b8fe466b-186b-49dd-baba-71880218e930/bill"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/b8fe466b-186b-49dd-baba-71880218e930/settle"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/b8fe466b-186b-49dd-baba-71880218e930/bill"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/b8fe466b-186b-49dd-baba-71880218e930/bill"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/b8fe466b-186b-49dd-baba-71880218e930/settle"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/3ff611be-aa70-4c8d-b711-0b0c1e414d66/bill"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/3ff611be-aa70-4c8d-b711-0b0c1e414d66/close-empty"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/b864ceb8-4f9f-4e79-842f-7aebf8ac5d40/bill"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/b864ceb8-4f9f-4e79-842f-7aebf8ac5d40/pin/rotate"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:61414/api/owner/table-sessions/de2222ad-b06c-43cb-9af3-b59aae91494f/bill"
+    }
+  ],
+  "result": "PASS",
+  "consoleErrorCount": 0,
+  "completedAt": "2026-10-27T18:59:12.945Z"
+}

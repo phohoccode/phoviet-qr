@@ -1,4 +1,6 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState } from "react";
+import { useTakeawayQr } from "./use-takeaway-qr";
+import { useQrOutput } from "../qr/use-qr-output";
 import {
   QrCode,
   Download,
@@ -12,22 +14,9 @@ import {
   ChevronDown,
 } from "lucide-react";
 import type { OwnerQrCode } from "@/types/contracts/table-qr";
-import {
-  fetchOwnerQrCodes,
-  writeOwnerQrCode,
-  rotateOwnerQrCode,
-  MenuApiError,
-} from "@/features/owner/api-client";
 import { QrCodeView } from "../qr/QrCodeView";
 import { PrintQrVoucher } from "../qr/PrintQrVoucher";
 import { TakeawayQrSkeleton } from "../OwnerTabSkeletons";
-import {
-  generateQrMatrix,
-  matrixToSvg,
-  downloadSvgString,
-  downloadPngFromMatrix,
-} from "@/lib/qr/qr-code";
-
 export interface TakeawayQrCardProps {
   storeName?: string;
   initialQrCode?: OwnerQrCode | null;
@@ -50,243 +39,14 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
   isLoading,
   onQrUpdated,
 }) => {
-  // Lọc chỉ nhận initialQrCode nếu nó thực sự active và chưa thu hồi
-  const cleanInitialQr =
-    initialQrCode && initialQrCode.active && !initialQrCode.retiredAt
-      ? initialQrCode
-      : null;
-
-  const [overrideQr, setOverrideQr] = useState<OwnerQrCode | null>(null);
-  const currentQr: OwnerQrCode | null = overrideQr ?? cleanInitialQr ?? null;
-  const [isLoadingQr, setIsLoadingQr] = useState<boolean>(!cleanInitialQr);
-  const effectiveLoading = isLoading !== undefined ? isLoading : isLoadingQr;
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [isCreating, setIsCreating] = useState(false);
-  const [isRotating, setIsRotating] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [showRotateConfirm, setShowRotateConfirm] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [isPrinting, setIsPrinting] = useState(false);
-  const [justRotated, setJustRotated] = useState(false);
-
-  // Idempotent Request IDs: giữ nguyên command requestId qua retry / timeout (UI-02)
-  const createRequestIdRef = useRef<string | null>(null);
-  const rotateRequestIdRef = useRef<string | null>(null);
-
-  // Tải danh sách QR codes từ server để chọn đúng mã active và chưa retired (UI-01)
-  const loadTakeawayQr = useCallback(async () => {
-    setIsLoadingQr(true);
-    setErrorMessage(null);
-    try {
-      const qrs = await fetchOwnerQrCodes();
-      const activeTakeaway = qrs.find(
-        (q) =>
-          q.type === "takeaway" &&
-          q.active &&
-          (q.retiredAt === null || q.retiredAt === undefined),
-      );
-      if (activeTakeaway) {
-        setOverrideQr(activeTakeaway);
-        onQrUpdated?.(activeTakeaway);
-      } else {
-        setOverrideQr(null);
-      }
-    } catch {
-      setErrorMessage("Không thể tải thông tin mã QR mang đi từ máy chủ.");
-    } finally {
-      setIsLoadingQr(false);
-    }
-  }, [onQrUpdated]);
-
-  useEffect(() => {
-    if (cleanInitialQr) return;
-
-    let cancelled = false;
-    void (async () => {
-      try {
-        const qrs = await fetchOwnerQrCodes();
-        if (cancelled) return;
-        const activeTakeaway = qrs.find(
-          (q) =>
-            q.type === "takeaway" &&
-            q.active &&
-            (q.retiredAt === null || q.retiredAt === undefined),
-        );
-        if (activeTakeaway) {
-          setOverrideQr(activeTakeaway);
-          onQrUpdated?.(activeTakeaway);
-        } else {
-          setOverrideQr(null);
-        }
-      } catch {
-        if (!cancelled) {
-          setErrorMessage("Không thể tải thông tin mã QR mang đi từ máy chủ.");
-        }
-      } finally {
-        setIsLoadingQr(false);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [cleanInitialQr, onQrUpdated]);
-
-  // UI-03: Chỉ coi là valid khi có publicUrl thật do máy chủ cấp và đang active
-  const isValidPublicUrl = Boolean(
-    currentQr &&
-    currentQr.publicUrl &&
-    currentQr.active &&
-    !currentQr.retiredAt,
-  );
-  const fullPublicUrl = isValidPublicUrl ? currentQr!.publicUrl : "";
-  const filenameBase = "QR_Mang_Di_Tai_Quay";
-
-  // Sao chép link (chỉ thực hiện khi có URL server hợp lệ)
-  const handleCopyLink = async () => {
-    if (!isValidPublicUrl) return;
-    try {
-      await navigator.clipboard.writeText(fullPublicUrl);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      // Fallback
-    }
-  };
-
-  // Tải SVG
-  const handleDownloadSvg = () => {
-    if (!isValidPublicUrl) return;
-    try {
-      const matrix = generateQrMatrix(fullPublicUrl);
-      const svg = matrixToSvg(matrix, {
-        margin: 4,
-        size: 512,
-        fgColor: "#1D2522",
-        bgColor: "#FFFFFF",
-      });
-      downloadSvgString(svg, filenameBase);
-    } catch {
-      // Fallback
-    }
-  };
-
-  // Tải PNG
-  const handleDownloadPng = async () => {
-    if (!isValidPublicUrl) return;
-    try {
-      const matrix = generateQrMatrix(fullPublicUrl);
-      await downloadPngFromMatrix(matrix, filenameBase, 1024, 4);
-    } catch {
-      // Fallback
-    }
-  };
-
-  // In phiếu QR
-  const handlePrint = () => {
-    if (!isValidPublicUrl) return;
-    setIsPrinting(true);
-    setTimeout(() => {
-      window.print();
-      setIsPrinting(false);
-    }, 150);
-  };
-
-  // Tạo QR mang đi mới nếu chưa có (R18 create takeaway với tableId: null)
-  const handleCreateTakeawayQr = async () => {
-    setIsCreating(true);
-    setErrorMessage(null);
-    if (!createRequestIdRef.current) {
-      createRequestIdRef.current = crypto.randomUUID();
-    }
-    const requestId = createRequestIdRef.current;
-
-    try {
-      const createdQr = await writeOwnerQrCode({
-        action: "create",
-        type: "takeaway",
-        tableId: null,
-        requestId,
-      });
-
-      // Thành công -> xóa requestId chờ
-      createRequestIdRef.current = null;
-      setOverrideQr(createdQr);
-      onQrUpdated?.(createdQr);
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        if (err.error.details?.field === "activeQr") {
-          // Quán đã có active QR -> refetch để đồng bộ ngay (UI-01)
-          createRequestIdRef.current = null;
-          await loadTakeawayQr();
-          setErrorMessage(
-            "Quán đã có mã QR mang đi đang hoạt động. Đã đồng bộ mã mới nhất.",
-          );
-          return;
-        }
-        setErrorMessage(err.error.message || "Không thể tạo mã QR mang đi.");
-      } else {
-        setErrorMessage(
-          "Lỗi mạng khi tạo mã QR mang đi. Vui lòng bấm thử lại.",
-        );
-      }
-    } finally {
-      setIsCreating(false);
-    }
-  };
-
-  // Đổi mã QR mang đi qua POST /api/owner/qr-codes/:id/rotate
-  const handleRotateTakeawayQr = async () => {
-    if (!currentQr?.id) {
-      setErrorMessage("Chưa có mã QR mang đi để thực hiện đổi mã.");
-      return;
-    }
-
-    setIsRotating(true);
-    setErrorMessage(null);
-    if (!rotateRequestIdRef.current) {
-      rotateRequestIdRef.current = crypto.randomUUID();
-    }
-    const requestId = rotateRequestIdRef.current;
-
-    try {
-      const newQr = await rotateOwnerQrCode(currentQr.id, {
-        expectedUpdatedAt: currentQr.updatedAt,
-        confirm: true,
-        requestId,
-      });
-
-      // Thành công -> xóa requestId chờ
-      rotateRequestIdRef.current = null;
-      setOverrideQr(newQr);
-      setJustRotated(true);
-      setShowRotateConfirm(false);
-      onQrUpdated?.(newQr);
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        const field = err.error.details?.field;
-        if (field === "expectedUpdatedAt") {
-          rotateRequestIdRef.current = null;
-          setErrorMessage(
-            "Mã QR quầy đã bị cập nhật bởi thao tác khác. Đang làm mới dữ liệu...",
-          );
-          await loadTakeawayQr();
-        } else if (field === "rotation" || field === "retiredQr") {
-          rotateRequestIdRef.current = null;
-          setErrorMessage("Mã QR quầy không hợp lệ hoặc đã ngừng hoạt động.");
-          await loadTakeawayQr();
-        } else {
-          setErrorMessage(err.error.message || "Không thể đổi mã QR quầy.");
-        }
-      } else {
-        setErrorMessage(
-          "Lỗi mạng khi yêu cầu đổi mã QR quầy. Bấm thử lại để gửi lại yêu cầu.",
-        );
-      }
-    } finally {
-      setIsRotating(false);
-    }
-  };
+  const {
+    currentQr, effectiveLoading, isCreating, isRotating, errorMessage, showRotateConfirm,
+    setShowRotateConfirm, justRotated, isValidPublicUrl, fullPublicUrl,
+    handleCreateTakeawayQr, handleRotateTakeawayQr,
+  } = useTakeawayQr({ initialQrCode, isLoading, onQrUpdated });
+  const { copiedLink, isPrinting, handleCopyLink, handleDownloadSvg, handleDownloadPng, handlePrint } =
+    useQrOutput(fullPublicUrl, 'QR_Mang_Di_Tai_Quay');
 
   return (
     <>

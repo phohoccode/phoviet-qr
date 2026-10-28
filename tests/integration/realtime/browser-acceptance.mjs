@@ -160,7 +160,7 @@ try {
     ws.onMessage(raw => {
       try {
         const message = decodeFrame(raw);
-        if (message.event === 'phx_join') joins.push({ topic: message.topic, private: message.payload?.config?.private });
+        if (message.event === 'phx_join') joins.push({ topic: message.topic, private: message.payload?.config?.private, at: Date.now() });
       } catch { /* non-JSON */ }
       upstream.send(raw);
     });
@@ -170,7 +170,7 @@ try {
       try {
         const message = decodeFrame(raw);
         wsEvents.add(message.event);
-        if (message.event === 'phx_reply') replies.push({ status: message.payload?.status, reason: message.payload?.response?.reason, message: message.payload?.response?.message });
+        if (message.event === 'phx_reply') replies.push({ topic: message.topic, status: message.payload?.status, reason: message.payload?.response?.reason, message: message.payload?.response?.message, at: Date.now() });
         if (message.event === 'broadcast' && message.payload?.event === 'invalidation') {
           const hint = message.payload.payload;
           hints.push({ eventId: hint.eventId, type: hint.type, aggregateId: hint.aggregateId, version: hint.version, receivedAt: Date.now() });
@@ -228,6 +228,14 @@ try {
   evidence.cases.twoIndependentGuestPinSessionsViaSetCookie = 'PASS';
 
   phase = 'private WS to authorized GET to DOM'; console.log(`Running: ${phase}`);
+  // Guest UI setup can span an owner authorization refresh/rejoin. Establish
+  // a fresh joined owner baseline before testing live delivery, separately
+  // from the explicit WS-outage/polling scenario below.
+  const baselineStartedAt = Date.now();
+  await owner.bringToFront();
+  await owner.reload();
+  await until(() => replies.some(r => r.at >= baselineStartedAt && r.topic === `realtime:${auth.topic}` && r.status === 'ok') &&
+    reads.some(r => r.startedAt >= baselineStartedAt), 'fresh private join and authorized baseline');
   const order = await createOrder(guest);
   await until(() => hints.some(h => h.aggregateId === order.id && h.type === 'order.accepted'), 'real order.accepted private frame');
   const hint = hints.find(h => h.aggregateId === order.id && h.type === 'order.accepted');
@@ -245,7 +253,13 @@ try {
   for (const ws of sockets) ws.close({ code: 1013, reason: 'Browser test WS-only outage' });
   await delay(1500);
   const hintCount = hints.length, fallbackStartedAt = Date.now();
-  const fallbackOrder = await createOrder(guestB);
+  // I01/I02: only the first accepted order's holder may add to this session.
+  // Keep the losing-device denial explicit; the fallback scenario then uses A.
+  await api(guestB, '/api/public/orders', { qrCode: code, clientRequestId: randomUUID(),
+    menuRevision: sql(`select menu_revision from public.stores where id='${store}'`),
+    items: [{ menuItemId: item, quantity: 1, optionIds: [], note: null }], note: null }, 409);
+  evidence.cases.nonHolderCannotOrderDuringWsOutage = 'PASS';
+  const fallbackOrder = await createOrder(guest);
   const fallbackDomAt = await visibleOrder(owner, fallbackOrder);
   assert(!hints.slice(hintCount).some(h => h.aggregateId === fallbackOrder.id), 'No WS delivery during forced outage');
   await until(() => reads.some(r => r.startedAt >= fallbackStartedAt && r.orderIds.includes(fallbackOrder.id)), 'fallback HTTP snapshot');
@@ -274,10 +288,19 @@ try {
   let bill = await api(owner, billPath);
   assert.equal(bill.totalVnd, 62000);
   bill = (await api(owner, settlePath, { action: 'begin_checkout', requestId: randomUUID(), expectedVersion: bill.session.version, expectedBillVersion: bill.billVersion })).bill;
-  await api(owner, settlePath, { action: 'confirm_received', requestId: randomUUID(), expectedVersion: bill.session.version, expectedBillVersion: bill.billVersion,
-    paymentMethod: 'cash', receivedConfirmed: true });
+  bill = (await api(owner, settlePath, { action: 'confirm_received', requestId: randomUUID(), expectedVersion: bill.session.version, expectedBillVersion: bill.billVersion,
+    paymentMethod: 'cash', receivedConfirmed: true })).bill;
   await guest.getByRole('dialog').getByRole('heading', { name: 'THANH TOÁN THÀNH CÔNG', exact: true }).waitFor({ timeout: 35000 });
+  evidence.cases.mountedBillPollsToPaid = 'PASS';
+  assert.equal(bill.session.status, 'checkout_pending', 'Paid is still occupied until explicit owner close');
+  assert.equal(bill.session.paymentStatus, 'paid');
   const receiptPath = `/api/public/table-sessions/${session}/receipt`;
+  // FIX02 creates the immutable closed-session receipt on explicit close.
+  // A paid-but-occupied session still renders the paid bill, not that receipt.
+  await api(guest, receiptPath, undefined, 409);
+  const closed = await api(owner, settlePath, { action: 'close', requestId: randomUUID(), expectedVersion: bill.session.version, confirm: true });
+  assert.equal(closed.bill.session.status, 'closed');
+  evidence.cases.paidSessionRequiresExplicitClose = 'PASS';
   const receipt = await api(guest, receiptPath);
   assert.equal(receipt.totalVnd, 62000); assert.equal(receipt.session.paymentStatus, 'paid');
   evidence.cases.mountedBillPollsToPaidReceipt = 'PASS';
@@ -288,13 +311,21 @@ try {
   const freshSession = reopened.session.id, nextPin = reopened.sessionCredential.sessionCode; secrets.push(nextPin);
   assert.notEqual(freshSession, session);
   assert.equal(await verify(stranger, nextPin, base), freshSession);
-  const newBill = await api(stranger, `/api/public/table-sessions/current/bill?qrCode=${code}&sessionId=${freshSession}`);
-  assert.equal(newBill.totalVnd, 0); assert.equal(newBill.orders.length, 0);
+  const newBillPath = `/api/public/table-sessions/current/bill?qrCode=${code}&sessionId=${freshSession}`;
+  const emptyBill = await api(owner, `/api/owner/table-sessions/${freshSession}/bill`);
+  assert.equal(emptyBill.totalVnd, 0); assert.equal(emptyBill.orders.length, 0);
+  // PIN grants ordering eligibility; the first accepted order claims the
+  // session and grants private bill access. Do not bypass that I01 boundary.
+  await api(stranger, newBillPath, undefined, 403);
+  const freshOrder = await createOrder(stranger);
+  const newBill = await api(stranger, newBillPath);
+  assert.equal(newBill.totalVnd, 31000); assert.equal(newBill.orders.length, 1);
+  assert.equal(newBill.orders[0].id, freshOrder.id);
   await api(stranger, receiptPath, undefined, 403);
   assert.deepEqual(await api(guest, receiptPath), receipt);
   await api(guest, `/api/public/table-sessions/current/bill?qrCode=${code}&sessionId=${freshSession}`, undefined, 403);
   await stranger.reload();
-  assert.equal((await api(stranger, `/api/public/table-sessions/current/bill?qrCode=${code}&sessionId=${freshSession}`)).totalVnd, 0);
+  assert.deepEqual(await api(stranger, newBillPath), newBill);
   assert.equal(guestSockets, 0, 'Guest remains polling-only');
   evidence.cases.s1ReceiptAndS2NewPinIsolation = 'PASS';
   evidence.cases.guestPollingOnly = 'PASS';

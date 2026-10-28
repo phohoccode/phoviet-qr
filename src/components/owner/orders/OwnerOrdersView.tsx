@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   X,
   AlertTriangle,
@@ -10,32 +10,18 @@ import {
   Loader2,
 } from 'lucide-react';
 import type {
-  OwnerOrdersQuery,
-  OwnerOrdersView as ApiOwnerOrdersView,
-  OrderSummary,
   OrderDetail,
 } from '../../../../docs/contracts/types';
-import {
-  getOwnerOrders,
-  claimNextOrder,
-  markOrderReady,
-  completeOrder,
-  MenuApiError,
-} from '@/features/owner/api-client';
 import { QueueHeader } from './QueueHeader';
-import {
-  OrderFilters,
-  type QueueViewType,
-  type OrderTypeFilter,
-  type OrderStatusFilter,
-} from './OrderFilters';
+import { useOwnerOrderActions } from './use-owner-order-actions';
+import { OrderFilters } from './OrderFilters';
 import { OrderQueueCard } from './OrderQueueCard';
 import { ClaimNextButton } from './ClaimNextButton';
 import { OrderDetailPanel } from './OrderDetailPanel';
 import { TakeawayPickupVerificationDialog } from './TakeawayPickupVerificationDialog';
 import { OrdersQueueSkeleton, OrderDetailSkeleton } from '../OwnerTabSkeletons';
 import type { ConnectionViewState } from '@/components/realtime';
-import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
+import { useOwnerOrdersQuery } from './use-owner-orders-query';
 
 export interface OwnerOrdersViewProps {
   initialOrders?: OrderDetail[];
@@ -67,515 +53,52 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
   onRetryConnection,
   className = '',
 }) => {
-  // 1. Trạng thái bộ lọc
-  const [view, setView] = useState<QueueViewType>('queue');
-  const [typeFilter, setTypeFilter] = useState<OrderTypeFilter>('all');
-  const [statusFilter, setStatusFilter] = useState<OrderStatusFilter>('all');
-
-  // 2. Trạng thái dữ liệu đơn hàng
-  const [orders, setOrders] = useState<OrderSummary[]>(initialOrders);
-  const [counts, setCounts] = useState<{
-    accepted: number;
-    preparing: number;
-    ready: number;
-    paymentException: number;
-  }>({
-    accepted: initialOrders.filter((o) => o.status === 'accepted').length,
-    preparing: initialOrders.filter((o) => o.status === 'preparing').length,
-    ready: initialOrders.filter((o) => o.status === 'ready').length,
-    paymentException: 0,
-  });
-
-  // 3. Đơn hàng đang được chọn xem chi tiết
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(
-    initialOrders[0]?.id || null
-  );
-  const [selectedOrder, setSelectedOrder] = useState<OrderDetail | null>(
-    initialOrders[0] || null
-  );
-  const [isLoadingDetail, setIsLoadingDetail] = useState<boolean>(false);
-
-  // 4. Trạng thái loading / lỗi / polling / pagination (F05)
-  const [isLoading, setIsLoading] = useState<boolean>(initialOrders.length === 0);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
-
-  // 5. Trạng thái thao tác FIFO (Claim Next) & Transition
-  const [isClaiming, setIsClaiming] = useState<boolean>(false);
-  const [isActionPending, setIsActionPending] = useState<boolean>(false);
-  const [pendingActionType, setPendingActionType] = useState<'ready' | 'complete' | null>(null);
-
   // 6. Thông báo Toast nổi
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
   // 7. Sheet chi tiết trên mobile
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState<boolean>(false);
   const [isSheetClosing, setIsSheetClosing] = useState<boolean>(false);
-
-  // 8. Dialog xác minh mã nhận món mang đi (P4-G03)
-  const [takeawayVerifyingOrder, setTakeawayVerifyingOrder] = useState<OrderDetail | null>(null);
-
-  // Stable UUID ref cho claim FIFO
-  const claimRequestIdRef = useRef<string | null>(null);
-
-  // F02: Immutable transition intent ref { action, orderId, expectedVersion, requestId, type }
-  const pendingTransitionRef = useRef<{
-    action: 'ready' | 'complete';
-    orderId: string;
-    expectedVersion: number;
-    requestId: string;
-    type?: 'dine_in' | 'takeaway';
-  } | null>(null);
-
-  // F04: Generation guards chống race condition khi lọc, poll hoặc đổi selection
-  const fetchGenerationRef = useRef<number>(0);
-  const detailGenerationRef = useRef<number>(0);
-  const auxiliaryRequests = useRef(new Set<AbortController>());
-  const cancelAuxiliary = useCallback(() => {
-    fetchGenerationRef.current++; detailGenerationRef.current++;
-    for (const request of auxiliaryRequests.current) request.abort();
-    auxiliaryRequests.current.clear();
-  }, []);
-  useEffect(() => cancelAuxiliary, [view, typeFilter, statusFilter, cancelAuxiliary]);
-  const getAuxiliaryOrders = useCallback(async (query: OwnerOrdersQuery) => {
-    const request = new AbortController(); auxiliaryRequests.current.add(request);
-    try { return await getOwnerOrders(query, request.signal); }
-    finally { auxiliaryRequests.current.delete(request); }
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const pending = timers.current;
+    return () => { pending.forEach(clearTimeout); pending.clear(); };
   }, []);
 
   const showToast = useCallback((type: 'success' | 'info' | 'error', message: string) => {
     setToast({ type, message });
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
       setToast((cur) => (cur?.message === message ? null : cur));
     }, 4000);
+    timers.current.add(timer);
   }, []);
 
-  const selectedOrderIdRef = useRef<string | null>(selectedOrderId);
-  useEffect(() => {
-    selectedOrderIdRef.current = selectedOrderId;
-  }, [selectedOrderId]);
+  const {
+    view, typeFilter, statusFilter, orders, counts,
+    selectedOrderId, setSelectedOrderId, selectedOrderIdRef, selectedOrder, setSelectedOrder,
+    isLoadingDetail, isLoading, isRefreshing, errorMessage, lastUpdated, nextCursor,
+    isLoadingMore, handleViewChange, handleTypeChange, handleStatusChange,
+    handleLoadMore, handleSelectOrder, loadOrders, queueSync,
+  } = useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showToast });
 
-  // Xử lý chuyển đổi giữa các tab Hàng đợi / Lịch sử / Thanh toán
-  const handleViewChange = useCallback((newView: QueueViewType) => {
-    if (newView === view) return;
-    selectedOrderIdRef.current = null;
-    setSelectedOrderId(null);
-    setSelectedOrder(null);
-    setIsMobileSheetOpen(false);
-    setIsLoading(true);
-    setIsLoadingMore(false);
-    setErrorMessage(null);
-    setView(newView);
-    setStatusFilter('all');
-  }, [view]);
-
-  // Xử lý chuyển đổi loại đơn (Tất cả / Tại bàn / Mang đi)
-  const handleTypeChange = useCallback((newType: OrderTypeFilter) => {
-    if (newType === typeFilter) return;
-    selectedOrderIdRef.current = null;
-    setSelectedOrderId(null);
-    setSelectedOrder(null);
-    setIsMobileSheetOpen(false);
-    setIsLoading(true);
-    setIsLoadingMore(false);
-    setErrorMessage(null);
-    setTypeFilter(newType);
-  }, [typeFilter]);
-
-  // Xử lý chuyển đổi tab trạng thái
-  const handleStatusChange = useCallback((newStatus: OrderStatusFilter) => {
-    if (newStatus === statusFilter) return;
-    selectedOrderIdRef.current = null;
-    setSelectedOrderId(null);
-    setSelectedOrder(null);
-    setIsMobileSheetOpen(false);
-    setIsLoading(true);
-    setIsLoadingMore(false);
-    setErrorMessage(null);
-    setStatusFilter(newStatus);
-  }, [statusFilter]);
-
-  // Xây dựng query chuẩn tuân thủ API contract R07
-  const buildQuery = useCallback(
-    (targetOrderId?: string | null): OwnerOrdersQuery => {
-      const q: OwnerOrdersQuery = {
-        view,
-        limit: 50,
-      };
-
-      if (typeFilter !== 'all') {
-        q.type = typeFilter;
-      }
-
-      if (statusFilter !== 'all') {
-        q.status = statusFilter;
-      }
-
-      const activeOrderId = targetOrderId !== undefined ? targetOrderId : selectedOrderIdRef.current;
-      if (activeOrderId) {
-        q.orderId = activeOrderId;
-      }
-
-      return q;
-    },
-    [view, typeFilter, statusFilter]
-  );
-
-  // Authorized GET snapshots only; hints never mutate domain state.
-  const queueSync = useAuthorizedSnapshot({
-    scope: 'owner-orders:' + view + ':' + typeFilter + ':' + statusFilter,
-    audience: 'owner',
-    fetchSnapshot: signal => getOwnerOrders(buildQuery(), signal),
-    onSnapshot: (data: ApiOwnerOrdersView) => {
-      const fetchGen = ++fetchGenerationRef.current;
-      setOrders(previous => data.orders.map(next => {
-        const old = previous.find(o => o.id === next.id);
-        return old && old.version > next.version ? old : next;
-      }));
-      setCounts(data.counts); setNextCursor(data.nextCursor); setLastUpdated(new Date());
-      setErrorMessage(null); setIsLoading(false); setIsLoadingMore(false); setIsRefreshing(false); setIsLoadingDetail(false);
-      const currentId = selectedOrderIdRef.current;
-      const nextId = currentId && data.orders.some(o => o.id === currentId) ? currentId : data.orders[0]?.id ?? null;
-      selectedOrderIdRef.current = nextId; setSelectedOrderId(nextId);
-      if (!nextId) { setSelectedOrder(null); setIsMobileSheetOpen(false); }
-      else if (data.detail?.id === nextId) {
-        const detail = data.detail;
-        setSelectedOrder(old => old?.id === detail.id && old.version > detail.version ? old : detail);
-      } else {
-        void getAuxiliaryOrders({ orderId: nextId, limit: 1 }).then(detail => {
-          if (fetchGen === fetchGenerationRef.current && selectedOrderIdRef.current === nextId && detail.detail) {
-            const fresh = detail.detail;
-            setSelectedOrder(old => old?.id === fresh.id && old.version > fresh.version ? old : fresh);
-          }
-        }).catch(() => {});
-      }
-    },
-    onError: err => {
-      setIsLoading(false); setIsRefreshing(false);
-      setErrorMessage(err instanceof MenuApiError ? err.error.message : 'Mất kết nối mạng. Đang thử cập nhật lại.');
-    },
-    onConnectionModeChange: mode => {
-      if (mode === 'unauthorized') {
-        cancelAuxiliary();
-        setOrders([]); setSelectedOrder(null); setSelectedOrderId(null);
-        selectedOrderIdRef.current = null;
-        setErrorMessage('Phiên làm việc hết hạn. Vui lòng đăng nhập lại.');
-      }
-    },
+  const {
+    isClaiming, isActionPending, pendingActionType, takeawayVerifyingOrder,
+    setTakeawayVerifyingOrder, handleClaimNext, handleMarkReady, handleComplete,
+    handleVerifyTakeawayPickup, handleConfirmTakeawayPickup,
+  } = useOwnerOrderActions({
+    selectedOrderId, selectedOrderIdRef, setSelectedOrderId, setSelectedOrder,
+    showToast, loadOrders,
   });
-  const { retry: retryQueue } = queueSync;
-  const loadOrders = useCallback(async (isManual = false) => {
-    if (isManual) setIsRefreshing(true);
-    await retryQueue();
-    if (isManual) setIsRefreshing(false);
-  }, [retryQueue]);
 
-  // F05: Tải thêm đơn theo keyset pagination khi có nextCursor
-  const handleLoadMore = useCallback(async () => {
-    if (!nextCursor || isLoadingMore) return;
-    setIsLoadingMore(true);
-    const generation = fetchGenerationRef.current;
-
-    try {
-      const query = buildQuery();
-      query.cursor = nextCursor;
-      const data: ApiOwnerOrdersView = await getAuxiliaryOrders(query);
-      if (generation !== fetchGenerationRef.current) return;
-
-      // Deduplicate orders by ID khi nối trang
-      setOrders((prev) => {
-        const existingIds = new Set(prev.map((o) => o.id));
-        const newOrders = data.orders.filter((o) => !existingIds.has(o.id));
-        return [...prev, ...newOrders];
-      });
-      setNextCursor(data.nextCursor);
-    } catch (err: unknown) {
-      if (generation !== fetchGenerationRef.current) return;
-      if (err instanceof MenuApiError) {
-        showToast('error', err.error.message || 'Không thể tải thêm đơn cũ.');
-      } else {
-        showToast('error', 'Lỗi mạng khi tải thêm đơn hàng.');
-      }
-    } finally {
-      if (generation === fetchGenerationRef.current) setIsLoadingMore(false);
-    }
-  }, [nextCursor, isLoadingMore, buildQuery, showToast, getAuxiliaryOrders]);
-
-  // Chọn xem chi tiết một đơn (F04: Có generation guard)
-  const handleSelectOrder = useCallback(
-    async (orderId: string) => {
-      setSelectedOrderId(orderId);
-      selectedOrderIdRef.current = orderId;
-      setIsMobileSheetOpen(true);
-
-      // Nếu đơn này đã có lines trong selectedOrder hiện tại
-      if (selectedOrder && selectedOrder.id === orderId && selectedOrder.lines) {
-        return;
-      }
-
-      // Xóa snapshot order trước đó khi chuyển sang đơn mới để hiển thị skeleton
-      if (selectedOrder && selectedOrder.id !== orderId) {
-        setSelectedOrder(null);
-      }
-
-      const detailGen = ++detailGenerationRef.current;
-      setIsLoadingDetail(true);
-      try {
-        const data = await getAuxiliaryOrders({ orderId, limit: 1 });
-        if (detailGen !== detailGenerationRef.current) return;
-        if (data.detail) {
-          setSelectedOrder(data.detail);
-        }
-      } catch {
-        if (detailGen !== detailGenerationRef.current) return;
-        // Fallback: tìm trong initialOrders nếu có
-        const found = initialOrders.find((o) => o.id === orderId);
-        if (found) setSelectedOrder(found);
-      } finally {
-        if (detailGen === detailGenerationRef.current) {
-          setIsLoadingDetail(false);
-        }
-      }
-    },
-    [initialOrders, selectedOrder, getAuxiliaryOrders]
-  );
-
-  // =========================================================================
-  // THAO TÁC 1: TIẾP NHẬN ĐƠN THEO FIFO (R08 POST /api/owner/queue/claim-next)
-  // =========================================================================
-  const handleClaimNext = useCallback(async () => {
-    if (isClaiming) return;
-
-    setIsClaiming(true);
-
-    if (!claimRequestIdRef.current) {
-      claimRequestIdRef.current = crypto.randomUUID();
-    }
-    const targetRequestId = claimRequestIdRef.current;
-
-    try {
-      const claimedOrder = await claimNextOrder({ requestId: targetRequestId });
-
-      // Thành công: hủy requestId chờ
-      claimRequestIdRef.current = null;
-
-      if (!claimedOrder) {
-        // Queue trống: thông báo thân thiện
-        showToast('info', 'Hiện chưa có đơn nào đang chờ làm trong hàng đợi.');
-        await loadOrders(false);
-        return;
-      }
-
-      // Đã nhận được đơn cũ nhất theo FIFO: tự động chọn đơn này
-      setSelectedOrderId(claimedOrder.id);
-      setSelectedOrder(claimedOrder);
-      selectedOrderIdRef.current = claimedOrder.id;
-      const ticketStr = claimedOrder.ticketNo
-        ? `#${String(claimedOrder.ticketNo).padStart(3, '0')}`
-        : `#${claimedOrder.id.slice(0, 6)}`;
-      showToast('success', `Đã tiếp nhận đơn ${ticketStr} vào danh sách đang làm.`);
-
-      // Refresh lại danh sách và đếm số lượng
-      await loadOrders(false);
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        if (err.status === 409) {
-          // Xung đột chuyển trạng thái: refetch lại
-          claimRequestIdRef.current = null;
-          showToast('error', 'Hàng đợi vừa được cập nhật bởi thao tác khác. Đang làm mới...');
-          await loadOrders(false);
-        } else if (err.status === 401 || err.status === 403) {
-          claimRequestIdRef.current = null;
-          showToast('error', 'Bạn không có quyền thực hiện tiếp nhận đơn hàng.');
-        } else if (err.status >= 500) {
-          // Lỗi 500: trạng thái không chắc chắn -> giữ nguyên claimRequestIdRef để retry an toàn
-          showToast('error', 'Máy chủ gặp sự cố trong khi tiếp nhận. Bấm lại để kiểm tra.');
-        } else {
-          claimRequestIdRef.current = null;
-          showToast('error', err.error.message || 'Không thể tiếp nhận đơn.');
-        }
-      } else {
-        // Lỗi mạng: giữ requestId
-        showToast('error', 'Mất kết nối mạng. Hãy bấm thử lại để tiếp tục.');
-      }
-    } finally {
-      setIsClaiming(false);
-    }
-  }, [isClaiming, loadOrders, showToast]);
-
-  // =========================================================================
-  // THAO TÁC 2: ĐÁNH DẤU MÓN ĐÃ LÀM XONG (R09 POST /api/owner/orders/:id/ready)
-  // F02: Ghi nhận immutable transition intent để tránh race condition khi poll/select
-  // =========================================================================
-  const handleMarkReady = useCallback(
-    async (order: OrderDetail) => {
-      if (isActionPending) return;
-
-      let intent = pendingTransitionRef.current;
-      if (intent) {
-        if (intent.orderId !== order.id || intent.action !== 'ready') {
-          showToast('error', 'Đang có thao tác chuyển trạng thái đơn hàng khác chưa hoàn tất.');
-          return;
-        }
-      } else {
-        intent = {
-          action: 'ready',
-          orderId: order.id,
-          expectedVersion: order.version,
-          requestId: crypto.randomUUID(),
-        };
-        pendingTransitionRef.current = intent;
-      }
-
-      setIsActionPending(true);
-      setPendingActionType('ready');
-
-      try {
-        const updatedOrder = await markOrderReady(intent.orderId, {
-          requestId: intent.requestId,
-          expectedVersion: intent.expectedVersion,
-        });
-
-        pendingTransitionRef.current = null;
-        setSelectedOrder(updatedOrder);
-        showToast('success', `Đơn #${updatedOrder.ticketNo || ''} đã sẵn sàng phục vụ.`);
-        await loadOrders(false);
-      } catch (err: unknown) {
-        if (err instanceof MenuApiError) {
-          if (err.status === 409) {
-            pendingTransitionRef.current = null;
-            if (err.error.code === 'PAYMENT_REVIEW_REQUIRED') {
-              showToast('error', 'Đơn hàng đang cần đối soát thanh toán. Không thể chuyển sang sẵn sàng.');
-            } else {
-              showToast('error', 'Trạng thái đơn hàng đã được cập nhật ở nơi khác. Đang làm mới...');
-            }
-            await loadOrders(false);
-          } else if (err.status >= 500) {
-            showToast('error', 'Máy chủ gặp sự cố trong khi xử lý. Bấm lại để thử lại với đúng yêu cầu ban đầu.');
-          } else {
-            pendingTransitionRef.current = null;
-            showToast('error', err.error.message || 'Không thể đánh dấu sẵn sàng.');
-          }
-        } else {
-          showToast('error', 'Mất kết nối mạng. Hãy bấm thử lại để tiếp tục với đúng yêu cầu ban đầu.');
-        }
-      } finally {
-        setIsActionPending(false);
-        setPendingActionType(null);
-      }
-    },
-    [isActionPending, loadOrders, showToast]
-  );
-
-  // =========================================================================
-  // THAO TÁC 3: ĐÁNH DẤU ĐÃ PHỤC VỤ (R10 POST /api/owner/orders/:id/complete)
-  // F02: Ghi nhận immutable transition intent để tránh race condition khi poll/select
-  // =========================================================================
-  const handleComplete = useCallback(
-    async (order: OrderDetail) => {
-      if (isActionPending) return;
-
-      if (order.type !== 'dine_in') {
-        setTakeawayVerifyingOrder(order);
-        return;
-      }
-
-      let intent = pendingTransitionRef.current;
-      if (intent) {
-        if (intent.orderId !== order.id || intent.action !== 'complete') {
-          showToast('error', 'Đang có thao tác chuyển trạng thái đơn hàng khác chưa hoàn tất.');
-          return;
-        }
-      } else {
-        intent = {
-          action: 'complete',
-          orderId: order.id,
-          expectedVersion: order.version,
-          requestId: crypto.randomUUID(),
-          type: 'dine_in',
-        };
-        pendingTransitionRef.current = intent;
-      }
-
-      setIsActionPending(true);
-      setPendingActionType('complete');
-
-      try {
-        const updatedOrder = await completeOrder(intent.orderId, {
-          requestId: intent.requestId,
-          expectedVersion: intent.expectedVersion,
-          type: 'dine_in',
-        });
-
-        pendingTransitionRef.current = null;
-        setSelectedOrder(updatedOrder);
-        showToast('success', `Đơn #${updatedOrder.ticketNo || ''} đã hoàn tất phục vụ.`);
-        await loadOrders(false);
-      } catch (err: unknown) {
-        if (err instanceof MenuApiError) {
-          if (err.status === 409) {
-            pendingTransitionRef.current = null;
-            if (err.error.code === 'PAYMENT_REVIEW_REQUIRED') {
-              showToast('error', 'Đơn hàng đang cần đối soát thanh toán. Không thể giao món.');
-            } else {
-              showToast('error', 'Đơn hàng đã được hoàn thành ở nơi khác. Đang làm mới...');
-            }
-            await loadOrders(false);
-          } else if (err.status >= 500) {
-            showToast('error', 'Máy chủ gặp sự cố trong khi xử lý. Bấm lại để thử lại với đúng yêu cầu ban đầu.');
-          } else {
-            pendingTransitionRef.current = null;
-            showToast('error', err.error.message || 'Không thể xác nhận hoàn thành đơn.');
-          }
-        } else {
-          showToast('error', 'Mất kết nối mạng. Hãy bấm thử lại để tiếp tục với đúng yêu cầu ban đầu.');
-        }
-      } finally {
-        setIsActionPending(false);
-        setPendingActionType(null);
-      }
-    },
-    [isActionPending, loadOrders, showToast]
-  );
-
-  // Mở dialog xác minh mã nhận món mang đi
-  const handleVerifyTakeawayPickup = useCallback((order: OrderDetail) => {
-    setTakeawayVerifyingOrder(order);
-  }, []);
-
-  // Xác nhận giao món mang đi qua R10 (completeOrder với type: 'takeaway', pickupCode)
-  const handleConfirmTakeawayPickup = useCallback(
-    async (order: OrderDetail, pickupCode: string, requestId: string) => {
-      const updatedOrder = await completeOrder(order.id, {
-        requestId,
-        expectedVersion: order.version,
-        type: 'takeaway',
-        pickupCode,
-      });
-
-      if (selectedOrderId === order.id) {
-        setSelectedOrder(updatedOrder);
-      }
-      const ticketStr = updatedOrder.ticketNo
-        ? `#${String(updatedOrder.ticketNo).padStart(3, '0')}`
-        : `#${updatedOrder.id.slice(0, 6)}`;
-      showToast('success', `Đơn ${ticketStr} đã hoàn tất giao món.`);
-      setTakeawayVerifyingOrder(null);
-      await loadOrders(false);
-    },
-    [selectedOrderId, loadOrders, showToast]
-  );
-
-  // Đóng Mobile Sheet có animation
   const handleCloseMobileSheet = useCallback(() => {
     setIsSheetClosing(true);
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
       setIsMobileSheetOpen(false);
       setIsSheetClosing(false);
     }, 180);
+    timers.current.add(timer);
   }, []);
 
   const activeConnectionState: ConnectionViewState = connectionState || queueSync.state;

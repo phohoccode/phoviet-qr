@@ -1,4 +1,7 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
+import { useTableQr } from "./use-table-qr";
+import { useQrOutput } from "../qr/use-qr-output";
+import { useAnimatedDialogClose } from "../use-animated-dialog-close";
 import {
   X,
   Download,
@@ -13,16 +16,8 @@ import {
   QrCode,
 } from "lucide-react";
 import type { OwnerTable, OwnerQrCode } from "@/types/contracts/table-qr";
-import { rotateOwnerQrCode, MenuApiError } from "@/features/owner/api-client";
 import { QrCodeView } from "../qr/QrCodeView";
 import { PrintQrVoucher } from "../qr/PrintQrVoucher";
-import {
-  generateQrMatrix,
-  matrixToSvg,
-  downloadSvgString,
-  downloadPngFromMatrix,
-} from "@/lib/qr/qr-code";
-
 export interface TableQrModalProps {
   table: OwnerTable;
   qrCode?: OwnerQrCode | null;
@@ -49,185 +44,16 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
   onClose,
   onQrRotated,
 }) => {
-  const [prevTableId, setPrevTableId] = useState<string>(table.id);
-  const [overrideQr, setOverrideQr] = useState<OwnerQrCode | null>(null);
-  const currentQr: OwnerQrCode | null =
-    overrideQr ?? initialQrCode ?? table.qr ?? null;
-
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [isRotating, setIsRotating] = useState(false);
-  const [rotateError, setRotateError] = useState<string | null>(null);
-  const [showRotateConfirm, setShowRotateConfirm] = useState(false);
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [isPrinting, setIsPrinting] = useState(false);
-  const [justRotated, setJustRotated] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
-
-  const handleAnimatedClose = () => {
-    if (isClosing) return;
-    setIsClosing(true);
-    setTimeout(() => {
-      onClose();
-      setIsClosing(false);
-    }, 180);
-  };
-
-  // Idempotent Request ID cho thao tác rotate (UI-02)
-  const rotateRequestIdRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    rotateRequestIdRef.current = null;
-  }, [table.id]);
-
-  if (table.id !== prevTableId) {
-    setPrevTableId(table.id);
-    setOverrideQr(null);
-    setRotateError(null);
-    setShowRotateConfirm(false);
-    setJustRotated(false);
-  }
+  const {
+    currentQr, isRotating, rotateError, showRotateConfirm, setShowRotateConfirm,
+    justRotated, isValidPublicUrl, fullPublicUrl, hasActiveSession, handleRotateQr,
+  } = useTableQr({ table, qrCode: initialQrCode, isOpen, onClose, onQrRotated });
+  const { copiedLink, isPrinting, handleCopyLink, handleDownloadSvg, handleDownloadPng, handlePrint } =
+    useQrOutput(fullPublicUrl, `QR_${table.label.replace(/\s+/g, '_')}`);
 
   if (!isOpen) return null;
-
-  // UI-03: Chỉ coi là URL hợp lệ khi có publicUrl thật từ server và QR đang active, chưa thu hồi
-  const isValidPublicUrl = Boolean(
-    currentQr &&
-    currentQr.publicUrl &&
-    currentQr.active &&
-    !currentQr.retiredAt,
-  );
-  const fullPublicUrl = isValidPublicUrl ? currentQr!.publicUrl : "";
-  const filenameBase = `QR_${table.label.replace(/\s+/g, "_")}`;
-
-  // Kiểm tra phiên hoạt động
-  const hasActiveSession = table.session !== null;
-
-  // Xử lý sao chép link
-  const handleCopyLink = async () => {
-    if (!isValidPublicUrl) return;
-    try {
-      await navigator.clipboard.writeText(fullPublicUrl);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      // Fallback
-    }
-  };
-
-  // Tải SVG
-  const handleDownloadSvg = () => {
-    if (!isValidPublicUrl) return;
-    try {
-      const matrix = generateQrMatrix(fullPublicUrl);
-      const svg = matrixToSvg(matrix, {
-        margin: 4,
-        size: 512,
-        fgColor: "#1D2522",
-        bgColor: "#FFFFFF",
-      });
-      downloadSvgString(svg, filenameBase);
-    } catch {
-      // Fallback
-    }
-  };
-
-  // Tải PNG
-  const handleDownloadPng = async () => {
-    if (!isValidPublicUrl) return;
-    try {
-      const matrix = generateQrMatrix(fullPublicUrl);
-      await downloadPngFromMatrix(matrix, filenameBase, 1024, 4);
-    } catch {
-      // Fallback
-    }
-  };
-
-  // Xử lý In
-  const handlePrint = () => {
-    if (!isValidPublicUrl) return;
-    setIsPrinting(true);
-    setTimeout(() => {
-      window.print();
-      setIsPrinting(false);
-    }, 150);
-  };
-
-  // Xử lý Đổi mã QR (Rotate) qua POST /api/owner/qr-codes/:id/rotate
-  const handleRotateQr = async () => {
-    if (!currentQr?.id) {
-      setRotateError("Bàn chưa có mã QR active để thực hiện đổi mã.");
-      return;
-    }
-
-    if (hasActiveSession) {
-      setRotateError(
-        "Không thể đổi mã QR khi bàn đang có phiên hoạt động hoặc chờ thanh toán. Vui lòng đóng hoặc kết thúc phiên bàn trước.",
-      );
-      setShowRotateConfirm(false);
-      return;
-    }
-
-    setIsRotating(true);
-    setRotateError(null);
-
-    if (!rotateRequestIdRef.current) {
-      rotateRequestIdRef.current = crypto.randomUUID();
-    }
-    const requestId = rotateRequestIdRef.current;
-
-    try {
-      const newQrData = await rotateOwnerQrCode(currentQr.id, {
-        expectedUpdatedAt: currentQr.updatedAt,
-        confirm: true,
-        requestId,
-      });
-
-      // Thành công -> xóa requestId chờ
-      rotateRequestIdRef.current = null;
-      setOverrideQr(newQrData);
-      setJustRotated(true);
-      setShowRotateConfirm(false);
-      onQrRotated?.(newQrData);
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        const field = err.error.details?.field;
-        const code = err.error.code;
-
-        if (code === "INVALID_STATE_TRANSITION" && field === "activeSession") {
-          rotateRequestIdRef.current = null;
-          setRotateError(
-            "Đổi mã QR bị chặn vì bàn đang có phiên hoạt động hoặc chờ thanh toán.",
-          );
-        } else if (
-          code === "INVALID_STATE_TRANSITION" &&
-          field === "expectedUpdatedAt"
-        ) {
-          rotateRequestIdRef.current = null;
-          setRotateError(
-            "Mã QR đã được cập nhật bởi một thao tác khác. Vui lòng tải lại trang.",
-          );
-        } else if (
-          code === "INVALID_STATE_TRANSITION" &&
-          (field === "rotation" || field === "retiredQr")
-        ) {
-          rotateRequestIdRef.current = null;
-          setRotateError(
-            "Mã QR hiện tại không hợp lệ hoặc đã ngừng hoạt động để đổi mã.",
-          );
-        } else {
-          setRotateError(
-            err.error.message || "Không thể đổi mã QR của bàn này.",
-          );
-        }
-      } else {
-        setRotateError(
-          "Lỗi mạng khi yêu cầu đổi mã QR bàn. Bấm thử lại để gửi lại yêu cầu.",
-        );
-      }
-    } finally {
-      setIsRotating(false);
-    }
-  };
 
   return (
     <>

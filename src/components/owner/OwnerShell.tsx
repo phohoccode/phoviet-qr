@@ -1,15 +1,14 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
-import { useAuthorizedSnapshot } from "@/features/realtime/use-authorized-snapshot";
-import { fetchOwnerTables, fetchOwnerQrCodes, fetchOrderingSettings, recoverOwnerTableSession, MenuApiError } from "@/features/owner/api-client";
+import React from "react";
+import { useOwnerDashboardData } from "./use-owner-dashboard-data";
+import { useOwnerDashboardCommands } from "./use-owner-dashboard-commands";
 import type {
   OrderDetail,
   TableSummary,
   MenuItem,
-  OrderingSettingsView,
 } from "../../../docs/contracts/types";
-import type { OwnerTable, OwnerQrCode } from "@/types/contracts/table-qr";
+import type { OwnerTable } from "@/types/contracts/table-qr";
 import { type ConnectionViewState } from "@/components/realtime";
 import { OwnerHeader } from "./OwnerHeader";
 import { type OwnerTabType } from "./OwnerHeaderPills";
@@ -51,15 +50,6 @@ export interface OwnerShellProps {
   className?: string;
 }
 
-function toOwnerTables(items: (TableSummary | OwnerTable)[]): OwnerTable[] {
-  return items.map((t) => ({
-    ...t,
-    updatedAt:
-      (t as OwnerTable).updatedAt || "1970-01-01T00:00:00.000000+00:00",
-    qr: (t as OwnerTable).qr ?? null,
-  }));
-}
-
 /**
  * OwnerShell — Khung giao diện toàn diện cho Dashboard Chủ quán (Desktop & Responsive).
  * Phong cách: Minimal Emerald POS (khớp assets/ui-reference.png)
@@ -87,123 +77,14 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
   logoutAction,
   className = "",
 }) => {
-  const [activeTab, setActiveTab] = useState<OwnerTabType>(initialTab);
-  const [isSettingsLoading, setIsSettingsLoading] = useState<boolean>(false);
-  const [isTablesLoading, setIsTablesLoading] = useState<boolean>(false);
-  const [orderingSettings, setOrderingSettings] = useState<OrderingSettingsView | null>(null);
+  const {
+    activeTab, handleTabChange, isSettingsLoading, isTablesLoading, orderingSettings,
+    setOrderingSettings, tablesList, setTablesList, qrCodesList, setQrCodesList,
+    currentTablesState, tablesErrorMessage, isFetchingTables, fetchTablesAndQRs,
+  } = useOwnerDashboardData({ initialTab, tables, tablesState, onRetryTables });
+  const { handleTableCreated, handleTableUpdated, handleTransferDevice, handleEndEmptySession, handleQrUpdated } =
+    useOwnerDashboardCommands({ tablesList, setTablesList, setQrCodesList, fetchTablesAndQRs });
   const voiceFacade = useVoiceControlFacade({ audience: 'owner' });
-
-  // =========================================================================
-  // KẾT NỐI API THỰC TẾ CHO TAB BÀN (R11 GET /api/owner/tables & R17 GET /api/owner/qr-codes)
-  // =========================================================================
-  const [tablesList, setTablesList] = useState<OwnerTable[]>(
-    toOwnerTables(tables),
-  );
-  const [qrCodesList, setQrCodesList] = useState<OwnerQrCode[]>([]);
-  const [currentTablesState, setCurrentTablesState] = useState<OwnerTabState>(
-    tables.length > 0 ? tablesState : "loading",
-  );
-  const [tablesErrorMessage, setTablesErrorMessage] = useState<string | null>(
-    null,
-  );
-  const [isFetchingTables, setIsFetchingTables] = useState<boolean>(false);
-
-  const handleTabChange = useCallback((newTab: OwnerTabType) => {
-    if (newTab === activeTab) return;
-    if (newTab === 'settings') {
-      setIsSettingsLoading(true);
-    } else if (newTab === 'tables') {
-      setIsTablesLoading(true);
-    }
-    setActiveTab(newTab);
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (activeTab !== 'settings') return;
-    let cancelled = false;
-
-    const startTime = Date.now();
-    Promise.all([
-      fetchOrderingSettings().catch(() => null),
-      fetchOwnerQrCodes().catch(() => []),
-      fetchOwnerTables().catch(() => ({ tables: [] })),
-    ]).then(([settings, qrData, tableData]) => {
-      if (cancelled) return;
-      const elapsed = Date.now() - startTime;
-      const remaining = Math.max(0, 300 - elapsed);
-      setTimeout(() => {
-        if (cancelled) return;
-        if (settings) setOrderingSettings(settings);
-        if (Array.isArray(qrData)) setQrCodesList(qrData);
-        if (tableData && Array.isArray(tableData.tables)) setTablesList(tableData.tables);
-        setIsSettingsLoading(false);
-      }, remaining);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (activeTab !== 'tables') return;
-    let cancelled = false;
-
-    const startTime = Date.now();
-    Promise.all([
-      fetchOwnerTables().catch(() => ({ tables: [] })),
-      fetchOwnerQrCodes().catch(() => []),
-    ]).then(([tableData, qrData]) => {
-      if (cancelled) return;
-      const elapsed = Date.now() - startTime;
-      const remaining = Math.max(0, 300 - elapsed);
-      setTimeout(() => {
-        if (cancelled) return;
-        if (tableData && Array.isArray(tableData.tables)) setTablesList(tableData.tables);
-        if (Array.isArray(qrData)) setQrCodesList(qrData);
-        setIsTablesLoading(false);
-        setCurrentTablesState('ready');
-      }, remaining);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab]);
-
-  const tablesSync = useAuthorizedSnapshot({
-    scope: 'owner-tables:' + activeTab, audience: 'owner',
-    enabled: activeTab === 'tables' || activeTab === 'settings',
-    fetchSnapshot: signal => Promise.all([fetchOwnerTables(undefined, signal), fetchOwnerQrCodes(signal)]),
-    onSnapshot: ([tableData, qrData]) => {
-      setTablesList(tableData.tables); setQrCodesList(qrData);
-      setCurrentTablesState('ready'); setTablesErrorMessage(null); setIsFetchingTables(false); setIsTablesLoading(false);
-    },
-    onError: err => {
-      setTablesErrorMessage(err instanceof MenuApiError ? err.error.message : 'Mất kết nối dịch vụ quản lý bàn.');
-      setCurrentTablesState('error'); setIsFetchingTables(false); setIsTablesLoading(false);
-    },
-    onConnectionModeChange: mode => {
-      if (mode === 'unauthorized') { setTablesList([]); setQrCodesList([]); }
-    },
-  });
-  const { retry: retryTables } = tablesSync;
-  const fetchTablesAndQRs = useCallback(async () => {
-    setIsFetchingTables(true);
-    setIsTablesLoading(true);
-    onRetryTables?.();
-    const startTime = Date.now();
-    try {
-      await retryTables();
-    } finally {
-      const elapsed = Date.now() - startTime;
-      const remaining = Math.max(0, 300 - elapsed);
-      setTimeout(() => {
-        setIsFetchingTables(false);
-        setIsTablesLoading(false);
-      }, remaining);
-    }
-  }, [retryTables, onRetryTables]);
 
   return (
     <div
@@ -255,57 +136,10 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
               isLoading={isTablesLoading || isFetchingTables || currentTablesState === "loading"}
               errorMessage={tablesErrorMessage}
               onRefresh={fetchTablesAndQRs}
-              onTableCreated={(newTable) => {
-                setTablesList((prev) => {
-                  const existingIdx = prev.findIndex(
-                    (t) => t.id === newTable.id,
-                  );
-                  if (existingIdx >= 0) {
-                    const copy = [...prev];
-                    copy[existingIdx] = newTable;
-                    return copy;
-                  }
-                  return [...prev, newTable];
-                });
-                if (newTable.qr) {
-                  setQrCodesList((prev) => [
-                    ...prev.filter((q) => q.id !== newTable.qr?.id),
-                    newTable.qr!,
-                  ]);
-                }
-                fetchTablesAndQRs();
-              }}
-              onTableUpdated={(updatedTable) => {
-                setTablesList((prev) =>
-                  prev.map((t) =>
-                    t.id === updatedTable.id ? updatedTable : t,
-                  ),
-                );
-                if (updatedTable.qr) {
-                  const newQr = updatedTable.qr;
-                  setQrCodesList((prev) => {
-                    const retiredPrev = prev.map((q) =>
-                      q.type === 'table' && q.table?.id === updatedTable.id && q.id !== newQr.id
-                        ? { ...q, active: false, retiredAt: q.retiredAt || new Date().toISOString() }
-                        : q,
-                    );
-                    const withoutSameId = retiredPrev.filter((q) => q.id !== newQr.id);
-                    return [...withoutSameId, newQr];
-                  });
-                }
-                fetchTablesAndQRs();
-              }}
-              onTransferDevice={async (tableId, sessionId, input) => {
-                const requestId = crypto.randomUUID();
-                await recoverOwnerTableSession(sessionId, {
-                  challenge: input.challenge,
-                  requestId,
-                  expectedVersion: input.expectedVersion,
-                  reason: input.reason,
-                  confirm: true,
-                });
-                await fetchTablesAndQRs();
-              }}
+              onTableCreated={handleTableCreated}
+              onTableUpdated={handleTableUpdated}
+              onTransferDevice={handleTransferDevice}
+              onEndEmptySession={handleEndEmptySession}
               onNavigateToOrders={() => handleTabChange("orders")}
             />
           )}
@@ -374,13 +208,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                     initialQrCode={qrCodesList.find(
                       (q) => q.type === "takeaway" && q.active && !q.retiredAt,
                     )}
-                    onQrUpdated={(updatedQr) => {
-                      setQrCodesList((prev) => {
-                        const filtered = prev.filter((q) => q.type !== "takeaway");
-                        return [...filtered, updatedQr];
-                      });
-                      fetchTablesAndQRs();
-                    }}
+                    onQrUpdated={handleQrUpdated}
                   />
 
                   {/* CARD 3: Cổng thanh toán VietQR (Tự động chuyển khoản qua PayOS Gateway) */}

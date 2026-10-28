@@ -75,7 +75,11 @@ it("uses takeaway paid_at for the business date and does not count a pre-payment
       values('${inbox}','payos','r01-event-${intent}','r01-tx-${intent}','${'a'.repeat(64)}',jsonb_build_object('reference','r01-${intent}'), '{}'::jsonb,'processed',1,'2026-10-27 00:10:00+07','2026-10-27 00:10:01+07');
     insert into public.payments(id,store_id,intent_id,provider,transaction_id,amount_vnd,currency,inbox_id,paid_at,recorded_at)
       values(gen_random_uuid(),'${store}','${intent}','payos','r01-tx-${intent}',777,'VND','${inbox}','2026-10-27 00:10:00+07','2026-10-27 00:10:01+07');commit;`);
-  const report = await getDailyRevenue(owner, "2026-10-27");
+  // The first test intentionally settles a dine-in session on the current
+  // business date and the fixture is shared for the file lifetime. Scope this
+  // assertion to the takeaway channel so it verifies the paid_at authority
+  // without making the result depend on Vitest test order or the dine-in row.
+  const report = await getDailyRevenue(owner, "2026-10-27", "takeaway");
   expect(report.totals.netCollected).toBe(777);
   expect(report.totals.paidOrderCount).toBe(1);
   expect(report.channels).toEqual([{ channel: "TAKEAWAY", netCollected: 777, paidOrderCount: 1, grossItemSales: 777, quantitySold: 1 }]);

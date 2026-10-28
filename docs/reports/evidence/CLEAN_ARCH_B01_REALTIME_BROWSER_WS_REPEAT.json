@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-10-27T18:56:50.371Z",
+  "result": "FAIL",
+  "environment": "local Supabase + isolated Next development HTTP + Chromium",
+  "session": "UI login and PIN; server Set-Cookie only; no storageState/addCookies",
+  "cases": {
+    "ownerRealUiLoginAndAuthorizedSnapshot": "PASS",
+    "twoIndependentGuestPinSessionsViaSetCookie": "PASS"
+  },
+  "trace": {},
+  "chromium": "156.0.8078.4",
+  "failedPhase": "private WS to authorized GET to DOM",
+  "wsDiagnostics": {
+    "joins": [
+      {
+        "topic": "realtime:owner:0676f77d-72a5-4f2e-89ca-1109159b18d1",
+        "private": true
+      },
+      {
+        "topic": "realtime:owner:0676f77d-72a5-4f2e-89ca-1109159b18d1",
+        "private": true
+      },
+      {
+        "topic": "realtime:owner:0676f77d-72a5-4f2e-89ca-1109159b18d1",
+        "private": true
+      }
+    ],
+    "replies": [
+      {
+        "status": "ok"
+      },
+      {
+        "status": "ok"
+      },
+      {
+        "status": "ok"
+      }
+    ],
+    "receivedEvents": [
+      "phx_reply",
+      "broadcast"
+    ],
+    "hints": [
+      {
+        "eventId": "da689fcc-2c35-4d1b-9971-8daef316f28c",
+        "type": "table_session.opened",
+        "aggregateId": "8058fcb3-655a-425e-bd3d-343c46a7f150",
+        "version": 1,
+        "receivedAt": 1793127432104
+      }
+    ],
+    "frameFormats": {
+      "string:String:91": 3,
+      "object:Buffer:4": 1
+    },
+    "decodeErrors": []
+  },
+  "outboxDiagnostics": [
+    {
+      "error": null,
+      "topic": "order.created",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    },
+    {
+      "error": null,
+      "topic": "order.accepted",
+      "skipped": false,
+      "attempts": 1,
+      "published": true
+    }
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: Timeout: real order.accepted private frame\n    at until (file:///E:/Project/QR-Ordering-PV/tests/integration/realtime/browser-acceptance.mjs:56:32)\n    at async file:///E:/Project/QR-Ordering-PV/tests/integration/realtime/browser-acceptance.mjs:232:3",
+  "finishedAt": "2026-10-27T18:57:47.415Z",
+  "limits": "Development HTTP only. No hosted verification, production HTTPS cookie proof, full offline/focus/history/token expiry or capacity claim. Domain writes via page fetch use real browser sessions; login/PIN and observed UI are mounted."
+}

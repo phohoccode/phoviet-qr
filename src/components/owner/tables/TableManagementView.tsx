@@ -1,5 +1,4 @@
-import React, { useState, useRef } from "react";
-import { useAuthorizedSnapshot } from "@/features/realtime/use-authorized-snapshot";
+import React, { useCallback, useState, useRef, useEffect } from "react";
 import {
   Plus,
   RefreshCw,
@@ -14,18 +13,10 @@ import {
   Clock,
   Trash2,
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
-import type { OwnerSessionOpenedView } from "../../../../docs/contracts/types";
 import type { OwnerTable, OwnerQrCode } from "@/types/contracts/table-qr";
-import {
-  openOwnerTableSession,
-  updateOwnerTable,
-  deleteOwnerTable,
-  fetchOwnerSessionBill,
-  settleOwnerSession,
-  MenuApiError,
-} from "@/features/owner/api-client";
 import { AddEditTableDialog } from "./AddEditTableDialog";
 import { TableQrModal } from "./TableQrModal";
 import { TableSessionOpenedDialog } from "../TableSessionDialog";
@@ -44,6 +35,15 @@ import {
   getOwnerTableCounts,
   type TableFilterMode,
 } from "./table-management-view-model";
+import { CloseEmptySessionDialog } from "./CloseEmptySessionDialog";
+import { useTableManagementLifecycle } from "./use-table-management-lifecycle";
+import { useOwnerTableBill } from "./use-owner-table-bill";
+import { useOwnerTableCommands } from "./use-owner-table-commands";
+import { useOwnerTableRecovery } from "./use-owner-table-recovery";
+import {
+  getTableAuthoritativeStatus,
+  getTableStatusBadgeConfig,
+} from "./table-lifecycle-view-model";
 
 export interface TableManagementViewProps {
   tables: OwnerTable[];
@@ -103,6 +103,12 @@ export interface TableManagementViewProps {
       confirm: true;
     },
   ) => Promise<void>;
+  // Lifecycle Fix01: Kết thúc phiên trống / hết hạn an toàn
+  onEndEmptySession?: (
+    tableId: string,
+    sessionId: string,
+    version: number,
+  ) => Promise<void>;
 }
 
 /**
@@ -133,8 +139,8 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   onCloseTableSession,
   onNavigateToOrders,
   onTransferDevice,
+  onEndEmptySession,
 }) => {
-  // Bộ lọc & tìm kiếm
   const [searchQuery, setSearchQuery] = useState("");
   const [filterMode, setFilterMode] = useState<TableFilterMode>("all");
 
@@ -143,329 +149,73 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   const [tableToEdit, setTableToEdit] = useState<OwnerTable | null>(null);
   const [selectedTableForQr, setSelectedTableForQr] =
     useState<OwnerTable | null>(null);
-  const [selectedTableForDetail, setSelectedTableForDetail] =
-    useState<OwnerTable | null>(null);
-
   const resolveActiveTableQr = (tableId?: string | null) =>
     getActiveTableQr(tableId, qrCodes, tables);
 
   // Phase 5 Hóa đơn bàn state
-  const [tableBill, setTableBill] = useState<TableBillView | null>(null);
-  const [isLoadingTableBill, setIsLoadingTableBill] = useState(false);
-  const [tableBillError, setTableBillError] = useState<string | null>(null);
-
-  const billSession = selectedTableForDetail?.session?.id;
-  useAuthorizedSnapshot({
-    scope: "owner-bill:" + (billSession ?? ""),
-    audience: "owner",
-    enabled: Boolean(billSession),
-    fetchSnapshot: (signal) =>
-      onFetchTableBill
-        ? onFetchTableBill(selectedTableForDetail!.id, billSession!)
-        : fetchOwnerSessionBill(billSession!, signal),
-    onSnapshot: (data) => {
-      setTableBill((old) =>
-        old?.session.id === data.session.id &&
-        old.session.version > data.session.version
-          ? old
-          : data,
-      );
-      setTableBillError(null);
-      setIsLoadingTableBill(false);
-    },
-    onError: (err) => {
-      setTableBillError(
-        err instanceof Error ? err.message : "Không thể tải hóa đơn.",
-      );
-      setIsLoadingTableBill(false);
-    },
-    onConnectionModeChange: (mode) => {
-      if (mode === "unauthorized") setTableBill(null);
-    },
-  });
-  const handleOpenTableDetail = (table: OwnerTable) => {
-    const currentActiveQr = resolveActiveTableQr(table.id);
-    setSelectedTableForDetail(
-      currentActiveQr ? { ...table, qr: currentActiveQr } : table,
-    );
-    setTableBill(null);
-    setIsLoadingTableBill(Boolean(table.session));
-    setTableBillError(null);
-  };
-
-  // Mở phiên bàn (R12)
-  const [openingTableId, setOpeningTableId] = useState<string | null>(null);
-  const [openedSessionView, setOpenedSessionView] =
-    useState<OwnerSessionOpenedView | null>(null);
-  const [openSessionError, setOpenSessionError] = useState<{
-    tableId: string;
-    message: string;
-  } | null>(null);
+  const {
+    selectedTableForDetail, setSelectedTableForDetail, tableBill, setTableBill,
+    isLoadingTableBill, tableBillError, setTableBillError, handleOpenTableDetail,
+    refreshBill, beginCheckout, cancelCheckout, confirmSettlement, closeSession,
+    endEmptySession, sessionUpdated, tableSessionClosed,
+  } = useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBill, onTableUpdated, onRefresh });
 
   // Action Menu dropdown cho từng bàn
   const [openMenuTableId, setOpenMenuTableId] = useState<string | null>(null);
 
-  // Bật/tắt bàn
-  const [togglingTableId, setTogglingTableId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-
-  // Idempotent Request IDs qua các lần retry (UI-02)
-  const pendingOpenSessionRequestIdsRef = useRef<Record<string, string>>({});
-  const pendingToggleRequestIdsRef = useRef<Record<string, string>>({});
-
-  // Exclusive Session Owner Recovery state
-  const [tableToTransfer, setTableToTransfer] = useState<OwnerTable | null>(
-    null,
-  );
-  const [transferChallenge, setTransferChallenge] = useState("");
-  const [transferReason, setTransferReason] = useState(
-    "Khách đổi thiết bị / hết pin",
-  );
-  const [transferConfirmed, setTransferConfirmed] = useState(false);
-  const [isTransferringDevice, setIsTransferringDevice] = useState(false);
-  const [transferDeviceError, setTransferDeviceError] = useState<string | null>(
-    null,
-  );
-
-  const handleConfirmTransferDevice = async () => {
-    if (!tableToTransfer || !tableToTransfer.session || isTransferringDevice)
-      return;
-    const trimmedChallenge = transferChallenge.trim();
-    if (!/^[A-Za-z0-9_-]{43}$/.test(trimmedChallenge)) {
-      setTransferDeviceError(
-        "Mã ghép đôi không hợp lệ. Vui lòng nhập đúng chuỗi 43 ký tự base64url do khách cung cấp.",
-      );
-      return;
-    }
-    const trimmedReason = transferReason.trim();
-    if (trimmedReason.length < 5 || trimmedReason.length > 500) {
-      setTransferDeviceError(
-        "Vui lòng nhập lý do chuyển thiết bị (từ 5 đến 500 ký tự).",
-      );
-      return;
-    }
-    if (!transferConfirmed) {
-      setTransferDeviceError(
-        "Vui lòng tích chọn xác nhận đã kiểm tra trực tiếp tại bàn.",
-      );
-      return;
-    }
-
-    setIsTransferringDevice(true);
-    setTransferDeviceError(null);
-    try {
-      if (onTransferDevice) {
-        await onTransferDevice(tableToTransfer.id, tableToTransfer.session.id, {
-          challenge: trimmedChallenge,
-          expectedVersion: tableToTransfer.session.version,
-          reason: trimmedReason,
-          confirm: true,
-        });
-      }
-      setToast({
-        type: "success",
-        message: `Đã chuyển quyền thiết bị thành công cho ${tableToTransfer.label}. Khách mới đã trở thành thiết bị đại diện.`,
-      });
-      setTableToTransfer(null);
-      setTransferChallenge("");
-      setTransferReason("Khách đổi thiết bị / hết pin");
-      setTransferConfirmed(false);
-      await onRefresh?.();
-    } catch (err: unknown) {
-      setTransferDeviceError(
-        err instanceof Error
-          ? err.message
-          : "Không thể chuyển thiết bị. Vui lòng thử lại.",
-      );
-    } finally {
-      setIsTransferringDevice(false);
-    }
-  };
-
   // Lọc bàn
   const filteredTables = filterOwnerTables(tables, searchQuery, filterMode);
 
-  // Xóa bàn trống (Giao diện A - Owner HF01)
-  const [tableToDelete, setTableToDelete] = useState<OwnerTable | null>(null);
-  const [isDeletingTable, setIsDeletingTable] = useState(false);
-  const [deleteTableError, setDeleteTableError] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     type: "success" | "error" | "info";
     message: string;
   } | null>(null);
   const toastTimerRef = useRef<NodeJS.Timeout | null>(null);
+  useEffect(() => () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current); }, []);
 
-  const showToast = (type: "success" | "error" | "info", message: string) => {
+  const showToast = useCallback((type: "success" | "error" | "info", message: string) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ type, message });
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
     }, 4000);
-  };
+  }, [setToast]);
 
-  const handleConfirmDeleteTable = async () => {
-    if (!tableToDelete) return;
-    setIsDeletingTable(true);
-    setDeleteTableError(null);
+  const {
+    tableToTransfer, setTableToTransfer, transferChallenge, setTransferChallenge,
+    transferReason, setTransferReason, transferConfirmed, setTransferConfirmed,
+    isTransferringDevice, transferDeviceError, setTransferDeviceError,
+    handleConfirmTransferDevice,
+  } = useOwnerTableRecovery({ onTransferDevice, onRefresh, setToast });
 
-    try {
-      if (onDeleteTable) {
-        await onDeleteTable(tableToDelete.id);
-      } else {
-        await deleteOwnerTable(tableToDelete.id);
-      }
-      onTableDeleted?.(tableToDelete.id);
-      onRefresh?.();
-      showToast("success", `Đã xóa ${tableToDelete.label} thành công.`);
-      setTableToDelete(null);
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        if (err.status === 409) {
-          const msg = "Bàn đang được sử dụng hoặc còn giao dịch chưa hoàn tất.";
-          setDeleteTableError(msg);
-          showToast("error", msg);
-          onRefresh?.();
-          return;
-        }
-        if (err.status === 401 || err.status === 403) {
-          const msg = "Bạn không có quyền xóa bàn này.";
-          setDeleteTableError(msg);
-          showToast("error", msg);
-          return;
-        }
-        const msg = err.error?.message || "Không thể xóa bàn trên máy chủ.";
-        setDeleteTableError(msg);
-        showToast("error", msg);
-      } else {
-        const msg =
-          err instanceof Error
-            ? err.message
-            : "Lỗi kết nối khi xóa bàn. Vui lòng thử lại.";
-        setDeleteTableError(msg);
-        showToast("error", msg);
-      }
-    } finally {
-      setIsDeletingTable(false);
-    }
-  };
+  const {
+    openingTableId, openedSessionView, setOpenedSessionView, openSessionError,
+    setOpenSessionError, togglingTableId, actionError, setActionError,
+    tableToDelete, setTableToDelete, isDeletingTable, deleteTableError,
+    setDeleteTableError, handleConfirmDeleteTable, handleOpenTableSession,
+    handleToggleTableActive,
+  } = useOwnerTableCommands({
+    resolveActiveTableQr, setOpenMenuTableId, showToast,
+    onRefresh, onTableUpdated, onDeleteTable, onTableDeleted,
+  });
 
-  // Gọi R12 POST /api/owner/tables/:id/sessions để mở phiên bàn mới bằng typed client
-  const handleOpenTableSession = async (table: OwnerTable) => {
-    setOpeningTableId(table.id);
-    setOpenSessionError(null);
-    setActionError(null);
-
-    // Giữ nguyên command requestId qua retry / timeout (UI-02)
-    if (!pendingOpenSessionRequestIdsRef.current[table.id]) {
-      pendingOpenSessionRequestIdsRef.current[table.id] = crypto.randomUUID();
-    }
-    const requestId = pendingOpenSessionRequestIdsRef.current[table.id];
-
-    try {
-      const opened = await openOwnerTableSession(table.id, { requestId });
-
-      // Thành công -> xóa requestId chờ
-      delete pendingOpenSessionRequestIdsRef.current[table.id];
-
-      // Cập nhật lại table state
-      const currentActiveQr = resolveActiveTableQr(table.id);
-      onTableUpdated?.({
-        ...table,
-        qr: currentActiveQr ?? table.qr,
-        session: opened.session,
-      });
-
-      setOpenedSessionView(opened);
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        if (err.status === 409) {
-          delete pendingOpenSessionRequestIdsRef.current[table.id];
-          setOpenSessionError({
-            tableId: table.id,
-            message: "Bàn đã có phiên đang mở hoặc xung đột yêu cầu.",
-          });
-          onRefresh?.();
-          return;
-        }
-        setOpenSessionError({
-          tableId: table.id,
-          message: err.error.message || "Không thể mở phiên bàn.",
-        });
-      } else {
-        // Giữ lại requestId khi lỗi mạng để thử lại an toàn (UI-02)
-        setOpenSessionError({
-          tableId: table.id,
-          message: "Lỗi mạng khi mở phiên bàn. Vui lòng bấm thử lại.",
-        });
-      }
-    } finally {
-      setOpeningTableId(null);
-    }
-  };
-
-  // Bật / tắt bàn (PATCH /api/owner/tables/:id với expectedUpdatedAt nguyên bản từ DB)
-  const handleToggleTableActive = async (table: OwnerTable) => {
-    if (table.session !== null) {
-      setActionError(
-        `Không thể ngưng sử dụng ${table.label} khi bàn đang có phiên hoạt động hoặc chờ thanh toán.`,
-      );
-      return;
-    }
-
-    setTogglingTableId(table.id);
-    setActionError(null);
-
-    // Giữ nguyên command requestId qua retry / timeout (UI-02)
-    if (!pendingToggleRequestIdsRef.current[table.id]) {
-      pendingToggleRequestIdsRef.current[table.id] = crypto.randomUUID();
-    }
-    const requestId = pendingToggleRequestIdsRef.current[table.id];
-    const nextActive = !table.active;
-
-    try {
-      const updatedTable = await updateOwnerTable(table.id, {
-        active: nextActive,
-        expectedUpdatedAt: table.updatedAt,
-        requestId,
-      });
-
-      // Thành công -> xóa requestId chờ
-      delete pendingToggleRequestIdsRef.current[table.id];
-      onTableUpdated?.(updatedTable);
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        delete pendingToggleRequestIdsRef.current[table.id];
-        const field = err.error.details?.field;
-        const code = err.error.code;
-
-        if (code === "INVALID_STATE_TRANSITION" && field === "activeSession") {
-          setActionError(
-            "Không thể thay đổi trạng thái khi bàn đang có phiên mở hoặc chờ thanh toán.",
-          );
-        } else if (
-          code === "INVALID_STATE_TRANSITION" &&
-          field === "expectedUpdatedAt"
-        ) {
-          setActionError(
-            "Dữ liệu bàn đã bị thay đổi bởi phiên khác. Đang làm mới...",
-          );
-          onRefresh?.();
-        } else {
-          setActionError(
-            err.error.message || "Không thể thay đổi trạng thái bàn.",
-          );
-        }
-      } else {
-        // Giữ lại requestId khi lỗi mạng để thử lại an toàn (UI-02)
-        setActionError(
-          "Lỗi mạng khi thay đổi trạng thái bàn. Vui lòng thử lại.",
-        );
-      }
-    } finally {
-      setTogglingTableId(null);
-      setOpenMenuTableId(null);
-    }
-  };
+  const {
+    tableToEndEmptySession,
+    setTableToEndEmptySession,
+    isEndingEmptySession,
+    endEmptySessionError,
+    setEndEmptySessionError,
+    handleConfirmEndEmptySession,
+  } = useTableManagementLifecycle({
+    tables,
+    selectedTableForDetail,
+    setSelectedTableForDetail,
+    setTableBill,
+    onRefresh,
+    onToast: showToast,
+    onTableUpdated,
+    onEndEmptySession,
+  });
 
   const { occupied: occupiedCount, empty: emptyCount, inactive: inactiveCount } =
     getOwnerTableCounts(tables);
@@ -495,6 +245,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
               type="button"
               onClick={onRefresh}
               disabled={isLoading}
+              aria-label="Làm mới danh sách bàn"
               className="h-10 px-3 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             >
               <RefreshCw
@@ -662,25 +413,21 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 pt-1">
           {filteredTables.map((t) => {
             const isOccupied = t.session !== null;
-            const isCheckoutPending = t.session?.status === "checkout_pending";
             const isInactive = !t.active;
             const matchedQr = resolveActiveTableQr(t.id);
             const isOpening = openingTableId === t.id;
             const isToggling = togglingTableId === t.id;
             const isMenuOpen = openMenuTableId === t.id;
+            const authStatus = getTableAuthoritativeStatus(t);
+            const badgeConfig = getTableStatusBadgeConfig(
+              authStatus,
+              t.session?.orderCount,
+            );
 
             return (
               <div
                 key={t.id}
-                className={`relative p-3.5 rounded-2xl border flex flex-col justify-between text-left transition-all ${
-                  isInactive
-                    ? "bg-[#F7F8F7]/70 border-[#E9ECEA] opacity-75"
-                    : isOccupied
-                      ? isCheckoutPending
-                        ? "bg-[#FEF6EE]/60 border-[#F9DBAF] shadow-xs"
-                        : "bg-[#E8F4F0]/60 border-[#35977D] shadow-xs"
-                      : "bg-white border-[#E9ECEA] hover:border-[#C6E7DC]"
-                }`}
+                className={`relative p-3.5 rounded-2xl border flex flex-col justify-between text-left transition-all ${badgeConfig.cardBgClass} ${badgeConfig.cardBorderClass}`}
               >
                 {/* Phần trên: Tên bàn + Status Badges + Action Dropdown */}
                 <div>
@@ -794,6 +541,30 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                             </button>
                           )}
 
+                          {/* Kết thúc phiên trống / hết hạn (Lifecycle Fix01) */}
+                          {badgeConfig.canEndEmptySession && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuTableId(null);
+                                setEndEmptySessionError(null);
+                                setTableToEndEmptySession(t);
+                              }}
+                              className="w-full px-3 py-2 text-left text-xs text-[#B54708] hover:bg-[#FFF4ED] flex items-center gap-2"
+                              role="menuitem"
+                            >
+                              <Clock
+                                className="w-3.5 h-3.5 text-[#B54708]"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {authStatus === "expired_empty"
+                                  ? "Kết thúc phiên hết hạn"
+                                  : "Kết thúc phiên trống"}
+                              </span>
+                            </button>
+                          )}
+
                           <div className="my-1 border-t border-[#E9ECEA]" />
 
                           {/* Xóa bàn trống (HF01) */}
@@ -835,47 +606,31 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Badges trạng thái bàn: Chữ + Icon + Màu (Chuẩn TET I02) */}
+                  {/* Badges trạng thái bàn: Chữ + Icon + Màu (Authoritative Status) */}
                   <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                    {isInactive ? (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F1F3F2] text-[#727B77] flex items-center gap-1">
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border flex items-center gap-1 ${badgeConfig.badgeClass} ${badgeConfig.borderClass}`}
+                    >
+                      {badgeConfig.iconName === "Power" && (
                         <Power className="w-2.5 h-2.5" />
-                        <span>Ngưng dùng</span>
-                      </span>
-                    ) : isOccupied ? (
-                      (t.session as { status?: string } | null)?.status === "closed" ? (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F1F3F2] text-[#55605C] border border-[#DDE2E0] flex items-center gap-1">
-                          <CheckCircle2 className="w-2.5 h-2.5 text-[#727B77]" />
-                          <span>Đã đóng / chờ mở phiên</span>
-                        </span>
-                      ) : isCheckoutPending ? (
-                        (t.session as { paymentStatus?: string })?.paymentStatus === "paid" ? (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FEF6EE] text-[#8A4D00] border border-[#F9DBAF] flex items-center gap-1">
-                            <Clock className="w-2.5 h-2.5 text-[#B54708]" />
-                            <span>Đã thanh toán · Chờ giải phóng</span>
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FEE4E2] text-[#B42318] border border-[#FECDCA] flex items-center gap-1 animate-pulse">
-                            <Clock className="w-2.5 h-2.5" />
-                            <span>Đang thanh toán / Chờ thanh toán</span>
-                          </span>
-                        )
-                      ) : (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] flex items-center gap-1">
-                          <UtensilsCrossed className="w-2.5 h-2.5" />
-                          <span>
-                            {t.session?.orderCount && t.session.orderCount > 0
-                              ? `Đang phục vụ (${t.session.orderCount} món)`
-                              : "Đang phục vụ · Có khách (0 món)"}
-                          </span>
-                        </span>
-                      )
-                    ) : (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA] flex items-center gap-1">
-                        <UtensilsCrossed className="w-2.5 h-2.5 text-[#A0A8A5]" />
-                        <span>Trống / chưa có đơn</span>
-                      </span>
-                    )}
+                      )}
+                      {badgeConfig.iconName === "UtensilsCrossed" && (
+                        <UtensilsCrossed className="w-2.5 h-2.5" />
+                      )}
+                      {badgeConfig.iconName === "Clock" && (
+                        <Clock className="w-2.5 h-2.5" />
+                      )}
+                      {badgeConfig.iconName === "CheckCircle2" && (
+                        <CheckCircle2 className="w-2.5 h-2.5" />
+                      )}
+                      {badgeConfig.iconName === "AlertTriangle" && (
+                        <AlertTriangle className="w-2.5 h-2.5" />
+                      )}
+                      {badgeConfig.iconName === "AlertCircle" && (
+                        <AlertCircle className="w-2.5 h-2.5" />
+                      )}
+                      <span>{badgeConfig.label}</span>
+                    </span>
 
                     {/* QR badge */}
                     {matchedQr ? (
@@ -1030,35 +785,13 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       {/* Sheet Chi tiết phiên bàn & Hóa đơn chốt tiền (Phase 5) */}
       {selectedTableForDetail && (
         <TableBillSettlementSheet
+          key={selectedTableForDetail.id}
           isOpen={Boolean(selectedTableForDetail)}
           table={selectedTableForDetail}
           bill={tableBill}
           isLoadingBill={isLoadingTableBill}
           billErrorMessage={tableBillError}
-          onRefreshBill={async () => {
-            if (selectedTableForDetail?.session) {
-              setIsLoadingTableBill(true);
-              try {
-                const b = onFetchTableBill
-                  ? await onFetchTableBill(
-                      selectedTableForDetail.id,
-                      selectedTableForDetail.session.id,
-                    )
-                  : await fetchOwnerSessionBill(
-                      selectedTableForDetail.session.id,
-                    );
-                setTableBill(b);
-              } catch (err) {
-                setTableBillError(
-                  err instanceof Error ? err.message : "Lỗi tải lại hóa đơn.",
-                );
-              } finally {
-                setIsLoadingTableBill(false);
-              }
-            } else {
-              onRefresh?.();
-            }
-          }}
+          onRefreshBill={refreshBill}
           qrCode={
             resolveActiveTableQr(selectedTableForDetail.id) ??
             (selectedTableForDetail.qr?.active !== false &&
@@ -1071,94 +804,17 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             setTableBill(null);
             setTableBillError(null);
           }}
-          onBeginCheckout={
-            onBeginTableCheckout ||
-            (async (
-              sessionId,
-              expectedVersion,
-              expectedBillVersion,
-              requestId,
-            ) => {
-              const res = await settleOwnerSession(sessionId, {
-                requestId: requestId || crypto.randomUUID(),
-                action: "begin_checkout",
-                expectedVersion: Number(expectedVersion),
-                expectedBillVersion: String(expectedBillVersion || ""),
-              });
-              return res.bill;
-            })
-          }
-          onCancelCheckout={
-            onCancelTableCheckout ||
-            (async (sessionId, expectedVersion, requestId) => {
-              const res = await settleOwnerSession(sessionId, {
-                requestId: requestId || crypto.randomUUID(),
-                action: "cancel_checkout",
-                expectedVersion: Number(expectedVersion),
-              });
-              return res.bill;
-            })
-          }
-          onConfirmSettlement={
-            onConfirmTableSettlement ||
-            (async (
-              sessionId,
-              expectedVersion,
-              paymentMethod,
-              expectedBillVersion,
-              requestId,
-            ) => {
-              const res = await settleOwnerSession(sessionId, {
-                requestId: requestId || crypto.randomUUID(),
-                action: "confirm_received",
-                expectedVersion: Number(expectedVersion),
-                expectedBillVersion: String(expectedBillVersion || ""),
-                paymentMethod,
-                receivedConfirmed: true,
-              });
-              return res.bill;
-            })
-          }
-          onCloseSession={
-            onCloseTableSession ||
-            (async (sessionId, expectedVersion, requestId) => {
-              const res = await settleOwnerSession(sessionId, {
-                requestId: requestId || crypto.randomUUID(),
-                action: "close",
-                expectedVersion: Number(expectedVersion),
-                confirm: true,
-              });
-              return res.bill;
-            })
-          }
+          onBeginCheckout={onBeginTableCheckout || beginCheckout}
+          onCancelCheckout={onCancelTableCheckout || cancelCheckout}
+          onConfirmSettlement={onConfirmTableSettlement || confirmSettlement}
+          onCloseSession={onCloseTableSession || closeSession}
           onNavigateToOrders={onNavigateToOrders}
           onRevealPin={onRevealTablePin}
           onRotatePin={onRotateTablePin}
           onMigrateLegacyPin={onMigrateLegacyTablePin}
-          onSessionUpdated={(tableId, pinView) => {
-            const targetTable = tables.find((t) => t.id === tableId);
-            if (targetTable && targetTable.session) {
-              onTableUpdated?.({
-                ...targetTable,
-                session: {
-                  ...targetTable.session,
-                  version: pinView.sessionVersion,
-                  pinState: "active",
-                },
-              });
-            }
-            onRefresh?.();
-          }}
-          onTableSessionClosed={(tableId) => {
-            const targetTable = tables.find((t) => t.id === tableId);
-            if (targetTable) {
-              onTableUpdated?.({
-                ...targetTable,
-                session: null,
-              });
-            }
-            onRefresh?.();
-          }}
+          onEndEmptySession={onEndEmptySession || endEmptySession}
+          onSessionUpdated={sessionUpdated}
+          onTableSessionClosed={tableSessionClosed}
         />
       )}
 
@@ -1447,6 +1103,21 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             ✕
           </button>
         </div>
+      )}
+
+      {/* Dialog xác nhận Kết thúc phiên trống / hết hạn (Lifecycle Fix01) */}
+      {tableToEndEmptySession && (
+        <CloseEmptySessionDialog
+          isOpen={Boolean(tableToEndEmptySession)}
+          table={tableToEndEmptySession}
+          isSubmitting={isEndingEmptySession}
+          errorMessage={endEmptySessionError}
+          onClose={() => {
+            setTableToEndEmptySession(null);
+            setEndEmptySessionError(null);
+          }}
+          onConfirm={handleConfirmEndEmptySession}
+        />
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { SettleSessionInput, TableBillView } from "@contracts";
+import type { CloseEmptySessionInput, SettleSessionInput, TableBillView } from "@contracts";
 import { resourceId, publicQrCode } from "./table-sessions";
 import { dineInOrderResponse } from "./orders";
 
@@ -13,6 +13,12 @@ export const settleSessionInput = z.discriminatedUnion("action", [
     paymentMethod: z.enum(["cash", "bank_transfer"]), receivedConfirmed: z.literal(true) }),
   z.strictObject({ ...command, action: z.literal("close"), confirm: z.literal(true) }),
 ]) satisfies z.ZodType<SettleSessionInput>;
+export const closeEmptySessionInput = z.strictObject({
+  requestId: resourceId.transform(v => v.toLowerCase()),
+  expectedVersion: version,
+  reason: z.enum(["empty", "expired"]),
+  confirm: z.literal(true),
+}) satisfies z.ZodType<CloseEmptySessionInput>;
 export const guestBillQuery = z.strictObject({ qrCode: publicQrCode, sessionId: resourceId.optional() });
 const money = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const timestamp = z.iso.datetime({ offset: true });

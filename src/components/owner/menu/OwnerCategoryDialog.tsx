@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useId, useEffect, useRef, useCallback } from 'react';
+import React, { useId } from 'react';
+import { useOwnerCategoryForm } from './use-owner-category-form';
 import { X, FolderPlus, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { OwnerMenuCategory } from '../../../../docs/contracts/types';
-import { createCategory, MenuApiError } from '../../../features/owner/api-client';
 
-interface OwnerCategoryDialogProps {
+export interface OwnerCategoryDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onCategoryCreated?: (category: OwnerMenuCategory) => void;
@@ -23,115 +23,13 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
   existingCategoriesCount = 0,
 }) => {
   const titleId = useId();
-  const pendingRequestIdRef = useRef<string | null>(null);
-  const [name, setName] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<number>(existingCategoriesCount + 1);
-  const [isActive, setIsActive] = useState<boolean>(true);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [fieldError, setFieldError] = useState<string | null>(null);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
-  if (isOpen !== prevIsOpen) {
-    setPrevIsOpen(isOpen);
-    if (isOpen) {
-      setName('');
-      setSortOrder(existingCategoriesCount + 1);
-      setIsActive(true);
-      setFieldError(null);
-      setServerError(null);
-      setSuccessMessage(null);
-    }
-  }
-
-  // Reset requestId khi dialog mở
-  useEffect(() => {
-    if (isOpen) {
-      pendingRequestIdRef.current = null;
-    }
-  }, [isOpen]);
-
-  const [isClosing, setIsClosing] = useState(false);
-
-  const handleAnimatedClose = useCallback(() => {
-    if (isClosing || isSubmitting) return;
-    setIsClosing(true);
-    setTimeout(() => {
-      onClose();
-      setIsClosing(false);
-    }, 180);
-  }, [isClosing, isSubmitting, onClose]);
-
-  // Đóng khi nhấn Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen && !isSubmitting) {
-        handleAnimatedClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isSubmitting, handleAnimatedClose]);
+  const {
+    name, setName, sortOrder, setSortOrder, isActive, setIsActive, isSubmitting,
+    fieldError, setFieldError, serverError, successMessage, isClosing,
+    handleAnimatedClose, handleSubmit,
+  } = useOwnerCategoryForm({ isOpen, onClose, onCategoryCreated, existingCategoriesCount });
 
   if (!isOpen) return null;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFieldError(null);
-    setServerError(null);
-    setSuccessMessage(null);
-
-    const trimmedName = name.trim();
-    if (!trimmedName || trimmedName.length > 120) {
-      setFieldError('Tên danh mục bắt buộc từ 1 đến 120 ký tự.');
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    if (!pendingRequestIdRef.current) {
-      pendingRequestIdRef.current = crypto.randomUUID();
-    }
-    const requestId = pendingRequestIdRef.current;
-
-    try {
-      const newCategory = await createCategory({
-        name: trimmedName,
-        sortOrder: Number(sortOrder) || 1,
-        active: isActive,
-        requestId,
-      });
-
-      pendingRequestIdRef.current = null;
-      setSuccessMessage('Đã thêm danh mục thành công!');
-      onCategoryCreated?.(newCategory);
-      setTimeout(() => {
-        setIsSubmitting(false);
-        onClose();
-      }, 700);
-    } catch (err: unknown) {
-      setIsSubmitting(false);
-
-      if (err instanceof MenuApiError) {
-        if (err.status === 422) {
-          setServerError(
-            err.error.message || 'Tên danh mục đã tồn tại trong quán hoặc không hợp lệ.'
-          );
-        } else if (err.status === 429) {
-          setServerError('Thao tác quá thường xuyên. Vui lòng thử lại sau giây lát.');
-        } else if (err.status === 400) {
-          setServerError(err.error.message || 'Dữ liệu danh mục không hợp lệ.');
-          pendingRequestIdRef.current = null;
-        } else {
-          setServerError(err.error.message || 'Không thể tạo danh mục trên máy chủ.');
-        }
-        return;
-      }
-
-      setServerError('Không thể kết nối đến máy chủ. Vui lòng kiểm tra đường truyền.');
-    }
-  };
 
   return (
     <div

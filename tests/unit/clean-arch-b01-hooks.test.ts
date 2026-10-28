@@ -1,0 +1,433 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { ChangeEvent } from 'react';
+import type { OwnerMenuItem, TableBillView } from '@contracts';
+import type { OwnerTable } from '@/types/contracts/table-qr';
+
+// TEST ONLY deterministic hook host. Adapters are mocked only in this unit
+// suite; real browser/DB acceptance is reported separately.
+const host = vi.hoisted(() => ({
+  index: 0,
+  dirty: false,
+  slots: [] as { value?: unknown; deps?: unknown[]; cleanup?: () => void }[],
+  effects: [] as (() => void)[],
+  trackingGet: vi.fn(),
+  saveSummary: vi.fn(),
+  unsubscribe: vi.fn(),
+  paymentGet: vi.fn(),
+  snapshot: vi.fn(),
+}));
+vi.mock('react', async original => {
+  const actual = await original<typeof import('react')>();
+  const slot = () => host.slots[host.index++] ?? (host.slots[host.index - 1] = {});
+  const changed = (before?: unknown[], after?: unknown[]) => !before || !after ||
+    before.length !== after.length || before.some((value, index) => !Object.is(value, after[index]));
+  return {
+    ...actual,
+    useState: (initial: unknown) => {
+      const state = slot();
+      if (!('value' in state)) state.value = typeof initial === 'function' ? initial() : initial;
+      return [state.value, (value: unknown) => {
+        const next = typeof value === 'function' ? value(state.value) : value;
+        if (!Object.is(next, state.value)) host.dirty = true;
+        state.value = next;
+      }];
+    },
+    useRef: (initial: unknown) => {
+      const state = slot();
+      state.value ??= { current: initial };
+      return state.value;
+    },
+    useCallback: (callback: unknown, deps: unknown[]) => {
+      const state = slot();
+      if (changed(state.deps, deps)) { state.value = callback; state.deps = deps; }
+      return state.value;
+    },
+    useEffect: (effect: () => void | (() => void), deps?: unknown[]) => {
+      const state = slot();
+      if (changed(state.deps, deps)) {
+        state.deps = deps;
+        host.effects.push(() => { state.cleanup?.(); state.cleanup = effect() || undefined; });
+      }
+    },
+  };
+});
+
+vi.mock('@/features/orders/api-client', async original => ({
+  ...await original<typeof import('@/features/orders/api-client')>(),
+  getCustomerOrderTracking: host.trackingGet,
+  getCustomerPayment: host.paymentGet,
+}));
+vi.mock('@/features/realtime/use-authorized-snapshot', () => ({ useAuthorizedSnapshot: host.snapshot }));
+vi.mock('@/components/customer/order/active-order-storage', async original => ({
+  ...await original<typeof import('@/components/customer/order/active-order-storage')>(),
+  saveActiveOrderSummary: host.saveSummary,
+  subscribeActiveOrder: () => host.unsubscribe,
+}));
+
+import { useOwnerMenuItemImage } from '@/components/owner/menu/use-owner-menu-item-image';
+import { useOwnerMenuItemDraft } from '@/components/owner/menu/use-owner-menu-item-draft';
+import { useTableCheckoutActions } from '@/components/owner/tables/use-table-checkout-actions';
+import { MenuApiError } from '@/features/owner/api-client';
+import { useActiveOrderSync } from '@/components/customer/order/use-active-order-sync';
+import { useStoreAdmission } from '@/components/owner/settings/use-store-admission';
+import { useTableQr } from '@/components/owner/tables/use-table-qr';
+import { useQrOutput } from '@/components/owner/qr/use-qr-output';
+import { useAnimatedDialogClose } from '@/components/owner/use-animated-dialog-close';
+import { useTakeawayPayment } from '@/components/customer/payment/use-takeaway-payment';
+import * as ownerApi from '@/features/owner/api-client';
+import type { OrderDetail, OrderingSettingsView } from '@contracts';
+import type { OwnerQrCode } from '@/types/contracts/table-qr';
+import { usePaymentQrPresentation } from '@/components/customer/payment/use-payment-qr-presentation';
+import { useOwnerSessionPin } from '@/components/owner/tables/use-owner-session-pin';
+import { useOwnerDashboardData } from '@/components/owner/use-owner-dashboard-data';
+import { selectOwnerBill } from '@/components/owner/tables/owner-bill-selector';
+import { useOwnerTableBill } from '@/components/owner/tables/use-owner-table-bill';
+
+function render<T>(hook: () => T): T {
+  let result: T;
+  let passes = 0;
+  do {
+    host.index = 0; host.dirty = false;
+    result = hook();
+    if (++passes > 20) throw new Error('Render loop');
+  } while (host.dirty);
+  host.effects.splice(0).forEach(effect => effect());
+  return result;
+}
+const flush = async () => { await Promise.resolve(); await Promise.resolve(); };
+const item = (id: string): OwnerMenuItem => ({
+  id, categoryId: 'category', name: `Item ${id}`, description: null,
+  priceVnd: 45000, priceMode: 'single', variants: [], imageUrl: null,
+  available: true, active: true, options: [], updatedAt: '2026-10-28T03:00:00Z',
+});
+function fileEvent(file: File): ChangeEvent<HTMLInputElement> {
+  return { target: { files: [file] } } as ChangeEvent<HTMLInputElement>;
+}
+beforeEach(() => {
+  host.index = 0; host.slots = []; host.effects = []; host.dirty = false;
+  host.trackingGet.mockReset(); host.saveSummary.mockReset(); host.unsubscribe.mockReset();
+  host.paymentGet.mockReset(); host.snapshot.mockReset().mockReturnValue({ retry: vi.fn() });
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test');
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+});
+afterEach(() => {
+  host.slots.forEach(slot => slot.cleanup?.());
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it('ignores a completed upload after the owner switched the edited item', async () => {
+  const pending = Promise.withResolvers<{ url: string }>();
+  const upload = vi.fn(() => pending.promise);
+  let selected = item('A');
+  const Harness = () => useOwnerMenuItemImage(selected, upload);
+  render(Harness).handleFileChange(fileEvent(new File(['image'], 'test.png', { type: 'image/png' })));
+  expect(render(Harness).uploadStatus).toBe('uploading');
+  selected = { ...item('B'), imageUrl: 'https://example.invalid/B.png' };
+  expect(render(Harness).imageUrl).toBe(selected.imageUrl);
+  pending.resolve({ url: 'https://example.invalid/A-late.png' });
+  await flush();
+  expect(render(Harness)).toMatchObject({ imageUrl: selected.imageUrl, uploadStatus: 'idle' });
+});
+
+it('removing an image invalidates its pending upload and revokes the preview', async () => {
+  const pending = Promise.withResolvers<{ url: string }>();
+  const selected = item('A');
+  const upload = vi.fn(() => pending.promise);
+  const Harness = () => useOwnerMenuItemImage(selected, upload);
+  render(Harness).handleFileChange(fileEvent(new File(['image'], 'test.png', { type: 'image/png' })));
+  render(Harness).handleRemoveImage();
+  pending.resolve({ url: 'https://example.invalid/removed.png' });
+  await flush();
+  expect(render(Harness)).toMatchObject({ imageUrl: '', previewUrl: null, uploadStatus: 'idle' });
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+});
+
+it('rejects unsupported image files before making an upload request', () => {
+  const upload = vi.fn();
+  const selected = item('A');
+  const Harness = () => useOwnerMenuItemImage(selected, upload);
+  render(Harness).handleFileChange(fileEvent(new File(['bad'], 'test.svg', { type: 'image/svg+xml' })));
+  expect(render(Harness).uploadStatus).toBe('failed');
+  expect(upload).not.toHaveBeenCalled();
+});
+
+it('preserves mode-switch confirmation and resets the draft when another item is selected', () => {
+  let selected = item('A');
+  const errors = {};
+  const setErrors = vi.fn();
+  const Harness = () => useOwnerMenuItemDraft(selected, 'category', errors, setErrors);
+  render(Harness).handleSelectPriceMode('variants');
+  render(Harness).handleSelectPriceMode('single');
+  expect(render(Harness)).toMatchObject({ priceMode: 'variants', showModeSwitchConfirm: true });
+  render(Harness).handleConfirmSwitchToSingle();
+  expect(render(Harness).priceMode).toBe('single');
+  selected = item('B');
+  expect(render(Harness)).toMatchObject({ name: 'Item B', variants: [], showModeSwitchConfirm: false });
+});
+
+const table: OwnerTable = {
+  id: 'table', label: 'Table 1', active: true, qr: null,
+  updatedAt: '2026-10-28T03:00:00Z',
+  session: {
+    id: 'session', version: 2, status: 'checkout_pending', openedAt: '2026-10-28T03:00:00Z',
+    closedAt: null, orderCount: 1, totalVnd: 45000, paymentStatus: 'unpaid',
+  },
+};
+const bill: TableBillView = {
+  table: { id: table.id, label: table.label }, session: table.session!, orders: [],
+  totalVnd: 45000, billVersion: 'snapshot-2', outstandingOrders: 0,
+  canAcceptMoreOrders: false, canSettle: true, settledAt: null, paymentMethod: null,
+};
+
+it('reuses the settlement intent after ambiguous failure and creates a new intent for changed payment payload', async () => {
+  const confirm = vi.fn().mockRejectedValue(new Error('TEST offline'));
+  const refresh = vi.fn();
+  const setActionBill = vi.fn();
+  const Harness = () => useTableCheckoutActions({ table, localBill: bill, setActionBill, onConfirmSettlement: confirm, onRefreshBill: refresh });
+  render(Harness).setIsAcknowledged(true);
+  await render(Harness).handleConfirmSettlement();
+  const firstRequestId = confirm.mock.calls[0][4];
+  await render(Harness).handleConfirmSettlement();
+  expect(confirm.mock.calls[1][4]).toBe(firstRequestId);
+  render(Harness).setSelectedMethod('bank_transfer');
+  await render(Harness).handleConfirmSettlement();
+  expect(confirm.mock.calls[2][4]).not.toBe(firstRequestId);
+  expect(setActionBill).not.toHaveBeenCalled();
+  expect(refresh).toHaveBeenCalledTimes(3);
+});
+
+it('refetches on a stale bill and never projects payment success after 409', async () => {
+  const confirm = vi.fn().mockRejectedValue(new MenuApiError(409, { code: 'BILL_CHANGED', message: 'changed' }));
+  const refresh = vi.fn();
+  const setActionBill = vi.fn();
+  const Harness = () => useTableCheckoutActions({ table, localBill: bill, setActionBill, onConfirmSettlement: confirm, onRefreshBill: refresh });
+  render(Harness).setIsAcknowledged(true);
+  await render(Harness).handleConfirmSettlement();
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(setActionBill).not.toHaveBeenCalled();
+  expect(render(Harness).actionError).toContain('Hóa đơn đã thay đổi');
+});
+
+it('coalesces focus/visibility polling and aborts a pending read when the customer leaves', async () => {
+  vi.useFakeTimers();
+  const browser = Object.assign(new EventTarget(), {
+    setInterval, clearInterval,
+  });
+  const document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+  vi.stubGlobal('window', browser);
+  vi.stubGlobal('document', document);
+  vi.stubGlobal('navigator', { onLine: true });
+  const pending = Promise.withResolvers<unknown>();
+  host.trackingGet.mockReturnValue(pending.promise);
+  const setActiveOrder = vi.fn();
+  const activeOrder = { id: 'order', ticketNo: 1, status: 'preparing', itemCount: 2, totalVnd: 45000 };
+  const Harness = () => useActiveOrderSync({ qrCode: 'QR', activeOrder, resolution: null, setActiveOrder });
+  render(Harness);
+  await vi.advanceTimersByTimeAsync(6000);
+  browser.dispatchEvent(new Event('focus'));
+  document.dispatchEvent(new Event('visibilitychange'));
+  expect(host.trackingGet).toHaveBeenCalledTimes(1);
+  const signal: AbortSignal = host.trackingGet.mock.calls[0][1];
+  host.slots.forEach(slot => { slot.cleanup?.(); slot.cleanup = undefined; });
+  expect(signal.aborted).toBe(true);
+  expect(host.unsubscribe).toHaveBeenCalledOnce();
+  pending.resolve({ id: 'order', status: 'ready' });
+  await flush();
+  expect(setActiveOrder).not.toHaveBeenCalled();
+  expect(host.saveSummary).not.toHaveBeenCalled();
+  browser.dispatchEvent(new Event('focus'));
+  await vi.advanceTimersByTimeAsync(6000);
+  expect(host.trackingGet).toHaveBeenCalledTimes(1);
+});
+
+const settings: OrderingSettingsView = {
+  storeId: 'store', version: 7, acceptingOrders: true, acceptDineIn: true,
+  acceptTakeaway: true, pausedAt: null, availability: [], tableEntryMode: 'PIN_REQUIRED',
+  locationPolicy: null, policyAppliesTo: 'new_sessions',
+};
+
+it('replays the exact admission payload after an ambiguous channel update', async () => {
+  vi.spyOn(ownerApi, 'fetchOrderingSettings').mockResolvedValue(settings);
+  const patch = vi.spyOn(ownerApi, 'patchOrderingSettings')
+    .mockRejectedValueOnce(new TypeError('offline'))
+    .mockResolvedValue({ ...settings, version: 8, acceptTakeaway: false });
+  const Harness = () => useStoreAdmission({});
+  render(Harness);
+  await flush();
+  await render(Harness).handleToggleChannel('takeaway', false);
+  expect(render(Harness)).toMatchObject({ rawTakeaway: true, statusFeedback: { canRetry: true } });
+  await render(Harness).handleToggleChannel('takeaway', false, true);
+  expect(patch.mock.calls[1][0]).toEqual(patch.mock.calls[0][0]);
+  expect(render(Harness)).toMatchObject({ rawTakeaway: false, uncertainCommand: null });
+});
+
+it('refetches settings after a conflict without inventing an accepted channel update', async () => {
+  const fetchSettings = vi.spyOn(ownerApi, 'fetchOrderingSettings').mockResolvedValue(settings);
+  vi.spyOn(ownerApi, 'patchOrderingSettings').mockRejectedValue(new MenuApiError(409, { code: 'INVALID_STATE_TRANSITION', message: 'stale' }));
+  const Harness = () => useStoreAdmission({});
+  render(Harness);
+  await flush();
+  await render(Harness).handleToggleChannel('dine_in', false);
+  expect(fetchSettings).toHaveBeenCalledTimes(2);
+  expect(render(Harness)).toMatchObject({ rawDineIn: true, uncertainCommand: null, statusFeedback: { type: 'error' } });
+});
+
+const qr: OwnerQrCode = {
+  id: 'qr', type: 'table', active: true, publicCode: 'public', path: '/q/public',
+  publicUrl: 'https://example.invalid/q/public', retiredAt: null,
+  createdAt: '2026-10-28T03:00:00Z', updatedAt: '2026-10-28T03:00:00Z', table: null,
+};
+
+it('ignores a rotation response after the owner switches to another table', async () => {
+  const pending = Promise.withResolvers<OwnerQrCode>();
+  vi.spyOn(ownerApi, 'rotateOwnerQrCode').mockReturnValue(pending.promise);
+  const onQrRotated = vi.fn();
+  let selected: OwnerTable = { ...table, session: null, qr };
+  const Harness = () => useTableQr({ table: selected, isOpen: true, onClose: vi.fn(), onQrRotated });
+  const rotation = render(Harness).handleRotateQr();
+  selected = { ...selected, id: 'another-table', qr: { ...qr, id: 'another-qr', publicUrl: 'https://example.invalid/q/other' } };
+  render(Harness);
+  pending.resolve({ ...qr, id: 'late-old-rotation' });
+  await rotation;
+  expect(render(Harness).currentQr?.id).toBe('another-qr');
+  expect(render(Harness).isRotating).toBe(false);
+  expect(onQrRotated).not.toHaveBeenCalled();
+});
+
+it('cancels QR printing and clipboard feedback when the dialog is unmounted', async () => {
+  vi.useFakeTimers();
+  const print = vi.fn();
+  vi.stubGlobal('window', { print });
+  vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+  const Harness = () => useQrOutput(qr.publicUrl!, 'QR_table');
+  await render(Harness).handleCopyLink();
+  render(Harness).handlePrint();
+  expect(render(Harness)).toMatchObject({ copiedLink: true, isPrinting: true });
+  host.slots.forEach(slot => { slot.cleanup?.(); slot.cleanup = undefined; });
+  await vi.advanceTimersByTimeAsync(2500);
+  expect(print).not.toHaveBeenCalled();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it('cancels the delayed dialog callback when its view is unmounted', async () => {
+  vi.useFakeTimers();
+  const onClose = vi.fn();
+  const Harness = () => useAnimatedDialogClose(onClose);
+  render(Harness).handleAnimatedClose();
+  render(Harness).handleAnimatedClose();
+  expect(vi.getTimerCount()).toBe(1);
+  host.slots.forEach(slot => { slot.cleanup?.(); slot.cleanup = undefined; });
+  await vi.advanceTimersByTimeAsync(200);
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+const paymentOrder: OrderDetail = {
+  id: 'takeaway', ticketNo: 12, type: 'takeaway', status: 'pending_payment',
+  version: 1, totalVnd: 45000, itemCount: 1, table: null, sessionId: null,
+  createdAt: '2026-10-28T03:00:00Z', updatedAt: '2026-10-28T03:00:00Z', lines: [],
+  payment: {
+    kind: 'takeaway', intentId: 'intent', amountVnd: 45000, status: 'pending',
+    expiresAt: '2030-10-28T03:00:00Z', checkoutUrl: 'https://example.invalid/pay',
+    qrPayload: null, reconciliationRequired: false,
+  },
+};
+
+it('uses the parent scheduler and keeps a status check from marking the order paid', async () => {
+  const check = vi.fn().mockResolvedValue(undefined);
+  const Harness = () => useTakeawayPayment({ order: paymentOrder, onCheckStatus: check });
+  render(Harness);
+  expect(host.snapshot.mock.lastCall?.[0].enabled).toBe(false);
+  await render(Harness).handleCheckStatus();
+  expect(check).toHaveBeenCalledOnce();
+  expect(render(Harness).activeStatus).toBe('pending_payment');
+});
+
+it('aborts payment-instruction polling and ignores a late result after unmount', async () => {
+  vi.useFakeTimers();
+  const pending = Promise.withResolvers<unknown>();
+  host.paymentGet.mockReturnValue(pending.promise);
+  const pendingOrder = { ...paymentOrder, payment: { ...paymentOrder.payment!, checkoutUrl: null } };
+  const Harness = () => useTakeawayPayment({ order: pendingOrder });
+  render(Harness);
+  const signal: AbortSignal = host.paymentGet.mock.calls[0][1];
+  host.slots.forEach(slot => { slot.cleanup?.(); slot.cleanup = undefined; });
+  expect(signal.aborted).toBe(true);
+  host.dirty = false;
+  pending.resolve({ ...pendingOrder.payment, checkoutUrl: 'https://example.invalid/late' });
+  await flush();
+  expect(host.dirty).toBe(false);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it('checks expiry once per payment deadline even when the parent recreates its callback', async () => {
+  vi.useFakeTimers();
+  const expired = vi.fn();
+  const expiresAt = new Date(Date.now() + 2000).toISOString();
+  const Harness = () => usePaymentQrPresentation({
+    amountVnd: 45000, expiresAt, onExpired: () => expired(),
+  });
+  render(Harness);
+  await vi.advanceTimersByTimeAsync(2100);
+  render(Harness);
+  render(Harness);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(expired).toHaveBeenCalledOnce();
+  expect(render(Harness).remainingSeconds).toBe(0);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it('does not display an old revealed PIN after the owner selects a different session', async () => {
+  const pending = Promise.withResolvers<{ pin: string }>();
+  const reveal = vi.fn(() => pending.promise);
+  let selected = table;
+  const Harness = () => useOwnerSessionPin({ table: selected, onClose: vi.fn(), onRevealPin: reveal });
+  const request = render(Harness).handleRevealPin();
+  selected = { ...table, session: { ...table.session!, id: 'new-session' } };
+  render(Harness);
+  pending.resolve({ pin: '012345' });
+  await request;
+  expect(render(Harness)).toMatchObject({ revealedPin: null, isRevealing: false });
+});
+
+it('selects a newer bill or serving snapshot and discards action state belonging to another session', () => {
+  const newer = { ...bill, session: { ...bill.session, version: bill.session.version + 1 } };
+  expect(selectOwnerBill(bill, newer, bill.session.id)).toBe(newer);
+  expect(selectOwnerBill(newer, bill, bill.session.id)).toBe(newer);
+  const served = { ...bill, outstandingOrders: 0, canSettle: true, billVersion: 'served' };
+  const outstanding = { ...bill, outstandingOrders: 1, canSettle: false };
+  expect(selectOwnerBill(outstanding, served, bill.session.id)).toBe(served);
+  expect(selectOwnerBill(newer, bill, 'different-session')).toBe(bill);
+});
+
+it('uses one authorized read path for dashboard tables and QR rather than duplicate mount queries', async () => {
+  vi.useFakeTimers();
+  vi.spyOn(ownerApi, 'fetchOrderingSettings').mockResolvedValue(settings);
+  const tables = vi.spyOn(ownerApi, 'fetchOwnerTables').mockResolvedValue({ tables: [] });
+  const qrs = vi.spyOn(ownerApi, 'fetchOwnerQrCodes').mockResolvedValue([]);
+  render(() => useOwnerDashboardData({ initialTab: 'settings' }));
+  await flush();
+  expect(tables).not.toHaveBeenCalled();
+  expect(qrs).not.toHaveBeenCalled();
+  const signal = new AbortController().signal;
+  await host.snapshot.mock.lastCall?.[0].fetchSnapshot(signal);
+  expect(tables).toHaveBeenCalledExactlyOnceWith(undefined, signal);
+  expect(qrs).toHaveBeenCalledExactlyOnceWith(signal);
+});
+
+it('refreshes the owner bill through its scoped scheduler and preserves a newer financial snapshot', async () => {
+  const retry = vi.fn().mockResolvedValue(undefined);
+  host.snapshot.mockReturnValue({ retry });
+  const read = vi.fn().mockResolvedValue(bill);
+  const Harness = () => useOwnerTableBill({ tables: [table], resolveActiveTableQr: () => null, onFetchTableBill: read });
+  render(Harness).handleOpenTableDetail(table);
+  await render(Harness).refreshBill();
+  expect(retry).toHaveBeenCalledOnce();
+  expect(read).not.toHaveBeenCalled(); // no second, unscoped GET in refresh
+  const options = host.snapshot.mock.lastCall?.[0];
+  const newer = { ...bill, session: { ...bill.session, version: bill.session.version + 1 } };
+  options.onSnapshot(newer);
+  options.onSnapshot(bill);
+  expect(render(Harness).tableBill).toBe(newer);
+});

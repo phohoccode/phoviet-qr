@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   X,
   Receipt,
@@ -26,15 +26,15 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import type { OwnerTableBillSettlementProps } from './billing-types';
-import type { TableBillView, TablePaymentMethod, TableBillOrder } from '../../customer/bill/types';
+import type { TableBillView, TableBillOrder } from '../../customer/bill/types';
 import { ORDER_STATUS_LABELS } from '../../../../docs/contracts/types';
 import { formatOrderLineVariantLabel } from '@/types/contracts/menu-variants';
-import { formatTablePin, extractContiguousPin } from '../TableSessionDialog';
-import {
-  revealOwnerTablePin,
-  rotateOwnerTablePin,
-  MenuApiError,
-} from '@/features/owner/api-client';
+import { formatTablePin } from './table-pin-format';
+import { CloseEmptySessionDialog } from './CloseEmptySessionDialog';
+import { selectOwnerBill } from './owner-bill-selector';
+import { useTableCheckoutActions } from './use-table-checkout-actions';
+import { useTablePinActions } from './use-table-pin-actions';
+import { useTableSessionCloseActions } from './use-table-session-close-actions';
 
 /**
  * TableBillSettlementSheet — Hộp thoại Hóa đơn & Chốt tiền Bàn cho Chủ quán (Phase 5).
@@ -68,32 +68,13 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
   onRotatePin,
   onSessionUpdated,
   onTableSessionClosed,
+  onEndEmptySession,
+  initialTab = 'billing',
 }) => {
-  const [activeTab, setActiveTab] = useState<'billing' | 'pin'>('billing');
+  const [activeTab, setActiveTab] = useState<'billing' | 'pin'>(initialTab);
   const [isClosing, setIsClosing] = useState(false);
   const [collapsedTickets, setCollapsedTickets] = useState<Record<string, boolean>>({});
 
-  // Payment method selection & checkout state
-  const [selectedMethod, setSelectedMethod] = useState<TablePaymentMethod>('cash');
-  const [showConfirmSettlement, setShowConfirmSettlement] = useState(false);
-  const [isAcknowledged, setIsAcknowledged] = useState(false);
-  const [isSubmittingCheckout, setIsSubmittingCheckout] = useState(false);
-  const [isSubmittingCancel, setIsSubmittingCancel] = useState(false);
-  const [isSubmittingSettle, setIsSubmittingSettle] = useState(false);
-  const [isSubmittingClose, setIsSubmittingClose] = useState(false);
-  const [showConfirmClose, setShowConfirmClose] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const beginRequestIdRef = useRef<string | null>(null);
-  const cancelRequestIdRef = useRef<string | null>(null);
-  const closeRequestIdRef = useRef<string | null>(null);
-  const settlePendingCommandRef = useRef<{
-    requestId: string;
-    paymentMethod: TablePaymentMethod;
-    version: number;
-    billVersion: string;
-  } | null>(null);
-
-  // Phase 2 PIN states & session reference
   const session = table.session;
   const isOccupied = session !== null;
 
@@ -101,65 +82,102 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
   const [actionBill, setActionBill] = useState<TableBillView | null>(null);
 
   // Ưu tiên snapshot mới nhất: Nếu billProp từ GET có version cao hơn hoặc có cập nhật hoàn tất món
-  const localBill = useMemo(() => {
-    // Nếu actionBill thuộc phiên bàn khác thì bỏ qua
-    const validActionBill = actionBill && session?.id && actionBill.session.id === session.id ? actionBill : null;
-    if (!validActionBill) return billProp ?? null;
-    if (!billProp) return validActionBill;
-    // 1. Phiên bản phiên bàn từ GET cao hơn -> billProp mới hơn
-    if (billProp.session.version > validActionBill.session.version) return billProp;
-    if (validActionBill.session.version > billProp.session.version) return validActionBill;
-    // 2. Cùng session.version nhưng billProp có số món chưa phục vụ ít hơn hoặc billVersion đã đổi
-    // (ví dụ: bếp vừa giao xong món trong tab Đơn hàng và chủ quán bấm Làm mới hóa đơn)
-    if (
-      billProp.billVersion !== validActionBill.billVersion ||
-      billProp.outstandingOrders < validActionBill.outstandingOrders ||
-      (billProp.canSettle && !validActionBill.canSettle)
-    ) {
-      return billProp;
-    }
-    return validActionBill;
-  }, [actionBill, billProp, session?.id]);
+  const localBill = useMemo(
+    () => selectOwnerBill(actionBill, billProp, session?.id),
+    [actionBill, billProp, session?.id],
+  );
 
-  const [revealedPin, setRevealedPin] = useState<string | null>(null);
-  const [isRevealing, setIsRevealing] = useState(false);
-  const [revealError, setRevealError] = useState<string | null>(null);
-  const [copiedPin, setCopiedPin] = useState(false);
-  const [currentVersion, setCurrentVersion] = useState<number>(session?.version ?? 1);
-  const [showRotateConfirm, setShowRotateConfirm] = useState(false);
-  const [isRotating, setIsRotating] = useState(false);
-  const [rotateError, setRotateError] = useState<string | null>(null);
-  const rotateRequestIdRef = useRef<string | null>(null);
+  const {
+    selectedMethod, setSelectedMethod, showConfirmSettlement, setShowConfirmSettlement,
+    isAcknowledged, setIsAcknowledged, isSubmittingCheckout, isSubmittingCancel,
+    isSubmittingSettle, actionError, setActionError, handleBeginCheckout,
+    handleCancelCheckout, handleConfirmSettlement,
+  } = useTableCheckoutActions({
+    table, localBill, setActionBill, onBeginCheckout, onCancelCheckout,
+    onConfirmSettlement, onRefreshBill,
+  });
+  const {
+    revealedPin, setRevealedPin, isRevealing, revealError, copiedPin,
+    showRotateConfirm, setShowRotateConfirm, isRotating, rotateError,
+    handleRevealPin, handleCopyPin, handleRotatePin,
+  } = useTablePinActions({ table, onRevealPin, onRotatePin, onSessionUpdated });
 
-  // Keep command keys across a close/reopen so an ambiguous response can be
-  // retried safely; a different session gets a fresh command namespace.
-  useEffect(() => {
-    beginRequestIdRef.current = null;
-    cancelRequestIdRef.current = null;
-    settlePendingCommandRef.current = null;
-    closeRequestIdRef.current = null;
-  }, [session?.id]);
+  const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Dọn sạch PIN khỏi RAM khi đóng hoặc unmount
-  useEffect(() => {
-    return () => {
-      setRevealedPin(null);
-    };
-  }, []);
-
-  if (!isOpen) return null;
-
-  const handleAnimatedClose = () => {
+  const handleAnimatedClose = useCallback(() => {
     if (isClosing) return;
     setRevealedPin(null);
     setActionBill(null);
     setIsAcknowledged(false);
     setIsClosing(true);
-    setTimeout(() => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
       onClose();
       setIsClosing(false);
+      closeTimerRef.current = null;
     }, 180);
-  };
+  }, [isClosing, onClose, setRevealedPin, setIsAcknowledged]);
+
+  const {
+    showConfirmEndEmpty, setShowConfirmEndEmpty, isSubmittingEndEmpty,
+    endEmptyError, setEndEmptyError, isSubmittingClose,
+    showConfirmClose, setShowConfirmClose, handleCloseSession, handleEndEmptySession,
+  } = useTableSessionCloseActions({
+    table, localBill, setActionBill, setActionError, handleAnimatedClose,
+    onCloseSession, onEndEmptySession, onTableSessionClosed, onRefreshBill,
+  });
+
+  // Dọn sạch PIN khỏi RAM khi đóng hoặc unmount
+  useEffect(() => {
+    return () => {
+      setRevealedPin(null);
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, [setRevealedPin]);
+
+  // Hỗ trợ phím Escape đóng subdialog hoặc đóng sheet (A11y C9)
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showConfirmEndEmpty) {
+          setShowConfirmEndEmpty(false);
+        } else if (showConfirmClose) {
+          setShowConfirmClose(false);
+        } else if (showConfirmSettlement) {
+          setShowConfirmSettlement(false);
+        } else if (showRotateConfirm) {
+          setShowRotateConfirm(false);
+        } else if (
+          !isSubmittingCheckout &&
+          !isSubmittingCancel &&
+          !isSubmittingSettle &&
+          !isSubmittingClose &&
+          !isSubmittingEndEmpty
+        ) {
+          handleAnimatedClose();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    isOpen,
+    showConfirmEndEmpty,
+    showConfirmClose,
+    showConfirmSettlement,
+    showRotateConfirm,
+    isSubmittingCheckout,
+    isSubmittingCancel,
+    isSubmittingSettle,
+    isSubmittingClose,
+    isSubmittingEndEmpty,
+    handleAnimatedClose,
+    setShowConfirmClose,
+    setShowConfirmEndEmpty,
+    setShowConfirmSettlement,
+    setShowRotateConfirm,
+  ]);
 
   const toggleTicketCollapse = (orderId: string) => {
     setCollapsedTickets((prev) => ({
@@ -180,272 +198,13 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
   const totalVnd = localBill?.totalVnd ?? session?.totalVnd ?? 0;
   const formattedTotal = new Intl.NumberFormat('vi-VN').format(totalVnd) + ' đ';
 
-  // 1. Hành động Bắt đầu Chốt Hóa Đơn (begin_checkout)
-  const handleBeginCheckout = async () => {
-    if (!session || isSubmittingCheckout) return;
-    setIsSubmittingCheckout(true);
-    setActionError(null);
-    if (!beginRequestIdRef.current) beginRequestIdRef.current = crypto.randomUUID();
-    const requestId = beginRequestIdRef.current;
-    try {
-      const version = localBill?.session.version ?? session.version;
-      const billVersion = String(localBill?.billVersion ?? '');
-      if (!onBeginCheckout) {
-        throw new Error('Chưa cấu hình hàm bắt đầu chốt hóa đơn.');
-      }
-      const res = await onBeginCheckout(session.id, version, billVersion, requestId);
-      if (res) {
-        setActionBill(res);
-        beginRequestIdRef.current = null;
-      } else {
-        await onRefreshBill?.();
-      }
-      await onRefreshBill?.();
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        if (err.error.code === 'BILL_CHANGED' || err.status === 409) {
-          beginRequestIdRef.current = null;
-          setActionError('Hóa đơn đã thay đổi từ lượt gọi món mới. Vui lòng tải lại hóa đơn.');
-          await onRefreshBill?.();
-        } else {
-          setActionError(err.error.message || 'Không thể bắt đầu chốt hóa đơn. Vui lòng thử lại.');
-        }
-      } else {
-        setActionError(
-          err instanceof Error ? err.message : 'Không thể bắt đầu chốt hóa đơn. Vui lòng thử lại.'
-        );
-      }
-    } finally {
-      setIsSubmittingCheckout(false);
-    }
-  };
-
-  // 2. Hành động Hủy Chốt Hóa Đơn (cancel_checkout)
-  const handleCancelCheckout = async () => {
-    if (!session || isSubmittingCancel) return;
-    setIsSubmittingCancel(true);
-    setActionError(null);
-    if (!cancelRequestIdRef.current) cancelRequestIdRef.current = crypto.randomUUID();
-    const requestId = cancelRequestIdRef.current;
-    try {
-      const version = localBill?.session.version ?? session.version;
-      if (!onCancelCheckout) {
-        throw new Error('Chưa cấu hình hàm hủy chốt hóa đơn.');
-      }
-      const res = await onCancelCheckout(session.id, version, requestId);
-      if (res) {
-        setActionBill(res);
-        cancelRequestIdRef.current = null;
-      } else {
-        await onRefreshBill?.();
-      }
-      await onRefreshBill?.();
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        cancelRequestIdRef.current = null;
-        setActionError(err.error.message || 'Không thể hủy chốt hóa đơn. Vui lòng thử lại.');
-      } else {
-        setActionError(
-          err instanceof Error ? err.message : 'Không thể hủy chốt hóa đơn. Vui lòng thử lại.'
-        );
-      }
-    } finally {
-      setIsSubmittingCancel(false);
-    }
-  };
-
-  // 3. Hành động Xác Nhận Đã Thu Tiền (confirm_received)
-  const handleConfirmSettlement = async () => {
-    if (!session || isSubmittingSettle || !isAcknowledged) return;
-    setIsSubmittingSettle(true);
-    setActionError(null);
-
-    const version = localBill?.session.version ?? session.version;
-    const billVersion = String(localBill?.billVersion ?? '');
-
-    // Kiểm tra xem có lệnh pending trùng khớp hoàn toàn payload hay không
-    let requestId: string;
-    if (
-      settlePendingCommandRef.current &&
-      settlePendingCommandRef.current.paymentMethod === selectedMethod &&
-      settlePendingCommandRef.current.version === version &&
-      settlePendingCommandRef.current.billVersion === billVersion
-    ) {
-      // Tái sử dụng cùng requestId khi thử lại cùng payload
-      requestId = settlePendingCommandRef.current.requestId;
-    } else {
-      // Lần đầu hoặc payload thay đổi (đổi phương thức thanh toán / version thay đổi):
-      // Bắt buộc cấp requestId mới để tránh DUPLICATE_REQUEST_CONFLICT trên server
-      requestId = crypto.randomUUID();
-      settlePendingCommandRef.current = {
-        requestId,
-        paymentMethod: selectedMethod,
-        version,
-        billVersion,
-      };
-    }
-
-    try {
-      if (!onConfirmSettlement) {
-        throw new Error('Chưa cấu hình hàm xác nhận thanh toán.');
-      }
-      const res = await onConfirmSettlement(session.id, version, selectedMethod, billVersion, requestId);
-      if (res) {
-        setActionBill(res);
-        settlePendingCommandRef.current = null;
-        setShowConfirmSettlement(false);
-        setIsAcknowledged(false);
-        // I02: paid alone does NOT release the table. Owner must explicitly close the session.
-        await onRefreshBill?.();
-      } else {
-        // Tuyệt đối không tự suy diễn paid nếu server không trả về kết quả; bắt buộc gọi refresh từ server
-        await onRefreshBill?.();
-      }
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        // 1. Phân loại SESSION_ORDERS_OUTSTANDING trước các lỗi 409 khác
-        if (err.error.code === 'SESSION_ORDERS_OUTSTANDING') {
-          settlePendingCommandRef.current = null;
-          setActionError('Còn món đang làm chưa hoàn tất phục vụ. Vui lòng kiểm tra lại trước khi chốt tiền.');
-          await onRefreshBill?.();
-        } else if (err.error.code === 'BILL_CHANGED' || err.status === 409) {
-          settlePendingCommandRef.current = null;
-          setActionError('Hóa đơn đã thay đổi từ lượt gọi món mới hoặc phiên bàn đã được chốt. Vui lòng tải lại.');
-          await onRefreshBill?.();
-        } else if (err.status === 400 && err.error.code === 'INVALID_STATE_TRANSITION') {
-          settlePendingCommandRef.current = null;
-          setActionError('Trạng thái phiên bàn không hợp lệ để chốt thanh toán. Vui lòng tải lại.');
-          await onRefreshBill?.();
-        } else {
-          setActionError(err.error.message || 'Không thể xác nhận thanh toán. Vui lòng thử lại.');
-        }
-      } else {
-        // Lỗi timeout / mất mạng: Giữ nguyên settlePendingCommandRef để retry an toàn (UI-02),
-        // đồng thời thử tải lại bill xem lệnh đã được ghi nhận trên server chưa
-        try {
-          await onRefreshBill?.();
-        } catch {
-          // im lặng nếu mất mạng
-        }
-        setActionError('Chưa xác định kết quả thu tiền do kết nối mạng. Vui lòng kiểm tra lại hóa đơn hoặc thử lại.');
-      }
-    } finally {
-      setIsSubmittingSettle(false);
-    }
-  };
-
-  // 4. Hành động Giải Phóng Bàn / Đóng Phiên (close)
-  const handleCloseSession = async () => {
-    if (!session || isSubmittingClose) return;
-    setIsSubmittingClose(true);
-    setActionError(null);
-    if (!closeRequestIdRef.current) closeRequestIdRef.current = crypto.randomUUID();
-    const requestId = closeRequestIdRef.current;
-    try {
-      const version = localBill?.session.version ?? session.version;
-      if (!onCloseSession) {
-        throw new Error('Chưa cấu hình hàm giải phóng bàn.');
-      }
-      const res = await onCloseSession(session.id, version, requestId);
-      if (res) {
-        setActionBill(res);
-        closeRequestIdRef.current = null;
-      }
-      setShowConfirmClose(false);
-      onTableSessionClosed?.(table.id);
-      await onRefreshBill?.();
-      handleAnimatedClose();
-    } catch (err: unknown) {
-      if (err instanceof MenuApiError) {
-        closeRequestIdRef.current = null;
-        if (err.status === 400 && err.error.code === 'INVALID_STATE_TRANSITION') {
-          setActionError('Bàn chưa hoàn tất thanh toán. Vui lòng thu tiền trước khi đóng phiên.');
-          await onRefreshBill?.();
-        } else if (err.error.code === 'SESSION_ORDERS_OUTSTANDING') {
-          setActionError('Còn món ăn chưa hoàn tất phục vụ. Không thể đóng phiên bàn.');
-          await onRefreshBill?.();
-        } else if (err.status === 409 || err.error.code === 'BILL_CHANGED') {
-          setActionError('Dữ liệu bàn đã thay đổi từ thiết bị khác. Đang tải lại dữ liệu mới nhất...');
-          await onRefreshBill?.();
-        } else {
-          setActionError(err.error.message || 'Không thể giải phóng bàn. Vui lòng thử lại.');
-        }
-      } else {
-        setActionError(
-          err instanceof Error ? err.message : 'Không thể giải phóng bàn. Vui lòng thử lại.'
-        );
-      }
-    } finally {
-      setIsSubmittingClose(false);
-    }
-  };
-
-  // Phase 2 PIN handlers
-  const handleRevealPin = async () => {
-    if (isRevealing || !session) return;
-    setIsRevealing(true);
-    setRevealError(null);
-    try {
-      if (onRevealPin) {
-        const res = await onRevealPin(table.id);
-        setRevealedPin(res.pin);
-      } else {
-        const res = await revealOwnerTablePin(session.id);
-        setRevealedPin(res.pin);
-        if (res.sessionVersion) setCurrentVersion(res.sessionVersion);
-      }
-    } catch (err: unknown) {
-      setRevealError(err instanceof Error ? err.message : 'Không thể tải mã PIN.');
-    } finally {
-      setIsRevealing(false);
-    }
-  };
-
-  const handleCopyPin = async () => {
-    if (!revealedPin) return;
-    try {
-      await navigator.clipboard.writeText(extractContiguousPin(revealedPin));
-      setCopiedPin(true);
-      setTimeout(() => setCopiedPin(false), 2000);
-    } catch {
-      // fallback
-    }
-  };
-
-  const handleRotatePin = async () => {
-    if (isRotating || !session) return;
-    setIsRotating(true);
-    setRotateError(null);
-    if (!rotateRequestIdRef.current) rotateRequestIdRef.current = crypto.randomUUID();
-    const requestId = rotateRequestIdRef.current;
-    try {
-      if (onRotatePin) {
-        const res = await onRotatePin(table.id);
-        setRevealedPin(res.pin);
-      } else {
-        const res = await rotateOwnerTablePin(session.id, {
-          requestId,
-          expectedVersion: currentVersion,
-          confirm: true,
-        });
-        setRevealedPin(res.pin);
-        setCurrentVersion(res.sessionVersion);
-        onSessionUpdated?.(table.id, res);
-      }
-      setShowRotateConfirm(false);
-      rotateRequestIdRef.current = null;
-    } catch (err: unknown) {
-      setRotateError(err instanceof Error ? err.message : 'Không thể tạo PIN mới.');
-    } finally {
-      setIsRotating(false);
-    }
-  };
-
   const openedAtDate = session?.openedAt ? new Date(session.openedAt) : null;
   const formattedOpenedAt =
     openedAtDate && !isNaN(openedAtDate.getTime())
       ? `${openedAtDate.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`
       : '—';
+
+  if (!isOpen) return null;
 
   return (
     <>
@@ -493,9 +252,25 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                         Đang thanh toán
                       </span>
                     ) : isOccupied ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
-                        Đang phục vụ
-                      </span>
+                      (localBill?.session.pinState ?? session?.pinState) === 'expired' ? (
+                        hasOrders ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3F2] text-[#D92D20] border border-[#FECDCA]">
+                            Phiên đã hết hạn · Chưa thanh toán
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF4ED] text-[#B54708] border border-[#FEDF89]">
+                            Phiên đã hết hạn · 0 món
+                          </span>
+                        )
+                      ) : !hasOrders ? (
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
+                          Đang mở · Chưa có món
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
+                          Đang phục vụ
+                        </span>
+                      )
                     ) : (
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA]">
                         Bàn trống
@@ -908,28 +683,44 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                       )}
 
                       {revealedPin === null ? (
-                        <div className="text-center py-3 space-y-2">
+                        <div className="text-center py-3 space-y-3">
                           <p className="text-xs text-[#727B77]">
                             Chỉ hiển thị khi chủ quán chủ động bấm xem lại.
                           </p>
-                          <button
-                            type="button"
-                            onClick={handleRevealPin}
-                            disabled={isRevealing || isCheckoutPending}
-                            className="h-10 px-4 rounded-xl bg-white border border-[#E9ECEA] hover:border-[#35977D] text-xs font-bold text-[#1D725E] inline-flex items-center gap-2 shadow-2xs transition-all disabled:opacity-60"
-                          >
-                            {isRevealing ? (
-                              <>
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                <span>Đang tải PIN...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Eye className="w-3.5 h-3.5" />
-                                <span>Hiện PIN</span>
-                              </>
-                            )}
-                          </button>
+                          <div className="flex flex-wrap items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              onClick={handleRevealPin}
+                              disabled={isRevealing || isCheckoutPending}
+                              className="h-10 px-4 rounded-xl bg-white border border-[#E9ECEA] hover:border-[#35977D] text-xs font-bold text-[#1D725E] inline-flex items-center gap-2 shadow-2xs transition-all disabled:opacity-60"
+                            >
+                              {isRevealing ? (
+                                <>
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <span>Đang tải PIN...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Eye className="w-3.5 h-3.5" />
+                                  <span>Hiện PIN</span>
+                                </>
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setShowRotateConfirm(true)}
+                              disabled={isCheckoutPending}
+                              className="h-10 px-4 rounded-xl bg-white border border-[#FECDCA] hover:bg-[#FEF3F2] text-xs font-semibold text-[#B42318] inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                              title="Tạo mã PIN mới (không gia hạn phiên)"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>Tạo PIN mới</span>
+                            </button>
+                          </div>
+                          <p className="text-[11px] text-[#727B77] italic pt-1 leading-tight">
+                            * Lưu ý: Đổi PIN chỉ cấp mã số mới cho khách, không gia hạn thời hạn của phiên bàn.
+                          </p>
                         </div>
                       ) : (
                         <div className="space-y-3 text-center pt-1">
@@ -975,11 +766,15 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                               onClick={() => setShowRotateConfirm(true)}
                               disabled={isCheckoutPending}
                               className="h-9 px-3.5 rounded-xl bg-white border border-[#FECDCA] hover:bg-[#FEF3F2] text-xs font-semibold text-[#B42318] flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                              title="Tạo mã PIN mới (không gia hạn phiên)"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                               <span>Tạo PIN mới</span>
                             </button>
                           </div>
+                          <p className="text-[11px] text-[#727B77] italic pt-1 leading-tight">
+                            * Lưu ý: Đổi PIN chỉ cấp mã số mới cho khách, không gia hạn thời hạn của phiên bàn.
+                          </p>
                         </div>
                       )}
                     </div>
@@ -1080,34 +875,55 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                     </button>
                   </div>
                 ) : isOccupied ? (
-                  <button
-                    type="button"
-                    disabled={isSubmittingCheckout || !hasOrders || outstandingCount > 0}
-                    onClick={handleBeginCheckout}
-                    className={`w-full h-12 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all ${
-                      !hasOrders || outstandingCount > 0
-                        ? 'bg-[#E9ECEA] text-[#A0A8A5] cursor-not-allowed'
-                        : 'bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white'
-                    }`}
-                  >
-                    {isSubmittingCheckout ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Đang chốt hóa đơn...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Receipt className="w-4 h-4" />
+                  !hasOrders ? (
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEndEmptyError(null);
+                          setShowConfirmEndEmpty(true);
+                        }}
+                        className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#B54708] hover:bg-[#93370D] active:scale-[0.99] text-white flex items-center justify-center gap-2 shadow-xs transition-all"
+                      >
+                        <Clock className="w-4 h-4" />
                         <span>
-                          {outstandingCount > 0
-                            ? 'Chưa thể chốt (còn đơn chưa hoàn tất)'
-                            : !hasOrders
-                            ? 'Chưa có đơn hàng'
-                            : 'Chốt hóa đơn (Khóa gọi thêm)'}
+                          {(localBill?.session.pinState ?? session?.pinState) === 'expired'
+                            ? 'Kết thúc phiên hết hạn (0 món)'
+                            : 'Kết thúc phiên trống (0 món)'}
                         </span>
-                      </>
-                    )}
-                  </button>
+                      </button>
+                      <p className="text-[11px] text-center text-[#727B77] italic">
+                        Bàn chưa phát sinh đơn. Kết thúc phiên để thu hồi PIN và mở phiên mới mà không cần thanh toán giả.
+                      </p>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isSubmittingCheckout || outstandingCount > 0}
+                      onClick={handleBeginCheckout}
+                      className={`w-full h-12 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all ${
+                        outstandingCount > 0
+                          ? 'bg-[#E9ECEA] text-[#A0A8A5] cursor-not-allowed'
+                          : 'bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white'
+                      }`}
+                    >
+                      {isSubmittingCheckout ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Đang chốt hóa đơn...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Receipt className="w-4 h-4" />
+                          <span>
+                            {outstandingCount > 0
+                              ? 'Chưa thể chốt (còn đơn chưa hoàn tất)'
+                              : 'Chốt hóa đơn (Khóa gọi thêm)'}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  )
                 ) : null}
               </>
             ) : null}
@@ -1216,7 +1032,7 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
                 Tạo PIN mới cho {table.label}?
               </h4>
               <p id="rotate-dialog-desc" className="text-xs text-[#727B77] mt-1.5 leading-relaxed">
-                PIN cũ sẽ ngừng hiệu lực ngay lập tức. Thiết bị của khách đã xác minh trước đó vẫn có thể tiếp tục gọi món.
+                PIN cũ sẽ ngừng hiệu lực ngay lập tức. Thiết bị của khách đã xác minh trước đó vẫn có thể tiếp tục gọi món. Lưu ý: Thao tác này không gia hạn thời gian của phiên bàn.
               </p>
             </div>
 
@@ -1313,6 +1129,34 @@ export const TableBillSettlementSheet: React.FC<OwnerTableBillSettlementProps> =
             </div>
           </div>
         </div>
+      )}
+      {/* AlertDialog Kết thúc phiên bàn trống / hết hạn */}
+      {showConfirmEndEmpty && (
+        <CloseEmptySessionDialog
+          isOpen={showConfirmEndEmpty}
+          table={{
+            id: table.id,
+            label: table.label,
+            active: table.active,
+            updatedAt: '',
+            qr: null,
+            session: table.session
+              ? {
+                  ...table.session,
+                  status: localBill?.session.status ?? table.session.status,
+                  version: localBill?.session.version ?? table.session.version,
+                  pinState: localBill?.session.pinState ?? table.session.pinState,
+                }
+              : null,
+          }}
+          isSubmitting={isSubmittingEndEmpty}
+          errorMessage={endEmptyError}
+          onClose={() => {
+            setShowConfirmEndEmpty(false);
+            setEndEmptyError(null);
+          }}
+          onConfirm={handleEndEmptySession}
+        />
       )}
     </>
   );

@@ -18,10 +18,10 @@
   "benchmark": {
     "events": 100,
     "errors": 0,
-    "publishBatchMs": 200,
-    "p50EventToHintMs": 369,
-    "p95EventToHintMs": 378,
-    "throughputPerSecond": 246.91358024691357,
+    "publishBatchMs": 183,
+    "p50EventToHintMs": 352,
+    "p95EventToHintMs": 354,
+    "throughputPerSecond": 257.7319587628866,
     "snapshotLatency": "measured separately by controller tests; this number is WS hint latency only"
   }
 }

@@ -1,68 +1,42 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-10-25T18:02:35.679Z",
-  "result": "FAIL",
+  "startedAt": "2026-10-27T19:02:22.173Z",
+  "result": "PASS",
   "environment": "local Supabase + isolated Next development HTTP + Chromium",
   "session": "UI login and PIN; server Set-Cookie only; no storageState/addCookies",
   "cases": {
     "ownerRealUiLoginAndAuthorizedSnapshot": "PASS",
-    "twoIndependentGuestPinSessionsViaSetCookie": "PASS"
+    "twoIndependentGuestPinSessionsViaSetCookie": "PASS",
+    "privateOrderHintAuthorizedGetAndVisibleCard": "PASS",
+    "nonHolderCannotOrderDuringWsOutage": "PASS",
+    "wsOnlyOutageStillPollsAndRenders": "PASS",
+    "ownerSessionSurvivesReload": "PASS",
+    "mountedBillPollsToPaid": "PASS",
+    "paidSessionRequiresExplicitClose": "PASS",
+    "mountedBillPollsToPaidReceipt": "PASS",
+    "paidReceiptSurvivesReload": "PASS",
+    "s1ReceiptAndS2NewPinIsolation": "PASS",
+    "guestPollingOnly": "PASS"
   },
-  "trace": {},
-  "chromium": "156.0.8078.4",
-  "failedPhase": "private WS to authorized GET to DOM",
-  "wsDiagnostics": {
-    "joins": [
-      {
-        "topic": "realtime:owner:1c0198f3-0833-460c-aee8-edd6a2752932",
-        "private": true
-      },
-      {
-        "topic": "realtime:owner:1c0198f3-0833-460c-aee8-edd6a2752932",
-        "private": true
-      },
-      {
-        "topic": "realtime:owner:1c0198f3-0833-460c-aee8-edd6a2752932",
-        "private": true
-      }
-    ],
-    "replies": [
-      {
-        "status": "ok"
-      },
-      {
-        "status": "ok"
-      },
-      {
-        "status": "ok"
-      }
-    ],
-    "receivedEvents": [
-      "phx_reply"
-    ],
-    "hints": [],
-    "frameFormats": {
-      "string:String:91": 3
+  "trace": {
+    "live": {
+      "outboxId": "10529368-7e90-45a1-a331-948f0d36632a",
+      "orderId": "dd59ea75-4e03-48d7-b139-b6da32de8efb",
+      "privateTopic": "owner:13e84c70-2d4c-49e9-9a6c-3f78c28866a4",
+      "version": 1,
+      "wsReceivedAt": 1793127777289,
+      "getStartedAt": 1793127777500.927,
+      "getFinishedAt": 1793127777565,
+      "domObservedAt": 1793127777629
     },
-    "decodeErrors": []
-  },
-  "outboxDiagnostics": [
-    {
-      "error": null,
-      "topic": "order.created",
-      "skipped": false,
-      "attempts": 1,
-      "published": true
-    },
-    {
-      "error": null,
-      "topic": "order.accepted",
-      "skipped": false,
-      "attempts": 1,
-      "published": true
+    "fallback": {
+      "orderId": "c088e247-c1c3-49ef-a743-d81d95f3dc7a",
+      "wsBlocked": true,
+      "httpOnline": true,
+      "elapsedToVisibleMs": 12106
     }
-  ],
-  "error": "AssertionError [ERR_ASSERTION]: Timeout: real order.accepted private frame\n    at until (file:///E:/Project/QR-Ordering-PV/tests/integration/realtime/browser-acceptance.mjs:56:32)\n    at async file:///E:/Project/QR-Ordering-PV/tests/integration/realtime/browser-acceptance.mjs:232:3",
-  "finishedAt": "2026-10-25T18:03:36.078Z",
+  },
+  "chromium": "156.0.8078.4",
+  "finishedAt": "2026-10-27T19:03:39.223Z",
   "limits": "Development HTTP only. No hosted verification, production HTTPS cookie proof, full offline/focus/history/token expiry or capacity claim. Domain writes via page fetch use real browser sessions; login/PIN and observed UI are mounted."
 }

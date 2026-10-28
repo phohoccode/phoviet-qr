@@ -43,7 +43,7 @@ import type { OrderAdmissionView, SubmitAvailability } from '../../shared/admiss
 import { useDineInCheckout, type DineInCheckoutInstance } from '../order/useDineInCheckout';
 import { OrderConfirmedView } from '../order/OrderConfirmedView';
 import { TakeawayPaymentView } from '../payment/TakeawayPaymentView';
-import { requestRecoveryChallenge } from '@/features/customer/api-client';
+import { useTableRecoveryAssistance } from './use-table-recovery-assistance';
 
 interface PreCheckoutReviewProps {
   items: CustomerCartItem[];
@@ -169,38 +169,11 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
     checkout.error?.isTableInUse
   );
 
-  const [showAssistanceModal, setShowAssistanceModal] = useState<boolean>(false);
-  const [isRequestingChallenge, setIsRequestingChallenge] = useState<boolean>(false);
-  const [recoveryChallengeData, setRecoveryChallengeData] = useState<{ challenge: string; expiresAt: string } | null>(null);
-  const [recoveryChallengeError, setRecoveryChallengeError] = useState<string | null>(null);
-  const [copiedChallenge, setCopiedChallenge] = useState<boolean>(false);
-
-  const handleRequestChallenge = async () => {
-    if (!qrCode || isRequestingChallenge) return;
-    setIsRequestingChallenge(true);
-    setRecoveryChallengeError(null);
-    try {
-      const res = await requestRecoveryChallenge(qrCode);
-      setRecoveryChallengeData(res);
-    } catch (err: unknown) {
-      setRecoveryChallengeError(
-        err instanceof Error ? err.message : 'Không thể tạo mã ghép đôi lúc này. Vui lòng thử lại.'
-      );
-    } finally {
-      setIsRequestingChallenge(false);
-    }
-  };
-
-  const handleCopyChallenge = async () => {
-    if (!recoveryChallengeData?.challenge) return;
-    try {
-      await navigator.clipboard.writeText(recoveryChallengeData.challenge);
-      setCopiedChallenge(true);
-      setTimeout(() => setCopiedChallenge(false), 2000);
-    } catch {
-      // Fallback
-    }
-  };
+  const {
+    showAssistanceModal, setShowAssistanceModal, isRequestingChallenge,
+    recoveryChallengeData, recoveryChallengeError, copiedChallenge,
+    handleRequestChallenge, handleCopyChallenge,
+  } = useTableRecoveryAssistance(qrCode);
 
   const formattedSubtotal =
     subtotalVnd === null
