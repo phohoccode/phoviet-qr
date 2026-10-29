@@ -146,7 +146,7 @@ Deleted files: **none**. The two new unit files execute pure helpers and extract
 
 ## Full tracked worktree diff stat
 
-This includes preserved FIX01/FIX02 and test-generated evidence. Untracked modules, reports, migration and tests do not appear in git diff --stat. Use the ownership manifest and [full status](evidence/CLEAN_ARCH_B01_GIT_STATUS.txt) to distinguish them.
+This includes preserved FIX01/FIX02 and test-generated evidence. Untracked modules, reports, migration and tests do not appear in git diff --stat. Use the [change manifest](evidence/CLEAN_ARCH_B01_CHANGE_MANIFEST.json) to distinguish them. The standalone historical Git status and diff-stat snapshots were moved out of `docs` during cleanup; the diff summary below remains available.
 
 ```text
  docs/contracts/types.ts                            |   36 +-

@@ -12,12 +12,10 @@ import {
   ShieldCheck,
   Info,
 } from "lucide-react";
-import type {
-  TableEntryMode,
-  OrderingSettingsView,
-} from "@contracts";
+import type { TableEntryMode, OrderingSettingsView } from "@contracts";
 export interface TableOrderingModeCardProps {
-  ordering?: OrderingSettingsView;
+  /** Supplied by the dashboard; null means it owns the read but has no snapshot. */
+  ordering?: OrderingSettingsView | null;
   initialMode?: TableEntryMode;
   initialVersion?: number;
   locationPolicy?: {
@@ -44,11 +42,25 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
   className = "",
 }) => {
   const {
-    currentMode, isSubmitting, statusFeedback, setStatusFeedback, showRiskModal, setShowRiskModal,
-    riskReason, setRiskReason, riskAcknowledged, setRiskAcknowledged,
-    modalError, handleSelectMode, handleConfirmRiskModal,
+    currentMode,
+    isSubmitting,
+    statusFeedback,
+    setStatusFeedback,
+    showRiskModal,
+    setShowRiskModal,
+    riskReason,
+    setRiskReason,
+    riskAcknowledged,
+    setRiskAcknowledged,
+    modalError,
+    handleSelectMode,
+    handleConfirmRiskModal,
   } = useTableOrderingMode({
-    ordering, initialMode, initialVersion, locationPolicy: initialLocationPolicy, onModeUpdated,
+    ordering,
+    initialMode,
+    initialVersion,
+    locationPolicy: initialLocationPolicy,
+    onModeUpdated,
   });
 
   return (
@@ -158,21 +170,23 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
             />
           </div>
           <div className="flex-1 space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex gap-2 md:flex-row flex-col items-start">
               <label
                 htmlFor="mode-pin-required"
                 className="text-xs font-bold text-[#1D2522] cursor-pointer"
               >
                 1. Yêu cầu mã PIN 6 số (Khuyên dùng ngày thường)
               </label>
-              <span className="text-[10px] whitespace-nowrap font-semibold px-2 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E]">
-                An toàn cao
-              </span>
-              {currentMode === "PIN_REQUIRED" && (
-                <span className="text-[10px] whitespace-nowrap font-bold px-1.5 py-0.5 rounded-md bg-[#1D725E] text-white">
-                  Đang áp dụng
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[10px] whitespace-nowrap font-semibold px-2 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E]">
+                  An toàn cao
                 </span>
-              )}
+                {currentMode === "PIN_REQUIRED" && (
+                  <span className="text-[10px] whitespace-nowrap font-bold px-1.5 py-0.5 rounded-md bg-[#1D725E] text-white">
+                    Đang áp dụng
+                  </span>
+                )}
+              </div>
             </div>
             <p className="text-xs text-[#55605C] leading-relaxed">
               Khách quét mã QR tại bàn bắt buộc nhập mã PIN 6 số do nhân viên

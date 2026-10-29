@@ -3,8 +3,8 @@
   "concurrency": 50,
   "successes": 50,
   "applicationRetries": 0,
-  "setupMs": 305,
-  "requestDurationMs": 535,
-  "p50Ms": 375,
-  "p95Ms": 516
+  "setupMs": 219,
+  "requestDurationMs": 421,
+  "p50Ms": 295,
+  "p95Ms": 405
 }

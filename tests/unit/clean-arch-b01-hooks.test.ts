@@ -70,6 +70,7 @@ import { useTableCheckoutActions } from '@/components/owner/tables/use-table-che
 import { MenuApiError } from '@/features/owner/api-client';
 import { useActiveOrderSync } from '@/components/customer/order/use-active-order-sync';
 import { useStoreAdmission } from '@/components/owner/settings/use-store-admission';
+import { useTableOrderingMode } from '@/components/owner/settings/use-table-ordering-mode';
 import { useTableQr } from '@/components/owner/tables/use-table-qr';
 import { useQrOutput } from '@/components/owner/qr/use-qr-output';
 import { useAnimatedDialogClose } from '@/components/owner/use-animated-dialog-close';
@@ -247,6 +248,112 @@ const settings: OrderingSettingsView = {
   acceptTakeaway: true, pausedAt: null, availability: [], tableEntryMode: 'PIN_REQUIRED',
   locationPolicy: null, policyAppliesTo: 'new_sessions',
 };
+
+it('reads ordering settings once when entering settings and again on a later visit', async () => {
+  vi.useFakeTimers();
+  const read = vi.spyOn(ownerApi, 'fetchOrderingSettings').mockResolvedValue(settings);
+  const Harness = () => {
+    const dashboard = useOwnerDashboardData({});
+    const admission = useStoreAdmission({
+      ordering: dashboard.orderingSettings, onSettingsUpdated: dashboard.setOrderingSettings,
+    });
+    const mode = useTableOrderingMode({
+      ordering: dashboard.orderingSettings, onModeUpdated: dashboard.setOrderingSettings,
+    });
+    return { dashboard, admission, mode };
+  };
+  render(Harness);
+  expect(read).not.toHaveBeenCalled();
+  render(Harness).dashboard.handleTabChange('settings');
+  render(Harness);
+  await vi.advanceTimersByTimeAsync(300);
+  render(Harness);
+  expect(render(Harness).dashboard.orderingSettings).toEqual(settings);
+  expect(read).toHaveBeenCalledOnce();
+
+  render(Harness).dashboard.handleTabChange('orders');
+  render(Harness);
+  render(Harness).dashboard.handleTabChange('settings');
+  render(Harness);
+  await vi.advanceTimersByTimeAsync(300);
+  render(Harness);
+  expect(read).toHaveBeenCalledTimes(2);
+});
+
+it('does not let cards repeat a failed dashboard ordering read', async () => {
+  vi.useFakeTimers();
+  const read = vi.spyOn(ownerApi, 'fetchOrderingSettings').mockRejectedValue(new TypeError('offline'));
+  const Harness = () => {
+    const dashboard = useOwnerDashboardData({ initialTab: 'settings' });
+    useStoreAdmission({ ordering: dashboard.orderingSettings });
+    useTableOrderingMode({ ordering: dashboard.orderingSettings });
+    return dashboard;
+  };
+  render(Harness);
+  await vi.advanceTimersByTimeAsync(300);
+  expect(render(Harness)).toMatchObject({ orderingSettings: null, isSettingsLoading: false });
+  expect(read).toHaveBeenCalledOnce();
+});
+
+it('shares an in-flight ordering read across effect cleanup and replay', async () => {
+  vi.useFakeTimers();
+  const pending = Promise.withResolvers<OrderingSettingsView>();
+  const read = vi.spyOn(ownerApi, 'fetchOrderingSettings').mockReturnValue(pending.promise);
+  const Harness = () => useOwnerDashboardData({ initialTab: 'settings' });
+  render(Harness);
+  // Re-run effects with the same state/refs, as Strict Mode does on mount.
+  host.slots.forEach(slot => { if (slot.deps) slot.deps = undefined; });
+  render(Harness);
+  expect(read).toHaveBeenCalledOnce();
+  pending.resolve(settings);
+  await vi.advanceTimersByTimeAsync(300);
+  expect(render(Harness).orderingSettings).toEqual(settings);
+});
+
+it('shares confirmed settings and CAS versions between admission and ordering mode', async () => {
+  const read = vi.spyOn(ownerApi, 'fetchOrderingSettings');
+  let shared = { ...settings, tableEntryMode: 'QR_QUICK' as const } as OrderingSettingsView;
+  const patch = vi.spyOn(ownerApi, 'patchOrderingSettings')
+    .mockResolvedValueOnce({ ...shared, version: 8, acceptDineIn: false })
+    .mockResolvedValueOnce({ ...shared, version: 9, acceptDineIn: false, tableEntryMode: 'PIN_REQUIRED' })
+    .mockResolvedValueOnce({ ...settings, version: 10, acceptDineIn: false, acceptingOrders: false });
+  const publish = (updated: OrderingSettingsView) => { shared = updated; };
+  const Harness = () => ({
+    admission: useStoreAdmission({ ordering: shared, onSettingsUpdated: publish }),
+    mode: useTableOrderingMode({ ordering: shared, onModeUpdated: publish }),
+  });
+  render(Harness);
+  await render(Harness).admission.handleToggleChannel('dine_in', false);
+  render(Harness);
+  await flush();
+  render(Harness);
+  await render(Harness).mode.handleSelectMode('PIN_REQUIRED');
+  expect(patch.mock.calls[1][0]).toMatchObject({ expectedVersion: 8, tableEntryMode: 'PIN_REQUIRED' });
+  render(Harness);
+  await flush();
+  render(Harness);
+  await render(Harness).admission.handleToggleMaster(false);
+  expect(patch.mock.calls[2][0]).toMatchObject({ expectedVersion: 9, acceptingOrders: false });
+  expect(shared.version).toBe(10);
+  expect(read).not.toHaveBeenCalled();
+});
+
+it('shares a fresh snapshot after an ordering mode version conflict', async () => {
+  const fresh = { ...settings, version: 8, tableEntryMode: 'QR_QUICK' as const, acceptTakeaway: false };
+  const read = vi.spyOn(ownerApi, 'fetchOrderingSettings').mockResolvedValue(fresh);
+  vi.spyOn(ownerApi, 'patchOrderingSettings').mockRejectedValue(new MenuApiError(409, {
+    code: 'INVALID_STATE_TRANSITION', message: 'stale',
+  }));
+  const publish = vi.fn();
+  const Harness = () => useTableOrderingMode({ ordering: settings, onModeUpdated: publish });
+  render(Harness);
+  render(Harness).handleSelectMode('QR_QUICK');
+  render(Harness).setRiskAcknowledged(true);
+  await render(Harness).handleConfirmRiskModal({ preventDefault: vi.fn() } as never);
+  expect(read).toHaveBeenCalledOnce();
+  expect(publish).toHaveBeenCalledExactlyOnceWith(fresh);
+  expect(render(Harness).currentMode).toBe('QR_QUICK');
+});
 
 it('replays the exact admission payload after an ambiguous channel update', async () => {
   vi.spyOn(ownerApi, 'fetchOrderingSettings').mockResolvedValue(settings);

@@ -156,7 +156,7 @@ export const VietQrPaymentSettingsCard: React.FC<
       <div className="p-3.5 rounded-xl bg-[#F8FAF9] border border-[#D5E6E0] space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-[#1D725E]" />
+            <Zap className="w-4 h-4 text-[#1D725E] shrink-0" />
             <span className="text-xs font-bold text-[#1D2522]">
               Địa chỉ Webhook nhận thông báo chuyển khoản tự động
             </span>
@@ -201,11 +201,11 @@ export const VietQrPaymentSettingsCard: React.FC<
       <div className="p-3.5 rounded-xl bg-white border border-[#E9ECEA] space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold text-[#1D2522] flex items-center gap-1.5">
-            <Info className="w-4 h-4 text-[#727B77]" />
+            <Info className="w-4 h-4 text-[#727B77] shrink-0" />
             Quy trình thanh toán & Đối soát tự động
           </span>
           <span className="text-[10px] font-semibold text-[#727B77] flex items-center gap-1">
-            <Clock className="w-3 h-3 text-[#727B77]" />
+            <Clock className="w-3 h-3 text-[#727B77] shrink-0" />
             Thời hạn mã VietQR: 15 phút
           </span>
         </div>

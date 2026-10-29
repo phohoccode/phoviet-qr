@@ -30,8 +30,11 @@ const generateRequestId = () => {
 
 /** Owns confirmed admission commands and immutable ambiguous-retry payloads. */
 export function useStoreAdmission({
-  masterAccepting = true, dineInAccepting = true, takeawayAccepting = true,
-  initialVersion = 1, onToggleAdmission,
+  ordering, onSettingsUpdated,
+  masterAccepting = ordering?.acceptingOrders ?? true,
+  dineInAccepting = ordering?.acceptDineIn ?? true,
+  takeawayAccepting = ordering?.acceptTakeaway ?? true,
+  initialVersion = ordering?.version ?? 1, onToggleAdmission,
 }: StoreAdmissionControlCardProps) {
   const [masterGate, setMasterGate] = useState<boolean>(masterAccepting);
   const [rawDineIn, setRawDineIn] = useState<boolean>(dineInAccepting);
@@ -72,6 +75,12 @@ export function useStoreAdmission({
 
   // Tải trạng thái và version đồng bộ mới nhất từ server khi hiển thị
   useEffect(() => {
+    if (ordering !== undefined) {
+      if (!ordering) return;
+      let cancelled = false;
+      queueMicrotask(() => { if (!cancelled) syncSettings(ordering); });
+      return () => { cancelled = true; };
+    }
     let cancelled = false;
     fetchOrderingSettings()
       .then((settings) => {
@@ -85,7 +94,7 @@ export function useStoreAdmission({
     return () => {
       cancelled = true;
     };
-  }, [syncSettings]);
+  }, [ordering, syncSettings]);
 
   // Xử lý bật/tắt từng kênh (Dine-in / Takeaway)
   const handleToggleChannel = async (
@@ -162,6 +171,7 @@ export function useStoreAdmission({
         // THÀNH CÔNG: Xóa command uncertain và đồng bộ state mới từ server
         setUncertainCommand(null);
         syncSettings(result);
+        onSettingsUpdated?.(result);
         setStatusFeedback({
           type: "success",
           text: targetState
@@ -188,6 +198,7 @@ export function useStoreAdmission({
           try {
             const fresh = await fetchOrderingSettings();
             syncSettings(fresh);
+            onSettingsUpdated?.(fresh);
           } catch {
             // bỏ qua lỗi fetch lại
           }
@@ -271,6 +282,7 @@ export function useStoreAdmission({
         });
         setUncertainCommand(null);
         syncSettings(result);
+        onSettingsUpdated?.(result);
         setStatusFeedback({
           type: "success",
           text: targetState
@@ -294,6 +306,7 @@ export function useStoreAdmission({
         try {
           const fresh = await fetchOrderingSettings();
           syncSettings(fresh);
+          onSettingsUpdated?.(fresh);
         } catch {
           // ignore
         }

@@ -23,6 +23,7 @@ export function useOwnerDashboardData({
   const [isSettingsLoading, setIsSettingsLoading] = useState<boolean>(false);
   const [isTablesLoading, setIsTablesLoading] = useState<boolean>(false);
   const [orderingSettings, setOrderingSettings] = useState<OrderingSettingsView | null>(null);
+  const orderingSettingsRequest = useRef<Promise<OrderingSettingsView | null> | null>(null);
 
   // =========================================================================
   // KẾT NỐI API THỰC TẾ CHO TAB BÀN (R11 GET /api/owner/tables & R17 GET /api/owner/qr-codes)
@@ -76,7 +77,11 @@ export function useOwnerDashboardData({
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const startTime = Date.now();
-    void fetchOrderingSettings().catch(() => null).then(settings => {
+    // Reuse an in-flight read during Strict Mode effect replay or rapid tab switches.
+    const request = orderingSettingsRequest.current ??= fetchOrderingSettings()
+      .catch(() => null)
+      .finally(() => { orderingSettingsRequest.current = null; });
+    void request.then(settings => {
       if (cancelled) return;
       timer = setTimeout(() => {
         if (cancelled) return;

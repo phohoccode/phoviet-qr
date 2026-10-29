@@ -1,7 +1,7 @@
 {
-  "baseline": "06cfa920bb2a419a3bb62c212388205ce4c7e34a",
+  "baseline": "e16dfcc02becf420c9537601d337b17fbcd46557",
   "target": "disposable PostgreSQL database in verified local Docker container; not remote",
-  "startedAt": "2026-10-26T11:57:08.412Z",
+  "startedAt": "2026-10-29T13:59:04.509Z",
   "tests": [
     {
       "name": "owner policy defaults PIN; acknowledgement/auth/store/version/idempotency/audit; new sessions pin policy",
@@ -116,13 +116,24 @@
     "20261026000100_payment_reference_sequence_floor.sql",
     "20261026000200_exclusive_table_session_i01.sql",
     "20261026000300_qr_quick_exclusive_i02.sql",
-    "20261026000400_i02_location_constraint_acl.sql"
+    "20261026000400_i02_location_constraint_acl.sql",
+    "20261026000500_fix01_menu_projection.sql",
+    "20261027000100_daily_revenue_r01.sql",
+    "20261027000200_daily_revenue_r01_fix.sql",
+    "20261027000300_daily_revenue_r01_fix2.sql",
+    "20261027000400_daily_revenue_r01_fix3.sql",
+    "20261027000500_daily_revenue_r01_fix4.sql",
+    "20261027000600_daily_revenue_r01_channel.sql",
+    "20261027000700_daily_revenue_r01_reconciliation.sql",
+    "20261028000100_table_session_lifecycle_fix01.sql",
+    "20261028000200_owner_takeaway_quick_pin_fix01.sql",
+    "20261028000300_takeaway_payment_renewal.sql"
   ],
   "excludedInfrastructureMigrations": [
     "20261024001900_menu_images_bucket.sql",
     "20261024002000_private_realtime_outbox.sql"
   ],
-  "multitableLatencyMs": 2161,
+  "multitableLatencyMs": 2125,
   "exitCode": 0,
-  "finishedAt": "2026-10-26T11:58:32.142Z"
+  "finishedAt": "2026-10-29T14:00:29.856Z"
 }

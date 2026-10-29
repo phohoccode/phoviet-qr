@@ -13,9 +13,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 import type { OrderAdmissionType } from "../../shared/admission-types";
+import type { OrderingSettingsView } from "@contracts";
 import { StoreAdmissionSkeleton } from "../OwnerTabSkeletons";
 
 export interface StoreAdmissionControlCardProps {
+  /** Supplied by the dashboard; null means it owns the read but has no snapshot. */
+  ordering?: OrderingSettingsView | null;
+  onSettingsUpdated?: (settings: OrderingSettingsView) => void;
   masterAccepting?: boolean;
   dineInAccepting?: boolean;
   takeawayAccepting?: boolean;
@@ -40,20 +44,37 @@ export interface StoreAdmissionControlCardProps {
 export const StoreAdmissionControlCard: React.FC<
   StoreAdmissionControlCardProps
 > = ({
-  masterAccepting = true,
-  dineInAccepting = true,
-  takeawayAccepting = true,
-  initialVersion = 1,
+  ordering,
+  onSettingsUpdated,
+  masterAccepting = ordering?.acceptingOrders ?? true,
+  dineInAccepting = ordering?.acceptDineIn ?? true,
+  takeawayAccepting = ordering?.acceptTakeaway ?? true,
+  initialVersion = ordering?.version ?? 1,
   isLoading,
   onToggleAdmission,
   className = "",
 }) => {
   const {
-    masterGate, rawDineIn, rawTakeaway, pendingType, uncertainCommand,
-    statusFeedback, setStatusFeedback, setUncertainCommand,
-    isDineInOpen, isTakeawayOpen, handleToggleChannel, handleToggleMaster,
+    masterGate,
+    rawDineIn,
+    rawTakeaway,
+    pendingType,
+    uncertainCommand,
+    statusFeedback,
+    setStatusFeedback,
+    setUncertainCommand,
+    isDineInOpen,
+    isTakeawayOpen,
+    handleToggleChannel,
+    handleToggleMaster,
   } = useStoreAdmission({
-    masterAccepting, dineInAccepting, takeawayAccepting, initialVersion, onToggleAdmission,
+    ordering,
+    onSettingsUpdated,
+    masterAccepting,
+    dineInAccepting,
+    takeawayAccepting,
+    initialVersion,
+    onToggleAdmission,
   });
 
   if (isLoading) {
@@ -69,7 +90,7 @@ export const StoreAdmissionControlCard: React.FC<
         <div>
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-bold text-[#1D2522]">
-              Tiếp nhận đơn hàng quán (Admission Control)
+              Tiếp nhận đơn hàng quán
             </h4>
           </div>
           <p className="text-xs text-[#727B77] mt-0.5 leading-relaxed">
@@ -78,7 +99,7 @@ export const StoreAdmissionControlCard: React.FC<
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto bg-[#FAFBFB] px-2.5 py-1.5 rounded-xl border border-[#E9ECEA]">
+        {/* <div className="flex items-center gap-2 self-start sm:self-auto bg-[#FAFBFB] px-2.5 py-1.5 rounded-xl border border-[#E9ECEA]">
           <span className="text-[11px] font-medium text-[#727B77] whitespace-nowrap">
             Trạng thái quán:
           </span>
@@ -110,7 +131,7 @@ export const StoreAdmissionControlCard: React.FC<
               {masterGate ? "Đang nhận đơn" : "Tạm ngừng nhận đơn"}
             </span>
           </button>
-        </div>
+        </div> */}
       </div>
 
       {/* CẢNH BÁO KHI MASTER GATE ĐANG TẮT */}

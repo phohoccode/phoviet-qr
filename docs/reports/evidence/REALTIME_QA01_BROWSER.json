@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-10-27T19:02:22.173Z",
+  "startedAt": "2026-10-29T14:00:31.771Z",
   "result": "PASS",
   "environment": "local Supabase + isolated Next development HTTP + Chromium",
   "session": "UI login and PIN; server Set-Cookie only; no storageState/addCookies",
@@ -20,23 +20,23 @@
   },
   "trace": {
     "live": {
-      "outboxId": "10529368-7e90-45a1-a331-948f0d36632a",
-      "orderId": "dd59ea75-4e03-48d7-b139-b6da32de8efb",
-      "privateTopic": "owner:13e84c70-2d4c-49e9-9a6c-3f78c28866a4",
+      "outboxId": "acad1562-46de-456a-8197-97d265de667d",
+      "orderId": "b5589480-a4b0-41db-9d23-28f155dd9e39",
+      "privateTopic": "owner:e974d7ba-80d1-4718-abc4-cc04cbc9c999",
       "version": 1,
-      "wsReceivedAt": 1793127777289,
-      "getStartedAt": 1793127777500.927,
-      "getFinishedAt": 1793127777565,
-      "domObservedAt": 1793127777629
+      "wsReceivedAt": 1793282468005,
+      "getStartedAt": 1793282468210.062,
+      "getFinishedAt": 1793282468280,
+      "domObservedAt": 1793282468338
     },
     "fallback": {
-      "orderId": "c088e247-c1c3-49ef-a743-d81d95f3dc7a",
+      "orderId": "3d3093ed-61b5-415c-8467-2207429e0329",
       "wsBlocked": true,
       "httpOnline": true,
-      "elapsedToVisibleMs": 12106
+      "elapsedToVisibleMs": 12044
     }
   },
   "chromium": "156.0.8078.4",
-  "finishedAt": "2026-10-27T19:03:39.223Z",
+  "finishedAt": "2026-10-29T14:01:55.244Z",
   "limits": "Development HTTP only. No hosted verification, production HTTPS cookie proof, full offline/focus/history/token expiry or capacity claim. Domain writes via page fetch use real browser sessions; login/PIN and observed UI are mounted."
 }

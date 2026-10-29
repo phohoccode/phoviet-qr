@@ -23,7 +23,7 @@ These source checks were rerun after the final owner bill refresh extraction; la
 | npx vitest run --config tests/unit/vitest.config.mts tests/unit/clean-arch-b01-hooks.test.ts tests/unit/customer-active-order-sync.test.ts | PASS | 0; 22/22 in 2 files, included in final 231 | [hooks](evidence/CLEAN_ARCH_B01_HOOKS.log) |
 | node scripts/clean-arch-audit.mjs | PASS | 0; 277 files; no detected runtime cycles/client-server leaks/unsafe assertion patterns; no imported adapter call in component TSX | [inventory](evidence/CLEAN_ARCH_B01_SOURCE_INVENTORY.json) |
 | node scripts/clean-arch-metrics.mjs | PASS | 0; 19 measured components | [metrics](evidence/CLEAN_ARCH_B01_METRICS.json) |
-| git diff --check | PASS | 0; final source/report check, repeated at handoff | [diff check](evidence/CLEAN_ARCH_B01_DIFF_CHECK.log) |
+| git diff --check | PASS | 0; final source/report check, repeated at handoff | [final verification](evidence/CLEAN_ARCH_B01_FINAL_VERIFICATION.json), `sourceChecks.diffCheck` |
 
 No skip/fail is reported by the final Vitest summaries. Counts from different suites are not summed into an E2E total; they overlap coverage.
 

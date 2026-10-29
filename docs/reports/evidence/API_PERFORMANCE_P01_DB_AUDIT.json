@@ -1,0 +1,2489 @@
+{
+  "generatedAt": "2026-10-29T14:35:47.136Z",
+  "environment": "read-only local Docker PostgreSQL",
+  "limits": "Current shared local catalog and cumulative statistics, not isolated workload deltas or before/after. Nested references are lexical public function references from current pg_proc bodies; dynamic dispatch/string rewrites and trigger calls require manual review. Row estimates can be stale. No row data or raw query text stored.",
+  "functions": [
+    {
+      "name": "hf01_archive_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "hf01_image_cleanup",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_fail"
+      ]
+    },
+    {
+      "name": "hf01_image_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "hf01_owner_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "menu_audit_log",
+        "menu_image_assets",
+        "outbox_events",
+        "p2_fail",
+        "p2_rate",
+        "p5_session_paid",
+        "table_qr_audit_log"
+      ]
+    },
+    {
+      "name": "i01_claim_consistency",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "i01_claim_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "i01_entry_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_execute_legacy",
+        "p2_fail",
+        "p6_availability"
+      ]
+    },
+    {
+      "name": "i01_ordering_access",
+      "arguments": "input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "i01_recovery_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "operation_requests",
+        "outbox_events",
+        "p2_fail",
+        "p2_rate",
+        "table_session_recovery_audit",
+        "table_session_recovery_challenges"
+      ]
+    },
+    {
+      "name": "i02_close_session",
+      "arguments": "input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "operation_requests",
+        "outbox_events",
+        "p2_fail",
+        "p2_rate",
+        "p5_session_bill",
+        "session_settlement_audit_log"
+      ]
+    },
+    {
+      "name": "i02_entry_base",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "i01_entry_execute",
+        "i01_ordering_access",
+        "p2_fail",
+        "p2_rate",
+        "p3_session_access"
+      ]
+    },
+    {
+      "name": "i02_entry_resolve",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "guest_access",
+        "guest_browser_contexts",
+        "i01_entry_execute",
+        "i02_location_allowed",
+        "p2_fail",
+        "p2_rate"
+      ]
+    },
+    {
+      "name": "i02_location_allowed",
+      "arguments": "policy jsonb, latitude numeric, longitude numeric, accuracy numeric",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "i02_valid_location_policy"
+      ]
+    },
+    {
+      "name": "i02_paid_session_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p5_session_paid"
+      ]
+    },
+    {
+      "name": "i02_receipt_base",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_fail",
+        "p2_rate",
+        "p5_ordering_session_execute",
+        "session_receipt_read_audit"
+      ]
+    },
+    {
+      "name": "i02_session_policy_snapshot",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "i02_valid_location_policy",
+      "arguments": "p jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": true,
+      "nested_public_references": []
+    },
+    {
+      "name": "menu_category_view",
+      "arguments": "c menu_categories",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "menu_item_view",
+      "arguments": "i menu_items, owner_view boolean",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "menu_revision_touch",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "menu_snapshot",
+      "arguments": "sid uuid, owner_view boolean, include_inactive boolean",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "menu_item_view"
+      ]
+    },
+    {
+      "name": "menu_touch",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "menu_variant_mode_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "menu_variant_touch",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p2_equal_hash",
+      "arguments": "a text, b text",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p2_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "i02_entry_base",
+        "i02_entry_resolve"
+      ]
+    },
+    {
+      "name": "p2_execute_legacy",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "guest_access",
+        "guest_browser_contexts",
+        "operation_requests",
+        "outbox_events",
+        "p2_equal_hash",
+        "p2_fail",
+        "p2_rate",
+        "p2_session_view",
+        "table_sessions"
+      ]
+    },
+    {
+      "name": "p2_fail",
+      "arguments": "p_code text",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p2_managed_qr_view",
+      "arguments": "q qr_codes",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p2_managed_table_view",
+      "arguments": "t dining_tables",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_managed_qr_view",
+        "p2_session_view",
+        "p5_session_paid"
+      ]
+    },
+    {
+      "name": "p2_menu_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "menu_audit_log",
+        "menu_categories",
+        "menu_category_view",
+        "menu_item_options",
+        "menu_item_variants",
+        "menu_item_view",
+        "menu_items",
+        "menu_snapshot",
+        "operation_requests",
+        "outbox_events",
+        "p2_execute",
+        "p2_fail",
+        "p2_rate"
+      ]
+    },
+    {
+      "name": "p2_normalize_table_label",
+      "arguments": "value text",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p2_pin_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "guest_access",
+        "guest_browser_contexts",
+        "operation_requests",
+        "outbox_events",
+        "p2_equal_hash",
+        "p2_execute",
+        "p2_fail",
+        "p2_pin_rate",
+        "p2_rate",
+        "p2_session_view",
+        "session_code_deliveries",
+        "table_pin_audit_log",
+        "table_sessions"
+      ]
+    },
+    {
+      "name": "p2_pin_rate",
+      "arguments": "k text, maximum integer, seconds integer",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "security_rate_buckets"
+      ]
+    },
+    {
+      "name": "p2_rate",
+      "arguments": "p_key text, p_limit integer",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_pin_rate"
+      ]
+    },
+    {
+      "name": "p2_session_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "session_receipt_access"
+      ]
+    },
+    {
+      "name": "p2_session_view",
+      "arguments": "s table_sessions",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p5_session_paid"
+      ]
+    },
+    {
+      "name": "p2_table_qr_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "dining_tables",
+        "operation_requests",
+        "outbox_events",
+        "p2_fail",
+        "p2_managed_qr_view",
+        "p2_managed_table_view",
+        "p2_rate",
+        "qr_codes",
+        "table_qr_audit_log"
+      ]
+    },
+    {
+      "name": "p2_table_qr_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_normalize_table_label"
+      ]
+    },
+    {
+      "name": "p3_item_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p3_next_ticket",
+      "arguments": "sid uuid, day date",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "ticket_counters"
+      ]
+    },
+    {
+      "name": "p3_normalize_command",
+      "arguments": "command jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p3_order_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "order_events",
+        "order_items",
+        "order_requests",
+        "orders",
+        "outbox_events",
+        "p2_fail",
+        "p2_rate",
+        "p3_next_ticket",
+        "p3_normalize_command",
+        "p3_order_view",
+        "p3_service_date",
+        "p3_session_access"
+      ]
+    },
+    {
+      "name": "p3_order_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p3_order_summary",
+      "arguments": "o orders",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p4_dine_in_summary",
+        "p4_order_payment_held"
+      ]
+    },
+    {
+      "name": "p3_order_totals_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p3_order_view",
+      "arguments": "o orders",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p3_order_summary",
+        "p4_dine_in_view",
+        "p4_payment_view",
+        "p5_unpaid_order_view"
+      ]
+    },
+    {
+      "name": "p3_owner_orders_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "operation_requests",
+        "order_events",
+        "outbox_events",
+        "p2_fail",
+        "p2_rate",
+        "p3_order_summary",
+        "p3_order_view",
+        "p4_order_payment_held"
+      ]
+    },
+    {
+      "name": "p3_service_date",
+      "arguments": "accepted_at timestamp with time zone, timezone text",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p3_session_access",
+      "arguments": "s table_sessions, browser_hash text, proof text",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_fail",
+        "p2_rate"
+      ]
+    },
+    {
+      "name": "p3_valid_options",
+      "arguments": "options jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p4_checkout",
+      "arguments": "input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "order_items",
+        "orders",
+        "p2_fail",
+        "p2_rate",
+        "p3_normalize_command",
+        "p3_order_view",
+        "p4_emit",
+        "payment_intents",
+        "takeaway_requests"
+      ]
+    },
+    {
+      "name": "p4_dine_in_summary",
+      "arguments": "o orders",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p5_session_paid",
+        "p5_unpaid_order_summary"
+      ]
+    },
+    {
+      "name": "p4_dine_in_view",
+      "arguments": "o orders",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p5_session_paid",
+        "p5_unpaid_order_view"
+      ]
+    },
+    {
+      "name": "p4_emit",
+      "arguments": "o orders, topic text",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "order_events",
+        "outbox_events"
+      ]
+    },
+    {
+      "name": "p4_evidence_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p4_ingest",
+      "arguments": "input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_fail",
+        "payment_webhook_inbox"
+      ]
+    },
+    {
+      "name": "p4_order_payment_held",
+      "arguments": "o orders",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p4_paid_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p4_payment_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_fail",
+        "p2_rate",
+        "p3_order_view",
+        "p4_emit",
+        "p4_payment_view",
+        "p6_rate_cleanup"
+      ]
+    },
+    {
+      "name": "p4_payment_view",
+      "arguments": "i payment_intents",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p4_pickup_attempt_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p4_pickup_completed_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p4_pickup_equal",
+      "arguments": "a text, b text",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p4_pickup_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "operation_requests",
+        "order_events",
+        "outbox_events",
+        "p2_fail",
+        "p2_rate",
+        "p3_order_view",
+        "p4_emit",
+        "p4_pickup_equal",
+        "pickup_attempt_log",
+        "pickup_credentials"
+      ]
+    },
+    {
+      "name": "p4_pickup_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p4_process",
+      "arguments": "event_uuid uuid",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "order_events",
+        "outbox_events",
+        "p2_fail",
+        "p3_next_ticket",
+        "p3_service_date",
+        "p4_emit",
+        "payments"
+      ]
+    },
+    {
+      "name": "p4_renew_payment",
+      "arguments": "input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_fail",
+        "p2_rate",
+        "p3_order_view",
+        "p4_checkout",
+        "p4_payment_execute",
+        "takeaway_payment_renewals"
+      ]
+    },
+    {
+      "name": "p5_bill_version",
+      "arguments": "sid uuid",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p5_ordering_session_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "operation_requests",
+        "outbox_events",
+        "p2_fail",
+        "p2_rate",
+        "p3_session_access",
+        "p4_emit",
+        "p5_session_bill",
+        "p5_session_paid",
+        "session_checkout_snapshots",
+        "session_settlement_audit_log",
+        "session_settlements"
+      ]
+    },
+    {
+      "name": "p5_receipt_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p5_receipt_on_close",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "outbox_events",
+        "p5_session_paid",
+        "p5_store_receipt"
+      ]
+    },
+    {
+      "name": "p5_session_bill",
+      "arguments": "sid uuid",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p2_session_view",
+        "p4_dine_in_view",
+        "p5_bill_version"
+      ]
+    },
+    {
+      "name": "p5_session_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "i02_close_session",
+        "i02_receipt_base",
+        "p2_fail"
+      ]
+    },
+    {
+      "name": "p5_session_lifecycle_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "operation_requests",
+        "outbox_events",
+        "p2_fail",
+        "p2_rate",
+        "p2_session_view",
+        "p5_session_paid",
+        "table_session_lifecycle_audit_log"
+      ]
+    },
+    {
+      "name": "p5_session_paid",
+      "arguments": "sid uuid",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p5_settlement_guard",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p5_session_bill"
+      ]
+    },
+    {
+      "name": "p5_store_receipt",
+      "arguments": "target uuid",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p5_session_bill",
+        "session_receipts"
+      ]
+    },
+    {
+      "name": "p5_unpaid_order_summary",
+      "arguments": "o orders",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p5_unpaid_order_view",
+      "arguments": "o orders",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p6_availability",
+      "arguments": "st stores, kind text",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "p6_ordering_execute",
+      "arguments": "action text, input jsonb",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=3s"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "i02_valid_location_policy",
+        "operation_requests",
+        "outbox_events",
+        "p2_fail",
+        "p2_rate",
+        "p6_ordering_view",
+        "table_entry_mode_audit"
+      ]
+    },
+    {
+      "name": "p6_ordering_view",
+      "arguments": "st stores",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": [
+        "p6_availability"
+      ]
+    },
+    {
+      "name": "p6_rate_cleanup",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "r01_owner_daily_revenue",
+      "arguments": "input jsonb",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "realtime_archive_batch",
+      "arguments": "batch_size integer",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=200ms"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "realtime_delivery_health",
+      "arguments": "",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "realtime_publish_batch",
+      "arguments": "batch_size integer",
+      "security_definer": true,
+      "config": [
+        "search_path=pg_catalog",
+        "lock_timeout=200ms"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    },
+    {
+      "name": "set_foundation_updated_at",
+      "arguments": "",
+      "security_definer": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "nested_public_references": []
+    }
+  ],
+  "tables": [
+    {
+      "name": "capacity_rate_policy",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": -1,
+      "table_bytes": 16384,
+      "index_bytes": 16384,
+      "seq_scans": 0,
+      "index_scans": 11837,
+      "indexes": [
+        {
+          "name": "capacity_rate_policy_pkey",
+          "definition": "CREATE UNIQUE INDEX capacity_rate_policy_pkey ON public.capacity_rate_policy USING btree (prefix)"
+        }
+      ]
+    },
+    {
+      "name": "dining_tables",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 340,
+      "table_bytes": 81920,
+      "index_bytes": 221184,
+      "seq_scans": 403,
+      "index_scans": 53168,
+      "indexes": [
+        {
+          "name": "dining_tables_pkey",
+          "definition": "CREATE UNIQUE INDEX dining_tables_pkey ON public.dining_tables USING btree (id)"
+        },
+        {
+          "name": "dining_tables_store_label_key",
+          "definition": "CREATE UNIQUE INDEX dining_tables_store_label_key ON public.dining_tables USING btree (store_id, label)"
+        },
+        {
+          "name": "dining_tables_store_id_id_key",
+          "definition": "CREATE UNIQUE INDEX dining_tables_store_id_id_key ON public.dining_tables USING btree (store_id, id)"
+        },
+        {
+          "name": "dining_tables_normalized_label",
+          "definition": "CREATE UNIQUE INDEX dining_tables_normalized_label ON public.dining_tables USING btree (store_id, lower(p2_normalize_table_label(label)))"
+        }
+      ]
+    },
+    {
+      "name": "guest_access",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 323,
+      "table_bytes": 155648,
+      "index_bytes": 417792,
+      "seq_scans": 228,
+      "index_scans": 7232,
+      "indexes": [
+        {
+          "name": "guest_access_pkey",
+          "definition": "CREATE UNIQUE INDEX guest_access_pkey ON public.guest_access USING btree (id)"
+        },
+        {
+          "name": "guest_access_token_hash_key",
+          "definition": "CREATE UNIQUE INDEX guest_access_token_hash_key ON public.guest_access USING btree (token_hash)"
+        },
+        {
+          "name": "guest_access_browser_context_hash_scope_id_key",
+          "definition": "CREATE UNIQUE INDEX guest_access_browser_context_hash_scope_id_key ON public.guest_access USING btree (browser_context_hash, scope_id)"
+        },
+        {
+          "name": "guest_access_scope",
+          "definition": "CREATE INDEX guest_access_scope ON public.guest_access USING btree (store_id, scope_id)"
+        },
+        {
+          "name": "guest_access_expiry",
+          "definition": "CREATE INDEX guest_access_expiry ON public.guest_access USING btree (expires_at)"
+        },
+        {
+          "name": "guest_access_claim_scope",
+          "definition": "CREATE UNIQUE INDEX guest_access_claim_scope ON public.guest_access USING btree (store_id, scope_id, id)"
+        }
+      ]
+    },
+    {
+      "name": "guest_browser_contexts",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 385,
+      "table_bytes": 106496,
+      "index_bytes": 98304,
+      "seq_scans": 24,
+      "index_scans": 7411,
+      "indexes": [
+        {
+          "name": "guest_browser_contexts_pkey",
+          "definition": "CREATE UNIQUE INDEX guest_browser_contexts_pkey ON public.guest_browser_contexts USING btree (token_hash)"
+        }
+      ]
+    },
+    {
+      "name": "menu_audit_log",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 13,
+      "table_bytes": 98304,
+      "index_bytes": 16384,
+      "seq_scans": 313,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "menu_audit_log_pkey",
+          "definition": "CREATE UNIQUE INDEX menu_audit_log_pkey ON public.menu_audit_log USING btree (id)"
+        }
+      ]
+    },
+    {
+      "name": "menu_categories",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 92,
+      "table_bytes": 57344,
+      "index_bytes": 65536,
+      "seq_scans": 146878,
+      "index_scans": 7444,
+      "indexes": [
+        {
+          "name": "menu_categories_pkey",
+          "definition": "CREATE UNIQUE INDEX menu_categories_pkey ON public.menu_categories USING btree (id)"
+        },
+        {
+          "name": "menu_categories_store_id_id_key",
+          "definition": "CREATE UNIQUE INDEX menu_categories_store_id_id_key ON public.menu_categories USING btree (store_id, id)"
+        },
+        {
+          "name": "menu_category_normalized_name",
+          "definition": "CREATE UNIQUE INDEX menu_category_normalized_name ON public.menu_categories USING btree (store_id, lower(btrim(name)))"
+        },
+        {
+          "name": "menu_category_public",
+          "definition": "CREATE INDEX menu_category_public ON public.menu_categories USING btree (store_id, active, sort_order)"
+        }
+      ]
+    },
+    {
+      "name": "menu_image_assets",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 11,
+      "table_bytes": 49152,
+      "index_bytes": 49152,
+      "seq_scans": 844,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "menu_image_cleanup_due",
+          "definition": "CREATE INDEX menu_image_cleanup_due ON public.menu_image_assets USING btree (next_attempt_at, expires_at) WHERE (state <> 'deleted'::text)"
+        },
+        {
+          "name": "menu_image_assets_pkey",
+          "definition": "CREATE UNIQUE INDEX menu_image_assets_pkey ON public.menu_image_assets USING btree (path)"
+        },
+        {
+          "name": "menu_image_assets_public_url_key",
+          "definition": "CREATE UNIQUE INDEX menu_image_assets_public_url_key ON public.menu_image_assets USING btree (public_url)"
+        }
+      ]
+    },
+    {
+      "name": "menu_item_options",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 2,
+      "table_bytes": 49152,
+      "index_bytes": 32768,
+      "seq_scans": 197676,
+      "index_scans": 8,
+      "indexes": [
+        {
+          "name": "menu_item_options_pkey",
+          "definition": "CREATE UNIQUE INDEX menu_item_options_pkey ON public.menu_item_options USING btree (id)"
+        },
+        {
+          "name": "menu_option_item",
+          "definition": "CREATE INDEX menu_option_item ON public.menu_item_options USING btree (store_id, item_id, active, sort_order)"
+        }
+      ]
+    },
+    {
+      "name": "menu_item_variants",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 52,
+      "table_bytes": 49152,
+      "index_bytes": 81920,
+      "seq_scans": 394754,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "menu_item_variants_pkey",
+          "definition": "CREATE UNIQUE INDEX menu_item_variants_pkey ON public.menu_item_variants USING btree (id)"
+        },
+        {
+          "name": "menu_item_variants_store_id_id_key",
+          "definition": "CREATE UNIQUE INDEX menu_item_variants_store_id_id_key ON public.menu_item_variants USING btree (store_id, id)"
+        },
+        {
+          "name": "menu_variant_name_key",
+          "definition": "CREATE UNIQUE INDEX menu_variant_name_key ON public.menu_item_variants USING btree (store_id, menu_item_id, lower(btrim(name)))"
+        },
+        {
+          "name": "menu_variant_default_key",
+          "definition": "CREATE UNIQUE INDEX menu_variant_default_key ON public.menu_item_variants USING btree (store_id, menu_item_id) WHERE (is_active AND is_default)"
+        },
+        {
+          "name": "menu_variant_item_public",
+          "definition": "CREATE INDEX menu_variant_item_public ON public.menu_item_variants USING btree (store_id, menu_item_id, is_active, sort_order)"
+        }
+      ]
+    },
+    {
+      "name": "menu_items",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 92,
+      "table_bytes": 65536,
+      "index_bytes": 221184,
+      "seq_scans": 2321,
+      "index_scans": 6973,
+      "indexes": [
+        {
+          "name": "menu_items_pkey",
+          "definition": "CREATE UNIQUE INDEX menu_items_pkey ON public.menu_items USING btree (id)"
+        },
+        {
+          "name": "menu_items_store_id_id_key",
+          "definition": "CREATE UNIQUE INDEX menu_items_store_id_id_key ON public.menu_items USING btree (store_id, id)"
+        },
+        {
+          "name": "menu_item_public",
+          "definition": "CREATE INDEX menu_item_public ON public.menu_items USING btree (store_id, category_id, active, sort_order)"
+        },
+        {
+          "name": "menu_items_image_reference",
+          "definition": "CREATE INDEX menu_items_image_reference ON public.menu_items USING btree (image_path) WHERE (image_path IS NOT NULL)"
+        }
+      ]
+    },
+    {
+      "name": "operation_requests",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 676,
+      "table_bytes": 1155072,
+      "index_bytes": 172032,
+      "seq_scans": 308,
+      "index_scans": 1433,
+      "indexes": [
+        {
+          "name": "operation_requests_pkey",
+          "definition": "CREATE UNIQUE INDEX operation_requests_pkey ON public.operation_requests USING btree (store_id, request_id)"
+        }
+      ]
+    },
+    {
+      "name": "order_events",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 465,
+      "table_bytes": 229376,
+      "index_bytes": 221184,
+      "seq_scans": 381,
+      "index_scans": 34,
+      "indexes": [
+        {
+          "name": "order_events_pkey",
+          "definition": "CREATE UNIQUE INDEX order_events_pkey ON public.order_events USING btree (id)"
+        },
+        {
+          "name": "order_events_order_id_version_event_type_key",
+          "definition": "CREATE UNIQUE INDEX order_events_order_id_version_event_type_key ON public.order_events USING btree (order_id, version, event_type)"
+        }
+      ]
+    },
+    {
+      "name": "order_items",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 208,
+      "table_bytes": 131072,
+      "index_bytes": 98304,
+      "seq_scans": 74,
+      "index_scans": 7963,
+      "indexes": [
+        {
+          "name": "order_items_pkey",
+          "definition": "CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (id)"
+        },
+        {
+          "name": "order_items_order_id_ordinal_key",
+          "definition": "CREATE UNIQUE INDEX order_items_order_id_ordinal_key ON public.order_items USING btree (order_id, ordinal)"
+        }
+      ]
+    },
+    {
+      "name": "order_requests",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 200,
+      "table_bytes": 425984,
+      "index_bytes": 114688,
+      "seq_scans": 3,
+      "index_scans": 6027,
+      "indexes": [
+        {
+          "name": "order_requests_pkey",
+          "definition": "CREATE UNIQUE INDEX order_requests_pkey ON public.order_requests USING btree (store_id, client_request_id)"
+        },
+        {
+          "name": "order_requests_order_id_key",
+          "definition": "CREATE UNIQUE INDEX order_requests_order_id_key ON public.order_requests USING btree (order_id)"
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 208,
+      "table_bytes": 122880,
+      "index_bytes": 1024000,
+      "seq_scans": 3651,
+      "index_scans": 120773,
+      "indexes": [
+        {
+          "name": "orders_pkey",
+          "definition": "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)"
+        },
+        {
+          "name": "orders_store_id_id_key",
+          "definition": "CREATE UNIQUE INDEX orders_store_id_id_key ON public.orders USING btree (store_id, id)"
+        },
+        {
+          "name": "orders_store_id_client_request_id_key",
+          "definition": "CREATE UNIQUE INDEX orders_store_id_client_request_id_key ON public.orders USING btree (store_id, client_request_id)"
+        },
+        {
+          "name": "orders_store_id_service_date_ticket_no_key",
+          "definition": "CREATE UNIQUE INDEX orders_store_id_service_date_ticket_no_key ON public.orders USING btree (store_id, service_date, ticket_no)"
+        },
+        {
+          "name": "orders_active_queue",
+          "definition": "CREATE INDEX orders_active_queue ON public.orders USING btree (store_id, service_date, ticket_no) WHERE (status = 'accepted'::text)"
+        },
+        {
+          "name": "orders_session",
+          "definition": "CREATE INDEX orders_session ON public.orders USING btree (store_id, table_session_id, created_at, id)"
+        },
+        {
+          "name": "orders_owner_queue",
+          "definition": "CREATE INDEX orders_owner_queue ON public.orders USING btree (store_id, service_date, ticket_no, id) WHERE (status = ANY (ARRAY['accepted'::text, 'preparing'::text, 'ready'::text]))"
+        },
+        {
+          "name": "orders_owner_history",
+          "definition": "CREATE INDEX orders_owner_history ON public.orders USING btree (store_id, created_at DESC, id DESC) WHERE (status = ANY (ARRAY['completed'::text, 'cancelled'::text]))"
+        },
+        {
+          "name": "orders_owner_exceptions_order",
+          "definition": "CREATE INDEX orders_owner_exceptions_order ON public.orders USING btree (store_id, created_at DESC, id DESC) WHERE (status = ANY (ARRAY['pending_payment'::text, 'payment_exception'::text]))"
+        }
+      ]
+    },
+    {
+      "name": "outbox_events",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 2423,
+      "table_bytes": 1114112,
+      "index_bytes": 745472,
+      "seq_scans": 800,
+      "index_scans": 1726,
+      "indexes": [
+        {
+          "name": "outbox_events_pkey",
+          "definition": "CREATE UNIQUE INDEX outbox_events_pkey ON public.outbox_events USING btree (id)"
+        },
+        {
+          "name": "realtime_outbox_pending",
+          "definition": "CREATE INDEX realtime_outbox_pending ON public.outbox_events USING btree (next_attempt_at, created_at, id) WHERE ((published_at IS NULL) AND (skipped_at IS NULL))"
+        },
+        {
+          "name": "realtime_outbox_archivable",
+          "definition": "CREATE INDEX realtime_outbox_archivable ON public.outbox_events USING btree (COALESCE(published_at, skipped_at), created_at, id) WHERE ((published_at IS NOT NULL) OR (skipped_at IS NOT NULL))"
+        },
+        {
+          "name": "outbox_guest_voice_scope_time",
+          "definition": "CREATE INDEX outbox_guest_voice_scope_time ON public.outbox_events USING btree (aggregate_id, created_at, id) WHERE (topic = ANY (ARRAY['order.accepted'::text, 'order.ready'::text, 'table_session.receipt_ready'::text]))"
+        }
+      ]
+    },
+    {
+      "name": "owner_members",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 75,
+      "table_bytes": 49152,
+      "index_bytes": 32768,
+      "seq_scans": 16627,
+      "index_scans": 4,
+      "indexes": [
+        {
+          "name": "owner_members_pkey",
+          "definition": "CREATE UNIQUE INDEX owner_members_pkey ON public.owner_members USING btree (store_id, auth_user_id)"
+        },
+        {
+          "name": "owner_members_one_store_per_user",
+          "definition": "CREATE UNIQUE INDEX owner_members_one_store_per_user ON public.owner_members USING btree (auth_user_id)"
+        }
+      ]
+    },
+    {
+      "name": "payment_intents",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 8,
+      "table_bytes": 90112,
+      "index_bytes": 131072,
+      "seq_scans": 31721,
+      "index_scans": 3066,
+      "indexes": [
+        {
+          "name": "payment_intents_pkey",
+          "definition": "CREATE UNIQUE INDEX payment_intents_pkey ON public.payment_intents USING btree (id)"
+        },
+        {
+          "name": "payment_intents_order_id_key",
+          "definition": "CREATE UNIQUE INDEX payment_intents_order_id_key ON public.payment_intents USING btree (order_id)"
+        },
+        {
+          "name": "payment_intents_provider_provider_reference_key",
+          "definition": "CREATE UNIQUE INDEX payment_intents_provider_provider_reference_key ON public.payment_intents USING btree (provider, provider_reference)"
+        },
+        {
+          "name": "payment_intents_provider_provider_link_id_key",
+          "definition": "CREATE UNIQUE INDEX payment_intents_provider_provider_link_id_key ON public.payment_intents USING btree (provider, provider_link_id)"
+        },
+        {
+          "name": "payment_intents_store_id_id_key",
+          "definition": "CREATE UNIQUE INDEX payment_intents_store_id_id_key ON public.payment_intents USING btree (store_id, id)"
+        },
+        {
+          "name": "payment_intents_pending",
+          "definition": "CREATE INDEX payment_intents_pending ON public.payment_intents USING btree (expires_at, id) WHERE (status = 'pending'::text)"
+        }
+      ]
+    },
+    {
+      "name": "payment_webhook_inbox",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 3,
+      "table_bytes": 57344,
+      "index_bytes": 131072,
+      "seq_scans": 248,
+      "index_scans": 868,
+      "indexes": [
+        {
+          "name": "payment_webhook_inbox_pkey",
+          "definition": "CREATE UNIQUE INDEX payment_webhook_inbox_pkey ON public.payment_webhook_inbox USING btree (id)"
+        },
+        {
+          "name": "payment_webhook_inbox_provider_event_id_key",
+          "definition": "CREATE UNIQUE INDEX payment_webhook_inbox_provider_event_id_key ON public.payment_webhook_inbox USING btree (provider, event_id)"
+        },
+        {
+          "name": "payment_inbox_retry",
+          "definition": "CREATE INDEX payment_inbox_retry ON public.payment_webhook_inbox USING btree (received_at, id) WHERE (state = ANY (ARRAY['received'::text, 'failed'::text]))"
+        },
+        {
+          "name": "payment_inbox_reference",
+          "definition": "CREATE INDEX payment_inbox_reference ON public.payment_webhook_inbox USING btree (((event ->> 'reference'::text)), received_at) WHERE (state = ANY (ARRAY['received'::text, 'failed'::text]))"
+        }
+      ]
+    },
+    {
+      "name": "payments",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 2,
+      "table_bytes": 49152,
+      "index_bytes": 65536,
+      "seq_scans": 2094,
+      "index_scans": 4859,
+      "indexes": [
+        {
+          "name": "payments_pkey",
+          "definition": "CREATE UNIQUE INDEX payments_pkey ON public.payments USING btree (id)"
+        },
+        {
+          "name": "payments_intent_id_key",
+          "definition": "CREATE UNIQUE INDEX payments_intent_id_key ON public.payments USING btree (intent_id)"
+        },
+        {
+          "name": "payments_inbox_id_key",
+          "definition": "CREATE UNIQUE INDEX payments_inbox_id_key ON public.payments USING btree (inbox_id)"
+        },
+        {
+          "name": "payments_provider_transaction_id_key",
+          "definition": "CREATE UNIQUE INDEX payments_provider_transaction_id_key ON public.payments USING btree (provider, transaction_id)"
+        }
+      ]
+    },
+    {
+      "name": "pickup_attempt_log",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 0,
+      "table_bytes": 32768,
+      "index_bytes": 32768,
+      "seq_scans": 300,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "pickup_attempt_log_pkey",
+          "definition": "CREATE UNIQUE INDEX pickup_attempt_log_pkey ON public.pickup_attempt_log USING btree (id)"
+        },
+        {
+          "name": "pickup_attempt_log_store_id_request_id_key",
+          "definition": "CREATE UNIQUE INDEX pickup_attempt_log_store_id_request_id_key ON public.pickup_attempt_log USING btree (store_id, request_id)"
+        }
+      ]
+    },
+    {
+      "name": "pickup_credentials",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 2,
+      "table_bytes": 49152,
+      "index_bytes": 16384,
+      "seq_scans": 2402,
+      "index_scans": 473,
+      "indexes": [
+        {
+          "name": "pickup_credentials_pkey",
+          "definition": "CREATE UNIQUE INDEX pickup_credentials_pkey ON public.pickup_credentials USING btree (order_id)"
+        }
+      ]
+    },
+    {
+      "name": "qr_codes",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 389,
+      "table_bytes": 122880,
+      "index_bytes": 221184,
+      "seq_scans": 70,
+      "index_scans": 32415,
+      "indexes": [
+        {
+          "name": "qr_codes_pkey",
+          "definition": "CREATE UNIQUE INDEX qr_codes_pkey ON public.qr_codes USING btree (id)"
+        },
+        {
+          "name": "qr_codes_public_code_key",
+          "definition": "CREATE UNIQUE INDEX qr_codes_public_code_key ON public.qr_codes USING btree (public_code)"
+        },
+        {
+          "name": "qr_codes_store_table_idx",
+          "definition": "CREATE INDEX qr_codes_store_table_idx ON public.qr_codes USING btree (store_id, table_id)"
+        },
+        {
+          "name": "qr_codes_one_active_table",
+          "definition": "CREATE UNIQUE INDEX qr_codes_one_active_table ON public.qr_codes USING btree (table_id) WHERE ((type = 'table'::text) AND active)"
+        },
+        {
+          "name": "qr_codes_one_active_takeaway",
+          "definition": "CREATE UNIQUE INDEX qr_codes_one_active_takeaway ON public.qr_codes USING btree (store_id) WHERE ((type = 'takeaway'::text) AND active)"
+        }
+      ]
+    },
+    {
+      "name": "realtime_delivery_config",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": -1,
+      "table_bytes": 8192,
+      "index_bytes": 16384,
+      "seq_scans": 0,
+      "index_scans": 6474,
+      "indexes": [
+        {
+          "name": "realtime_delivery_config_pkey",
+          "definition": "CREATE UNIQUE INDEX realtime_delivery_config_pkey ON public.realtime_delivery_config USING btree (singleton)"
+        }
+      ]
+    },
+    {
+      "name": "realtime_outbox_archive",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": -1,
+      "table_bytes": 8192,
+      "index_bytes": 8192,
+      "seq_scans": 0,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "realtime_outbox_archive_id",
+          "definition": "CREATE UNIQUE INDEX realtime_outbox_archive_id ON public.realtime_outbox_archive USING btree (id)"
+        }
+      ]
+    },
+    {
+      "name": "security_rate_buckets",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 5755,
+      "table_bytes": 868352,
+      "index_bytes": 1007616,
+      "seq_scans": 18,
+      "index_scans": 14093,
+      "indexes": [
+        {
+          "name": "security_rate_buckets_pkey",
+          "definition": "CREATE UNIQUE INDEX security_rate_buckets_pkey ON public.security_rate_buckets USING btree (key_hash)"
+        },
+        {
+          "name": "security_rate_bucket_expiry",
+          "definition": "CREATE INDEX security_rate_bucket_expiry ON public.security_rate_buckets USING btree (resets_at)"
+        }
+      ]
+    },
+    {
+      "name": "session_checkout_snapshots",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 53,
+      "table_bytes": 196608,
+      "index_bytes": 49152,
+      "seq_scans": 295,
+      "index_scans": 266,
+      "indexes": [
+        {
+          "name": "session_checkout_snapshots_pkey",
+          "definition": "CREATE UNIQUE INDEX session_checkout_snapshots_pkey ON public.session_checkout_snapshots USING btree (id)"
+        },
+        {
+          "name": "session_checkout_snapshots_table_session_id_session_version_key",
+          "definition": "CREATE UNIQUE INDEX session_checkout_snapshots_table_session_id_session_version_key ON public.session_checkout_snapshots USING btree (table_session_id, session_version)"
+        },
+        {
+          "name": "session_checkout_snapshots_store_id_id_key",
+          "definition": "CREATE UNIQUE INDEX session_checkout_snapshots_store_id_id_key ON public.session_checkout_snapshots USING btree (store_id, id)"
+        }
+      ]
+    },
+    {
+      "name": "session_code_deliveries",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 247,
+      "table_bytes": 98304,
+      "index_bytes": 32768,
+      "seq_scans": 166,
+      "index_scans": 303,
+      "indexes": [
+        {
+          "name": "session_code_deliveries_pkey",
+          "definition": "CREATE UNIQUE INDEX session_code_deliveries_pkey ON public.session_code_deliveries USING btree (session_id)"
+        }
+      ]
+    },
+    {
+      "name": "session_receipt_access",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 39,
+      "table_bytes": 57344,
+      "index_bytes": 73728,
+      "seq_scans": 216,
+      "index_scans": 160,
+      "indexes": [
+        {
+          "name": "session_receipt_access_pkey",
+          "definition": "CREATE UNIQUE INDEX session_receipt_access_pkey ON public.session_receipt_access USING btree (guest_access_id)"
+        },
+        {
+          "name": "session_receipt_access_browser_context_hash_table_session_i_key",
+          "definition": "CREATE UNIQUE INDEX session_receipt_access_browser_context_hash_table_session_i_key ON public.session_receipt_access USING btree (browser_context_hash, table_session_id)"
+        },
+        {
+          "name": "session_receipt_access_scope",
+          "definition": "CREATE INDEX session_receipt_access_scope ON public.session_receipt_access USING btree (table_session_id, browser_context_hash)"
+        }
+      ]
+    },
+    {
+      "name": "session_receipt_policy",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": -1,
+      "table_bytes": 8192,
+      "index_bytes": 16384,
+      "seq_scans": 13,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "session_receipt_policy_pkey",
+          "definition": "CREATE UNIQUE INDEX session_receipt_policy_pkey ON public.session_receipt_policy USING btree (singleton)"
+        }
+      ]
+    },
+    {
+      "name": "session_receipt_read_audit",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 186,
+      "table_bytes": 90112,
+      "index_bytes": 16384,
+      "seq_scans": 53,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "session_receipt_read_audit_pkey",
+          "definition": "CREATE UNIQUE INDEX session_receipt_read_audit_pkey ON public.session_receipt_read_audit USING btree (id)"
+        }
+      ]
+    },
+    {
+      "name": "session_receipts",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 38,
+      "table_bytes": 163840,
+      "index_bytes": 49152,
+      "seq_scans": 0,
+      "index_scans": 23145,
+      "indexes": [
+        {
+          "name": "session_receipts_pkey",
+          "definition": "CREATE UNIQUE INDEX session_receipts_pkey ON public.session_receipts USING btree (id)"
+        },
+        {
+          "name": "session_receipts_table_session_id_key",
+          "definition": "CREATE UNIQUE INDEX session_receipts_table_session_id_key ON public.session_receipts USING btree (table_session_id)"
+        },
+        {
+          "name": "session_receipts_store_id_id_key",
+          "definition": "CREATE UNIQUE INDEX session_receipts_store_id_id_key ON public.session_receipts USING btree (store_id, id)"
+        }
+      ]
+    },
+    {
+      "name": "session_settlement_audit_log",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 150,
+      "table_bytes": 90112,
+      "index_bytes": 16384,
+      "seq_scans": 350,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "session_settlement_audit_log_pkey",
+          "definition": "CREATE UNIQUE INDEX session_settlement_audit_log_pkey ON public.session_settlement_audit_log USING btree (id)"
+        }
+      ]
+    },
+    {
+      "name": "session_settlements",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 47,
+      "table_bytes": 65536,
+      "index_bytes": 49152,
+      "seq_scans": 51211,
+      "index_scans": 242,
+      "indexes": [
+        {
+          "name": "session_settlements_pkey",
+          "definition": "CREATE UNIQUE INDEX session_settlements_pkey ON public.session_settlements USING btree (id)"
+        },
+        {
+          "name": "session_settlements_store_id_request_id_key",
+          "definition": "CREATE UNIQUE INDEX session_settlements_store_id_request_id_key ON public.session_settlements USING btree (store_id, request_id)"
+        },
+        {
+          "name": "session_settlements_one_success",
+          "definition": "CREATE UNIQUE INDEX session_settlements_one_success ON public.session_settlements USING btree (table_session_id) WHERE (status = 'succeeded'::text)"
+        }
+      ]
+    },
+    {
+      "name": "stores",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 92,
+      "table_bytes": 122880,
+      "index_bytes": 16384,
+      "seq_scans": 6090,
+      "index_scans": 13080,
+      "indexes": [
+        {
+          "name": "stores_pkey",
+          "definition": "CREATE UNIQUE INDEX stores_pkey ON public.stores USING btree (id)"
+        }
+      ]
+    },
+    {
+      "name": "table_entry_mode_audit",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 107,
+      "table_bytes": 65536,
+      "index_bytes": 32768,
+      "seq_scans": 304,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "table_entry_mode_audit_pkey",
+          "definition": "CREATE UNIQUE INDEX table_entry_mode_audit_pkey ON public.table_entry_mode_audit USING btree (id)"
+        },
+        {
+          "name": "table_entry_mode_audit_store_id_request_id_key",
+          "definition": "CREATE UNIQUE INDEX table_entry_mode_audit_store_id_request_id_key ON public.table_entry_mode_audit USING btree (store_id, request_id)"
+        }
+      ]
+    },
+    {
+      "name": "table_pin_audit_log",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 30,
+      "table_bytes": 49152,
+      "index_bytes": 16384,
+      "seq_scans": 309,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "table_pin_audit_log_pkey",
+          "definition": "CREATE UNIQUE INDEX table_pin_audit_log_pkey ON public.table_pin_audit_log USING btree (id)"
+        }
+      ]
+    },
+    {
+      "name": "table_qr_audit_log",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 16,
+      "table_bytes": 57344,
+      "index_bytes": 32768,
+      "seq_scans": 313,
+      "index_scans": 3,
+      "indexes": [
+        {
+          "name": "table_qr_audit_log_pkey",
+          "definition": "CREATE UNIQUE INDEX table_qr_audit_log_pkey ON public.table_qr_audit_log USING btree (id)"
+        },
+        {
+          "name": "table_qr_audit_entity",
+          "definition": "CREATE INDEX table_qr_audit_entity ON public.table_qr_audit_log USING btree (store_id, entity_id, created_at)"
+        }
+      ]
+    },
+    {
+      "name": "table_session_lifecycle_audit_log",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 55,
+      "table_bytes": 57344,
+      "index_bytes": 32768,
+      "seq_scans": 308,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "table_session_lifecycle_audit_log_pkey",
+          "definition": "CREATE UNIQUE INDEX table_session_lifecycle_audit_log_pkey ON public.table_session_lifecycle_audit_log USING btree (id)"
+        },
+        {
+          "name": "table_session_lifecycle_audit_log_store_id_request_id_key",
+          "definition": "CREATE UNIQUE INDEX table_session_lifecycle_audit_log_store_id_request_id_key ON public.table_session_lifecycle_audit_log USING btree (store_id, request_id)"
+        }
+      ]
+    },
+    {
+      "name": "table_session_recovery_audit",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": -1,
+      "table_bytes": 16384,
+      "index_bytes": 32768,
+      "seq_scans": 295,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "table_session_recovery_audit_pkey",
+          "definition": "CREATE UNIQUE INDEX table_session_recovery_audit_pkey ON public.table_session_recovery_audit USING btree (id)"
+        },
+        {
+          "name": "table_session_recovery_audit_store_id_request_id_key",
+          "definition": "CREATE UNIQUE INDEX table_session_recovery_audit_store_id_request_id_key ON public.table_session_recovery_audit USING btree (store_id, request_id)"
+        }
+      ]
+    },
+    {
+      "name": "table_session_recovery_challenges",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": -1,
+      "table_bytes": 16384,
+      "index_bytes": 16384,
+      "seq_scans": 2,
+      "index_scans": 0,
+      "indexes": [
+        {
+          "name": "table_session_recovery_challenges_pkey",
+          "definition": "CREATE UNIQUE INDEX table_session_recovery_challenges_pkey ON public.table_session_recovery_challenges USING btree (challenge_hash)"
+        }
+      ]
+    },
+    {
+      "name": "table_sessions",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 352,
+      "table_bytes": 155648,
+      "index_bytes": 229376,
+      "seq_scans": 22,
+      "index_scans": 34953,
+      "indexes": [
+        {
+          "name": "table_sessions_pkey",
+          "definition": "CREATE UNIQUE INDEX table_sessions_pkey ON public.table_sessions USING btree (id)"
+        },
+        {
+          "name": "table_sessions_store_id_id_key",
+          "definition": "CREATE UNIQUE INDEX table_sessions_store_id_id_key ON public.table_sessions USING btree (store_id, id)"
+        },
+        {
+          "name": "table_sessions_one_live",
+          "definition": "CREATE UNIQUE INDEX table_sessions_one_live ON public.table_sessions USING btree (table_id) WHERE (status = ANY (ARRAY['open'::text, 'checkout_pending'::text]))"
+        },
+        {
+          "name": "table_sessions_table_status",
+          "definition": "CREATE INDEX table_sessions_table_status ON public.table_sessions USING btree (store_id, table_id, status)"
+        }
+      ]
+    },
+    {
+      "name": "takeaway_payment_renewals",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": -1,
+      "table_bytes": 8192,
+      "index_bytes": 32768,
+      "seq_scans": 9,
+      "index_scans": 28,
+      "indexes": [
+        {
+          "name": "takeaway_payment_renewals_pkey",
+          "definition": "CREATE UNIQUE INDEX takeaway_payment_renewals_pkey ON public.takeaway_payment_renewals USING btree (source_intent_id)"
+        },
+        {
+          "name": "takeaway_payment_renewals_replacement_order_id_key",
+          "definition": "CREATE UNIQUE INDEX takeaway_payment_renewals_replacement_order_id_key ON public.takeaway_payment_renewals USING btree (replacement_order_id)"
+        }
+      ]
+    },
+    {
+      "name": "takeaway_requests",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 8,
+      "table_bytes": 147456,
+      "index_bytes": 32768,
+      "seq_scans": 2,
+      "index_scans": 1254,
+      "indexes": [
+        {
+          "name": "takeaway_requests_pkey",
+          "definition": "CREATE UNIQUE INDEX takeaway_requests_pkey ON public.takeaway_requests USING btree (store_id, client_request_id)"
+        },
+        {
+          "name": "takeaway_requests_order_id_key",
+          "definition": "CREATE UNIQUE INDEX takeaway_requests_order_id_key ON public.takeaway_requests USING btree (order_id)"
+        }
+      ]
+    },
+    {
+      "name": "ticket_counters",
+      "rls": true,
+      "force_rls": false,
+      "estimated_rows": 38,
+      "table_bytes": 40960,
+      "index_bytes": 16384,
+      "seq_scans": 125,
+      "index_scans": 943,
+      "indexes": [
+        {
+          "name": "ticket_counters_pkey",
+          "definition": "CREATE UNIQUE INDEX ticket_counters_pkey ON public.ticket_counters USING btree (store_id, service_date)"
+        }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "table": "dining_tables",
+      "policy": "dining_tables_insert_member",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "INSERT",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = dining_tables.store_id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))"
+    },
+    {
+      "table": "dining_tables",
+      "policy": "dining_tables_read_member",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "SELECT",
+      "using": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = dining_tables.store_id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))",
+      "check": null
+    },
+    {
+      "table": "dining_tables",
+      "policy": "dining_tables_update_member",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "UPDATE",
+      "using": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = dining_tables.store_id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))",
+      "check": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = dining_tables.store_id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))"
+    },
+    {
+      "table": "messages",
+      "policy": "qr_broadcast_no_anon_read",
+      "roles": [
+        "anon"
+      ],
+      "command": "SELECT",
+      "using": "false",
+      "check": null
+    },
+    {
+      "table": "messages",
+      "policy": "qr_broadcast_no_client_delete",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "command": "DELETE",
+      "using": "false",
+      "check": null
+    },
+    {
+      "table": "messages",
+      "policy": "qr_broadcast_no_client_send",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "command": "INSERT",
+      "using": null,
+      "check": "false"
+    },
+    {
+      "table": "messages",
+      "policy": "qr_broadcast_no_client_update",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "command": "UPDATE",
+      "using": "false",
+      "check": "false"
+    },
+    {
+      "table": "messages",
+      "policy": "qr_owner_broadcast_read",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "SELECT",
+      "using": "((extension = 'broadcast'::text) AND (topic = realtime.topic()) AND (EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text) AND (realtime.topic() = ('owner:'::text || (m.store_id)::text))))))",
+      "check": null
+    },
+    {
+      "table": "messages",
+      "policy": "qr_owner_broadcast_scope",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "SELECT",
+      "using": "((extension = 'broadcast'::text) AND (topic = realtime.topic()) AND (EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text) AND (realtime.topic() = ('owner:'::text || (m.store_id)::text))))))",
+      "check": null
+    },
+    {
+      "table": "objects",
+      "policy": "hf01_menu_images_delete_fence",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "command": "DELETE",
+      "using": "(bucket_id <> 'menu-images'::text)",
+      "check": null
+    },
+    {
+      "table": "objects",
+      "policy": "hf01_menu_images_insert_fence",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "command": "INSERT",
+      "using": null,
+      "check": "(bucket_id <> 'menu-images'::text)"
+    },
+    {
+      "table": "objects",
+      "policy": "hf01_menu_images_update_fence",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "command": "UPDATE",
+      "using": "(bucket_id <> 'menu-images'::text)",
+      "check": "(bucket_id <> 'menu-images'::text)"
+    },
+    {
+      "table": "owner_members",
+      "policy": "owner_members_read_self",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "SELECT",
+      "using": "((auth_user_id = ( SELECT auth.uid() AS uid)) AND (role = 'owner'::text))",
+      "check": null
+    },
+    {
+      "table": "qr_codes",
+      "policy": "qr_codes_insert_member",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "INSERT",
+      "using": null,
+      "check": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = qr_codes.store_id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))"
+    },
+    {
+      "table": "qr_codes",
+      "policy": "qr_codes_read_member",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "SELECT",
+      "using": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = qr_codes.store_id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))",
+      "check": null
+    },
+    {
+      "table": "qr_codes",
+      "policy": "qr_codes_update_member",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "UPDATE",
+      "using": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = qr_codes.store_id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))",
+      "check": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = qr_codes.store_id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))"
+    },
+    {
+      "table": "stores",
+      "policy": "stores_read_member",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "SELECT",
+      "using": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = stores.id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))",
+      "check": null
+    },
+    {
+      "table": "stores",
+      "policy": "stores_update_member",
+      "roles": [
+        "authenticated"
+      ],
+      "command": "UPDATE",
+      "using": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = stores.id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))",
+      "check": "(EXISTS ( SELECT 1\n   FROM owner_members m\n  WHERE ((m.store_id = stores.id) AND (m.auth_user_id = ( SELECT auth.uid() AS uid)) AND (m.role = 'owner'::text))))"
+    }
+  ],
+  "activity": {
+    "connections": 32,
+    "lock_waiters": 0,
+    "deadlocks": 0,
+    "temp_bytes": 28324494,
+    "db_bytes": 43120307,
+    "pg_stat_statements": "1.11"
+  },
+  "scheduler": {
+    "config": {
+      "owner_enabled": false
+    },
+    "jobs": [
+      {
+        "name": "qr-realtime-publish",
+        "schedule": "1 second",
+        "active": true,
+        "command": "select public.realtime_publish_batch(100);"
+      },
+      {
+        "name": "qr-realtime-archive",
+        "schedule": "* * * * *",
+        "active": true,
+        "command": "select public.realtime_archive_batch(1000);"
+      },
+      {
+        "name": "qr-realtime-runlog-cleanup",
+        "schedule": "15 * * * *",
+        "active": true,
+        "command": "\n delete from cron.job_run_details where runid in (\n  select r.runid from cron.job_run_details r join cron.job j using(jobid)\n   where j.jobname in('qr-realtime-publish','qr-realtime-archive','qr-realtime-runlog-cleanup')\n    and r.end_time<clock_timestamp()-interval '7 days' order by r.runid limit 10000\n );"
+      }
+    ]
+  },
+  "aggregateStatements": {
+    "track": "top",
+    "entries": 4859,
+    "calls": 171357,
+    "total_exec_ms": 258437.606558
+  }
+}

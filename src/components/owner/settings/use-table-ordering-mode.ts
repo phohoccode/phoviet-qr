@@ -61,6 +61,12 @@ export function useTableOrderingMode({
   }, []);
 
   useEffect(() => {
+    if (ordering !== undefined) {
+      if (!ordering) return;
+      let cancelled = false;
+      queueMicrotask(() => { if (!cancelled) syncSettings(ordering); });
+      return () => { cancelled = true; };
+    }
     let cancelled = false;
     fetchOrderingSettings()
       .then((settings) => {
@@ -74,7 +80,7 @@ export function useTableOrderingMode({
     return () => {
       cancelled = true;
     };
-  }, [syncSettings]);
+  }, [ordering, syncSettings]);
 
   // Hàm thực hiện PATCH server-authoritative
   const executePatchMode = async (
@@ -127,6 +133,7 @@ export function useTableOrderingMode({
           try {
             const fresh = await fetchOrderingSettings();
             syncSettings(fresh);
+            onModeUpdated?.(fresh);
           } catch {
             // bỏ qua
           }

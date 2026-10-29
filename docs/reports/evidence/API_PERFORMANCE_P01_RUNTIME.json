@@ -1,0 +1,5233 @@
+{
+  "startedAt": "2026-10-29T14:07:33.287Z",
+  "result": "PASS",
+  "head": "e16dfcc02becf420c9537601d337b17fbcd46557",
+  "environment": {
+    "node": "v22.13.1",
+    "app": "isolated Next production build",
+    "database": "local Docker Supabase",
+    "fixture": {
+      "stores": 1,
+      "owners": 50,
+      "tables": 50,
+      "menuItems": 200
+    },
+    "transport": "Loopback HTTPS proxy; ephemeral self-signed CA trusted only by runner requests. Production APP_BASE_URL remains HTTPS."
+  },
+  "limits": "Unchanged-path current baseline, not before/after. Bounded closed-loop bursts, warmed server/DB. Realtime uses production SnapshotController transpiled unchanged and real SDK sockets; visibility/online are controller inputs, not browser OS lifecycle. Short observed windows normalize requests/min; no sustained capacity or real-device claim. No external payment/storage provider performance measured. Per-sample percentiles need n>=20 (p95) / n>=100 (p99).",
+  "http": [
+    {
+      "scenario": "owner-queue",
+      "clients": 1,
+      "run": 1,
+      "requests": 1,
+      "wallMs": 59.3,
+      "latency": {
+        "n": 1,
+        "min": 59.15,
+        "p50": 59.15,
+        "p95": null,
+        "p99": null,
+        "max": 59.15
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 232,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 1,
+      "run": 2,
+      "requests": 1,
+      "wallMs": 30.47,
+      "latency": {
+        "n": 1,
+        "min": 30.37,
+        "p50": 30.37,
+        "p95": null,
+        "p99": null,
+        "max": 30.37
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 232,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 1,
+      "run": 3,
+      "requests": 1,
+      "wallMs": 22.8,
+      "latency": {
+        "n": 1,
+        "min": 22.73,
+        "p50": 22.73,
+        "p95": null,
+        "p99": null,
+        "max": 22.73
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 232,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 5,
+      "run": 1,
+      "requests": 5,
+      "wallMs": 88.59,
+      "latency": {
+        "n": 5,
+        "min": 56.39,
+        "p50": 81.13,
+        "p95": null,
+        "p99": null,
+        "max": 85.38
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 1158,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 5,
+      "run": 2,
+      "requests": 5,
+      "wallMs": 49.89,
+      "latency": {
+        "n": 5,
+        "min": 44.04,
+        "p50": 47.53,
+        "p95": null,
+        "p99": null,
+        "max": 49.39
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 1160,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 5,
+      "run": 3,
+      "requests": 5,
+      "wallMs": 47.49,
+      "latency": {
+        "n": 5,
+        "min": 43.08,
+        "p50": 44.78,
+        "p95": null,
+        "p99": null,
+        "max": 46.95
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 1159,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 20,
+      "run": 1,
+      "requests": 20,
+      "wallMs": 276.3,
+      "latency": {
+        "n": 20,
+        "min": 110.78,
+        "p50": 245.82,
+        "p95": 261.25,
+        "p99": null,
+        "max": 267.32
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 4639,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 20,
+      "run": 2,
+      "requests": 20,
+      "wallMs": 151.53,
+      "latency": {
+        "n": 20,
+        "min": 115.35,
+        "p50": 142.86,
+        "p95": 148.22,
+        "p99": null,
+        "max": 149.42
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 4638,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 20,
+      "run": 3,
+      "requests": 20,
+      "wallMs": 157.57,
+      "latency": {
+        "n": 20,
+        "min": 134.45,
+        "p50": 143.59,
+        "p95": 152.73,
+        "p99": null,
+        "max": 156.16
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 4637,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 50,
+      "run": 1,
+      "requests": 50,
+      "wallMs": 564.02,
+      "latency": {
+        "n": 50,
+        "min": 303.12,
+        "p50": 513.21,
+        "p95": 540.15,
+        "p99": null,
+        "max": 540.51
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 11600,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 50,
+      "run": 2,
+      "requests": 50,
+      "wallMs": 331.93,
+      "latency": {
+        "n": 50,
+        "min": 264.59,
+        "p50": 305.49,
+        "p95": 328.15,
+        "p99": null,
+        "max": 329.18
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 11589,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-queue",
+      "clients": 50,
+      "run": 3,
+      "requests": 50,
+      "wallMs": 311.74,
+      "latency": {
+        "n": 50,
+        "min": 279.5,
+        "p50": 294.14,
+        "p95": 307.39,
+        "p99": null,
+        "max": 308.43
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 11595,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 1,
+      "run": 1,
+      "requests": 1,
+      "wallMs": 64.19,
+      "latency": {
+        "n": 1,
+        "min": 63.83,
+        "p50": 63.83,
+        "p95": null,
+        "p99": null,
+        "max": 63.83
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 58171,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 1,
+      "run": 2,
+      "requests": 1,
+      "wallMs": 68.26,
+      "latency": {
+        "n": 1,
+        "min": 67.99,
+        "p50": 67.99,
+        "p95": null,
+        "p99": null,
+        "max": 67.99
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 58171,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 1,
+      "run": 3,
+      "requests": 1,
+      "wallMs": 65.24,
+      "latency": {
+        "n": 1,
+        "min": 64.81,
+        "p50": 64.81,
+        "p95": null,
+        "p99": null,
+        "max": 64.81
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 58171,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 5,
+      "run": 1,
+      "requests": 5,
+      "wallMs": 89.59,
+      "latency": {
+        "n": 5,
+        "min": 68.27,
+        "p50": 84.13,
+        "p95": null,
+        "p99": null,
+        "max": 88.86
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 290855,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 5,
+      "run": 2,
+      "requests": 5,
+      "wallMs": 84.65,
+      "latency": {
+        "n": 5,
+        "min": 67.44,
+        "p50": 82.12,
+        "p95": null,
+        "p99": null,
+        "max": 83.58
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 290855,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 5,
+      "run": 3,
+      "requests": 5,
+      "wallMs": 90.61,
+      "latency": {
+        "n": 5,
+        "min": 76.91,
+        "p50": 85.85,
+        "p95": null,
+        "p99": null,
+        "max": 89.93
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 290855,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 20,
+      "run": 1,
+      "requests": 20,
+      "wallMs": 286.34,
+      "latency": {
+        "n": 20,
+        "min": 213.16,
+        "p50": 267.16,
+        "p95": 282.4,
+        "p99": null,
+        "max": 284.09
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 1163420,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 20,
+      "run": 2,
+      "requests": 20,
+      "wallMs": 262.41,
+      "latency": {
+        "n": 20,
+        "min": 191.47,
+        "p50": 237.88,
+        "p95": 259.74,
+        "p99": null,
+        "max": 261.15
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 1163420,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 20,
+      "run": 3,
+      "requests": 20,
+      "wallMs": 252.16,
+      "latency": {
+        "n": 20,
+        "min": 181.57,
+        "p50": 234.18,
+        "p95": 245.78,
+        "p99": null,
+        "max": 250.3
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 1163420,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 50,
+      "run": 1,
+      "requests": 50,
+      "wallMs": 686.27,
+      "latency": {
+        "n": 50,
+        "min": 465.37,
+        "p50": 616.97,
+        "p95": 681.62,
+        "p99": null,
+        "max": 684.37
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 2908550,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 50,
+      "run": 2,
+      "requests": 50,
+      "wallMs": 646.55,
+      "latency": {
+        "n": 50,
+        "min": 380.78,
+        "p50": 592.07,
+        "p95": 635.95,
+        "p99": null,
+        "max": 644.37
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 2908550,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-tables",
+      "clients": 50,
+      "run": 3,
+      "requests": 50,
+      "wallMs": 641.07,
+      "latency": {
+        "n": 50,
+        "min": 408,
+        "p50": 571.62,
+        "p95": 636.81,
+        "p99": null,
+        "max": 638.37
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 2908550,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 1,
+      "run": 1,
+      "requests": 1,
+      "wallMs": 36.65,
+      "latency": {
+        "n": 1,
+        "min": 36.4,
+        "p50": 36.4,
+        "p95": null,
+        "p99": null,
+        "max": 36.4
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 20043,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 1,
+      "run": 2,
+      "requests": 1,
+      "wallMs": 17.55,
+      "latency": {
+        "n": 1,
+        "min": 17.42,
+        "p50": 17.42,
+        "p95": null,
+        "p99": null,
+        "max": 17.42
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 20043,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 1,
+      "run": 3,
+      "requests": 1,
+      "wallMs": 25.07,
+      "latency": {
+        "n": 1,
+        "min": 24.9,
+        "p50": 24.9,
+        "p95": null,
+        "p99": null,
+        "max": 24.9
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 20043,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 5,
+      "run": 1,
+      "requests": 5,
+      "wallMs": 42.15,
+      "latency": {
+        "n": 5,
+        "min": 28.2,
+        "p50": 39.18,
+        "p95": null,
+        "p99": null,
+        "max": 41.64
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 100215,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 5,
+      "run": 2,
+      "requests": 5,
+      "wallMs": 46.01,
+      "latency": {
+        "n": 5,
+        "min": 41,
+        "p50": 43.38,
+        "p95": null,
+        "p99": null,
+        "max": 45.2
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 100215,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 5,
+      "run": 3,
+      "requests": 5,
+      "wallMs": 38.92,
+      "latency": {
+        "n": 5,
+        "min": 34.62,
+        "p50": 36.18,
+        "p95": null,
+        "p99": null,
+        "max": 38.38
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 100215,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 20,
+      "run": 1,
+      "requests": 20,
+      "wallMs": 151.12,
+      "latency": {
+        "n": 20,
+        "min": 135.14,
+        "p50": 142.62,
+        "p95": 149.05,
+        "p99": null,
+        "max": 149.85
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 400860,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 20,
+      "run": 2,
+      "requests": 20,
+      "wallMs": 138.31,
+      "latency": {
+        "n": 20,
+        "min": 113.07,
+        "p50": 128.48,
+        "p95": 136.24,
+        "p99": null,
+        "max": 136.88
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 400860,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 20,
+      "run": 3,
+      "requests": 20,
+      "wallMs": 153.12,
+      "latency": {
+        "n": 20,
+        "min": 128.11,
+        "p50": 141.5,
+        "p95": 151.01,
+        "p99": null,
+        "max": 151.69
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 400860,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 33,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 50,
+      "run": 1,
+      "requests": 50,
+      "wallMs": 341.27,
+      "latency": {
+        "n": 50,
+        "min": 281.1,
+        "p50": 312.47,
+        "p95": 336.49,
+        "p99": null,
+        "max": 336.81
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 1002150,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 50,
+      "run": 2,
+      "requests": 50,
+      "wallMs": 325.97,
+      "latency": {
+        "n": 50,
+        "min": 277.45,
+        "p50": 298.79,
+        "p95": 321,
+        "p99": null,
+        "max": 322.38
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 1002150,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-qr",
+      "clients": 50,
+      "run": 3,
+      "requests": 50,
+      "wallMs": 293.57,
+      "latency": {
+        "n": 50,
+        "min": 254.5,
+        "p50": 269.99,
+        "p95": 288.03,
+        "p99": null,
+        "max": 290.14
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 1002150,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 1,
+      "run": 1,
+      "requests": 1,
+      "wallMs": 119.14,
+      "latency": {
+        "n": 1,
+        "min": 118.83,
+        "p50": 118.83,
+        "p95": null,
+        "p99": null,
+        "max": 118.83
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 66692,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 1,
+      "run": 2,
+      "requests": 1,
+      "wallMs": 41.11,
+      "latency": {
+        "n": 1,
+        "min": 40.84,
+        "p50": 40.84,
+        "p95": null,
+        "p99": null,
+        "max": 40.84
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 66692,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 1,
+      "run": 3,
+      "requests": 1,
+      "wallMs": 42.66,
+      "latency": {
+        "n": 1,
+        "min": 42.42,
+        "p50": 42.42,
+        "p95": null,
+        "p99": null,
+        "max": 42.42
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 66692,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 5,
+      "run": 1,
+      "requests": 5,
+      "wallMs": 69.94,
+      "latency": {
+        "n": 5,
+        "min": 54.88,
+        "p50": 61.79,
+        "p95": null,
+        "p99": null,
+        "max": 69.2
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 333460,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 5,
+      "run": 2,
+      "requests": 5,
+      "wallMs": 84.01,
+      "latency": {
+        "n": 5,
+        "min": 67.28,
+        "p50": 77.72,
+        "p95": null,
+        "p99": null,
+        "max": 82.5
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 333458,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 5,
+      "run": 3,
+      "requests": 5,
+      "wallMs": 65.67,
+      "latency": {
+        "n": 5,
+        "min": 50.05,
+        "p50": 56.16,
+        "p95": null,
+        "p99": null,
+        "max": 64.84
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 333460,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 20,
+      "run": 1,
+      "requests": 20,
+      "wallMs": 207.06,
+      "latency": {
+        "n": 20,
+        "min": 125.02,
+        "p50": 167.23,
+        "p95": 202.91,
+        "p99": null,
+        "max": 205.48
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 1333835,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 20,
+      "run": 2,
+      "requests": 20,
+      "wallMs": 202.9,
+      "latency": {
+        "n": 20,
+        "min": 128.74,
+        "p50": 164.89,
+        "p95": 199.35,
+        "p99": null,
+        "max": 201.84
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 1333837,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 20,
+      "run": 3,
+      "requests": 20,
+      "wallMs": 222.72,
+      "latency": {
+        "n": 20,
+        "min": 147.24,
+        "p50": 185.82,
+        "p95": 217.73,
+        "p99": null,
+        "max": 221.39
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 1333837,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 50,
+      "run": 1,
+      "requests": 50,
+      "wallMs": 519.7,
+      "latency": {
+        "n": 50,
+        "min": 325.08,
+        "p50": 416.97,
+        "p95": 511.65,
+        "p99": null,
+        "max": 517.46
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 3334598,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 50,
+      "run": 2,
+      "requests": 50,
+      "wallMs": 543.74,
+      "latency": {
+        "n": 50,
+        "min": 322.52,
+        "p50": 413.95,
+        "p95": 533.49,
+        "p99": null,
+        "max": 541.86
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 3334595,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "owner-menu",
+      "clients": 50,
+      "run": 3,
+      "requests": 50,
+      "wallMs": 508.74,
+      "latency": {
+        "n": 50,
+        "min": 285.12,
+        "p50": 368.08,
+        "p95": 500.27,
+        "p99": null,
+        "max": 506.54
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 3334594,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 1,
+      "run": 1,
+      "requests": 1,
+      "wallMs": 35.35,
+      "latency": {
+        "n": 1,
+        "min": 35.21,
+        "p50": 35.21,
+        "p95": null,
+        "p99": null,
+        "max": 35.21
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 784,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 1,
+      "run": 2,
+      "requests": 1,
+      "wallMs": 24.56,
+      "latency": {
+        "n": 1,
+        "min": 24.5,
+        "p50": 24.5,
+        "p95": null,
+        "p99": null,
+        "max": 24.5
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 784,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 1,
+      "run": 3,
+      "requests": 1,
+      "wallMs": 25.93,
+      "latency": {
+        "n": 1,
+        "min": 25.87,
+        "p50": 25.87,
+        "p95": null,
+        "p99": null,
+        "max": 25.87
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 784,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 5,
+      "run": 1,
+      "requests": 5,
+      "wallMs": 59.47,
+      "latency": {
+        "n": 5,
+        "min": 47.79,
+        "p50": 50.79,
+        "p95": null,
+        "p99": null,
+        "max": 58.98
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 3920,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 5,
+      "run": 2,
+      "requests": 5,
+      "wallMs": 42.54,
+      "latency": {
+        "n": 5,
+        "min": 37.19,
+        "p50": 38.73,
+        "p95": null,
+        "p99": null,
+        "max": 41.6
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 3920,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 5,
+      "run": 3,
+      "requests": 5,
+      "wallMs": 42.01,
+      "latency": {
+        "n": 5,
+        "min": 37.37,
+        "p50": 40.32,
+        "p95": null,
+        "p99": null,
+        "max": 41.37
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 3920,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 20,
+      "run": 1,
+      "requests": 20,
+      "wallMs": 143.34,
+      "latency": {
+        "n": 20,
+        "min": 125.35,
+        "p50": 135.99,
+        "p95": 141.22,
+        "p99": null,
+        "max": 141.94
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 15679,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 20,
+      "run": 2,
+      "requests": 20,
+      "wallMs": 139.94,
+      "latency": {
+        "n": 20,
+        "min": 120.23,
+        "p50": 130.39,
+        "p95": 138.21,
+        "p99": null,
+        "max": 138.66
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 15677,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 20,
+      "run": 3,
+      "requests": 20,
+      "wallMs": 150.42,
+      "latency": {
+        "n": 20,
+        "min": 132.52,
+        "p50": 142.85,
+        "p95": 148.25,
+        "p99": null,
+        "max": 148.97
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 15680,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 50,
+      "run": 1,
+      "requests": 50,
+      "wallMs": 358.12,
+      "latency": {
+        "n": 50,
+        "min": 313.3,
+        "p50": 333.94,
+        "p95": 354.08,
+        "p99": null,
+        "max": 355.29
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 39192,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 50,
+      "run": 2,
+      "requests": 50,
+      "wallMs": 461.13,
+      "latency": {
+        "n": 50,
+        "min": 404.98,
+        "p50": 433.16,
+        "p95": 453.22,
+        "p99": null,
+        "max": 459.15
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 39194,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "daily-revenue",
+      "clients": 50,
+      "run": 3,
+      "requests": 50,
+      "wallMs": 433.55,
+      "latency": {
+        "n": 50,
+        "min": 385.22,
+        "p50": 412.79,
+        "p95": 430.07,
+        "p99": null,
+        "max": 431.01
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 39197,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 1,
+      "run": 1,
+      "requests": 1,
+      "wallMs": 35.38,
+      "latency": {
+        "n": 1,
+        "min": 34.9,
+        "p50": 34.9,
+        "p95": null,
+        "p99": null,
+        "max": 34.9
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 56878,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 1,
+      "run": 2,
+      "requests": 1,
+      "wallMs": 33.12,
+      "latency": {
+        "n": 1,
+        "min": 32.88,
+        "p50": 32.88,
+        "p95": null,
+        "p99": null,
+        "max": 32.88
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 56878,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 1,
+      "run": 3,
+      "requests": 1,
+      "wallMs": 24.89,
+      "latency": {
+        "n": 1,
+        "min": 24.47,
+        "p50": 24.47,
+        "p95": null,
+        "p99": null,
+        "max": 24.47
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 56878,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 5,
+      "run": 1,
+      "requests": 5,
+      "wallMs": 51.43,
+      "latency": {
+        "n": 5,
+        "min": 29.34,
+        "p50": 42.34,
+        "p95": null,
+        "p99": null,
+        "max": 50.7
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 284389,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 5,
+      "run": 2,
+      "requests": 5,
+      "wallMs": 45.11,
+      "latency": {
+        "n": 5,
+        "min": 36.5,
+        "p50": 40.67,
+        "p95": null,
+        "p99": null,
+        "max": 44.43
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 284390,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 5,
+      "run": 3,
+      "requests": 5,
+      "wallMs": 48.37,
+      "latency": {
+        "n": 5,
+        "min": 25.1,
+        "p50": 41.52,
+        "p95": null,
+        "p99": null,
+        "max": 47.56
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 284390,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 20,
+      "run": 1,
+      "requests": 20,
+      "wallMs": 128.34,
+      "latency": {
+        "n": 20,
+        "min": 72.44,
+        "p50": 104.98,
+        "p95": 125.79,
+        "p99": null,
+        "max": 126.95
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 1137558,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 20,
+      "run": 2,
+      "requests": 20,
+      "wallMs": 118.31,
+      "latency": {
+        "n": 20,
+        "min": 76.49,
+        "p50": 102.69,
+        "p95": 115.75,
+        "p99": null,
+        "max": 116.91
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 1137560,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 20,
+      "run": 3,
+      "requests": 20,
+      "wallMs": 115.37,
+      "latency": {
+        "n": 20,
+        "min": 59.66,
+        "p50": 89.36,
+        "p95": 111.86,
+        "p99": null,
+        "max": 113.94
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 1137559,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 50,
+      "run": 1,
+      "requests": 50,
+      "wallMs": 262.52,
+      "latency": {
+        "n": 50,
+        "min": 186.19,
+        "p50": 231.1,
+        "p95": 257.12,
+        "p99": null,
+        "max": 259.63
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 2843896,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 50,
+      "run": 2,
+      "requests": 50,
+      "wallMs": 289.85,
+      "latency": {
+        "n": 50,
+        "min": 183.84,
+        "p50": 234.28,
+        "p95": 277.55,
+        "p99": null,
+        "max": 280.71
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 2843893,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-menu",
+      "clients": 50,
+      "run": 3,
+      "requests": 50,
+      "wallMs": 290.84,
+      "latency": {
+        "n": 50,
+        "min": 195.17,
+        "p50": 252.89,
+        "p95": 286.34,
+        "p99": null,
+        "max": 288.23
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 2843895,
+      "cacheControl": [
+        "private, no-cache, must-revalidate"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 1,
+      "run": 1,
+      "requests": 1,
+      "wallMs": 9.2,
+      "latency": {
+        "n": 1,
+        "min": 9.06,
+        "p50": 9.06,
+        "p95": null,
+        "p99": null,
+        "max": 9.06
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 591,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 1,
+      "run": 2,
+      "requests": 1,
+      "wallMs": 9.73,
+      "latency": {
+        "n": 1,
+        "min": 9.67,
+        "p50": 9.67,
+        "p95": null,
+        "p99": null,
+        "max": 9.67
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 591,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 1,
+      "run": 3,
+      "requests": 1,
+      "wallMs": 8.82,
+      "latency": {
+        "n": 1,
+        "min": 8.76,
+        "p50": 8.76,
+        "p95": null,
+        "p99": null,
+        "max": 8.76
+      },
+      "statuses": {
+        "200": 1
+      },
+      "totalBodyBytes": 591,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 5,
+      "run": 1,
+      "requests": 5,
+      "wallMs": 18.77,
+      "latency": {
+        "n": 5,
+        "min": 15.93,
+        "p50": 16.57,
+        "p95": null,
+        "p99": null,
+        "max": 18.29
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 2955,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 5,
+      "run": 2,
+      "requests": 5,
+      "wallMs": 16.96,
+      "latency": {
+        "n": 5,
+        "min": 13.21,
+        "p50": 14.74,
+        "p95": null,
+        "p99": null,
+        "max": 16.4
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 2955,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 5,
+      "run": 3,
+      "requests": 5,
+      "wallMs": 24.44,
+      "latency": {
+        "n": 5,
+        "min": 18.61,
+        "p50": 19.59,
+        "p95": null,
+        "p99": null,
+        "max": 23.93
+      },
+      "statuses": {
+        "200": 5
+      },
+      "totalBodyBytes": 2955,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 20,
+      "run": 1,
+      "requests": 20,
+      "wallMs": 69.43,
+      "latency": {
+        "n": 20,
+        "min": 56.45,
+        "p50": 62.94,
+        "p95": 68.15,
+        "p99": null,
+        "max": 68.28
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 11831,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 20,
+      "run": 2,
+      "requests": 20,
+      "wallMs": 79.87,
+      "latency": {
+        "n": 20,
+        "min": 67.22,
+        "p50": 73.93,
+        "p95": 78.17,
+        "p99": null,
+        "max": 78.63
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 11831,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 20,
+      "run": 3,
+      "requests": 20,
+      "wallMs": 77.28,
+      "latency": {
+        "n": 20,
+        "min": 65.97,
+        "p50": 70.6,
+        "p95": 75.31,
+        "p99": null,
+        "max": 76.13
+      },
+      "statuses": {
+        "200": 20
+      },
+      "totalBodyBytes": 11831,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 50,
+      "run": 1,
+      "requests": 50,
+      "wallMs": 183.27,
+      "latency": {
+        "n": 50,
+        "min": 156.49,
+        "p50": 171.1,
+        "p95": 178.31,
+        "p99": null,
+        "max": 178.96
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 29591,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 50,
+      "run": 2,
+      "requests": 50,
+      "wallMs": 164.71,
+      "latency": {
+        "n": 50,
+        "min": 140.07,
+        "p50": 151.73,
+        "p95": 160.88,
+        "p99": null,
+        "max": 161.52
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 29591,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "guest-resolution",
+      "clients": 50,
+      "run": 3,
+      "requests": 50,
+      "wallMs": 180.06,
+      "latency": {
+        "n": 50,
+        "min": 152.86,
+        "p50": 168.71,
+        "p95": 176.77,
+        "p99": null,
+        "max": 177.51
+      },
+      "statuses": {
+        "200": 50
+      },
+      "totalBodyBytes": 29591,
+      "cacheControl": [
+        "private, no-store"
+      ],
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 1,
+      "run": 1,
+      "requests": 1,
+      "wallMs": 37.64,
+      "latency": {
+        "n": 1,
+        "min": 37.41,
+        "p50": 37.41,
+        "p95": null,
+        "p99": null,
+        "max": 37.41
+      },
+      "statuses": {
+        "201": 1
+      },
+      "totalBodyBytes": 1176,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 1,
+      "run": 2,
+      "requests": 1,
+      "wallMs": 24.81,
+      "latency": {
+        "n": 1,
+        "min": 24.68,
+        "p50": 24.68,
+        "p95": null,
+        "p99": null,
+        "max": 24.68
+      },
+      "statuses": {
+        "201": 1
+      },
+      "totalBodyBytes": 1176,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 1,
+      "run": 3,
+      "requests": 1,
+      "wallMs": 22.37,
+      "latency": {
+        "n": 1,
+        "min": 22.28,
+        "p50": 22.28,
+        "p95": null,
+        "p99": null,
+        "max": 22.28
+      },
+      "statuses": {
+        "201": 1
+      },
+      "totalBodyBytes": 1176,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 5,
+      "run": 1,
+      "requests": 5,
+      "wallMs": 181.06,
+      "latency": {
+        "n": 5,
+        "min": 110.17,
+        "p50": 145.2,
+        "p95": null,
+        "p99": null,
+        "max": 178.34
+      },
+      "statuses": {
+        "201": 5
+      },
+      "totalBodyBytes": 5880,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 5,
+      "run": 2,
+      "requests": 5,
+      "wallMs": 65.01,
+      "latency": {
+        "n": 5,
+        "min": 33,
+        "p50": 44.31,
+        "p95": null,
+        "p99": null,
+        "max": 64.34
+      },
+      "statuses": {
+        "201": 5
+      },
+      "totalBodyBytes": 5884,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 5,
+      "run": 3,
+      "requests": 5,
+      "wallMs": 57.74,
+      "latency": {
+        "n": 5,
+        "min": 34.64,
+        "p50": 46.69,
+        "p95": null,
+        "p99": null,
+        "max": 57.21
+      },
+      "statuses": {
+        "201": 5
+      },
+      "totalBodyBytes": 5877,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 20,
+      "run": 1,
+      "requests": 20,
+      "wallMs": 458.47,
+      "latency": {
+        "n": 20,
+        "min": 225.72,
+        "p50": 370.37,
+        "p95": 436.69,
+        "p99": null,
+        "max": 445.04
+      },
+      "statuses": {
+        "201": 20
+      },
+      "totalBodyBytes": 23547,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 20,
+      "run": 2,
+      "requests": 20,
+      "wallMs": 187.85,
+      "latency": {
+        "n": 20,
+        "min": 100.16,
+        "p50": 129.94,
+        "p95": 180.43,
+        "p99": null,
+        "max": 185.73
+      },
+      "statuses": {
+        "201": 20
+      },
+      "totalBodyBytes": 23547,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 20,
+      "run": 3,
+      "requests": 20,
+      "wallMs": 193.8,
+      "latency": {
+        "n": 20,
+        "min": 104.27,
+        "p50": 132.71,
+        "p95": 189.14,
+        "p99": null,
+        "max": 192.58
+      },
+      "statuses": {
+        "201": 20
+      },
+      "totalBodyBytes": 23543,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 50,
+      "run": 1,
+      "requests": 50,
+      "wallMs": 779.79,
+      "latency": {
+        "n": 50,
+        "min": 410.76,
+        "p50": 588.45,
+        "p95": 740.72,
+        "p99": null,
+        "max": 760.06
+      },
+      "statuses": {
+        "201": 50
+      },
+      "totalBodyBytes": 58920,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 50,
+      "run": 2,
+      "requests": 50,
+      "wallMs": 370.07,
+      "latency": {
+        "n": 50,
+        "min": 202.88,
+        "p50": 266.58,
+        "p95": 358.99,
+        "p99": null,
+        "max": 366.89
+      },
+      "statuses": {
+        "201": 50
+      },
+      "totalBodyBytes": 58913,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    },
+    {
+      "scenario": "dine-in-create",
+      "clients": 50,
+      "run": 3,
+      "requests": 50,
+      "wallMs": 332.6,
+      "latency": {
+        "n": 50,
+        "min": 199.8,
+        "p50": 241.11,
+        "p95": 322.97,
+        "p99": null,
+        "max": 330.03
+      },
+      "statuses": {
+        "201": 50
+      },
+      "totalBodyBytes": 58917,
+      "resourcesAfter": {
+        "connections": 32,
+        "lockWaiters": 0,
+        "deadlocks": 0,
+        "tempBytes": 14044062
+      }
+    }
+  ],
+  "realtime": [
+    {
+      "clients": 1,
+      "run": 1,
+      "mode": "live",
+      "observedMs": 7074.35,
+      "requests": 1,
+      "perClient": [
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.48,
+      "hints": 31,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 1
+      },
+      "latency": {
+        "n": 1,
+        "min": 18.86,
+        "p50": 18.86,
+        "p95": null,
+        "p99": null,
+        "max": 18.86
+      }
+    },
+    {
+      "clients": 1,
+      "run": 1,
+      "mode": "ws-outage",
+      "observedMs": 7069.56,
+      "requests": 1,
+      "perClient": [
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 1
+      },
+      "latency": {
+        "n": 1,
+        "min": 27.63,
+        "p50": 27.63,
+        "p95": null,
+        "p99": null,
+        "max": 27.63
+      }
+    },
+    {
+      "clients": 1,
+      "run": 1,
+      "mode": "hidden",
+      "observedMs": 6809.23,
+      "requests": 0,
+      "perClient": [
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 1,
+      "run": 1,
+      "mode": "offline",
+      "observedMs": 1200.7,
+      "requests": 0,
+      "perClient": [
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 1,
+      "run": 1,
+      "mode": "resume",
+      "observedMs": 6809.95,
+      "requests": 0,
+      "perClient": [
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 1,
+      "run": 2,
+      "mode": "live",
+      "observedMs": 7065.4,
+      "requests": 1,
+      "perClient": [
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 1,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 1
+      },
+      "latency": {
+        "n": 1,
+        "min": 43.59,
+        "p50": 43.59,
+        "p95": null,
+        "p99": null,
+        "max": 43.59
+      }
+    },
+    {
+      "clients": 1,
+      "run": 2,
+      "mode": "ws-outage",
+      "observedMs": 7062.36,
+      "requests": 1,
+      "perClient": [
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.5,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 1
+      },
+      "latency": {
+        "n": 1,
+        "min": 44.69,
+        "p50": 44.69,
+        "p95": null,
+        "p99": null,
+        "max": 44.69
+      }
+    },
+    {
+      "clients": 1,
+      "run": 2,
+      "mode": "hidden",
+      "observedMs": 6808.8,
+      "requests": 0,
+      "perClient": [
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 1,
+      "run": 2,
+      "mode": "offline",
+      "observedMs": 1213.55,
+      "requests": 0,
+      "perClient": [
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 1,
+      "run": 2,
+      "mode": "resume",
+      "observedMs": 6804.93,
+      "requests": 0,
+      "perClient": [
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 1,
+      "run": 3,
+      "mode": "live",
+      "observedMs": 7051.46,
+      "requests": 1,
+      "perClient": [
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.51,
+      "hints": 1,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 1
+      },
+      "latency": {
+        "n": 1,
+        "min": 44,
+        "p50": 44,
+        "p95": null,
+        "p99": null,
+        "max": 44
+      }
+    },
+    {
+      "clients": 1,
+      "run": 3,
+      "mode": "ws-outage",
+      "observedMs": 7067.02,
+      "requests": 1,
+      "perClient": [
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 1
+      },
+      "latency": {
+        "n": 1,
+        "min": 72.25,
+        "p50": 72.25,
+        "p95": null,
+        "p99": null,
+        "max": 72.25
+      }
+    },
+    {
+      "clients": 1,
+      "run": 3,
+      "mode": "hidden",
+      "observedMs": 6805.86,
+      "requests": 0,
+      "perClient": [
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 1,
+      "run": 3,
+      "mode": "offline",
+      "observedMs": 1212.71,
+      "requests": 0,
+      "perClient": [
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 1,
+      "run": 3,
+      "mode": "resume",
+      "observedMs": 6808.93,
+      "requests": 0,
+      "perClient": [
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 5,
+      "run": 1,
+      "mode": "live",
+      "observedMs": 7069.86,
+      "requests": 5,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 5,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 5
+      },
+      "latency": {
+        "n": 5,
+        "min": 32.2,
+        "p50": 34.83,
+        "p95": null,
+        "p99": null,
+        "max": 40.26
+      }
+    },
+    {
+      "clients": 5,
+      "run": 1,
+      "mode": "ws-outage",
+      "observedMs": 7068.69,
+      "requests": 5,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 5
+      },
+      "latency": {
+        "n": 5,
+        "min": 44.61,
+        "p50": 49.48,
+        "p95": null,
+        "p99": null,
+        "max": 51.94
+      }
+    },
+    {
+      "clients": 5,
+      "run": 1,
+      "mode": "hidden",
+      "observedMs": 6803.84,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 5,
+      "run": 1,
+      "mode": "offline",
+      "observedMs": 1209.54,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 5,
+      "run": 1,
+      "mode": "resume",
+      "observedMs": 6810.4,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 5,
+      "run": 2,
+      "mode": "live",
+      "observedMs": 7063.83,
+      "requests": 5,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 5,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 5
+      },
+      "latency": {
+        "n": 5,
+        "min": 44.14,
+        "p50": 45,
+        "p95": null,
+        "p99": null,
+        "max": 46.77
+      }
+    },
+    {
+      "clients": 5,
+      "run": 2,
+      "mode": "ws-outage",
+      "observedMs": 7068.58,
+      "requests": 5,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 5
+      },
+      "latency": {
+        "n": 5,
+        "min": 50.17,
+        "p50": 51.71,
+        "p95": null,
+        "p99": null,
+        "max": 58.45
+      }
+    },
+    {
+      "clients": 5,
+      "run": 2,
+      "mode": "hidden",
+      "observedMs": 6811.87,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 5,
+      "run": 2,
+      "mode": "offline",
+      "observedMs": 1214.58,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 5,
+      "run": 2,
+      "mode": "resume",
+      "observedMs": 6806.76,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 5,
+      "run": 3,
+      "mode": "live",
+      "observedMs": 7075.83,
+      "requests": 5,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.48,
+      "hints": 5,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 5
+      },
+      "latency": {
+        "n": 5,
+        "min": 45.66,
+        "p50": 51.31,
+        "p95": null,
+        "p99": null,
+        "max": 53.17
+      }
+    },
+    {
+      "clients": 5,
+      "run": 3,
+      "mode": "ws-outage",
+      "observedMs": 7061.3,
+      "requests": 5,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.5,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 5
+      },
+      "latency": {
+        "n": 5,
+        "min": 50.82,
+        "p50": 55.04,
+        "p95": null,
+        "p99": null,
+        "max": 59.63
+      }
+    },
+    {
+      "clients": 5,
+      "run": 3,
+      "mode": "hidden",
+      "observedMs": 6802.47,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 5,
+      "run": 3,
+      "mode": "offline",
+      "observedMs": 1213.17,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 5,
+      "run": 3,
+      "mode": "resume",
+      "observedMs": 6802.79,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 20,
+      "run": 1,
+      "mode": "live",
+      "observedMs": 7071.7,
+      "requests": 20,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.48,
+      "hints": 20,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 20
+      },
+      "latency": {
+        "n": 20,
+        "min": 64.7,
+        "p50": 137.47,
+        "p95": 151.93,
+        "p99": null,
+        "max": 159.83
+      }
+    },
+    {
+      "clients": 20,
+      "run": 1,
+      "mode": "ws-outage",
+      "observedMs": 7121.71,
+      "requests": 20,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.42,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 20
+      },
+      "latency": {
+        "n": 20,
+        "min": 164.49,
+        "p50": 183.88,
+        "p95": 194.55,
+        "p99": null,
+        "max": 200.67
+      }
+    },
+    {
+      "clients": 20,
+      "run": 1,
+      "mode": "hidden",
+      "observedMs": 6809.07,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 20,
+      "run": 1,
+      "mode": "offline",
+      "observedMs": 1204.19,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 20,
+      "run": 1,
+      "mode": "resume",
+      "observedMs": 6801.39,
+      "requests": 15,
+      "perClient": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 6.62,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {
+        "200": 15
+      },
+      "latency": {
+        "n": 15,
+        "min": 15.63,
+        "p50": 24.67,
+        "p95": null,
+        "p99": null,
+        "max": 104.02
+      }
+    },
+    {
+      "clients": 20,
+      "run": 2,
+      "mode": "live",
+      "observedMs": 7063.19,
+      "requests": 20,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 20,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 20
+      },
+      "latency": {
+        "n": 20,
+        "min": 141.89,
+        "p50": 171.66,
+        "p95": 185.27,
+        "p99": null,
+        "max": 188.48
+      }
+    },
+    {
+      "clients": 20,
+      "run": 2,
+      "mode": "ws-outage",
+      "observedMs": 7080.82,
+      "requests": 20,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.47,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 20
+      },
+      "latency": {
+        "n": 20,
+        "min": 136.76,
+        "p50": 150.96,
+        "p95": 165.2,
+        "p99": null,
+        "max": 165.24
+      }
+    },
+    {
+      "clients": 20,
+      "run": 2,
+      "mode": "hidden",
+      "observedMs": 6805.79,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 20,
+      "run": 2,
+      "mode": "offline",
+      "observedMs": 1214.85,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 20,
+      "run": 2,
+      "mode": "resume",
+      "observedMs": 6803.03,
+      "requests": 15,
+      "perClient": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 6.61,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {
+        "200": 15
+      },
+      "latency": {
+        "n": 15,
+        "min": 15.78,
+        "p50": 121.85,
+        "p95": null,
+        "p99": null,
+        "max": 124.89
+      }
+    },
+    {
+      "clients": 20,
+      "run": 3,
+      "mode": "live",
+      "observedMs": 7072.13,
+      "requests": 20,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.48,
+      "hints": 20,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 20
+      },
+      "latency": {
+        "n": 20,
+        "min": 131.62,
+        "p50": 168.12,
+        "p95": 178.76,
+        "p99": null,
+        "max": 180.27
+      }
+    },
+    {
+      "clients": 20,
+      "run": 3,
+      "mode": "ws-outage",
+      "observedMs": 7063.09,
+      "requests": 20,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 20
+      },
+      "latency": {
+        "n": 20,
+        "min": 151.45,
+        "p50": 162.71,
+        "p95": 178.17,
+        "p99": null,
+        "max": 178.43
+      }
+    },
+    {
+      "clients": 20,
+      "run": 3,
+      "mode": "hidden",
+      "observedMs": 6801.2,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 20,
+      "run": 3,
+      "mode": "offline",
+      "observedMs": 1215.05,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 20,
+      "run": 3,
+      "mode": "resume",
+      "observedMs": 6801.16,
+      "requests": 13,
+      "perClient": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 5.73,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {
+        "200": 13
+      },
+      "latency": {
+        "n": 13,
+        "min": 41.41,
+        "p50": 55.51,
+        "p95": null,
+        "p99": null,
+        "max": 64.4
+      }
+    },
+    {
+      "clients": 50,
+      "run": 1,
+      "mode": "live",
+      "observedMs": 7082.03,
+      "requests": 50,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.47,
+      "hints": 50,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 50
+      },
+      "latency": {
+        "n": 50,
+        "min": 103.08,
+        "p50": 328.48,
+        "p95": 365.65,
+        "p99": null,
+        "max": 374.45
+      }
+    },
+    {
+      "clients": 50,
+      "run": 1,
+      "mode": "ws-outage",
+      "observedMs": 7071.52,
+      "requests": 50,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.48,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 50
+      },
+      "latency": {
+        "n": 50,
+        "min": 320.52,
+        "p50": 349.92,
+        "p95": 386.4,
+        "p99": null,
+        "max": 395.54
+      }
+    },
+    {
+      "clients": 50,
+      "run": 1,
+      "mode": "hidden",
+      "observedMs": 6809.97,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 50,
+      "run": 1,
+      "mode": "offline",
+      "observedMs": 1206.54,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 50,
+      "run": 1,
+      "mode": "resume",
+      "observedMs": 6805.92,
+      "requests": 83,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "normalizedRequestsPerMinutePerClient": 14.63,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {
+        "200": 83
+      },
+      "latency": {
+        "n": 83,
+        "min": 38.52,
+        "p50": 143.53,
+        "p95": 316.91,
+        "p99": null,
+        "max": 339.97
+      }
+    },
+    {
+      "clients": 50,
+      "run": 2,
+      "mode": "live",
+      "observedMs": 7060.82,
+      "requests": 50,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.5,
+      "hints": 50,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 50
+      },
+      "latency": {
+        "n": 50,
+        "min": 336.69,
+        "p50": 416.51,
+        "p95": 459.97,
+        "p99": null,
+        "max": 464.02
+      }
+    },
+    {
+      "clients": 50,
+      "run": 2,
+      "mode": "ws-outage",
+      "observedMs": 7063.45,
+      "requests": 50,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.49,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 50
+      },
+      "latency": {
+        "n": 50,
+        "min": 309.82,
+        "p50": 395.26,
+        "p95": 422.89,
+        "p99": null,
+        "max": 426.17
+      }
+    },
+    {
+      "clients": 50,
+      "run": 2,
+      "mode": "hidden",
+      "observedMs": 6804.21,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 50,
+      "run": 2,
+      "mode": "offline",
+      "observedMs": 1204.22,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 50,
+      "run": 2,
+      "mode": "resume",
+      "observedMs": 6806.16,
+      "requests": 82,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "normalizedRequestsPerMinutePerClient": 14.46,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {
+        "200": 82
+      },
+      "latency": {
+        "n": 82,
+        "min": 14.79,
+        "p50": 96.04,
+        "p95": 276.38,
+        "p99": null,
+        "max": 291.76
+      }
+    },
+    {
+      "clients": 50,
+      "run": 3,
+      "mode": "live",
+      "observedMs": 7055.37,
+      "requests": 50,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.5,
+      "hints": 50,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 50
+      },
+      "latency": {
+        "n": 50,
+        "min": 318.46,
+        "p50": 382.13,
+        "p95": 416.45,
+        "p99": null,
+        "max": 419.65
+      }
+    },
+    {
+      "clients": 50,
+      "run": 3,
+      "mode": "ws-outage",
+      "observedMs": 7088.92,
+      "requests": 50,
+      "perClient": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "normalizedRequestsPerMinutePerClient": 8.46,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": true,
+      "statusCounts": {
+        "200": 50
+      },
+      "latency": {
+        "n": 50,
+        "min": 291.29,
+        "p50": 364.52,
+        "p95": 394.76,
+        "p99": null,
+        "max": 400.25
+      }
+    },
+    {
+      "clients": 50,
+      "run": 3,
+      "mode": "hidden",
+      "observedMs": 6807,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "fallback"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 50,
+      "run": 3,
+      "mode": "offline",
+      "observedMs": 1201.94,
+      "requests": 0,
+      "perClient": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "normalizedRequestsPerMinutePerClient": 0,
+      "hints": 0,
+      "maxInFlightPerClient": 0,
+      "states": [
+        "offline"
+      ],
+      "allConverged": null,
+      "statusCounts": {},
+      "latency": null
+    },
+    {
+      "clients": 50,
+      "run": 3,
+      "mode": "resume",
+      "observedMs": 6814.77,
+      "requests": 86,
+      "perClient": [
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "normalizedRequestsPerMinutePerClient": 15.14,
+      "hints": 0,
+      "maxInFlightPerClient": 1,
+      "states": [
+        "live"
+      ],
+      "allConverged": null,
+      "statusCounts": {
+        "200": 86
+      },
+      "latency": {
+        "n": 86,
+        "min": 14.68,
+        "p50": 120.82,
+        "p95": 305.81,
+        "p99": null,
+        "max": 339.77
+      }
+    }
+  ],
+  "plans": [
+    {
+      "rpc": "p6_ordering_execute",
+      "run": 1,
+      "planningMs": 0.028,
+      "executionMs": 5.79,
+      "actualRows": 1,
+      "sharedHit": 803,
+      "sharedRead": 0,
+      "limitation": "Outer function only; no nested plan attribution"
+    },
+    {
+      "rpc": "p6_ordering_execute",
+      "run": 2,
+      "planningMs": 0.026,
+      "executionMs": 3.382,
+      "actualRows": 1,
+      "sharedHit": 801,
+      "sharedRead": 0,
+      "limitation": "Outer function only; no nested plan attribution"
+    },
+    {
+      "rpc": "p6_ordering_execute",
+      "run": 3,
+      "planningMs": 0.029,
+      "executionMs": 3.669,
+      "actualRows": 1,
+      "sharedHit": 801,
+      "sharedRead": 0,
+      "limitation": "Outer function only; no nested plan attribution"
+    },
+    {
+      "rpc": "p2_menu_execute",
+      "run": 1,
+      "planningMs": 0.025,
+      "executionMs": 1.95,
+      "actualRows": 1,
+      "sharedHit": 543,
+      "sharedRead": 0,
+      "limitation": "Outer function only; no nested plan attribution"
+    },
+    {
+      "rpc": "p2_menu_execute",
+      "run": 2,
+      "planningMs": 0.035,
+      "executionMs": 2.363,
+      "actualRows": 1,
+      "sharedHit": 543,
+      "sharedRead": 0,
+      "limitation": "Outer function only; no nested plan attribution"
+    },
+    {
+      "rpc": "p2_menu_execute",
+      "run": 3,
+      "planningMs": 0.026,
+      "executionMs": 2.304,
+      "actualRows": 1,
+      "sharedHit": 543,
+      "sharedRead": 0,
+      "limitation": "Outer function only; no nested plan attribution"
+    }
+  ],
+  "cleanup": {
+    "db": "Exact generated store and auth IDs removed; previous local realtime flag restored",
+    "workspace": "Verified temporary directory and dependency junction removed"
+  },
+  "buildPassed": true,
+  "sameOwnerTwoIndependentTabs": "Two private sockets and authorized independent controller snapshots passed; not mounted browser lifecycle",
+  "completedAt": "2026-10-29T14:18:32.210Z"
+}

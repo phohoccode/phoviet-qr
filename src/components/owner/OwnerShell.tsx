@@ -169,6 +169,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                 <>
                   {/* CARD 1: Điều khiển trạng thái tiếp nhận đơn hàng quán (P6-G02) */}
                   <StoreAdmissionControlCard
+                    ordering={orderingSettings}
+                    onSettingsUpdated={setOrderingSettings}
                     masterAccepting={
                       orderingSettings
                         ? orderingSettings.acceptingOrders
@@ -189,6 +191,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
 
                   {/* CARD 2: Quy trình đặt món tại bàn — TẾT QR QUICK + EXCLUSIVE I02 */}
                   <TableOrderingModeCard
+                    ordering={orderingSettings}
                     initialMode={orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"}
                     initialVersion={orderingSettings?.version ?? 1}
                     locationPolicy={orderingSettings?.locationPolicy ?? null}
@@ -197,9 +200,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                         ? orderingSettings.acceptDineIn
                         : acceptingOrders !== false
                     }
-                    onModeUpdated={(newSettings) => {
-                      setOrderingSettings(newSettings);
-                    }}
+                    onModeUpdated={setOrderingSettings}
                   />
 
                   {/* CARD 3: QR Mua mang đi tại quầy (P2-G04, lọc chính xác mã active chưa thu hồi theo UI-01) */}

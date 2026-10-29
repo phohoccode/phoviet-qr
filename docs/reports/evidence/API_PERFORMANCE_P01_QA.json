@@ -1,0 +1,342 @@
+{
+  "startedAt": "2026-10-29T13:50:54.023Z",
+  "result": "PASS",
+  "node": "v22.13.1",
+  "head": "e16dfcc02becf420c9537601d337b17fbcd46557",
+  "scope": "Current worktree. Local Docker Supabase only; existing suite fixtures, no production traffic. Signed local payment provider fixtures prove contracts only, not external payOS latency.",
+  "commands": [
+    {
+      "id": "typecheck",
+      "command": "npm run typecheck",
+      "startedAt": "2026-10-29T13:50:54.049Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 554,
+          "counts": [],
+          "cases": []
+        },
+        {
+          "exitCode": 0,
+          "durationMs": 2173,
+          "counts": [],
+          "cases": []
+        }
+      ],
+      "completedAt": "2026-10-29T13:50:56.778Z"
+    },
+    {
+      "id": "lint",
+      "command": "npm run lint",
+      "startedAt": "2026-10-29T13:50:56.779Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 16404,
+          "counts": [],
+          "cases": []
+        }
+      ],
+      "completedAt": "2026-10-29T13:51:13.184Z"
+    },
+    {
+      "id": "build",
+      "command": "npm run build",
+      "startedAt": "2026-10-29T13:51:13.184Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 8844,
+          "counts": [],
+          "cases": []
+        }
+      ],
+      "completedAt": "2026-10-29T13:51:22.029Z"
+    },
+    {
+      "id": "unit",
+      "command": "npx vitest run --config tests/unit/vitest.config.mts",
+      "startedAt": "2026-10-29T13:51:22.029Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 3133,
+          "counts": [
+            "Test Files  33 passed (33)",
+            "Tests  244 passed (244)"
+          ],
+          "cases": []
+        }
+      ],
+      "completedAt": "2026-10-29T13:51:25.162Z"
+    },
+    {
+      "id": "ui",
+      "command": "npx vitest run --config tests/ui/vitest.config.mts",
+      "startedAt": "2026-10-29T13:51:25.163Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 4601,
+          "counts": [
+            "Test Files  45 passed (45)",
+            "Tests  466 passed (466)"
+          ],
+          "cases": []
+        }
+      ],
+      "completedAt": "2026-10-29T13:51:29.764Z"
+    },
+    {
+      "id": "auth",
+      "command": "npx vitest run --config tests/auth/vitest.config.mts",
+      "startedAt": "2026-10-29T13:51:29.765Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 1385,
+          "counts": [
+            "Test Files  10 passed (10)",
+            "Tests  55 passed (55)"
+          ],
+          "cases": []
+        }
+      ],
+      "completedAt": "2026-10-29T13:51:31.150Z"
+    },
+    {
+      "id": "db",
+      "command": "npx vitest run --config tests/db/vitest.config.mts",
+      "startedAt": "2026-10-29T13:51:31.150Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 6227,
+          "counts": [
+            "Test Files  2 passed (2)",
+            "Tests  9 passed (9)"
+          ],
+          "cases": []
+        }
+      ],
+      "completedAt": "2026-10-29T13:51:37.377Z"
+    },
+    {
+      "id": "integration",
+      "command": "npx vitest run --config tests/integration/vitest.config.mts",
+      "startedAt": "2026-10-29T13:51:37.378Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 434824,
+          "counts": [
+            "Test Files  28 passed (28)",
+            "Tests  204 passed (204)"
+          ],
+          "cases": []
+        }
+      ],
+      "completedAt": "2026-10-29T13:58:52.202Z"
+    },
+    {
+      "id": "http",
+      "command": "npm run test:http",
+      "startedAt": "2026-10-29T13:58:52.202Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 12204,
+          "counts": [],
+          "cases": [
+            "PASS production build with local public env; .env.local unchanged",
+            "PASS guest dashboard -> login; public home/login remain accessible",
+            "PASS static assets/QR/tracking shells public; invalid QR API returns 404",
+            "PASS wrong password -> safe form error, no session",
+            "PASS authenticated nonmember login rejected without retaining usable session",
+            "PASS owner form login -> 303 dashboard -> 200; HttpOnly/Secure/Lax session, four-tab UI",
+            "PASS RSC expired session -> writable refresh route -> new cookie -> dashboard 200",
+            "PASS logout form -> login; dashboard reload denied",
+            "PASS valid nonmember cookie denied by actual dashboard layout; safe login reason",
+            "PASS invalid session cookie fails closed",
+            "PASS anonymous refresh utility -> login, no-store",
+            "PASS cross-origin Server Action rejected before authentication; no session granted",
+            "PASS auth failure logs present; no fixture email/password/JWT/refresh/service key logged"
+          ]
+        }
+      ],
+      "completedAt": "2026-10-29T13:59:04.407Z"
+    },
+    {
+      "id": "cross-mode",
+      "command": "node tests/integration/exclusive-session/i02-runtime.mjs",
+      "startedAt": "2026-10-29T13:59:04.407Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 85457,
+          "counts": [],
+          "cases": [
+            "PASS owner policy defaults PIN; acknowledgement/auth/store/version/idempotency/audit; new sessions pin policy",
+            "PASS Quick resolve/authorize issue attempt only, zero PIN, no private empty bill, holder refresh/add rounds and B isolation",
+            "PASS GPS assist validates server radius/accuracy; policy snapshot; no claim before valid order; holder needs no repeated GPS",
+            "PASS emergency admission stops resolve issuance and holder orders immediately without losing bill; grants never renew",
+            "PASS multiple Quick tables concurrently accept one winner each; bounded latency/no deadlock",
+            "PASS migration drift abort/rollback; secure legacy single-holder backfill; ambiguous legacy quarantined",
+            "PASS A/B QR + PIN + public menu never claim",
+            "PASS invalid menu/stale revision/empty cart/admission create no claim, ticket or outbox",
+            "PASS holder reload/additional rounds, private order/bill, idempotency and attacker replay",
+            "PASS 2 QR Quick principals race: one order/holder/ticket, loser has no outbox",
+            "PASS 5 QR Quick principals race: one order/holder/ticket, loser has no outbox",
+            "PASS 10 QR Quick principals race: one order/holder/ticket, loser has no outbox",
+            "PASS 20 QR Quick principals race: one order/holder/ticket, loser has no outbox",
+            "PASS forced DB failure rolls back claim/order/FIFO/outbox",
+            "PASS checkout freezes new intents but permits winner replay; cancel reopens same holder",
+            "PASS order versus checkout real concurrent race preserves every committed bill item",
+            "PASS expired/revoked holder grant never reassigns; browser expiry is authoritative",
+            "PASS owner recovery consumes scoped challenge, revokes old holder and audits; wrong-store/replay rejected",
+            "PASS Takeaway QR admits two independent buyers while dine-in claim stays empty",
+            "PASS failed ownership claims are rate-limited without payload disclosure",
+            "PASS settlement/receipt real RPC avoids 42703; receipt only holder; reopen has new ownership",
+            "PASS RLS/ACL, cross-session FK and active-session uniqueness remain enforced"
+          ]
+        }
+      ],
+      "completedAt": "2026-10-29T14:00:29.865Z"
+    },
+    {
+      "id": "realtime-browser",
+      "command": "npm run test:realtime:browser",
+      "startedAt": "2026-10-29T14:00:29.866Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 85398,
+          "counts": [],
+          "cases": [
+            "PASS: 12 browser cases; evidence docs/reports/evidence/REALTIME_QA01_BROWSER.json"
+          ]
+        }
+      ],
+      "artifact": {
+        "file": "REALTIME_QA01_BROWSER.json",
+        "sha256": "5874b37d6caa76d4ebddb0a46f9a64b6e2d65648d353d1ad639c722ca0994bc2",
+        "result": "PASS",
+        "cases": {
+          "ownerRealUiLoginAndAuthorizedSnapshot": "PASS",
+          "twoIndependentGuestPinSessionsViaSetCookie": "PASS",
+          "privateOrderHintAuthorizedGetAndVisibleCard": "PASS",
+          "nonHolderCannotOrderDuringWsOutage": "PASS",
+          "wsOnlyOutageStillPollsAndRenders": "PASS",
+          "ownerSessionSurvivesReload": "PASS",
+          "mountedBillPollsToPaid": "PASS",
+          "paidSessionRequiresExplicitClose": "PASS",
+          "mountedBillPollsToPaidReceipt": "PASS",
+          "paidReceiptSurvivesReload": "PASS",
+          "s1ReceiptAndS2NewPinIsolation": "PASS",
+          "guestPollingOnly": "PASS"
+        }
+      },
+      "completedAt": "2026-10-29T14:01:55.265Z"
+    },
+    {
+      "id": "quick-pin-browser",
+      "command": "node tests/integration/payments/quick-pin-browser.mjs",
+      "startedAt": "2026-10-29T14:01:55.266Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 51348,
+          "counts": [],
+          "cases": [
+            "PASS T06_T07_T08_T10_auth_origin_public_acl_forged_flag",
+            "PASS T04_T05_existing_form_correction_owner_pin_leading_zero",
+            "PASS T14_existing_form_customer_code_enabled",
+            "PASS T12_actor_throttle_survives_order_ip_request_id_changes",
+            "PASS T13_reload_reconnect_polling_outbox",
+            "PASS secret_absent_client_bundle_response_logs_db_evidence"
+          ]
+        }
+      ],
+      "artifact": {
+        "file": "OWNER_TAKEAWAY_QUICK_PIN_FIX01_BROWSER.json",
+        "sha256": "43c231a6d3e9fc991f6bf25666364e18b7eeafd274f04b8805875548ebe43d47",
+        "result": "PASS",
+        "cases": {
+          "T06_T07_T08_T10_auth_origin_public_acl_forged_flag": "PASS",
+          "T04_T05_existing_form_correction_owner_pin_leading_zero": "PASS",
+          "T14_existing_form_customer_code_enabled": "PASS",
+          "T12_actor_throttle_survives_order_ip_request_id_changes": "PASS",
+          "T13_reload_reconnect_polling_outbox": "PASS",
+          "secret_absent_client_bundle_response_logs_db_evidence": "PASS"
+        }
+      },
+      "completedAt": "2026-10-29T14:02:46.615Z"
+    },
+    {
+      "id": "renewal-browser",
+      "command": "node tests/integration/payments/renewal-browser.mjs",
+      "startedAt": "2026-10-29T14:02:46.615Z",
+      "status": "PASS",
+      "steps": [
+        {
+          "exitCode": 0,
+          "durationMs": 42747,
+          "counts": [],
+          "cases": [
+            "PASS production_build",
+            "PASS local_expired_click_new_vietqr_delayed_reload",
+            "PASS worker_expired_click_hosted_qr_reload",
+            "PASS renewal_http_auth_origin_query"
+          ]
+        }
+      ],
+      "artifact": {
+        "file": "TAKEAWAY_PAYMENT_RENEWAL_BROWSER.json",
+        "sha256": "23bd8c4d9b40d88ff61d5b4004c0432ba431481705575a8d9fbcd0da3a1e91ef",
+        "result": "PASS",
+        "cases": {
+          "production_build": "PASS",
+          "local_expired_click_new_vietqr_delayed_reload": "PASS",
+          "worker_expired_click_hosted_qr_reload": "PASS",
+          "renewal_http_auth_origin_query": "PASS"
+        }
+      },
+      "completedAt": "2026-10-29T14:03:29.363Z"
+    },
+    {
+      "id": "journeys-browser",
+      "command": "node scripts/api-performance-p01-journeys.mjs",
+      "status": "PASS",
+      "counts": [
+        "owner 30 samples",
+        "guest 24 samples"
+      ],
+      "cases": [
+        "desktop/mobile cold/warm owner tabs",
+        "PIN_REQUIRED menu/PIN/cart",
+        "QR_QUICK menu/cart"
+      ],
+      "artifact": {
+        "file": "API_PERFORMANCE_P01_JOURNEYS.json",
+        "sha256": "deb857467f6ff2b4ec155045a5010befbf5ef5220e02dc0f148a368c50b76839",
+        "result": "PASS"
+      },
+      "completedAt": "2026-10-29T14:34:35.061Z"
+    }
+  ],
+  "completedAt": "2026-10-29T14:34:35.061Z",
+  "originalCompletedAt": "2026-10-29T14:03:29.363Z",
+  "supplement": "Journey-browser group added after original 13-group run; application source hashes unchanged and verified in FINAL_VERIFICATION.json"
+}
