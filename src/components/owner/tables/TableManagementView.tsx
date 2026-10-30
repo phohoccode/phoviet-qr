@@ -1063,12 +1063,18 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                 />
               </div>
 
-              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] cursor-pointer hover:bg-[#F2F4F3] transition-colors">
+              <label
+                className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all select-none ${
+                  transferConfirmed
+                    ? "bg-[#E8F4F0]/60 border-[#35977D]"
+                    : "bg-[#F7F8F7] border-[#E9ECEA] hover:bg-[#F2F4F3] hover:border-[#C6E7DC]"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={transferConfirmed}
                   onChange={(e) => setTransferConfirmed(e.target.checked)}
-                  className="mt-0.5 rounded text-[#1D725E] focus:ring-[#1D725E]"
+                  className="qr-checkbox mt-0.5"
                 />
                 <span className="text-xs text-[#55605C] leading-relaxed">
                   Tôi xác nhận đã đối chiếu trực tiếp với khách tại bàn và đồng

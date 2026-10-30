@@ -1,0 +1,14 @@
+{
+  "tag": "owner-browser-hook-lifecycle",
+  "command": [
+    "C:\\nvm4w\\nodejs\\node.exe",
+    "tests/integration/push/owner-browser.mjs"
+  ],
+  "startedAt": "2026-10-30T08:53:15.783Z",
+  "completedAt": "2026-10-30T08:54:37.636Z",
+  "host": "DESKTOP-5VHT620",
+  "fixtureScope": "disposable local fixtures only; no hosted/provider delivery claim",
+  "exitCode": 1,
+  "signal": null,
+  "output": "{\"cases\":[{\"name\":\"guest push API cannot read owner config\",\"result\":\"TESTED\"},{\"name\":\"owner UI enable stores encrypted scoped subscription through real API/Auth\",\"result\":\"TESTED\"},{\"name\":\"authenticated dispatcher -> provider with origin tabs closed\",\"result\":\"FAIL\",\"failure\":\"timeout\",\"detail\":\"Raw errors, endpoints, keys and Auth cookies suppressed\"}],\"evidence\":\"docs/reports/evidence/WEB_PUSH_P01_owner-browser_2026-10-30T08-53-16-360Z.json\"}\n"
+}

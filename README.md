@@ -12,67 +12,44 @@
 <p align="center">
   <a href="#dành-cho-khách-hàng">Khách hàng</a> ·
   <a href="#dành-cho-chủ-quán">Chủ quán</a> ·
-  <a href="#chạy-dự-án">Chạy dự án</a> ·
-  <a href="#tài-liệu">Tài liệu</a>
+  <a href="#vận-hành-chuẩn-xác--minh-bạch">Vận hành</a> ·
+  <a href="#công-nghệ-nền-tảng">Công nghệ</a>
 </p>
 
-Phở Việt là ứng dụng web đặt món bằng QR dành cho quán ăn. Khách tự xem thực đơn, chọn món và theo dõi tiến độ mà không cần cài ứng dụng hay tạo tài khoản. Chủ quán quản lý đơn hàng, bàn, thực đơn và việc nhận đơn từ một bảng điều khiển.
+Phở Việt là ứng dụng web đặt món bằng QR dành cho quán ăn và nhà hàng. Khách tự xem thực đơn, chọn món và theo dõi tiến độ mà không cần cài ứng dụng hay tạo tài khoản. Chủ quán quản lý toàn diện đơn hàng, bàn ăn, thực đơn, báo cáo doanh thu và nhận thông báo tức thì từ một bảng điều khiển tập trung.
 
 ## Dành cho khách hàng
 
-| Tại bàn | Mang đi |
+| Trải nghiệm Tại bàn | Trải nghiệm Mang đi |
 | --- | --- |
-| Quét QR tại bàn: hỗ trợ **Chế độ QR Nhanh (không cần nhập PIN)** hoặc mã PIN bảo mật; khóa phiên độc quyền tránh xung đột khi bàn đang sử dụng | Quét QR hoặc mở liên kết dành cho khách mang đi |
-| Xem thực đơn trực quan với tùy chọn **"Tất cả"** và phân loại danh mục; tìm kiếm món ăn nhanh bằng tiếng Việt không dấu | Chọn món, thêm ghi chú và thanh toán trực tuyến qua payOS / VietQR |
-| Chọn món, tùy chọn topping và gửi đơn; gọi thêm món nhiều đợt trong cùng một phiên bàn | Nhận mã nhận món và số thứ tự ngay sau khi hệ thống xác nhận thanh toán thành công |
-| Theo dõi tiến độ chế biến thời gian thực, xem tạm tính và xem lại biên lai trong 48 giờ sau khi thanh toán | Theo dõi tiến độ làm món và dùng mã xác nhận để nhận hàng chuẩn xác |
+| **Quét QR tại bàn:** Hỗ trợ Chế độ QR Nhanh (không cần nhập PIN) hoặc bảo mật qua mã PIN; phiên bàn độc quyền ngăn ngừa quét trùng hoặc xung đột đơn khi bàn đang có khách. | **Quét QR tại quầy:** Mở thực đơn dành riêng cho khách mua mang đi nhanh chóng từ điện thoại. |
+| **Xem thực đơn & Tìm kiếm:** Phân loại danh mục rõ ràng, bộ lọc xem "Tất cả", tìm kiếm món ăn nhanh bằng tiếng Việt không dấu kèm hình ảnh trực quan. | **Chọn món & Ghi chú:** Tùy chọn topping, kích cỡ và ghi chú khẩu vị riêng cho từng món ăn. |
+| **Gọi món linh hoạt:** Khách có thể gửi đơn đầu tiên và tiếp tục gọi thêm món nhiều đợt trong suốt bữa ăn tại cùng một bàn. | **Linh hoạt thanh toán:** Chuyển khoản tức thì qua VietQR / payOS hoặc Thanh toán tiền mặt tại quầy. |
+| **Theo dõi trực tiếp:** Cập nhật trạng thái chế biến thời gian thực, xem tạm tính chi phí và xem lại biên lai thanh toán trong vòng 48 giờ. | **Mã nhận món chính xác:** Nhận số thứ tự và mã nhận hàng ngay khi đơn được thanh toán hợp lệ; theo dõi bếp làm món theo thời gian thực. |
 
 ## Dành cho chủ quán
 
-| Khu vực | Chức năng |
+| Phân hệ quản lý | Tính năng nổi bật |
 | --- | --- |
-| **Đơn hàng** | Xử lý đơn theo thứ tự chấp nhận (FIFO), cập nhật trạng thái chế biến thời gian thực và xác nhận hoàn tất giao món. |
-| **Bàn & QR** | Tạo bàn, cấp/xoay mã QR, chuyển đổi linh hoạt giữa chế độ bảo mật PIN và **QR Nhanh không cần PIN**; quản lý phiên và thanh toán đóng bàn. |
-| **Thực đơn** | Quản lý danh mục, món ăn, biến thể, giá và ảnh tải lên; bật/tắt phục vụ hoặc đánh dấu hết hàng ngay lập tức. |
-| **Báo cáo doanh thu** | Báo cáo thực thu cuối ngày theo múi giờ Việt Nam; phân tích doanh thu và sản lượng theo từng danh mục món; so sánh kênh Tại bàn vs Mang đi; cơ cấu phương thức thanh toán; cảnh báo đối soát chênh lệch và hỗ trợ xuất báo cáo file CSV (UTF-8 BOM). |
-| **Cài đặt & Vận hành** | Kiểm soát tiếp nhận đơn (tạm dừng/mở lại riêng biệt cho Tại bàn hoặc Mang đi khi quán quá tải); cấu hình thông báo bằng giọng nói (Voice Notifications). |
+| **Đơn hàng & Bếp** | Tiếp nhận và sắp xếp đơn theo thứ tự chấp nhận công bằng (FIFO); cập nhật trạng thái làm món thời gian thực; **xác nhận đã nhận tiền mặt tại quầy** an toàn và đánh dấu hoàn tất giao món. |
+| **Bàn ăn & Mã QR** | Quản lý sơ đồ bàn, tạo mới, cấp phát và xoay mã QR định kỳ; chuyển đổi linh hoạt giữa chế độ QR Nhanh và mã PIN bảo vệ; kiểm soát mở/đóng phiên bàn và hóa đơn thanh toán. |
+| **Thực đơn điện tử** | Quản lý danh mục, món ăn, biến thể (size, topping), giá bán và tải ảnh món; cập nhật trạng thái phục vụ hoặc đánh dấu tạm hết hàng ngay lập tức. |
+| **Báo cáo doanh thu** | Báo cáo thực thu cuối ngày theo múi giờ Việt Nam; phân tích doanh thu và số lượng theo danh mục món; so sánh hiệu quả kênh Tại bàn vs Mang đi; thống kê cơ cấu phương thức thanh toán; tự động cảnh báo chênh lệch đối soát và xuất báo cáo file CSV (UTF-8 BOM). |
+| **Vận hành & Cài đặt** | Điều phối tiếp nhận đơn (tạm dừng/mở lại độc lập cho kênh Tại bàn hoặc Mang đi khi quán quá tải); cấu hình cổng thanh toán VietQR; kích hoạt **Thông báo đẩy (Web Push)** khi không mở ứng dụng và **Âm báo nhắc việc thông minh** khi đang làm việc trên bảng điều khiển. |
 
-## Đặt món rõ ràng, vận hành nhất quán
+## Vận hành chuẩn xác & Minh bạch
 
-- **Một hàng đợi chung:** đơn tại bàn và mang đi được xử lý theo thứ tự chấp nhận của hệ thống.
-- **Phiên bàn độc quyền (Exclusive Table Session):** thiết bị gửi đơn đầu tiên xác thực phiên bàn, ngăn ngừa tình trạng quét trùng hoặc can thiệp đơn từ khách ngoài bàn.
-- **Xác nhận tiền trước khi làm:** đơn mang đi chỉ vào hàng đợi sau khi backend xác nhận thanh toán hợp lệ.
-- **Nhận đúng đơn:** khách mang đi dùng mã nhận món để chủ quán xác minh khi giao hàng.
-- **Số liệu doanh thu chuẩn xác:** bóc tách rõ ràng giảm giá, phụ thu, hoàn tiền và cảnh báo món chưa phân loại; tuyệt đối không dùng số liệu ước tính.
-- **Giữ nguyên hóa đơn cũ:** thông tin món và giá được lưu tại thời điểm đặt; cập nhật thực đơn không thay đổi lịch sử.
+- **Hàng đợi công bằng (FIFO):** Đơn tại bàn và mang đi được đưa vào một hàng đợi chế biến thống nhất theo thứ tự thời gian chấp nhận thực tế.
+- **Phiên bàn độc quyền (Exclusive Table Session):** Thiết bị đặt món đầu tiên giữ quyền xác thực bàn, chống tình trạng khách bàn khác hoặc ngoài quán quét nhầm và can thiệp đơn.
+- **Xác nhận thanh toán an toàn:** Khách hàng không thể tự ý chuyển trạng thái đơn sang "Đã thanh toán" (loại trừ hoàn toàn rủi ro gian lận). Đơn hàng chỉ vào bếp khi có xác nhận chuyển khoản ngân hàng thành công hoặc chủ quán xác nhận đã thu đủ tiền mặt tại quầy.
+- **Thông báo đẩy không cần mở ứng dụng (Web Push):** Chủ quán nhận cảnh báo đơn mới và yêu cầu thu tiền mặt ngay lập tức trên điện thoại hoặc máy tính ngay cả khi đã đóng trình duyệt (hỗ trợ Desktop, Android và ứng dụng Màn hình chính PWA trên iOS 16.4+).
+- **Âm báo & Giọng đọc tiếng Việt:** Tự động phát âm thanh và đọc thông báo nhắc việc bằng giọng tiếng Việt tự nhiên khi chủ quán đang mở tab POS.
+- **Mã nhận món đối soát chuẩn:** Khách mang đi nhận mã xác nhận ngắn gọn để nhân viên đối chiếu chính xác trước khi trao món, tránh giao nhầm trong giờ cao điểm.
+- **Số liệu doanh thu chuẩn xác:** Bóc tách rành mạch doanh thu thuần, giảm giá, phụ thu và các khoản điều chỉnh; phân loại chính xác 100% món ăn và phương thức thanh toán; tuyệt đối không dùng số liệu ước tính.
+- **Bảo toàn lịch sử hóa đơn:** Thông tin món ăn, đơn giá và chi tiết đơn hàng được lưu vết cố định tại thời điểm thanh toán; mọi thay đổi về giá hay xóa món trong thực đơn sau đó đều không ảnh hưởng đến hóa đơn quá khứ.
 
-## Công nghệ
+## Công nghệ nền tảng
 
-Next.js App Router · React · TypeScript · Tailwind CSS · Supabase PostgreSQL, Auth & Storage · payOS.
-
-## Chạy dự án
-
-Cần **Node.js 22.13.1 trở lên trong nhánh 22**, **npm 10.9.2 trở lên trong nhánh 10** và một Supabase project đã cấu hình. Cài đặt trên PowerShell:
-
-```powershell
-npm ci
-Copy-Item .env.example .env.local
-```
-
-Điền cấu hình Supabase, tài khoản chủ quán và các khóa theo [.env.example](.env.example). Cấu hình payOS khi sử dụng thanh toán mang đi. Sau đó chạy:
-
-```powershell
-npm run dev
-```
-
-Ứng dụng mở tại [localhost:3000](http://localhost:3000); chủ quán đăng nhập tại [/login](http://localhost:3000/login). Luồng khách hàng bắt đầu từ QR được tạo trong bảng điều khiển. Áp dụng các [migration](supabase/migrations) theo thứ tự trên Supabase project trước khi sử dụng các tính năng tương ứng.
-
-Chi tiết thiết lập: [Supabase local](docs/integration/P1_C03_PHASE2_READINESS.md) · [Khởi tạo chủ quán](docs/integration/P1_C02_AUTH_HANDOFF.md) · [Storage và upload ảnh](docs/reports/OWNER_HF01_CODEX_REPORT.md).
-
-## Tài liệu
-
-- [Yêu cầu sản phẩm](PRD.md)
-- [Kiến trúc hệ thống](ARCHITECTURE.md)
-- [API và dữ liệu](docs/contracts/API_CONTRACT_V1.md)
-- [Quản lý bàn, thực đơn và ảnh món](docs/contracts/OWNER_HF01_CONTRACT.md)
-- [Biên lai sau khi đóng phiên](docs/contracts/P5_CLOSED_SESSION_RECEIPTS.md)
+- **Giao diện & Trải nghiệm:** Next.js App Router (Turbopack), React 19, Tailwind CSS.
+- **Cơ sở dữ liệu & Xác thực:** Supabase PostgreSQL với Row Level Security (RLS), Supabase Auth & Storage.
+- **Thanh toán & Thông báo:** payOS / VietQR Open API, Web Push API & W3C Service Worker.

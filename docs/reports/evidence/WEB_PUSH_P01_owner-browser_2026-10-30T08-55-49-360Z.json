@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-10-30T08:55:49.360Z",
+  "completedAt": "2026-10-30T08:57:27.729Z",
+  "host": "DESKTOP-5VHT620",
+  "exitCode": 1,
+  "scope": "isolated local Next/Auth/Postgres + ephemeral Edge provider; no hosted DB/production mutation",
+  "permissionGrantedByAutomation": true,
+  "osBannerVerified": false,
+  "nativeNotificationClickVerified": false,
+  "cases": [
+    {
+      "name": "guest push API cannot read owner config",
+      "result": "TESTED"
+    },
+    {
+      "name": "UI register -> authenticated API",
+      "result": "FAIL",
+      "failure": "assertion",
+      "detail": "Raw errors, endpoints, keys and Auth cookies suppressed"
+    }
+  ]
+}

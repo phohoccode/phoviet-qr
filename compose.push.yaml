@@ -1,0 +1,30 @@
+# Opt-in companion only. Combine with compose.production.yaml after staging QA.
+# No public port and no changes to existing proxy/other containers.
+services:
+  push-worker:
+    image: qr-ordering-pv:production
+    command: ["node", "scripts/push-dispatch-worker.mjs"]
+    env_file:
+      - .env.production
+    environment:
+      WEB_PUSH_WORKER_ORIGIN: http://app:3000
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3

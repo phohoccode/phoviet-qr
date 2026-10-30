@@ -20,6 +20,7 @@ import type {
 } from "../../../docs/contracts/types";
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
 import type { CartResult } from "../../features/cart/types";
+import { CheckboxIndicator } from "@/components/ui";
 
 export interface SelectedItemPayload {
   menuItemId: string;
@@ -452,21 +453,11 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        {/* Checkbox vuông bo tròn */}
-                        <div
-                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
-                            isChecked
-                              ? "bg-[#1D725E] text-white"
-                              : "border border-[#CBD5E1] bg-white"
-                          }`}
-                        >
-                          {isChecked && (
-                            <Check
-                              className="w-3.5 h-3.5 stroke-[3]"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
+                        {/* Checkbox vuông bo tròn đồng bộ */}
+                        <CheckboxIndicator
+                          checked={isChecked}
+                          disabled={!isOptAvailable}
+                        />
                         <span className="text-xs sm:text-sm font-medium truncate">
                           {option.name}
                         </span>

@@ -1,0 +1,91 @@
+# Web Push P01 — Codex QA matrix
+
+2026-10-30. TESTED below means the stated local scope only. Provider acceptance/injection/mock success does not prove OS display or human delivery. Raw commands, timestamps, fixture scope and exit codes are in the linked JSON.
+
+Evidence availability warning (08:26 UTC): concurrent workspace cleanup removed earlier P01 JSON files, including earlier live-browser and runtime reports, while leaving this matrix. The latest artifact audit therefore reports broken links. Historical results below reflect previously observed output, but their missing raw artifacts cannot currently support release acceptance. Do not interpret this report as a green release gate; preserve new evidence and re-run the required missing acceptance checks before release.
+
+| Check | Status | Evidence/result |
+|---|---|---|
+| Unit regression: subscription/crypto/SSRF/deep link/SW/transport, payOS, voice, Realtime, ordering | TESTED | [unit-regression](evidence/WEB_PUSH_P01_unit-regression_2026-10-30T05-24-15-071Z.json): 289/289, 35 files. HTTPS/DNS transport is mocked. |
+| Auth regression: owner/guest, routes, Origin, input bounds and safe responses | TESTED | [auth-regression](evidence/WEB_PUSH_P01_auth-regression_2026-10-30T05-24-15-071Z.json): 73/73, 13 files. P01 HTTP tests mock identity/service boundaries. |
+| P01 DB and migration final | TESTED | [db-no-loss-reload](evidence/WEB_PUSH_P01_db-no-loss-reload_2026-10-30T08-02-35-470Z.json) supersedes [db-policy-final](evidence/WEB_PUSH_P01_db-policy-final_2026-10-30T05-44-12-468Z.json): 18/18 P01 policy/integration tests, now including real owner-list reads after transport failure. [db-final](evidence/WEB_PUSH_P01_db-final_2026-10-30T05-25-14-936Z.json) retains 15/15 migration+earlier DB checks on disposable local Supabase/PostgreSQL. |
+| Business regression after P01 installed | TESTED | [business-regression](evidence/WEB_PUSH_P01_business-regression_2026-10-30T05-24-15-088Z.json): 101/101 across payOS, B02, H01, owner queue, Realtime publisher, daily revenue and session billing. Signed payOS fixtures; no live bank/provider call. |
+| TypeScript | TESTED | [full-typecheck-final](evidence/WEB_PUSH_P01_full-typecheck-final_2026-10-30T05-54-11-254Z.json), tsc exit 0; Next build type generation also passed. |
+| Production Next build | TESTED | [build-final](evidence/WEB_PUSH_P01_build-final_2026-10-30T05-55-11-377Z.json), exit 0 after current Gemini UI; clean Docker build separately passed. |
+| Codex infrastructure lint | TESTED | [infra-lint](evidence/WEB_PUSH_P01_infra-lint_2026-10-30T05-27-38-246Z.json), exit 0. |
+| Full repository lint | TESTED | [full-lint-final](evidence/WEB_PUSH_P01_full-lint-final_2026-10-30T05-54-11-226Z.json): exit 0 after Gemini cleanup. |
+| Gemini focused UI suite | TESTED | [ui-p01-cash-final](evidence/WEB_PUSH_P01_ui-p01-cash-final_2026-10-30T05-55-11-389Z.json): Web Push + cash UI 21/21. No real permission/browser proof. |
+| Complete UI suite | FAIL | [ui-final](evidence/WEB_PUSH_P01_ui-final_2026-10-30T05-54-11-235Z.json): 483/488; two admission-control assertion failures and three daily-revenue warning-banner failures outside focused P01. |
+| Docker standalone asset packaging and compose overlay | TESTED | [docker-compose-final](evidence/WEB_PUSH_P01_docker-compose-final_2026-10-30T05-32-52-574Z.json): clean image, root SW/manifest/icons/current worker, nonroot UID, no env files, worker service has no public ports; production services were not started. |
+| Worker lifecycle/backlog observability | TESTED | [worker-smoke](evidence/WEB_PUSH_P01_worker-smoke_2026-10-30T05-28-13-158Z.json): mock local HTTP auth, healthy cycle, >300-second backlog alert/503, recovery, dead-letter alert, secret absent from logs. |
+| Local dev worker after queued-test incident | TESTED provider acceptance only | [local-worker-runtime](evidence/WEB_PUSH_P01_local-worker-runtime_2026-10-30T08-24-35-671Z.json): real local worker healthy, five current test deliveries in `sent` with provider HTTP 201, zero pending at observation. Initial investigation found two pending jobs and no worker; `push:worker:dev` loads `.env.local` before starting the existing dispatcher. No OS banner/human-delivery claim. |
+| Local SW/manifest HTTP headers | TESTED | [browser final](evidence/WEB_PUSH_P01_browser_2026-10-30T05-23-25-714Z.json): MIME, no-store, scope, start_url against local Next server. |
+| Edge Windows real SW | TESTED | CDP smoke plus [live provider Edge result](evidence/WEB_PUSH_P01_live-provider_2026-10-30T05-51-05-312Z.json): standard encrypted provider HTTP 201, notification observed while all origin tabs were closed; browser/debugger remained running. |
+| Chrome Windows real SW | FAIL smoke / handler TESTED | [completion diagnostic](evidence/WEB_PUSH_P01_browser-completion-diagnostic_2026-10-30T05-39-40-117Z.json) and [headed run](evidence/WEB_PUSH_P01_browser-headed_2026-10-30T05-40-04-745Z.json): Chrome 156 receives the injected push and `showNotification` resolves, permission granted and worker activated, but `getNotifications()` returns zero in both headless and headed modes. Notification display remains unverified; root cause is not established. |
+| Live browser/provider transport | TESTED on Edge; Chrome NOT VERIFIED | [acceptance command](evidence/WEB_PUSH_P01_live-provider-acceptance_2026-10-30T05-53-09-828Z.json) and [per-browser details](evidence/WEB_PUSH_P01_live-provider_2026-10-30T05-53-12-132Z.json): real ephemeral headed Edge subscription, standard encrypted transport HTTP 201 and notification observed with all origin tabs closed. Browser remains running and debugger attached; OS banner/native click not verified. Chrome subscription times out. Incognito profiles previously aborted subscription, so final harness uses disposable regular profiles. Other provider/browser families remain unverified. |
+| Owner UI → API/Auth → provider E2E | TESTED locally | [owner-browser wrapper](evidence/WEB_PUSH_P01_live-provider-owner-browser-final_2026-10-30T06-06-08-168Z.json) and [case details](evidence/WEB_PUSH_P01_owner-browser_2026-10-30T06-06-08-841Z.json): all five cases passed in an isolated local Next/Auth/Postgres fixture with headed Edge and an ephemeral provider. It covered guest denial, UI enable and encrypted scoped registration, protected dispatch with all origin tabs closed, reload reconciliation, and UI disable/browser unsubscribe. Automation granted permission; OS banner/sound and native notification click were not verified. |
+| Config env/contact regression and live local API | TESTED | [unit](evidence/WEB_PUSH_P01_config-subject-unit_2026-10-30T08-19-10-530Z.json): 55/55; [auth](evidence/WEB_PUSH_P01_config-subject-auth_2026-10-30T08-19-10-530Z.json): 5/5; [focused UI](evidence/WEB_PUSH_P01_config-adapter-ui_2026-10-30T08-20-49-232Z.json): 10/10; [running dev API](evidence/WEB_PUSH_P01_config-runtime_2026-10-30T08-20-49-694Z.json): actual local env, real owner Auth, enabled/public key/no private values/no-store. Bare email is rejected with a fixed actionable diagnostic; mailto contact enables config. |
+| Android Chrome and iOS 16.4+ Home Screen PWA | MANUAL / NOT VERIFIED | Requires real supported devices, installed PWA on iOS and explicit user permission. Ordinary iPhone Safari tab is not accepted as iOS push coverage. |
+| Native notification click with login, banner/sound, hidden/closed browser, DND/Focus, badge | MANUAL / NOT VERIFIED | SW click allowlist is unit-tested; native OS click/auth continuation is not. Closed-tab Edge live-provider test keeps browser running and debugger attached. |
+| Permission denial/revocation, offline→online, reinstall, tab refresh, live VAPID rotation | MANUAL / NOT VERIFIED | Server invalidation/key rotation covered locally; real UI/browser lifecycle pending Gemini/device QA. |
+| HTTPS phoviet.work, Nginx/CDN headers, outbound services, staging/cloud migration | BLOCKED / OBSERVED GAP | Read-only [public deployment audit](evidence/WEB_PUSH_P01_public-deployment-audit_2026-10-30T05-40-42-370Z.json): HTTPS and `/api/health` respond, but production `/sw.js` is 404 and deployed manifest lacks P01 `id`, `scope` and `start_url`. No deployment or hosted mutation was performed. |
+| P01 report/evidence secret and link audit | TESTED within recorded scope | [artifact-audit-final-final3](evidence/WEB_PUSH_P01_artifact-audit-final-final3_2026-10-30T08-07-04-069Z.json): 98 P01 docs/evidence, no credential/env findings, broken links or JSON errors. `.next/static` was absent at this later check and no client chunk was scanned. Earlier [artifact-audit-final-final](evidence/WEB_PUSH_P01_artifact-audit-final-final_2026-10-30T08-01-36-406Z.json) scanned 125 files including the then-present client build. Heuristic only; no secret values output. |
+
+## DB assertions exercised
+
+- Guest/anon/authenticated table/RPC denial, server-only service-role execute, owner/store/session isolation, no endpoint/key exposure.
+- Idempotent registration, multi-device independence/current-device removal, active endpoint uniqueness, concurrent device quota.
+- Current-device fixed test payload, safe retry request ID, rate limit; new dine-in rounds each produce one event with device fanout.
+- Cash pending remains pending with no cash receipt/FIFO ticket; 20 concurrent owner confirmations produce one ticket and suppress stale cash request/new-order push.
+- 20 verified payOS webhook retries yield one bank payment and one takeaway-paid push event; initial unpaid order emits none.
+- Ten competing claimers yield one lease; crashed lease recovers; stale token cannot settle a newer lease.
+- 429 Retry-After/backoff, 410 only revokes affected device; transport failure preserves the pending order and retry state.
+- Preference, membership, session expiry and logout checks after claim; independent sessions remain valid; VAPID rotation requires resubscription.
+- Auth account deletion cascades only that owner's push capability/deliveries.
+- Kitchen-ready is device-preference gated; payment review after an already admitted payment does not create a duplicate paid alert and respects payment-alert preference.
+- Six-attempt retry/dead-letter and 31-day transport retention do not delete order/outbox business data.
+- Transport rejection leaves both a cash-waiting order in the owner exceptions list and a verified bank-paid order in the owner queue. Fresh `getOwnerOrders` reads preserve detail and counts before failure, after failure and after provider acceptance retry; this checks the real dashboard service path rather than only SQL existence.
+- Clean migration chain with Auth/Storage/Realtime fixture schemas, rollback catalog restoration, validated constraints, RLS/ACL and unchanged business trigger definitions. Managed hosted service behavior still needs staging.
+
+## Evidence corrections and limits
+
+Earlier failed invocations/DB cleanup alias/lint runs are retained for audit. `browser-smoke` at 05:19 attempted to execute a nonexistent `node` file; corrected invocation is `node scripts/p01-run.mjs browser-smoke tests/integration/push/browser-smoke.mjs`. Instrumented Chrome showed SW handler execution but no observable notification; live regular-profile Edge transport later passed foreground and closed-origin-tab observation. `db-policy-final` supersedes the initial cleanup-alias failure. No failed evidence was deleted or relabeled.
+
+The intermediate `browser-final` run at 05:38 recorded PARTIAL with exit 0 before showNotification completion instrumentation was added. It is not a passed Chrome acceptance result; later diagnosed runs retain FAIL. The final live-provider acceptance assertion requires a notification observed while all origin tabs remain closed. Earlier provider runs only asserted at least one notification; read per-case JSON rather than interpreting their exit 0 as complete background acceptance.
+
+Reproduce the optional provider fixture only with explicit test intent: set `P01_LIVE_PROVIDER_TEST=true` and `P01_BROWSER_HEADED=true`, then run `node scripts/p01-run.mjs live-provider-acceptance node_modules/vitest/vitest.mjs run --config tests/integration/vitest.config.mts tests/integration/push/live-provider.test.ts`. It generates ephemeral VAPID/profile data, sends only fixed self-test notifications, removes its own validated temporary profile and performs no owner/DB/production association. The test is skipped by default.
+
+The existing payment regression test regenerates its historical `P4_C04_LOCAL_STRESS.json`; that generated working-tree edit was restored to the pre-run baseline. P01 raw evidence remains under this report's evidence directory. No performance conclusion is inferred from test duration.
+
+Release acceptance remains incomplete. Follow [release gate](WEB_PUSH_P01_RELEASE_GATE.md), including the final secret scan and scoped final checks. Do not call the UI, real devices, production or live Web Push PASS from these local results.
+
+## Requirement-by-requirement completion audit
+
+| P01 requirement | Current evidence | Verdict |
+|---|---|---|
+| Owner can enable Push and the subscription is stored securely | Owner-browser E2E proves the real Gemini UI, authenticated API and encrypted scoped persistence; unit/auth/DB tests cover validation and isolation. | TESTED locally |
+| Dine-in, verified payOS and cash-pending events follow policy | DB-policy and business-regression evidence covers commit timing, dedupe, payment verification, cash pending/FIFO gating and preference checks. | TESTED locally |
+| Closed-tab delivery works in a supported environment | Owner-browser and live-provider Edge runs observe a provider notification with origin tabs closed while the headed browser/debugger remains running. | TESTED on local Edge; Chrome/mobile/OS behavior incomplete |
+| Existing Realtime, voice, FIFO, payOS and revenue behavior is preserved | Business regression and focused suites pass; complete UI suite still has five unrelated failures. | TESTED in scoped regression; full UI gate FAIL |
+| Multi-device, logout, unsubscribe, stale endpoints, retries and idempotency | Unit/auth/DB policy tests plus owner-browser disable case cover the server paths; real device lifecycle remains manual. | TESTED locally; manual browser/device coverage pending |
+| Push failure cannot lose an order and reload preserves work | DB-no-loss-reload explicitly re-reads the owner exceptions/queue service for cash-waiting and verified-bank orders after rejection and retry; detail/counts stay unchanged. | TESTED locally |
+| Deployment assets and hosted environment are ready | Docker/local packaging passes, but the read-only public audit found `/sw.js` 404 and an old manifest. | BLOCKED until approved staging/deployment |
+| Native click opens the authenticated dashboard on real devices | Service-worker allowlist is unit-tested only. | NOT VERIFIED |
+
+The Definition of Done items above remain incomplete as a group. The detailed mandatory scope maps as follows; a code-level inspection is not a substitute for a device or hosted-environment test.
+
+| Mandatory scope | Authoritative files/evidence | Remaining limit |
+|---|---|---|
+| Audit before implementation; preserve ownership and contract | `WEB_PUSH_P01_CODEX_AUDIT.md`, locked `WEB_PUSH_P01_API_CONTRACT.md`, implementation ownership table and current git status | Contract history is documented; no commit chronology is created. React/hooks remain Gemini-owned. |
+| A: manifest/icons, single SW, no sensitive caching, Docker/proxy/HTTPS, iOS support | Audit, `public/sw.js`, manifest/security headers; Docker, local HTTP and public-deployment evidence above | Production SW upgrade/headers and actual iOS Home Screen behavior unverified. |
+| B: six owner endpoints, server identity, strict inputs, CSRF/SSRF, rate limits | Contract endpoint examples, API routes, `src/server/push/**`, auth/unit tests and owner-browser enable/test/disable | Browser permission flows still require real-device QA. |
+| C: encrypted capabilities, RLS, event/subscription uniqueness, quotas, retention and additive migration | Migration, crypto/database modules, 18 DB tests, clean-chain/rollback evidence | Hosted schema/Auth drift requires approved staging review. |
+| D: transaction event policy, fixed private payload, fanout, dedupe/retries/leases and durable worker | Policy/unit/DB/business tests; transport/dispatcher; worker smoke and compose evidence | Local business-event tests mock network transport. Actual provider E2E sends the fixed test event; staging business-event delivery/alert routing remains pending. |
+| E: defensive waitUntil/showNotification, safe notification click, no background audio, stable tag/hint | `public/sw.js`, unit and Edge provider/owner-browser evidence | Native click/login, OS display and Gemini foreground coordination not fully verified. |
+| F: session/membership revoke, multi-device independence, safe test, VAPID/key rotation, CSP | Auth/DB/unit coverage; contract lifecycle; owner-browser current-device disable | Re-POST key mismatch, disable after remount and verification refresh remain open in Gemini hook review. |
+| G: required unit/auth/DB/business/browser/deployment matrix and evidence | All rows above, timestamped raw JSON, implementation and release procedure | Chrome/mobile/native OS/manual cases and hosted validation remain incomplete; full UI suite has five failures. |
+| Required artifacts, rollout/rollback and no remote publication | Audit, contract, implementation, QA matrix and release gate all exist; git state contains local uncommitted work | No commit/push/merge/deploy or hosted migration was performed. |
+
+## Fixture cleanup limitation
+
+The successful final owner-browser run removed its own generated Auth/store fixtures. The earlier crashed fixture's known local store UUID was independently checked absent. No matching P01 browser/Node process was found. One older temporary directory remains at `%TEMP%/p01-push-owner-zXf7ss`; the repository `tmp/p01-owner-browser-dTzqzt` path is now absent. Automatic tool policy rejected the validated native PowerShell recursive removal of the remaining directory (`blocked by policy`); no alternate deletion method was used. This directory is not a release artifact and must not be committed or packaged.

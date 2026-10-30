@@ -37,6 +37,7 @@ RUN groupadd --system --gid 1001 nextjs \
 COPY --from=builder --chown=nextjs:nextjs /app/public ./public
 COPY --from=builder --chown=nextjs:nextjs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nextjs /app/.next/static ./.next/static
+COPY --chown=nextjs:nextjs scripts/push-dispatch-worker.mjs ./scripts/push-dispatch-worker.mjs
 
 USER nextjs
 EXPOSE 3000

@@ -1,6 +1,9 @@
 {
     "name": "Phở Việt",
     "short_name": "Phở Việt",
+    "id": "/",
+    "start_url": "/dashboard",
+    "scope": "/",
     "icons": [
         {
             "src": "/icons/icon-192.png",

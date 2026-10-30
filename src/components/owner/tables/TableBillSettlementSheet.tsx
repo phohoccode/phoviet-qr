@@ -1094,12 +1094,12 @@ export const TableBillSettlementSheet: React.FC<
               </p>
             </div>
 
-            <label className="p-3 bg-[#FEF6EE] rounded-xl border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-start gap-2.5 cursor-pointer select-none">
+            <label className="p-3 bg-[#FEF6EE] rounded-xl border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-start gap-2.5 cursor-pointer select-none transition-all hover:bg-[#FDF2E2]">
               <input
                 type="checkbox"
                 checked={isAcknowledged}
                 onChange={(e) => setIsAcknowledged(e.target.checked)}
-                className="w-4 h-4 mt-0.5 rounded text-[#1D725E] focus:ring-[#1D725E] border-[#F9DBAF] cursor-pointer"
+                className="qr-checkbox mt-0.5"
               />
               <span className="font-medium leading-relaxed">
                 Tôi xác nhận đã nhận đủ{" "}

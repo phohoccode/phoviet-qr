@@ -18,7 +18,11 @@ import { TakeawayQrCard } from "./settings/TakeawayQrCard";
 import { VietQrPaymentSettingsCard } from "./settings/VietQrPaymentSettingsCard";
 import { StoreAdmissionControlCard } from "./settings/StoreAdmissionControlCard";
 import { TableOrderingModeCard } from "./settings/TableOrderingModeCard";
-import { VoiceNotificationSettingsCard, useVoiceControlFacade } from "@/components/voice";
+import {
+  VoiceNotificationSettingsCard,
+  useVoiceControlFacade,
+} from "@/components/voice";
+import { OwnerWebPushCard } from "./settings/OwnerWebPushCard";
 import { OwnerOrdersView } from "./orders/OwnerOrdersView";
 import { DailyRevenueReportView } from "./reports/DailyRevenueReportView";
 import { SettingsTabSkeleton } from "./OwnerTabSkeletons";
@@ -78,13 +82,34 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
   className = "",
 }) => {
   const {
-    activeTab, handleTabChange, isSettingsLoading, isTablesLoading, orderingSettings,
-    setOrderingSettings, tablesList, setTablesList, qrCodesList, setQrCodesList,
-    currentTablesState, tablesErrorMessage, isFetchingTables, fetchTablesAndQRs,
+    activeTab,
+    handleTabChange,
+    isSettingsLoading,
+    isTablesLoading,
+    orderingSettings,
+    setOrderingSettings,
+    tablesList,
+    setTablesList,
+    qrCodesList,
+    setQrCodesList,
+    currentTablesState,
+    tablesErrorMessage,
+    isFetchingTables,
+    fetchTablesAndQRs,
   } = useOwnerDashboardData({ initialTab, tables, tablesState, onRetryTables });
-  const { handleTableCreated, handleTableUpdated, handleTransferDevice, handleEndEmptySession, handleQrUpdated } =
-    useOwnerDashboardCommands({ tablesList, setTablesList, setQrCodesList, fetchTablesAndQRs });
-  const voiceFacade = useVoiceControlFacade({ audience: 'owner' });
+  const {
+    handleTableCreated,
+    handleTableUpdated,
+    handleTransferDevice,
+    handleEndEmptySession,
+    handleQrUpdated,
+  } = useOwnerDashboardCommands({
+    tablesList,
+    setTablesList,
+    setQrCodesList,
+    fetchTablesAndQRs,
+  });
+  const voiceFacade = useVoiceControlFacade({ audience: "owner" });
 
   return (
     <div
@@ -110,7 +135,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
         {/* 2. Nội dung 4 Tab */}
         <main
           className={`flex-1 p-3 sm:p-4 md:p-6 bg-white min-h-0 flex flex-col ${
-            activeTab === 'orders' ? 'overflow-hidden' : 'overflow-y-auto'
+            activeTab === "orders" ? "overflow-hidden" : "overflow-y-auto"
           }`}
         >
           {/* =================================================================
@@ -133,7 +158,11 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
               tables={tablesList}
               qrCodes={qrCodesList}
               storeName={storeName}
-              isLoading={isTablesLoading || isFetchingTables || currentTablesState === "loading"}
+              isLoading={
+                isTablesLoading ||
+                isFetchingTables ||
+                currentTablesState === "loading"
+              }
               errorMessage={tablesErrorMessage}
               onRefresh={fetchTablesAndQRs}
               onTableCreated={handleTableCreated}
@@ -167,7 +196,6 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                 <SettingsTabSkeleton />
               ) : (
                 <>
-                  {/* CARD 1: Điều khiển trạng thái tiếp nhận đơn hàng quán (P6-G02) */}
                   <StoreAdmissionControlCard
                     ordering={orderingSettings}
                     onSettingsUpdated={setOrderingSettings}
@@ -189,10 +217,13 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                     initialVersion={orderingSettings?.version ?? 1}
                   />
 
-                  {/* CARD 2: Quy trình đặt món tại bàn — TẾT QR QUICK + EXCLUSIVE I02 */}
+                  <OwnerWebPushCard />
+
                   <TableOrderingModeCard
                     ordering={orderingSettings}
-                    initialMode={orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"}
+                    initialMode={
+                      orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"
+                    }
                     initialVersion={orderingSettings?.version ?? 1}
                     locationPolicy={orderingSettings?.locationPolicy ?? null}
                     isDineInAccepting={
@@ -203,7 +234,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                     onModeUpdated={setOrderingSettings}
                   />
 
-                  {/* CARD 3: QR Mua mang đi tại quầy (P2-G04, lọc chính xác mã active chưa thu hồi theo UI-01) */}
+                  <VoiceNotificationSettingsCard facade={voiceFacade} />
+
                   <TakeawayQrCard
                     storeName={storeName}
                     initialQrCode={qrCodesList.find(
@@ -212,14 +244,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                     onQrUpdated={handleQrUpdated}
                   />
 
-                  {/* CARD 3: Cổng thanh toán VietQR (Tự động chuyển khoản qua PayOS Gateway) */}
                   <VietQrPaymentSettingsCard
                     onNavigateToOrders={() => handleTabChange("orders")}
-                  />
-
-                  {/* CARD 4: Âm báo & Giọng nói thông minh (VOICE — I02) */}
-                  <VoiceNotificationSettingsCard
-                    facade={voiceFacade}
                   />
                 </>
               )}

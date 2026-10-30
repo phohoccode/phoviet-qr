@@ -1,0 +1,26 @@
+{
+  "startedAt": "2026-10-30T08:53:16.360Z",
+  "completedAt": "2026-10-30T08:54:36.097Z",
+  "host": "DESKTOP-5VHT620",
+  "exitCode": 1,
+  "scope": "isolated local Next/Auth/Postgres + ephemeral Edge provider; no hosted DB/production mutation",
+  "permissionGrantedByAutomation": true,
+  "osBannerVerified": false,
+  "nativeNotificationClickVerified": false,
+  "cases": [
+    {
+      "name": "guest push API cannot read owner config",
+      "result": "TESTED"
+    },
+    {
+      "name": "owner UI enable stores encrypted scoped subscription through real API/Auth",
+      "result": "TESTED"
+    },
+    {
+      "name": "authenticated dispatcher -> provider with origin tabs closed",
+      "result": "FAIL",
+      "failure": "timeout",
+      "detail": "Raw errors, endpoints, keys and Auth cookies suppressed"
+    }
+  ]
+}

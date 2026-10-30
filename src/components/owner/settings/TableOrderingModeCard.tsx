@@ -393,12 +393,18 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               />
             </div>
 
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] cursor-pointer hover:bg-[#F2F4F3] transition-colors">
+            <label
+              className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all select-none ${
+                riskAcknowledged
+                  ? "bg-[#E8F4F0]/60 border-[#35977D]"
+                  : "bg-[#FAFBFB] border-[#E9ECEA] hover:bg-[#F2F4F3] hover:border-[#C6E7DC]"
+              }`}
+            >
               <input
                 type="checkbox"
                 checked={riskAcknowledged}
                 onChange={(e) => setRiskAcknowledged(e.target.checked)}
-                className="mt-0.5 rounded text-[#1D725E] focus:ring-[#1D725E]"
+                className="qr-checkbox mt-0.5"
               />
               <span className="text-xs text-[#55605C] leading-relaxed">
                 Tôi xác nhận đã hiểu rõ rủi ro đặt món từ xa với mã QR cố định

@@ -1,0 +1,14 @@
+{
+  "tag": "owner-browser-hook-lifecycle-isolated",
+  "command": [
+    "C:\\nvm4w\\nodejs\\node.exe",
+    "tests/integration/push/owner-browser.mjs"
+  ],
+  "startedAt": "2026-10-30T08:55:48.775Z",
+  "completedAt": "2026-10-30T08:57:29.217Z",
+  "host": "DESKTOP-5VHT620",
+  "fixtureScope": "disposable local fixtures only; no hosted/provider delivery claim",
+  "exitCode": 1,
+  "signal": null,
+  "output": "{\"cases\":[{\"name\":\"guest push API cannot read owner config\",\"result\":\"TESTED\"},{\"name\":\"UI register -> authenticated API\",\"result\":\"FAIL\",\"failure\":\"assertion\",\"detail\":\"Raw errors, endpoints, keys and Auth cookies suppressed\"}],\"evidence\":\"docs/reports/evidence/WEB_PUSH_P01_owner-browser_2026-10-30T08-55-49-360Z.json\"}\n"
+}

@@ -46,6 +46,12 @@ export function securityHeaderRules(env: PolicyEnvironment) {
   ];
   const rules: Array<{ source: string; headers: typeof headers; has?: Array<{ type: "host"; value: string }> }> = [
     { source: "/:path*", headers },
+    { source: "/sw.js", headers: [
+      { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+      { key: "Cache-Control", value: "no-store, max-age=0" },
+      { key: "Service-Worker-Allowed", value: "/" },
+    ] },
+    { source: "/site.webmanifest", headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }] },
   ];
   const app = httpOrigin(env.APP_BASE_URL);
   // Explicit operator assertion of verified production HTTPS, canonical host
