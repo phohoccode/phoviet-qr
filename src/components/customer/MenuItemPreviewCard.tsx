@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Image from 'next/image';
-import { Coffee, Plus, ChevronRight, Layers } from 'lucide-react';
-import type { MenuItem } from '../../../docs/contracts/types';
-import { getMenuItemPriceDisplay } from '../../types/contracts/menu-variants';
+import React, { useState } from "react";
+import Image from "next/image";
+import { Coffee, Plus, ChevronRight, Layers } from "lucide-react";
+import type { MenuItem } from "../../../docs/contracts/types";
+import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
 
 interface MenuItemPreviewCardProps {
   item: MenuItem;
@@ -24,13 +24,14 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
   onItemClick,
   onAddClick,
   canAddToCart = false,
-  className = '',
+  className = "",
 }) => {
   const [imageError, setImageError] = useState(false);
   const priceInfo = getMenuItemPriceDisplay(item);
 
   // Món có thể phục vụ khi item.available = true VÀ (nếu là variants thì phải có ít nhất 1 active variant)
-  const isAvailable = item.available && (!priceInfo.isVariants || priceInfo.hasActiveVariants);
+  const isAvailable =
+    item.available && (!priceInfo.isVariants || priceInfo.hasActiveVariants);
   const isVariants = priceInfo.isVariants;
 
   const handleCardClick = () => {
@@ -59,13 +60,13 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
       onClick={handleCardClick}
       className={`group relative flex items-center gap-3 p-3 bg-white rounded-2xl border border-[#E9ECEA] shadow-xs transition-all duration-150 cursor-pointer ${
         isAvailable
-          ? 'hover:border-[#35977D] hover:shadow-sm active:scale-[0.99]'
-          : 'opacity-70 bg-[#FAFAFA] cursor-default'
+          ? "hover:border-[#35977D] hover:shadow-sm active:scale-[0.99]"
+          : "opacity-70 bg-[#FAFAFA] cursor-default"
       } ${className}`}
-      aria-label={`${item.name}, giá ${priceInfo.displayPrice}, ${isAvailable ? 'còn hàng' : 'hết hàng'}`}
+      aria-label={`${item.name}, giá ${priceInfo.displayPrice}, ${isAvailable ? "còn hàng" : "hết hàng"}`}
     >
       {/* Khung ảnh 1:1 tỉ lệ vuông cố định bo góc 12px chống CLS */}
-      <div className="relative flex-shrink-0 w-20 h-20 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] overflow-hidden flex items-center justify-center">
+      <div className="relative shrink-0 w-20 h-20 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] overflow-hidden flex items-center justify-center">
         {item.imageUrl && !imageError ? (
           <Image
             src={item.imageUrl}
@@ -88,7 +89,9 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
         {!isAvailable && (
           <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-1 text-center">
             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#B42318] text-white uppercase tracking-wider">
-              {priceInfo.isVariants && !priceInfo.hasActiveVariants ? 'Hết size' : 'Hết hàng'}
+              {priceInfo.isVariants && !priceInfo.hasActiveVariants
+                ? "Hết size"
+                : "Hết hàng"}
             </span>
           </div>
         )}
@@ -109,7 +112,9 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
         )}
 
         <div className="flex items-center flex-wrap gap-2 mt-2">
-          <span className={`text-sm font-bold ${isAvailable ? 'text-[#1D2522]' : 'text-[#B42318]'}`}>
+          <span
+            className={`text-sm font-bold ${isAvailable ? "text-[#1D2522]" : "text-[#B42318]"}`}
+          >
             {priceInfo.displayPrice}
           </span>
 
@@ -128,35 +133,39 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
 
           {!isAvailable && (
             <span className="text-[10px] font-semibold text-[#B42318] bg-[#FEF3F2] px-1.5 py-0.5 rounded-md">
-              {priceInfo.isVariants && !priceInfo.hasActiveVariants ? 'Chưa có size bán' : 'Tạm ngưng phục vụ'}
+              {priceInfo.isVariants && !priceInfo.hasActiveVariants
+                ? "Chưa có size bán"
+                : "Tạm ngưng phục vụ"}
             </span>
           )}
         </div>
       </div>
 
       {/* Nút hành động (Touch target tối thiểu 44x44px) */}
-      <div className="flex-shrink-0">
+      <div className="shrink-0">
         {isAvailable ? (
           <button
             type="button"
             onClick={handleActionClick}
             className={`min-w-[44px] h-11 px-2.5 rounded-xl flex items-center justify-center gap-1 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
               canAddToCart
-                ? 'bg-[#E8F4F0] text-[#1D725E] hover:bg-[#1D725E] hover:text-white active:scale-95'
-                : 'bg-[#F7F8F7] text-[#727B77] hover:bg-[#E9ECEA]'
+                ? "bg-[#E8F4F0] text-[#1D725E] hover:bg-[#1D725E] hover:text-white active:scale-95"
+                : "bg-[#F7F8F7] text-[#727B77] hover:bg-[#E9ECEA]"
             }`}
             aria-label={
               isVariants
                 ? `Chọn size cho ${item.name}`
                 : canAddToCart
-                ? `Chọn ${item.name}`
-                : `Xem chi tiết ${item.name}`
+                  ? `Chọn ${item.name}`
+                  : `Xem chi tiết ${item.name}`
             }
           >
             {isVariants ? (
               <>
                 <Layers className="w-4 h-4" aria-hidden="true" />
-                <span className="text-xs font-bold hidden sm:inline">Chọn size</span>
+                <span className="text-xs font-bold hidden sm:inline">
+                  Chọn size
+                </span>
               </>
             ) : canAddToCart ? (
               <>
@@ -166,7 +175,10 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
             ) : (
               <>
                 <span className="text-xs font-semibold">Xem</span>
-                <ChevronRight className="w-3.5 h-3.5 text-[#727B77]" aria-hidden="true" />
+                <ChevronRight
+                  className="w-3.5 h-3.5 text-[#727B77]"
+                  aria-hidden="true"
+                />
               </>
             )}
           </button>

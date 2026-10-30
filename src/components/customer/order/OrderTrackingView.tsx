@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * ORDER TRACKING VIEW — QR Ordering Minimal MVP (P3-G01)
@@ -16,9 +16,9 @@
  * - Hỗ trợ đầy đủ màn hình tải, lỗi 403/404/410/mất mạng.
  */
 
-import React, { useEffect } from 'react';
-import { useOrderTrackingSnapshot } from '@/features/realtime/use-order-tracking-snapshot';
-import { useRouter } from 'next/navigation';
+import React, { useEffect } from "react";
+import { useOrderTrackingSnapshot } from "@/features/realtime/use-order-tracking-snapshot";
+import { useRouter } from "next/navigation";
 import {
   Clock,
   ChefHat,
@@ -31,19 +31,26 @@ import {
   ArrowLeft,
   Info,
   Receipt,
-} from 'lucide-react';
-import type { OrderDetail, OrderStatus } from '../../../../docs/contracts/types';
-import { formatOrderLineVariantLabel } from '@/types/contracts/menu-variants';
-import { ORDER_STATUS_LABELS } from '../../../../docs/contracts/types';
+} from "lucide-react";
+import type {
+  OrderDetail,
+  OrderStatus,
+} from "../../../../docs/contracts/types";
+import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
+import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
 import {
   saveActiveOrderSummary,
   type ActiveOrderSummary,
-} from './active-order-storage';
-import { isPaymentReviewRequired } from '@/lib/validations/orders';
-import { TakeawayPaymentView } from '../payment/TakeawayPaymentView';
-import { TakeawayPickupCard } from './TakeawayPickupCard';
-import type { ConnectionViewState } from '@/components/realtime';
-import { VoiceControlPill, useVoiceControlFacade, type VoiceControlFacade } from '@/components/voice';
+} from "./active-order-storage";
+import { isPaymentReviewRequired } from "@/lib/validations/orders";
+import { TakeawayPaymentView } from "../payment/TakeawayPaymentView";
+import { TakeawayPickupCard } from "./TakeawayPickupCard";
+import type { ConnectionViewState } from "@/components/realtime";
+import {
+  VoiceControlPill,
+  useVoiceControlFacade,
+  type VoiceControlFacade,
+} from "@/components/voice";
 
 export interface OrderTrackingViewProps {
   orderId: string;
@@ -57,7 +64,6 @@ export interface OrderTrackingViewProps {
   className?: string;
 }
 
-
 const STEP_ORDER: Array<{
   status: OrderStatus;
   label: string;
@@ -65,40 +71,40 @@ const STEP_ORDER: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   {
-    status: 'accepted',
-    label: 'Đã nhận đơn',
-    desc: 'Quán đã tiếp nhận',
+    status: "accepted",
+    label: "Đã nhận đơn",
+    desc: "Quán đã tiếp nhận",
     icon: Clock,
   },
   {
-    status: 'preparing',
-    label: 'Đang chế biến',
-    desc: 'Bếp đang làm món',
+    status: "preparing",
+    label: "Đang chế biến",
+    desc: "Bếp đang làm món",
     icon: ChefHat,
   },
   {
-    status: 'ready',
-    label: 'Sẵn sàng',
-    desc: 'Món đã sẵn sàng',
+    status: "ready",
+    label: "Sẵn sàng",
+    desc: "Món đã sẵn sàng",
     icon: BellRing,
   },
   {
-    status: 'completed',
-    label: 'Đã phục vụ',
-    desc: 'Hoàn tất phục vụ',
+    status: "completed",
+    label: "Đã phục vụ",
+    desc: "Hoàn tất phục vụ",
     icon: CheckCircle2,
   },
 ];
 
 function getStepIndex(status: OrderStatus): number {
   switch (status) {
-    case 'accepted':
+    case "accepted":
       return 0;
-    case 'preparing':
+    case "preparing":
       return 1;
-    case 'ready':
+    case "ready":
       return 2;
-    case 'completed':
+    case "completed":
       return 3;
     default:
       return -1;
@@ -109,10 +115,10 @@ function getStepIndex(status: OrderStatus): number {
  * OrderTrackingSkeleton — Khung xương tải tiến độ đơn hàng.
  * Đồng bộ pixel-perfect với bố cục thật: Header, Stepper 4 bước, Chi tiết món và Nút hành động đáy.
  */
-export const OrderTrackingSkeleton: React.FC<{ className?: string; qrCode?: string }> = ({
-  className = '',
-  qrCode,
-}) => {
+export const OrderTrackingSkeleton: React.FC<{
+  className?: string;
+  qrCode?: string;
+}> = ({ className = "", qrCode }) => {
   return (
     <div
       className={`min-h-screen bg-[#F5F6F5] text-[#1D2522] ${className}`}
@@ -145,7 +151,10 @@ export const OrderTrackingSkeleton: React.FC<{ className?: string; qrCode?: stri
           <div className="py-2">
             <div className="grid grid-cols-4 gap-2">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="flex flex-col items-center text-center space-y-2">
+                <div
+                  key={i}
+                  className="flex flex-col items-center text-center space-y-2"
+                >
                   <div className="w-10 h-10 rounded-full bg-[#E9ECEA]" />
                   <div className="w-14 h-3 bg-[#F7F8F7] rounded" />
                   <div className="w-10 h-2.5 bg-[#F7F8F7] rounded" />
@@ -186,7 +195,7 @@ export const OrderTrackingSkeleton: React.FC<{ className?: string; qrCode?: stri
 
           {/* Info note box */}
           <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2.5">
-            <div className="w-4 h-4 rounded bg-[#E9ECEA] flex-shrink-0 mt-0.5" />
+            <div className="w-4 h-4 rounded bg-[#E9ECEA] shrink-0 mt-0.5" />
             <div className="space-y-1.5 flex-1">
               <div className="w-28 h-3.5 bg-[#E9ECEA] rounded" />
               <div className="w-full h-3 bg-[#F7F8F7] rounded" />
@@ -209,19 +218,32 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   initialOrder = null,
   onRetryConnection,
   voiceFacade,
-  className = '',
+  className = "",
 }) => {
   const router = useRouter();
   const tracking = useOrderTrackingSnapshot(orderId, initialOrder);
-  const { order, isLoading, isRefreshing, errorMessage, errorCode,
-    pickupCode, pickupMessage, isLoadingPickup, loadOrder } = tracking;
+  const {
+    order,
+    isLoading,
+    isRefreshing,
+    errorMessage,
+    errorCode,
+    pickupCode,
+    pickupMessage,
+    isLoadingPickup,
+    loadOrder,
+  } = tracking;
   const defaultVoiceFacade = useVoiceControlFacade({
-    audience: 'guest',
+    audience: "guest",
     guestScope: order
-      ? order.type === 'takeaway'
-        ? { audience: 'guest_takeaway', orderId: order.id }
+      ? order.type === "takeaway"
+        ? { audience: "guest_takeaway", orderId: order.id }
         : qrCode && order.tableSessionId
-          ? { audience: 'guest_dinein', sessionId: order.tableSessionId, qrCode }
+          ? {
+              audience: "guest_dinein",
+              sessionId: order.tableSessionId,
+              qrCode,
+            }
           : undefined
       : undefined,
   });
@@ -263,10 +285,12 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   // Màn hình lỗi (404, 403, 410, mất mạng)
   if (errorMessage || !order) {
     return (
-      <div className={`min-h-screen bg-[#F5F6F5] p-4 flex flex-col items-center justify-center ${className}`}>
+      <div
+        className={`min-h-screen bg-[#F5F6F5] p-4 flex flex-col items-center justify-center ${className}`}
+      >
         <div className="w-full max-w-lg bg-white rounded-2xl p-6 border border-[#E9ECEA] shadow-xs text-center space-y-4">
           <div className="w-14 h-14 rounded-full bg-[#FEF3F2] border border-[#FECDCA] text-[#D92D20] mx-auto flex items-center justify-center">
-            {errorCode === 'ORDER_NOT_FOUND' ? (
+            {errorCode === "ORDER_NOT_FOUND" ? (
               <XCircle className="w-8 h-8" />
             ) : (
               <AlertTriangle className="w-8 h-8" />
@@ -274,11 +298,13 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
           </div>
 
           <h3 className="text-base font-bold text-[#1D2522]">
-            {errorCode === 'ORDER_NOT_FOUND' ? 'Không tìm thấy đơn hàng' : 'Thông báo'}
+            {errorCode === "ORDER_NOT_FOUND"
+              ? "Không tìm thấy đơn hàng"
+              : "Thông báo"}
           </h3>
 
           <p className="text-xs text-[#55605C] leading-relaxed max-w-sm mx-auto">
-            {errorMessage || 'Không thể hiển thị thông tin đơn hàng.'}
+            {errorMessage || "Không thể hiển thị thông tin đơn hàng."}
           </p>
 
           <div className="pt-2 flex flex-col gap-2">
@@ -308,8 +334,11 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   }
 
   // Nếu là đơn Takeaway đang chờ thanh toán hoặc cần đối soát -> hiển thị TakeawayPaymentView
-  if (order.type === 'takeaway' && (order.status === 'pending_payment' ||
-    (order.status === 'cancelled' && order.payment.status === 'expired'))) {
+  if (
+    order.type === "takeaway" &&
+    (order.status === "pending_payment" ||
+      (order.status === "cancelled" && order.payment.status === "expired"))
+  ) {
     return (
       <TakeawayPaymentView
         order={order}
@@ -319,14 +348,20 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         onCheckStatus={() => loadOrder(true)}
         onBackToMenu={handleOrderMore}
         onTrackOrder={() => loadOrder(true)}
-        onPaymentRenewed={(replacement) => router.replace(`/order/${encodeURIComponent(replacement.id)}${qrCode ? `?qrCode=${encodeURIComponent(qrCode)}` : ''}`)}
+        onPaymentRenewed={(replacement) =>
+          router.replace(
+            `/order/${encodeURIComponent(replacement.id)}${qrCode ? `?qrCode=${encodeURIComponent(qrCode)}` : ""}`,
+          )
+        }
         voiceFacade={activeVoiceFacade}
-        className={className || 'h-screen h-[100dvh] max-h-screen max-h-[100dvh]'}
+        className={
+          className || "h-screen h-[100dvh] max-h-screen max-h-[100dvh]"
+        }
       />
     );
   }
 
-  if (order.type === 'takeaway' && order.status === 'payment_exception') {
+  if (order.type === "takeaway" && order.status === "payment_exception") {
     return (
       <TakeawayPaymentView
         order={order}
@@ -337,22 +372,29 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         onCheckStatus={() => loadOrder(true)}
         onBackToMenu={handleOrderMore}
         onTrackOrder={() => loadOrder(true)}
-        onPaymentRenewed={(replacement) => router.replace(`/order/${encodeURIComponent(replacement.id)}${qrCode ? `?qrCode=${encodeURIComponent(qrCode)}` : ''}`)}
+        onPaymentRenewed={(replacement) =>
+          router.replace(
+            `/order/${encodeURIComponent(replacement.id)}${qrCode ? `?qrCode=${encodeURIComponent(qrCode)}` : ""}`,
+          )
+        }
         voiceFacade={activeVoiceFacade}
-        className={className || 'h-screen h-[100dvh] max-h-screen max-h-[100dvh]'}
+        className={
+          className || "h-screen h-[100dvh] max-h-screen max-h-[100dvh]"
+        }
       />
     );
   }
 
   const isHold = isPaymentReviewRequired(order);
   const currentStepIdx = getStepIndex(order.status);
-  const isCancelled = order.status === 'cancelled';
+  const isCancelled = order.status === "cancelled";
   const ticketDisplay =
     order.ticketNo !== null && order.ticketNo !== undefined
-      ? `#${String(order.ticketNo).padStart(3, '0')}`
+      ? `#${String(order.ticketNo).padStart(3, "0")}`
       : `#${order.id.slice(0, 6).toUpperCase()}`;
 
-  const formattedTotal = new Intl.NumberFormat('vi-VN').format(order.totalVnd) + ' đ';
+  const formattedTotal =
+    new Intl.NumberFormat("vi-VN").format(order.totalVnd) + " đ";
 
   return (
     <div className={`min-h-screen bg-[#F5F6F5] text-[#1D2522] ${className}`}>
@@ -377,9 +419,9 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                 Tiến độ đơn {ticketDisplay}
               </h1>
               <p className="text-[11px] text-[#727B77] mt-0.5">
-                {order.type === 'takeaway'
-                  ? 'Quầy nhận món · Mua mang đi'
-                  : `${order.table?.label || 'Bàn phục vụ'} · Ăn tại bàn`}
+                {order.type === "takeaway"
+                  ? "Quầy nhận món · Mua mang đi"
+                  : `${order.table?.label || "Bàn phục vụ"} · Ăn tại bàn`}
               </p>
             </div>
           </div>
@@ -400,9 +442,9 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
               aria-label="Làm mới trạng thái đơn"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+                className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`}
               />
-              <span>{isRefreshing ? 'Đang tải...' : 'Làm mới'}</span>
+              <span>{isRefreshing ? "Đang tải..." : "Làm mới"}</span>
             </button>
           </div>
         </header>
@@ -424,11 +466,15 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
           {isHold && (
             <div className="p-4 rounded-2xl bg-[#FEF3F2] border border-[#FECDCA] text-[#D92D20] space-y-2 animate-dialog-card-in">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 flex-shrink-0 text-[#D92D20]" />
-                <span className="text-sm font-bold">Đơn hàng đang chờ đối soát thanh toán</span>
+                <AlertTriangle className="w-5 h-5 shrink-0 text-[#D92D20]" />
+                <span className="text-sm font-bold">
+                  Đơn hàng đang chờ đối soát thanh toán
+                </span>
               </div>
               <p className="text-xs text-[#55605C] leading-relaxed">
-                Giao dịch thanh toán phát sinh thông tin cần đối soát lại với ngân hàng (paymentReviewRequired). Quán đang kiểm tra lại giao dịch và sẽ chuẩn bị món ngay sau khi hoàn tất đối soát.
+                Giao dịch thanh toán phát sinh thông tin cần đối soát lại với
+                ngân hàng (paymentReviewRequired). Quán đang kiểm tra lại giao
+                dịch và sẽ chuẩn bị món ngay sau khi hoàn tất đối soát.
               </p>
             </div>
           )}
@@ -437,11 +483,12 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
           {isCancelled ? (
             <div className="p-4 rounded-2xl bg-[#FEF3F2] border border-[#FECDCA] text-[#D92D20] space-y-2">
               <div className="flex items-center gap-2">
-                <XCircle className="w-5 h-5 flex-shrink-0" />
+                <XCircle className="w-5 h-5 shrink-0" />
                 <span className="text-sm font-bold">Đơn hàng đã bị hủy</span>
               </div>
               <p className="text-xs text-[#55605C] leading-relaxed">
-                Đơn hàng này đã được quán hủy. Quý khách vui lòng liên hệ nhân viên phục vụ tại bàn nếu cần hỗ trợ.
+                Đơn hàng này đã được quán hủy. Quý khách vui lòng liên hệ nhân
+                viên phục vụ tại bàn nếu cần hỗ trợ.
               </p>
             </div>
           ) : (
@@ -454,15 +501,18 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                   const isCurrent = currentStepIdx === idx;
 
                   return (
-                    <div key={step.status} className="flex flex-col items-center text-center">
+                    <div
+                      key={step.status}
+                      className="flex flex-col items-center text-center"
+                    >
                       {/* Biểu tượng trạng thái */}
                       <div
                         className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
                           isCompleted
-                            ? 'bg-[#1D725E] text-white shadow-xs'
+                            ? "bg-[#1D725E] text-white shadow-xs"
                             : isCurrent
-                              ? 'bg-[#E8F4F0] border-2 border-[#1D725E] text-[#1D725E] shadow-sm'
-                              : 'bg-[#F0F2F1] text-[#A0A8A5]'
+                              ? "bg-[#E8F4F0] border-2 border-[#1D725E] text-[#1D725E] shadow-sm"
+                              : "bg-[#F0F2F1] text-[#A0A8A5]"
                         }`}
                       >
                         <StepIcon className="w-5 h-5" />
@@ -472,10 +522,10 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                       <span
                         className={`text-[11px] font-bold mt-2 leading-tight ${
                           isCurrent
-                            ? 'text-[#1D725E]'
+                            ? "text-[#1D725E]"
                             : isCompleted
-                              ? 'text-[#1D2522]'
-                              : 'text-[#A0A8A5]'
+                              ? "text-[#1D2522]"
+                              : "text-[#A0A8A5]"
                         }`}
                       >
                         {step.label}
@@ -489,25 +539,28 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
               <div className="mt-4 p-3 rounded-xl bg-white border border-[#E9ECEA] flex items-center justify-between text-xs">
                 <span className="text-[#727B77]">Tiến độ hiện tại:</span>
                 <span className="font-bold text-[#1D725E]">
-                  {STEP_ORDER[currentStepIdx]?.desc || 'Đang xử lý'}
+                  {STEP_ORDER[currentStepIdx]?.desc || "Đang xử lý"}
                 </span>
               </div>
 
               {/* Thông báo sẵn sàng phục vụ cho Dine-in tại bàn */}
-              {order.status === 'ready' && order.type === 'dine_in' && (
+              {order.status === "ready" && order.type === "dine_in" && (
                 <div className="mt-3 p-4 rounded-2xl bg-[#EFF8FF] border border-[#B2DDFF] space-y-2 text-[#175CD3] animate-dialog-card-in">
                   <div className="flex items-center gap-2">
-                    <BellRing className="w-5 h-5 text-[#175CD3] animate-bounce flex-shrink-0" />
-                    <span className="text-sm font-bold">Món ăn đã sẵn sàng phục vụ</span>
+                    <BellRing className="w-5 h-5 text-[#175CD3] animate-bounce shrink-0" />
+                    <span className="text-sm font-bold">
+                      Món ăn đã sẵn sàng phục vụ
+                    </span>
                   </div>
                   <p className="text-xs text-[#175CD3]/90 leading-relaxed">
-                    Nhân viên đang mang món ăn đến bàn của quý khách. Chúc quý khách ngon miệng!
+                    Nhân viên đang mang món ăn đến bàn của quý khách. Chúc quý
+                    khách ngon miệng!
                   </p>
                 </div>
               )}
 
               {/* Thẻ thông tin nhận món mang đi (TakeawayPickupCard) - Ẩn khi đang hold đối soát */}
-              {order.type === 'takeaway' && !isCancelled && !isHold && (
+              {order.type === "takeaway" && !isCancelled && !isHold && (
                 <div className="mt-3">
                   <TakeawayPickupCard
                     ticketNo={order.ticketNo}
@@ -515,7 +568,9 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                     pickupCode={pickupCode}
                     isLoadingPickup={isLoadingPickup}
                     pickupMessage={pickupMessage}
-                    completedAt={order.status === 'completed' ? order.updatedAt : null}
+                    completedAt={
+                      order.status === "completed" ? order.updatedAt : null
+                    }
                   />
                 </div>
               )}
@@ -539,20 +594,26 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
 
             <div className="divide-y divide-[#E9ECEA]/70">
               {order.lines.map((line) => (
-                <div key={line.id} className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+                <div
+                  key={line.id}
+                  className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
+                >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] border border-[#E9ECEA] text-[11px] font-bold text-[#1D725E] flex items-center justify-center flex-shrink-0">
+                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] border border-[#E9ECEA] text-[11px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
                         {line.quantity}×
                       </span>
                       <p className="text-xs font-bold text-[#1D2522] truncate">
-                        {formatOrderLineVariantLabel(line.name, line.variantName)}
+                        {formatOrderLineVariantLabel(
+                          line.name,
+                          line.variantName,
+                        )}
                       </p>
                     </div>
 
                     {line.options.length > 0 && (
                       <p className="text-[11px] text-[#727B77] mt-0.5 pl-6">
-                        {line.options.map((o) => o.name).join(', ')}
+                        {line.options.map((o) => o.name).join(", ")}
                       </p>
                     )}
 
@@ -563,8 +624,8 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                     )}
                   </div>
 
-                  <span className="text-xs font-semibold text-[#1D2522] flex-shrink-0 pt-0.5">
-                    {new Intl.NumberFormat('vi-VN').format(line.lineTotalVnd)} đ
+                  <span className="text-xs font-semibold text-[#1D2522] shrink-0 pt-0.5">
+                    {new Intl.NumberFormat("vi-VN").format(line.lineTotalVnd)} đ
                   </span>
                 </div>
               ))}
@@ -572,33 +633,48 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
 
             {/* Tổng tiền chốt */}
             <div className="pt-3 border-t border-[#E9ECEA] flex items-center justify-between">
-              <span className="text-xs font-bold text-[#1D2522]">Tổng tiền:</span>
-              <span className="text-base font-extrabold text-[#1D725E]">{formattedTotal}</span>
+              <span className="text-xs font-bold text-[#1D2522]">
+                Tổng tiền:
+              </span>
+              <span className="text-base font-extrabold text-[#1D725E]">
+                {formattedTotal}
+              </span>
             </div>
           </div>
 
           {/* Lưu ý thanh toán */}
-          {order.type === 'takeaway' ? (
+          {order.type === "takeaway" ? (
             <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2.5 text-xs text-[#55605C]">
-              <Info className="w-4 h-4 text-[#35977D] flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <Info
+                className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <div>
                 <p className="font-semibold text-[#1D2522]">
-                  {isHold ? 'Đang đối soát thanh toán VietQR' : 'Đã thanh toán VietQR'}
+                  {isHold
+                    ? "Đang đối soát thanh toán VietQR"
+                    : "Đã thanh toán VietQR"}
                 </p>
                 <p className="text-[11px] text-[#727B77] mt-0.5 leading-relaxed">
                   {isHold
-                    ? 'Giao dịch đang được đối soát với ngân hàng. Quý khách vui lòng liên hệ nhân viên nếu cần hỗ trợ.'
+                    ? "Giao dịch đang được đối soát với ngân hàng. Quý khách vui lòng liên hệ nhân viên nếu cần hỗ trợ."
                     : `Đơn mang đi đã được thanh toán trước. Quý khách vui lòng đến quầy xuất trình số phiếu ${ticketDisplay} khi nhận món.`}
                 </p>
               </div>
             </div>
           ) : (
             <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2.5 text-xs text-[#55605C]">
-              <Info className="w-4 h-4 text-[#35977D] flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <Info
+                className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <div>
-                <p className="font-semibold text-[#1D2522]">Thanh toán tại bàn</p>
+                <p className="font-semibold text-[#1D2522]">
+                  Thanh toán tại bàn
+                </p>
                 <p className="text-[11px] text-[#727B77] mt-0.5 leading-relaxed">
-                  Khi dùng xong bữa, quý khách vui lòng báo nhân viên để thanh toán toàn bộ các đơn tại bàn.
+                  Khi dùng xong bữa, quý khách vui lòng báo nhân viên để thanh
+                  toán toàn bộ các đơn tại bàn.
                 </p>
               </div>
             </div>
@@ -609,7 +685,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
             4. Nút Hành Động Đáy (Sticky Footer CTAs)
            =================================================================== */}
         <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-2 sticky bottom-0 z-20 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
-          {order.type === 'dine_in' && qrCode ? (
+          {order.type === "dine_in" && qrCode ? (
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"

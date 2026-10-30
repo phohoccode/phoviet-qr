@@ -39,7 +39,10 @@ import { PreCheckoutReview } from "./PreCheckoutReview";
 import { EditCartItemDialog } from "./EditCartItemDialog";
 import { useDineInCheckout } from "../order/useDineInCheckout";
 import type { OrderDetail } from "../../../../docs/contracts/types";
-import type { OrderAdmissionView, SubmitAvailability } from "../../shared/admission-types";
+import type {
+  OrderAdmissionView,
+  SubmitAvailability,
+} from "../../shared/admission-types";
 import {
   type ActiveOrderSummary,
   getOrderStatusBadgeConfig,
@@ -251,7 +254,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
              =================================================================== */
           <div className="flex flex-col h-full">
             {/* 1. Header Giỏ hàng */}
-            <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between flex-shrink-0">
+            <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center">
                   <ShoppingBag className="w-5 h-5" aria-hidden="true" />
@@ -299,7 +302,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
             {!isStorageAvailable && (
               <div className="px-4 py-2 bg-[#FFFAEB] border-b border-[#FEDF89] text-[11px] text-[#B54708] flex items-center gap-1.5">
                 <AlertTriangle
-                  className="w-3.5 h-3.5 flex-shrink-0"
+                  className="w-3.5 h-3.5 shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -314,7 +317,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
               <div className="px-4 py-2.5 bg-[#FFFAEB] border-b border-[#FEDF89] text-xs text-[#B54708] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <AlertTriangle
-                    className="w-4 h-4 flex-shrink-0 text-[#B54708]"
+                    className="w-4 h-4 shrink-0 text-[#B54708]"
                     aria-hidden="true"
                   />
                   <span>
@@ -338,7 +341,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
               <div className="px-4 py-2.5 bg-[#FEF6EE] border-b border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <AlertCircle
-                    className="w-4 h-4 flex-shrink-0 text-[#8A4D00]"
+                    className="w-4 h-4 shrink-0 text-[#8A4D00]"
                     aria-hidden="true"
                   />
                   <span>Cần xác thực mã phiên bàn để gọi món.</span>
@@ -363,7 +366,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
               <div className="px-4 py-2.5 bg-[#FEF6EE] border-b border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 font-medium">
                   <AlertTriangle
-                    className="w-4 h-4 flex-shrink-0 text-[#B54708]"
+                    className="w-4 h-4 shrink-0 text-[#B54708]"
                     aria-hidden="true"
                   />
                   <span>Đang có đơn chờ xác nhận kết nối từ quán.</span>
@@ -371,7 +374,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                 <button
                   type="button"
                   onClick={() => setCurrentStep("review")}
-                  className="text-xs font-bold text-[#B54708] underline hover:text-[#93370D] flex-shrink-0"
+                  className="text-xs font-bold text-[#B54708] underline hover:text-[#93370D] shrink-0"
                 >
                   Kiểm tra lại →
                 </button>
@@ -387,13 +390,17 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                 isSessionClosed ? (
                   <div className="h-full flex flex-col items-center justify-center text-center py-12 px-4 space-y-3">
                     <div className="w-16 h-16 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] flex items-center justify-center shadow-xs">
-                      <CheckCircle2 className="w-8 h-8 text-[#027A48]" aria-hidden="true" />
+                      <CheckCircle2
+                        className="w-8 h-8 text-[#027A48]"
+                        aria-hidden="true"
+                      />
                     </div>
                     <h4 className="text-base font-bold text-[#1D2522]">
                       Phiên bàn đã kết thúc
                     </h4>
                     <p className="text-xs text-[#55605C] max-w-xs leading-relaxed">
-                      Hóa đơn bàn đã được thanh toán và phiên bàn đã đóng. Cảm ơn quý khách đã sử dụng dịch vụ!
+                      Hóa đơn bàn đã được thanh toán và phiên bàn đã đóng. Cảm
+                      ơn quý khách đã sử dụng dịch vụ!
                     </p>
 
                     {onOpenBill && (
@@ -505,7 +512,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                   {/* Chú thích giá minh bạch */}
                   <div className="p-3 rounded-xl bg-white border border-[#E9ECEA] flex items-start gap-2 text-[11px] text-[#727B77]">
                     <Info
-                      className="w-3.5 h-3.5 text-[#35977D] flex-shrink-0 mt-0.5"
+                      className="w-3.5 h-3.5 text-[#35977D] shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <span>
@@ -519,7 +526,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
 
             {/* 3. Khung Đáy: Tổng tạm tính & Nút Tiếp tục xem lại */}
             {items.length > 0 && (
-              <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-3 flex-shrink-0">
+              <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-3 shrink-0">
                 <div className="flex items-center justify-between px-1">
                   <div>
                     <span className="text-xs text-[#727B77] block">
@@ -538,8 +545,14 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                 {isCheckoutPending ? (
                   <div className="space-y-2">
                     <div className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-[11px] text-[#D92D20] space-y-1">
-                      <p className="font-bold">Bàn đang được thanh toán. Bạn không thể gọi thêm món lúc này.</p>
-                      <p className="text-[#55605C]">Quán đang chốt tiền cho bàn của bạn. Nếu cần gọi thêm, vui lòng báo nhân viên phục vụ.</p>
+                      <p className="font-bold">
+                        Bàn đang được thanh toán. Bạn không thể gọi thêm món lúc
+                        này.
+                      </p>
+                      <p className="text-[#55605C]">
+                        Quán đang chốt tiền cho bàn của bạn. Nếu cần gọi thêm,
+                        vui lòng báo nhân viên phục vụ.
+                      </p>
                     </div>
                     {onOpenBill && (
                       <button
@@ -565,8 +578,13 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                 ) : isSessionClosed ? (
                   <div className="space-y-2">
                     <div className="p-3 rounded-xl bg-[#ECFDF3] border border-[#ABEFC6] text-[11px] text-[#027A48]">
-                      <p className="font-bold">Hóa đơn bàn đã được thanh toán.</p>
-                      <p className="text-[#55605C] mt-0.5">Vui lòng liên hệ nhân viên để mở bàn nếu muốn gọi thêm bữa mới.</p>
+                      <p className="font-bold">
+                        Hóa đơn bàn đã được thanh toán.
+                      </p>
+                      <p className="text-[#55605C] mt-0.5">
+                        Vui lòng liên hệ nhân viên để mở bàn nếu muốn gọi thêm
+                        bữa mới.
+                      </p>
                     </div>
                     {onOpenBill && (
                       <button
@@ -594,7 +612,8 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-[11px] text-[#8A4D00]">
                       <p className="font-bold">Bàn đang được sử dụng</p>
                       <p className="mt-0.5 leading-relaxed">
-                        Bàn này đã có khách đặt món. Vui lòng dùng điện thoại đại diện của bàn hoặc liên hệ quán để được hỗ trợ.
+                        Bàn này đã có khách đặt món. Vui lòng dùng điện thoại
+                        đại diện của bàn hoặc liên hệ quán để được hỗ trợ.
                       </p>
                     </div>
                     <button

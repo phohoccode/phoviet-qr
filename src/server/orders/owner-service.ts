@@ -8,6 +8,7 @@ import { orderResponse, orderSummaryResponse, orderId } from "@/lib/validations/
 import { OrderFault } from "./database";
 import { executeOwnerOrder } from "./owner-database";
 import { completeTakeawayPickup } from "@/server/pickup/service";
+import { legacyOwnerCashRpc } from "./legacy-owner-cash";
 
 const context = (owner: OwnerContext) => ({ storeId: owner.storeId, ownerId: owner.authUserId });
 function snapshot(value: unknown): OrderDetail {
@@ -51,6 +52,7 @@ export async function markOwnerOrderReady(owner: OwnerContext, id: string, input
 export async function completeOwnerOrder(owner: OwnerContext, id: string, input: CompleteOrderInput): Promise<OrderDetail> {
   const target = validate(orderId, id);
   const command = validate(completeOrderInput, input);
+  if (command.type === "owner_cash") return snapshot(await legacyOwnerCashRpc(owner, "handoff", { orderId: target, requestId: command.requestId, expectedVersion: command.expectedVersion }));
   if (command.type === "takeaway") return completeTakeawayPickup(owner, target, command);
   return snapshot(await executeOwnerOrder("complete", { ...context(owner), orderId: target, ...command }));
 }

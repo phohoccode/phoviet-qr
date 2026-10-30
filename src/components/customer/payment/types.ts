@@ -44,6 +44,7 @@ export interface PaymentStatusPanelProps {
   onContactSupport?: () => void;
   errorMessage?: string | null;
   className?: string;
+  isCashWaiting?: boolean;
 }
 
 import type { ConnectionViewState } from '@/components/realtime';

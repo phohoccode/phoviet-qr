@@ -300,7 +300,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
               >
                 {item.name}
               </h2>
-              <span className="text-base sm:text-lg font-bold text-[#1D725E] flex-shrink-0">
+              <span className="text-base sm:text-lg font-bold text-[#1D725E] shrink-0">
                 {isVariantsMode && selectedVariant
                   ? `${new Intl.NumberFormat("vi-VN").format(selectedVariant.priceVnd)} đ`
                   : priceInfo.displayPrice}
@@ -375,7 +375,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                         <div className="flex items-center gap-3 min-w-0">
                           {/* Radio indicator */}
                           <div
-                            className={`w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 transition-colors ${
+                            className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                               isSelected
                                 ? "border-[#1D725E] bg-[#1D725E]"
                                 : "border-[#CBD5E1] bg-white"
@@ -398,7 +398,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+                        <div className="flex items-center gap-2 shrink-0 ml-2">
                           <span className="text-sm font-bold text-[#1D725E]">
                             {formattedVariantPrice}
                           </span>
@@ -454,7 +454,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                       <div className="flex items-center gap-2.5 min-w-0">
                         {/* Checkbox vuông bo tròn */}
                         <div
-                          className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 transition-colors ${
+                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                             isChecked
                               ? "bg-[#1D725E] text-white"
                               : "border border-[#CBD5E1] bg-white"
@@ -472,7 +472,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+                      <div className="flex items-center gap-2 shrink-0 ml-2">
                         <span className="text-xs font-semibold text-[#1D725E]">
                           {option.priceDeltaVnd > 0
                             ? `+${new Intl.NumberFormat("vi-VN").format(option.priceDeltaVnd)} đ`
@@ -555,7 +555,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
           {/* Chú thích giá tạm tính minh bạch */}
           <div className="p-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2 text-[11px] text-[#727B77]">
             <Info
-              className="w-3.5 h-3.5 text-[#35977D] flex-shrink-0 mt-0.5"
+              className="w-3.5 h-3.5 text-[#35977D] shrink-0 mt-0.5"
               aria-hidden="true"
             />
             <span>
@@ -568,7 +568,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
           {!isTableVerified && !isTakeaway && (
             <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2 text-xs text-[#8A4D00]">
               <AlertCircle
-                className="w-4 h-4 text-[#8A4D00] flex-shrink-0 mt-0.5"
+                className="w-4 h-4 text-[#8A4D00] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <span>
@@ -584,7 +584,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
           {actionError && (
             <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center gap-2 text-xs text-[#B42318]">
               <AlertCircle
-                className="w-4 h-4 text-[#B42318] flex-shrink-0"
+                className="w-4 h-4 text-[#B42318] shrink-0"
                 aria-hidden="true"
               />
               <span>{actionError}</span>

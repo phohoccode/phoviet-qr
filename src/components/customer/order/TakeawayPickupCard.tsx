@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * TAKEAWAY PICKUP CARD — QR Ordering Minimal MVP (Phase 4 / P4-G03)
@@ -13,7 +13,7 @@
  * - Mobile-first (360-430px), touch targets >= 44px, không log mã ra console/URL.
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback } from "react";
 import {
   BellRing,
   Copy,
@@ -23,8 +23,8 @@ import {
   Sparkles,
   ShieldCheck,
   PackageCheck,
-} from 'lucide-react';
-import type { OrderStatus } from '../../../../docs/contracts/types';
+} from "lucide-react";
+import type { OrderStatus } from "../../../../docs/contracts/types";
 
 export interface TakeawayPickupCardProps {
   ticketNo: number | null;
@@ -40,8 +40,8 @@ export interface TakeawayPickupCardProps {
  * Định dạng mã 6 số thành 2 cụm 3 số (vd: '012345' -> '012 345') cho dễ đọc
  */
 export function formatPickupCodeDisplay(code?: string | null): string {
-  if (!code) return '';
-  const digits = code.replace(/\D/g, '');
+  if (!code) return "";
+  const digits = code.replace(/\D/g, "");
   if (digits.length === 6) {
     return `${digits.slice(0, 3)} ${digits.slice(3, 6)}`;
   }
@@ -55,11 +55,11 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
   isLoadingPickup = false,
   pickupMessage = null,
   completedAt,
-  className = '',
+  className = "",
 }) => {
   const [copied, setCopied] = useState<boolean>(false);
 
-  const rawCode = pickupCode ? pickupCode.replace(/\D/g, '') : '';
+  const rawCode = pickupCode ? pickupCode.replace(/\D/g, "") : "";
   const formattedCode = formatPickupCodeDisplay(rawCode);
 
   const handleCopyCode = useCallback(async () => {
@@ -75,11 +75,11 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
 
   const ticketDisplay =
     ticketNo !== null && ticketNo !== undefined
-      ? `#${String(ticketNo).padStart(3, '0')}`
+      ? `#${String(ticketNo).padStart(3, "0")}`
       : null;
 
   // 1. Trạng thái COMPLETED: Đã nhận món, mask mã và không tiếp tục giục tới quầy
-  if (orderStatus === 'completed') {
+  if (orderStatus === "completed") {
     return (
       <section
         role="region"
@@ -88,18 +88,23 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#EAF5EA] text-[#1E561E] flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#EAF5EA] text-[#1E561E] flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[#1E561E]">Đã nhận món tại quầy</h3>
+              <h3 className="text-sm font-bold text-[#1E561E]">
+                Đã nhận món tại quầy
+              </h3>
               <p className="text-[11px] text-[#55605C]">
                 {completedAt
-                  ? `Hoàn tất lúc: ${new Date(completedAt).toLocaleTimeString('vi-VN', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}`
-                  : 'Cảm ơn quý khách đã ủng hộ quán!'}
+                  ? `Hoàn tất lúc: ${new Date(completedAt).toLocaleTimeString(
+                      "vi-VN",
+                      {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      },
+                    )}`
+                  : "Cảm ơn quý khách đã ủng hộ quán!"}
               </p>
             </div>
           </div>
@@ -126,7 +131,7 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
   }
 
   // 2. Trạng thái READY: Món đã sẵn sàng -> Nhấn mạnh đưa mã nhận món tại quầy
-  if (orderStatus === 'ready') {
+  if (orderStatus === "ready") {
     return (
       <section
         role="region"
@@ -135,7 +140,7 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
       >
         {/* Banner Sẵn sàng nhận món */}
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#175CD3] text-white flex items-center justify-center flex-shrink-0 shadow-xs animate-bounce">
+          <div className="w-10 h-10 rounded-2xl bg-[#175CD3] text-white flex items-center justify-center shrink-0 shadow-xs animate-bounce">
             <BellRing className="w-5 h-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
@@ -145,7 +150,9 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
                 Sẵn sàng
               </span>
               {ticketDisplay && (
-                <span className="text-xs font-bold text-[#175CD3]">Số phiếu {ticketDisplay}</span>
+                <span className="text-xs font-bold text-[#175CD3]">
+                  Số phiếu {ticketDisplay}
+                </span>
               )}
             </div>
             <h3 className="text-base sm:text-lg font-extrabold text-[#101828] mt-1 leading-snug">
@@ -172,11 +179,14 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
           ) : isLoadingPickup ? (
             <div className="py-2 animate-pulse space-y-1">
               <div className="w-32 h-8 bg-[#E9ECEA] rounded-lg mx-auto" />
-              <p className="text-[11px] text-[#727B77]">Đang chuẩn bị mã nhận món...</p>
+              <p className="text-[11px] text-[#727B77]">
+                Đang chuẩn bị mã nhận món...
+              </p>
             </div>
           ) : (
             <p role="status" className="text-[11px] text-[#727B77]">
-              {pickupMessage || 'Chưa có mã nhận món. Bấm Làm mới để kiểm tra hoặc liên hệ quầy.'}
+              {pickupMessage ||
+                "Chưa có mã nhận món. Bấm Làm mới để kiểm tra hoặc liên hệ quầy."}
             </p>
           )}
 
@@ -207,9 +217,13 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
 
         {/* Hướng dẫn nhận món */}
         <div className="p-3 bg-[#FAFBFB] rounded-xl border border-[#E9ECEA] flex items-start gap-2 text-xs text-[#55605C]">
-          <ShieldCheck className="w-4 h-4 text-[#1D725E] flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <ShieldCheck
+            className="w-4 h-4 text-[#1D725E] shrink-0 mt-0.5"
+            aria-hidden="true"
+          />
           <p className="leading-relaxed text-[11px]">
-            Đưa mã nhận món này cho nhân viên quầy thu ngân để hoàn tất nhận món.
+            Đưa mã nhận món này cho nhân viên quầy thu ngân để hoàn tất nhận
+            món.
           </p>
         </div>
       </section>
@@ -225,14 +239,16 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
     >
       <div className="flex items-center justify-between border-b border-[#E9ECEA] pb-3">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
             <PackageCheck className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
             <h3 className="text-xs font-bold text-[#1D2522] uppercase tracking-wider">
               Thông tin nhận món mang đi
             </h3>
-            <p className="text-[11px] text-[#727B77]">Nhận tại quầy khi hoàn tất chế biến</p>
+            <p className="text-[11px] text-[#727B77]">
+              Nhận tại quầy khi hoàn tất chế biến
+            </p>
           </div>
         </div>
 
@@ -247,7 +263,9 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
       {rawCode ? (
         <div className="p-3.5 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <span className="text-[11px] text-[#727B77] block font-medium">Mã nhận món:</span>
+            <span className="text-[11px] text-[#727B77] block font-medium">
+              Mã nhận món:
+            </span>
             <span className="text-xl sm:text-2xl font-extrabold font-mono text-[#1D725E] mt-0.5 block tracking-wider select-all">
               {formattedCode}
             </span>
@@ -256,7 +274,7 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
           <button
             type="button"
             onClick={handleCopyCode}
-            className="h-11 px-3.5 rounded-xl bg-white hover:bg-[#E8F4F0] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] active:scale-95 flex-shrink-0"
+            className="h-11 px-3.5 rounded-xl bg-white hover:bg-[#E8F4F0] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] active:scale-95 shrink-0"
             aria-label="Sao chép mã nhận món"
           >
             {copied ? (
@@ -278,22 +296,31 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
             <Clock className="w-4 h-4 animate-spin" />
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-bold text-[#1D2522]">Đang chuẩn bị mã nhận món...</p>
-            <p className="text-[11px] text-[#727B77]">Mã sẽ tự động cập nhật ngay</p>
+            <p className="text-xs font-bold text-[#1D2522]">
+              Đang chuẩn bị mã nhận món...
+            </p>
+            <p className="text-[11px] text-[#727B77]">
+              Mã sẽ tự động cập nhật ngay
+            </p>
           </div>
         </div>
       ) : (
         <div className="p-3.5 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-center gap-2.5 text-xs text-[#55605C]">
-          <Clock className="w-4 h-4 text-[#727B77] flex-shrink-0" aria-hidden="true" />
+          <Clock
+            className="w-4 h-4 text-[#727B77] shrink-0"
+            aria-hidden="true"
+          />
           <p className="text-[11px] leading-relaxed">
-            {pickupMessage || 'Chưa có mã nhận món. Bấm Làm mới để kiểm tra hoặc liên hệ quầy.'}
+            {pickupMessage ||
+              "Chưa có mã nhận món. Bấm Làm mới để kiểm tra hoặc liên hệ quầy."}
           </p>
         </div>
       )}
 
       {/* Lời nhắc */}
       <p className="text-[11px] text-[#55605C] leading-relaxed">
-        Khi món sẵn sàng, thông báo sẽ xuất hiện trên màn hình. Quý khách hãy đưa mã này cho quán để nhận món.
+        Khi món sẵn sàng, thông báo sẽ xuất hiện trên màn hình. Quý khách hãy
+        đưa mã này cho quán để nhận món.
       </p>
     </section>
   );

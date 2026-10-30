@@ -1,10 +1,18 @@
-'use client';
+"use client";
 
-import React, { useState, useId } from 'react';
-import Image from 'next/image';
-import { Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, Info } from 'lucide-react';
+import React, { useState, useId } from "react";
+import Image from "next/image";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  Loader2,
+  Info,
+} from "lucide-react";
 
-import type { OwnerLoginActionState } from '@/features/owner/auth-actions';
+import type { OwnerLoginActionState } from "@/features/owner/auth-actions";
 export type { OwnerLoginActionState };
 
 interface OwnerLoginFormProps {
@@ -35,7 +43,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
   isPending = false,
   systemMessage = null,
   onSubmit,
-  className = '',
+  className = "",
 }) => {
   const emailInputId = useId();
   const passwordInputId = useId();
@@ -43,17 +51,22 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
   const passwordErrorId = useId();
   const serverErrorId = useId();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [clientErrors, setClientErrors] = useState<{ email?: string; password?: string }>({});
+  const [clientErrors, setClientErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
   const [localSubmitting, setLocalSubmitting] = useState(false);
   const [waitingNotice, setWaitingNotice] = useState<string | null>(null);
 
   // Tổng hợp lỗi từ server action (Codex) hoặc client validation (Gemini)
   const emailError = actionState?.fieldErrors?.email || clientErrors.email;
-  const passwordError = actionState?.fieldErrors?.password || clientErrors.password;
-  const serverMessage = actionState?.status === 'error' ? actionState.message : null;
+  const passwordError =
+    actionState?.fieldErrors?.password || clientErrors.password;
+  const serverMessage =
+    actionState?.status === "error" ? actionState.message : null;
   const displayError = serverMessage || systemMessage;
   const isLoading = isPending || localSubmitting;
 
@@ -61,13 +74,13 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
     const errors: { email?: string; password?: string } = {};
 
     if (!email.trim()) {
-      errors.email = 'Vui lòng nhập địa chỉ email.';
+      errors.email = "Vui lòng nhập địa chỉ email.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      errors.email = 'Định dạng email không hợp lệ (ví dụ: owner@quan.vn).';
+      errors.email = "Định dạng email không hợp lệ (ví dụ: owner@quan.vn).";
     }
 
     if (!password) {
-      errors.password = 'Vui lòng nhập mật khẩu.';
+      errors.password = "Vui lòng nhập mật khẩu.";
     }
 
     setClientErrors(errors);
@@ -95,7 +108,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
       setTimeout(() => {
         setLocalSubmitting(false);
         setWaitingNotice(
-          'Đang chờ bàn giao server action từ Codex. Giao diện và validation đã hoàn tất, không kích hoạt auth giả.'
+          "Đang chờ bàn giao server action từ Codex. Giao diện và validation đã hoàn tất, không kích hoạt auth giả.",
         );
       }, 400);
     }
@@ -133,8 +146,13 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
           aria-live="polite"
           className="mb-5 p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs sm:text-sm text-[#912018] flex items-start gap-2.5"
         >
-          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-[#B42318]" aria-hidden="true" />
-          <div className="flex-1 font-medium leading-relaxed">{displayError}</div>
+          <AlertCircle
+            className="w-4 h-4 shrink-0 mt-0.5 text-[#B42318]"
+            aria-hidden="true"
+          />
+          <div className="flex-1 font-medium leading-relaxed">
+            {displayError}
+          </div>
         </div>
       )}
 
@@ -144,8 +162,13 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
           role="status"
           className="mb-5 p-3.5 rounded-xl bg-[#E8F4F0] border border-[#35977D]/20 text-xs sm:text-sm text-[#1D725E] flex items-start gap-2.5"
         >
-          <Info className="w-4 h-4 flex-shrink-0 mt-0.5 text-[#35977D]" aria-hidden="true" />
-          <div className="flex-1 font-medium leading-relaxed">{waitingNotice}</div>
+          <Info
+            className="w-4 h-4 shrink-0 mt-0.5 text-[#35977D]"
+            aria-hidden="true"
+          />
+          <div className="flex-1 font-medium leading-relaxed">
+            {waitingNotice}
+          </div>
         </div>
       )}
 
@@ -189,8 +212,8 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
               aria-describedby={emailError ? emailErrorId : undefined}
               className={`w-full h-12 pl-10 pr-4 bg-[#F7F8F7] border rounded-xl text-sm text-[#1D2522] placeholder-[#727B77] transition-all focus:outline-none focus:ring-2 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed ${
                 emailError
-                  ? 'border-[#B42318] focus:ring-[#B42318] bg-[#FEF3F2]/30'
-                  : 'border-[#E9ECEA] focus:ring-[#35977D]'
+                  ? "border-[#B42318] focus:ring-[#B42318] bg-[#FEF3F2]/30"
+                  : "border-[#E9ECEA] focus:ring-[#35977D]"
               }`}
             />
           </div>
@@ -221,7 +244,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
             <input
               id={passwordInputId}
               name="password"
-              type={showPassword ? 'text' : 'password'}
+              type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
@@ -237,8 +260,8 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
               aria-describedby={passwordError ? passwordErrorId : undefined}
               className={`w-full h-12 pl-10 pr-12 bg-[#F7F8F7] border rounded-xl text-sm text-[#1D2522] placeholder-[#727B77] transition-all focus:outline-none focus:ring-2 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed ${
                 passwordError
-                  ? 'border-[#B42318] focus:ring-[#B42318] bg-[#FEF3F2]/30'
-                  : 'border-[#E9ECEA] focus:ring-[#35977D]'
+                  ? "border-[#B42318] focus:ring-[#B42318] bg-[#FEF3F2]/30"
+                  : "border-[#E9ECEA] focus:ring-[#35977D]"
               }`}
             />
             {/* Nút ẩn/hiện mật khẩu (Touch target >= 44x44px) */}
@@ -247,7 +270,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
               onClick={() => setShowPassword((prev) => !prev)}
               tabIndex={0}
               disabled={isLoading}
-              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu'}
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiển thị mật khẩu"}
               className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#727B77] hover:text-[#1D2522] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             >
               {showPassword ? (
@@ -275,8 +298,8 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
             disabled={isLoading}
             className={`w-full h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] focus-visible:ring-offset-2 ${
               isLoading
-                ? 'bg-[#1D725E]/70 text-white cursor-not-allowed'
-                : 'bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white'
+                ? "bg-[#1D725E]/70 text-white cursor-not-allowed"
+                : "bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white"
             }`}
           >
             {isLoading ? (

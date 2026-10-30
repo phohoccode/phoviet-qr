@@ -30,7 +30,7 @@ export const DailyRevenuePaymentMethods: React.FC<DailyRevenuePaymentMethodsProp
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         {paymentMethods.map((pm) => {
           const isCash =
-            pm.method === "cash" ||
+            pm.method?.toLowerCase() === "cash" ||
             pm.paymentMethod?.toLowerCase().includes("cash");
           const Icon = isCash ? Banknote : CreditCard;
           const key = pm.paymentMethod || pm.method || "method";

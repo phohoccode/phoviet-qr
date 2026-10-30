@@ -1,9 +1,17 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { X, Clock, MapPin, ShoppingBag, Bell, PackageCheck, AlertCircle } from 'lucide-react';
-import type { OrderDetail } from '../../../docs/contracts/types';
-import { OwnerStatusBadge } from './OwnerStatusBadge';
+import React, { useState, useEffect, useCallback } from "react";
+import {
+  X,
+  Clock,
+  MapPin,
+  ShoppingBag,
+  Bell,
+  PackageCheck,
+  AlertCircle,
+} from "lucide-react";
+import type { OrderDetail } from "../../../docs/contracts/types";
+import { OwnerStatusBadge } from "./OwnerStatusBadge";
 
 interface OrderDetailSheetProps {
   order: OrderDetail | null;
@@ -43,24 +51,25 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         handleAnimatedClose();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, handleAnimatedClose]);
 
   if (!isOpen || !order) return null;
 
-  const isDineIn = order.type === 'dine_in';
-  const formattedTotal = new Intl.NumberFormat('vi-VN').format(order.totalVnd) + ' đ';
+  const isDineIn = order.type === "dine_in";
+  const formattedTotal =
+    new Intl.NumberFormat("vi-VN").format(order.totalVnd) + " đ";
 
   return (
     <div
       className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs lg:hidden ${
-        isClosing ? 'animate-dialog-backdrop-out' : 'animate-dialog-backdrop-in'
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
       }`}
       role="dialog"
       aria-modal="true"
@@ -71,21 +80,26 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
       <div
         className={`w-full sm:max-w-lg bg-white rounded-t-[24px] sm:rounded-2xl border border-[#E9ECEA] shadow-2xl max-h-[85vh] flex flex-col overflow-hidden ${
           isClosing
-            ? 'animate-sheet-slide-down sm:animate-dialog-card-out'
-            : 'animate-sheet-slide-up sm:animate-dialog-card-in'
+            ? "animate-sheet-slide-down sm:animate-dialog-card-out"
+            : "animate-sheet-slide-up sm:animate-dialog-card-in"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Sheet */}
         <div className="p-4 border-b border-[#E9ECEA] bg-[#FAFBFB] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 id="sheet-order-title" className="text-lg font-bold text-[#1D2522]">
-              {order.ticketNo ? `#${String(order.ticketNo).padStart(3, '0')}` : 'Đơn mới'}
+            <h3
+              id="sheet-order-title"
+              className="text-lg font-bold text-[#1D2522]"
+            >
+              {order.ticketNo
+                ? `#${String(order.ticketNo).padStart(3, "0")}`
+                : "Đơn mới"}
             </h3>
             {isDineIn ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-[#E8F4F0] text-[#1D725E]">
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{order.table?.label || 'Tại bàn'}</span>
+                <span>{order.table?.label || "Tại bàn"}</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-[#F1F3F2] text-[#55605C]">
@@ -125,13 +139,13 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
           <div className="divide-y divide-[#E9ECEA]">
             {order.lines.map((line) => {
               const formattedLineTotal =
-                new Intl.NumberFormat('vi-VN').format(line.lineTotalVnd) + ' đ';
+                new Intl.NumberFormat("vi-VN").format(line.lineTotalVnd) + " đ";
 
               return (
                 <div key={line.id} className="py-2.5 first:pt-0 last:pb-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2">
-                      <span className="w-6 h-6 rounded bg-[#F7F8F7] text-[#1D2522] font-bold text-xs flex items-center justify-center flex-shrink-0 border border-[#E9ECEA]">
+                      <span className="w-6 h-6 rounded bg-[#F7F8F7] text-[#1D2522] font-bold text-xs flex items-center justify-center shrink-0 border border-[#E9ECEA]">
                         {line.quantity}
                       </span>
                       <div>
@@ -140,7 +154,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
                         </p>
                         {line.options && line.options.length > 0 && (
                           <p className="text-xs text-[#727B77] mt-0.5">
-                            {line.options.map((o) => o.name).join(', ')}
+                            {line.options.map((o) => o.name).join(", ")}
                           </p>
                         )}
                         {line.note && (
@@ -150,7 +164,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
                         )}
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-[#1D2522] flex-shrink-0">
+                    <span className="text-xs font-bold text-[#1D2522] shrink-0">
                       {formattedLineTotal}
                     </span>
                   </div>
@@ -175,16 +189,19 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
         <div className="p-4 border-t border-[#E9ECEA] bg-[#FAFBFB] space-y-3">
           <div className="flex items-center justify-between text-sm">
             <span className="text-[#727B77]">Tổng cộng:</span>
-            <span className="text-base font-bold text-[#1D2522]">{formattedTotal}</span>
+            <span className="text-base font-bold text-[#1D2522]">
+              {formattedTotal}
+            </span>
           </div>
 
           {/* Badge cảnh báo bản xem trước */}
           <div className="p-2 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-[11px] text-[#1D725E] text-center font-medium">
-            Bản xem trước UI · Logic chuyển trạng thái FIFO sẽ do Codex kích hoạt ở Phase 3
+            Bản xem trước UI · Logic chuyển trạng thái FIFO sẽ do Codex kích
+            hoạt ở Phase 3
           </div>
 
           {/* Nút hành động theo trạng thái */}
-          {order.status === 'preparing' && (
+          {order.status === "preparing" && (
             <button
               type="button"
               onClick={() => {
@@ -198,7 +215,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
             </button>
           )}
 
-          {order.status === 'ready' && (
+          {order.status === "ready" && (
             <button
               type="button"
               onClick={() => {
@@ -208,7 +225,11 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
               className="w-full h-11 bg-[#1D725E] hover:bg-[#165B4B] text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             >
               <PackageCheck className="w-4 h-4" aria-hidden="true" />
-              <span>{isDineIn ? 'Xác nhận đã phục vụ ra bàn' : 'Xác minh & Đã giao món'}</span>
+              <span>
+                {isDineIn
+                  ? "Xác nhận đã phục vụ ra bàn"
+                  : "Xác minh & Đã giao món"}
+              </span>
             </button>
           )}
         </div>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * PRE-CHECKOUT REVIEW COMPONENT — QR Ordering Minimal MVP
@@ -16,8 +16,8 @@
  *   + Khi thành công (201), chuyển sang màn hình vé đơn OrderConfirmedView.
  */
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   UtensilsCrossed,
@@ -35,15 +35,25 @@ import {
   KeyRound,
   Copy,
   Check,
-} from 'lucide-react';
-import type { CustomerCartItem, CartReadiness, CustomerCartActions } from './types';
-import { calculateLineTotalVnd } from './types';
-import type { OrderDetail } from '../../../../docs/contracts/types';
-import type { OrderAdmissionView, SubmitAvailability } from '../../shared/admission-types';
-import { useDineInCheckout, type DineInCheckoutInstance } from '../order/useDineInCheckout';
-import { OrderConfirmedView } from '../order/OrderConfirmedView';
-import { TakeawayPaymentView } from '../payment/TakeawayPaymentView';
-import { useTableRecoveryAssistance } from './use-table-recovery-assistance';
+} from "lucide-react";
+import type {
+  CustomerCartItem,
+  CartReadiness,
+  CustomerCartActions,
+} from "./types";
+import { calculateLineTotalVnd } from "./types";
+import type { OrderDetail } from "../../../../docs/contracts/types";
+import type {
+  OrderAdmissionView,
+  SubmitAvailability,
+} from "../../shared/admission-types";
+import {
+  useDineInCheckout,
+  type DineInCheckoutInstance,
+} from "../order/useDineInCheckout";
+import { OrderConfirmedView } from "../order/OrderConfirmedView";
+import { TakeawayPaymentView } from "../payment/TakeawayPaymentView";
+import { useTableRecoveryAssistance } from "./use-table-recovery-assistance";
 
 interface PreCheckoutReviewProps {
   items: CustomerCartItem[];
@@ -75,9 +85,9 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
   subtotalVnd,
   totalQuantity,
   isTakeaway,
-  tableLabel = 'Bàn',
-  storeName = 'PHỞ VIỆT QR',
-  qrCode = '',
+  tableLabel = "Bàn",
+  storeName = "PHỞ VIỆT QR",
+  qrCode = "",
   isTableVerified,
   readiness,
   admission,
@@ -92,7 +102,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
   isSessionClosed = false,
   isTableInUse: isTableInUseProp = false,
   isDemo = false,
-  className = '',
+  className = "",
 }) => {
   const router = useRouter();
   const internalCheckout = useDineInCheckout({
@@ -110,18 +120,24 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
 
   // 1. Kiểm tra trạng thái tạm dừng nhận đơn cho chế độ hiện tại
   const isPaused = Boolean(
-    (admission && !admission.acceptingOrders && (isTakeaway ? admission.type === 'takeaway' : admission.type === 'dine_in')) ||
-    submitAvailability?.state === 'paused'
+    (admission &&
+      !admission.acceptingOrders &&
+      (isTakeaway
+        ? admission.type === "takeaway"
+        : admission.type === "dine_in")) ||
+    submitAvailability?.state === "paused",
   );
 
   // 2. Kiểm tra trạng thái giới hạn tần suất (Rate Limiting HTTP 429)
   const isRateLimited = Boolean(
-    checkout.error?.code === 'RATE_LIMITED' ||
-    submitAvailability?.state === 'rate_limited'
+    checkout.error?.code === "RATE_LIMITED" ||
+    submitAvailability?.state === "rate_limited",
   );
   const initialRetryWait =
     checkout.error?.retryAfterSeconds ??
-    (submitAvailability?.state === 'rate_limited' ? submitAvailability.retryAfterSeconds : undefined) ??
+    (submitAvailability?.state === "rate_limited"
+      ? submitAvailability.retryAfterSeconds
+      : undefined) ??
     0;
 
   const [countdown, setCountdown] = useState<number>(() => {
@@ -135,7 +151,10 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
 
     const targetTime = Date.now() + initialRetryWait * 1000;
     const timer = setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((targetTime - Date.now()) / 1000));
+      const remaining = Math.max(
+        0,
+        Math.ceil((targetTime - Date.now()) / 1000),
+      );
       setCountdown(remaining);
       if (remaining <= 0) {
         clearInterval(timer);
@@ -147,45 +166,52 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
 
   // 3. Kiểm tra thay đổi thực đơn / giá / tình trạng hết hàng
   const isMenuChanged = Boolean(
-    checkout.error?.code === 'PRICE_CHANGED' ||
-    checkout.error?.code === 'ITEM_UNAVAILABLE' ||
-    checkout.error?.code === 'OUT_OF_STOCK' ||
-    checkout.error?.isMenuError
+    checkout.error?.code === "PRICE_CHANGED" ||
+    checkout.error?.code === "ITEM_UNAVAILABLE" ||
+    checkout.error?.code === "OUT_OF_STOCK" ||
+    checkout.error?.isMenuError,
   );
 
   // 4. Kiểm tra hệ thống quá tải / HTTP 503 / STORE_AT_CAPACITY
   const isOverloaded = Boolean(
-    checkout.error?.code === 'STORE_AT_CAPACITY' ||
-    checkout.error?.code === 'TEMPORARILY_UNAVAILABLE' ||
-    checkout.error?.code === 'PAYMENT_PROVIDER_UNAVAILABLE' ||
-    (checkout.error?.code === 'INTERNAL_ERROR' && checkout.status === 'error') ||
-    submitAvailability?.state === 'unavailable'
+    checkout.error?.code === "STORE_AT_CAPACITY" ||
+    checkout.error?.code === "TEMPORARILY_UNAVAILABLE" ||
+    checkout.error?.code === "PAYMENT_PROVIDER_UNAVAILABLE" ||
+    (checkout.error?.code === "INTERNAL_ERROR" &&
+      checkout.status === "error") ||
+    submitAvailability?.state === "unavailable",
   );
 
   // 5. Kiểm tra bàn đang được sử dụng bởi thiết bị khác (HTTP 409 TABLE_IN_USE)
   const isTableInUse = Boolean(
     isTableInUseProp ||
-    checkout.error?.code === 'TABLE_IN_USE' ||
-    checkout.error?.isTableInUse
+    checkout.error?.code === "TABLE_IN_USE" ||
+    checkout.error?.isTableInUse,
   );
 
   const {
-    showAssistanceModal, setShowAssistanceModal, isRequestingChallenge,
-    recoveryChallengeData, recoveryChallengeError, copiedChallenge,
-    handleRequestChallenge, handleCopyChallenge,
+    showAssistanceModal,
+    setShowAssistanceModal,
+    isRequestingChallenge,
+    recoveryChallengeData,
+    recoveryChallengeError,
+    copiedChallenge,
+    handleRequestChallenge,
+    handleCopyChallenge,
   } = useTableRecoveryAssistance(qrCode);
 
   const formattedSubtotal =
     subtotalVnd === null
-      ? 'Không tính được tổng (vượt giới hạn)'
-      : new Intl.NumberFormat('vi-VN').format(subtotalVnd) + ' đ';
+      ? "Không tính được tổng (vượt giới hạn)"
+      : new Intl.NumberFormat("vi-VN").format(subtotalVnd) + " đ";
 
   // Khi đơn đã được xác nhận bởi máy chủ
-  if (checkout.status === 'confirmed' && checkout.confirmedOrder) {
+  if (checkout.status === "confirmed" && checkout.confirmedOrder) {
     // Nếu là đơn Takeaway đang chờ thanh toán hoặc cần đối soát VietQR -> hiển thị TakeawayPaymentView
     if (
-      checkout.confirmedOrder.type === 'takeaway' &&
-      (checkout.confirmedOrder.status === 'pending_payment' || checkout.confirmedOrder.status === 'payment_exception')
+      checkout.confirmedOrder.type === "takeaway" &&
+      (checkout.confirmedOrder.status === "pending_payment" ||
+        checkout.confirmedOrder.status === "payment_exception")
     ) {
       return (
         <TakeawayPaymentView
@@ -198,10 +224,14 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             onCloseSheet?.();
           }}
           onTrackOrder={(orderId) => {
-            router.push(`/order/${encodeURIComponent(orderId)}?qrCode=${encodeURIComponent(qrCode)}`);
+            router.push(
+              `/order/${encodeURIComponent(orderId)}?qrCode=${encodeURIComponent(qrCode)}`,
+            );
           }}
           onPaymentRenewed={(order) => {
-            router.replace(`/order/${encodeURIComponent(order.id)}?qrCode=${encodeURIComponent(qrCode)}`);
+            router.replace(
+              `/order/${encodeURIComponent(order.id)}?qrCode=${encodeURIComponent(qrCode)}`,
+            );
           }}
         />
       );
@@ -218,7 +248,9 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
           onCloseSheet?.();
         }}
         onTrackOrder={(orderId) => {
-          router.push(`/order/${encodeURIComponent(orderId)}?qrCode=${encodeURIComponent(qrCode)}`);
+          router.push(
+            `/order/${encodeURIComponent(orderId)}?qrCode=${encodeURIComponent(qrCode)}`,
+          );
         }}
       />
     );
@@ -235,7 +267,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
     !isMenuChanged &&
     !isTableInUse &&
     countdown === 0 &&
-    checkout.status !== 'submitting';
+    checkout.status !== "submitting";
 
   const canSubmitTakeaway =
     readiness.canProceedToReview &&
@@ -244,18 +276,18 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
     !isPaused &&
     !isMenuChanged &&
     countdown === 0 &&
-    checkout.status !== 'submitting';
+    checkout.status !== "submitting";
 
   const canSubmit = isTakeaway ? canSubmitTakeaway : canSubmitDineIn;
 
   return (
     <div className={`flex flex-col h-full min-h-0 flex-1 ${className}`}>
       {/* Header thanh điều hướng quay lại */}
-      <div className="p-4 border-b border-[#E9ECEA] bg-white flex items-center gap-3 flex-shrink-0">
+      <div className="p-4 border-b border-[#E9ECEA] bg-white flex items-center gap-3 shrink-0">
         <button
           type="button"
           onClick={onBackToCart}
-          disabled={checkout.status === 'submitting'}
+          disabled={checkout.status === "submitting"}
           className="w-11 h-11 rounded-xl bg-[#F7F8F7] hover:bg-[#E9ECEA] flex items-center justify-center text-[#1D2522] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
           aria-label="Quay lại giỏ hàng"
         >
@@ -267,7 +299,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             Xem lại trước khi gọi món
           </h3>
           <p className="text-xs text-[#727B77] mt-0.5">
-            {storeName} · {isTakeaway ? 'Mang đi' : tableLabel}
+            {storeName} · {isTakeaway ? "Mang đi" : tableLabel}
           </p>
         </div>
       </div>
@@ -289,7 +321,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             </div>
 
             <p className="text-xs text-[#026AA2] leading-relaxed">
-              Đơn mang đi sẽ thanh toán qua VietQR trước khi quán bắt đầu chế biến món.
+              Đơn mang đi sẽ thanh toán qua VietQR trước khi quán bắt đầu chế
+              biến món.
             </p>
           </div>
         ) : (
@@ -318,7 +351,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             </div>
 
             <p className="text-xs text-[#1D725E] leading-relaxed">
-              Sau khi xác nhận đơn, quán sẽ bắt đầu chuẩn bị món. Quý khách thanh toán tại bàn hoặc quầy thu ngân khi kết thúc bữa ăn.
+              Sau khi xác nhận đơn, quán sẽ bắt đầu chuẩn bị món. Quý khách
+              thanh toán tại bàn hoặc quầy thu ngân khi kết thúc bữa ăn.
             </p>
           </div>
         )}
@@ -326,11 +360,17 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
         {/* Cảnh báo phiên đang chốt thanh toán hoặc đã đóng */}
         {!isTakeaway && isCheckoutPending && (
           <div className="p-3.5 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2.5 text-xs text-[#8A4D00]">
-            <AlertCircle className="w-4 h-4 text-[#B54708] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle
+              className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <div className="flex-1">
-              <p className="font-bold text-[#B54708]">Bàn đang được thanh toán</p>
+              <p className="font-bold text-[#B54708]">
+                Bàn đang được thanh toán
+              </p>
               <p className="text-[11px] mt-0.5 text-[#8A4D00]">
-                Bạn không thể gọi thêm món lúc này. Vui lòng đợi nhân viên hoàn tất hoặc hủy thanh toán.
+                Bạn không thể gọi thêm món lúc này. Vui lòng đợi nhân viên hoàn
+                tất hoặc hủy thanh toán.
               </p>
             </div>
           </div>
@@ -338,11 +378,15 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
 
         {!isTakeaway && isSessionClosed && (
           <div className="p-3.5 rounded-xl bg-[#F0F2F1] border border-[#E9ECEA] flex items-start gap-2.5 text-xs text-[#55605C]">
-            <CheckCircle2 className="w-4 h-4 text-[#1D725E] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <CheckCircle2
+              className="w-4 h-4 text-[#1D725E] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <div className="flex-1">
               <p className="font-bold text-[#1D2522]">Phiên bàn đã kết thúc</p>
               <p className="text-[11px] mt-0.5 text-[#55605C]">
-                Hóa đơn đã được thanh toán và phiên bàn đã đóng. Vui lòng liên hệ nhân viên quán nếu quý khách cần phục vụ thêm.
+                Hóa đơn đã được thanh toán và phiên bàn đã đóng. Vui lòng liên
+                hệ nhân viên quán nếu quý khách cần phục vụ thêm.
               </p>
             </div>
           </div>
@@ -353,9 +397,14 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
            ===================================================================== */}
         {!isTakeaway && !isTableVerified && (
           <div className="p-3.5 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2.5 text-xs text-[#8A4D00]">
-            <AlertCircle className="w-4 h-4 text-[#B54708] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle
+              className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <div className="flex-1">
-              <p className="font-semibold text-[#B54708]">Cần nhập mã bàn để gọi món</p>
+              <p className="font-semibold text-[#B54708]">
+                Cần nhập mã bàn để gọi món
+              </p>
               <p className="text-[11px] mt-0.5 text-[#8A4D00]">
                 Vui lòng hỏi nhân viên mã bàn hiện tại để hoàn tất xác thực.
               </p>
@@ -379,17 +428,22 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             aria-live="polite"
             className="p-3.5 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2.5 text-xs text-[#8A4D00]"
           >
-            <AlertCircle className="w-4 h-4 text-[#B54708] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle
+              className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <div className="flex-1">
               <p className="font-bold text-[#B54708]">
                 {isTakeaway
-                  ? 'Quán đang tạm dừng nhận đơn mang đi'
-                  : 'Quán đang tạm dừng nhận đơn tại bàn'}
+                  ? "Quán đang tạm dừng nhận đơn mang đi"
+                  : "Quán đang tạm dừng nhận đơn tại bàn"}
               </p>
               <p className="text-[11px] mt-0.5 text-[#8A4D00] leading-relaxed">
                 {admission?.message ||
-                  (submitAvailability?.state === 'paused' ? submitAvailability.message : null) ||
-                  'Hiện tại quán đang tạm ngưng tiếp nhận đơn mới. Quý khách vui lòng kiểm tra lại sau hoặc liên hệ nhân viên.'}
+                  (submitAvailability?.state === "paused"
+                    ? submitAvailability.message
+                    : null) ||
+                  "Hiện tại quán đang tạm ngưng tiếp nhận đơn mới. Quý khách vui lòng kiểm tra lại sau hoặc liên hệ nhân viên."}
               </p>
             </div>
           </div>
@@ -402,11 +456,15 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             aria-live="polite"
             className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-start gap-2.5 text-xs text-[#B42318]"
           >
-            <AlertCircle className="w-4 h-4 text-[#D92D20] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle
+              className="w-4 h-4 text-[#D92D20] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <div className="flex-1">
               <p className="font-bold text-[#D92D20]">Hệ thống đang bận</p>
               <p className="text-[11px] mt-0.5 text-[#B42318] leading-relaxed">
-                Hệ thống đang bận. Vui lòng kiểm tra lại trạng thái đơn trước khi đặt lại. Quán đang đông, thời gian chuẩn bị có thể lâu hơn.
+                Hệ thống đang bận. Vui lòng kiểm tra lại trạng thái đơn trước
+                khi đặt lại. Quán đang đông, thời gian chuẩn bị có thể lâu hơn.
               </p>
             </div>
           </div>
@@ -419,11 +477,15 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             aria-live="polite"
             className="p-3.5 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2.5 text-xs text-[#8A4D00]"
           >
-            <Clock className="w-4 h-4 text-[#B54708] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <Clock
+              className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <div className="flex-1">
               <p className="font-bold text-[#B54708]">Bạn thao tác hơi nhanh</p>
               <p className="text-[11px] mt-0.5 text-[#8A4D00] leading-relaxed">
-                Vui lòng thử lại sau{countdown > 0 ? ` (${countdown} giây)` : ''}.
+                Vui lòng thử lại sau
+                {countdown > 0 ? ` (${countdown} giây)` : ""}.
               </p>
             </div>
           </div>
@@ -437,12 +499,12 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318] space-y-2"
           >
             <div className="flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-[#D92D20] flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-[#D92D20] shrink-0 mt-0.5" />
               <div className="flex-1">
                 <p className="font-bold text-[#D92D20]">Thực đơn đã thay đổi</p>
                 <p className="text-[11px] mt-0.5 text-[#B42318] leading-relaxed">
                   {checkout.error?.message ||
-                    'Giá món ăn hoặc tình trạng món đã được cập nhật. Vui lòng xem lại giỏ hàng trước khi tiếp tục.'}
+                    "Giá món ăn hoặc tình trạng món đã được cập nhật. Vui lòng xem lại giỏ hàng trước khi tiếp tục."}
                 </p>
               </div>
             </div>
@@ -465,16 +527,21 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             className="p-4 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] space-y-3 animate-dialog-card-in"
           >
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#FFF4E5] text-[#B54708] flex items-center justify-center flex-shrink-0 shadow-xs">
+              <div className="w-9 h-9 rounded-xl bg-[#FFF4E5] text-[#B54708] flex items-center justify-center shrink-0 shadow-xs">
                 <Lock className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="flex-1">
-                <p className="font-bold text-sm text-[#8A4D00]">Bàn đang được sử dụng</p>
+                <p className="font-bold text-sm text-[#8A4D00]">
+                  Bàn đang được sử dụng
+                </p>
                 <p className="text-xs text-[#8A4D00] mt-0.5 leading-relaxed">
-                  Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.
+                  Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn
+                  đang ngồi tại bàn.
                 </p>
                 <p className="text-[11px] text-[#A76200] mt-1.5 leading-relaxed">
-                  Mỗi bàn chỉ cho phép một thiết bị đại diện đặt món. Nếu quý khách đi cùng nhóm, vui lòng nhờ thiết bị đã đặt món gọi thêm; hoặc liên hệ nhân viên để được hỗ trợ.
+                  Mỗi bàn chỉ cho phép một thiết bị đại diện đặt món. Nếu quý
+                  khách đi cùng nhóm, vui lòng nhờ thiết bị đã đặt món gọi thêm;
+                  hoặc liên hệ nhân viên để được hỗ trợ.
                 </p>
               </div>
             </div>
@@ -499,43 +566,51 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
         )}
 
         {/* Lỗi thông thường khác từ checkout hook */}
-        {checkout.error && !isMenuChanged && !isRateLimited && !isOverloaded && !isTableInUse && (
-          <div className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318] space-y-2">
-            <div className="flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-[#D92D20] flex-shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <p className="font-bold">Lỗi gửi đơn đặt món</p>
-                <p className="text-[11px] mt-0.5 text-[#B42318] leading-relaxed">
-                  {checkout.error.message}
-                </p>
+        {checkout.error &&
+          !isMenuChanged &&
+          !isRateLimited &&
+          !isOverloaded &&
+          !isTableInUse && (
+            <div className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318] space-y-2">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-[#D92D20] shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p className="font-bold">Lỗi gửi đơn đặt món</p>
+                  <p className="text-[11px] mt-0.5 text-[#B42318] leading-relaxed">
+                    {checkout.error.message}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            {checkout.error.isSessionError && onGoToVerifyTable && (
-              <button
-                type="button"
-                onClick={onGoToVerifyTable}
-                className="text-xs font-bold text-[#D92D20] underline hover:text-[#912018]"
-              >
-                Nhập lại mã phiên bàn →
-              </button>
-            )}
-          </div>
-        )}
+              {checkout.error.isSessionError && onGoToVerifyTable && (
+                <button
+                  type="button"
+                  onClick={onGoToVerifyTable}
+                  className="text-xs font-bold text-[#D92D20] underline hover:text-[#912018]"
+                >
+                  Nhập lại mã phiên bàn →
+                </button>
+              )}
+            </div>
+          )}
 
         {/* Trạng thái UNCERTAIN khi mất mạng / timeout */}
-        {checkout.status === 'uncertain' && (
+        {checkout.status === "uncertain" && (
           <div
             role="status"
             aria-live="polite"
             className="p-3.5 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] space-y-2"
           >
             <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#B54708] flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="font-bold text-[#B54708]">Đang kiểm tra kết quả đơn hàng</p>
+                <p className="font-bold text-[#B54708]">
+                  Đang kiểm tra kết quả đơn hàng
+                </p>
                 <p className="text-[11px] mt-0.5 text-[#8A4D00] leading-relaxed">
-                  Chưa thể xác nhận quán đã tiếp nhận đơn hay chưa do gián đoạn kết nối. Hãy bấm nút dưới đây để kiểm tra lại với đúng mã yêu cầu ban đầu (không gửi trùng đơn).
+                  Chưa thể xác nhận quán đã tiếp nhận đơn hay chưa do gián đoạn
+                  kết nối. Hãy bấm nút dưới đây để kiểm tra lại với đúng mã yêu
+                  cầu ban đầu (không gửi trùng đơn).
                 </p>
               </div>
             </div>
@@ -566,14 +641,17 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
                 calculateLineTotalVnd(
                   it.basePriceVnd,
                   it.selectedOptions,
-                  it.quantity
+                  it.quantity,
                 );
 
               return (
-                <div key={it.lineId} className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+                <div
+                  key={it.lineId}
+                  className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
+                >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] border border-[#E9ECEA] text-[11px] font-bold text-[#1D725E] flex items-center justify-center flex-shrink-0">
+                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] border border-[#E9ECEA] text-[11px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
                         {it.quantity}×
                       </span>
                       <p className="text-xs font-bold text-[#1D2522] truncate">
@@ -588,7 +666,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
 
                     {it.selectedOptions.length > 0 && (
                       <p className="text-[11px] text-[#727B77] mt-0.5 pl-6">
-                        {it.selectedOptions.map((o) => o.name).join(', ')}
+                        {it.selectedOptions.map((o) => o.name).join(", ")}
                       </p>
                     )}
 
@@ -598,15 +676,20 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
                       </p>
                     )}
 
-                    {it.proposedUnitPriceVnd !== null && it.proposedUnitPriceVnd !== undefined && (
-                      <p className="text-[11px] text-[#B54708] font-semibold mt-0.5 pl-6">
-                        Giá mới: {new Intl.NumberFormat('vi-VN').format(it.proposedUnitPriceVnd)} đ
-                      </p>
-                    )}
+                    {it.proposedUnitPriceVnd !== null &&
+                      it.proposedUnitPriceVnd !== undefined && (
+                        <p className="text-[11px] text-[#B54708] font-semibold mt-0.5 pl-6">
+                          Giá mới:{" "}
+                          {new Intl.NumberFormat("vi-VN").format(
+                            it.proposedUnitPriceVnd,
+                          )}{" "}
+                          đ
+                        </p>
+                      )}
                   </div>
 
-                  <span className="text-xs font-bold text-[#1D2522] flex-shrink-0 pt-0.5">
-                    {new Intl.NumberFormat('vi-VN').format(lineTotal)} đ
+                  <span className="text-xs font-bold text-[#1D2522] shrink-0 pt-0.5">
+                    {new Intl.NumberFormat("vi-VN").format(lineTotal)} đ
                   </span>
                 </div>
               );
@@ -620,23 +703,35 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
         <div className="bg-white rounded-2xl border border-[#E9ECEA] p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs text-[#727B77]">
             <span>Tổng số lượng:</span>
-            <span className="font-semibold text-[#1D2522]">{totalQuantity} phần</span>
+            <span className="font-semibold text-[#1D2522]">
+              {totalQuantity} phần
+            </span>
           </div>
 
           <div className="flex items-center justify-between text-xs text-[#727B77]">
             <span>Tạm tính (chưa gồm thuế/khuyến mãi):</span>
-            <span className="text-sm font-bold text-[#1D725E]">{formattedSubtotal}</span>
+            <span className="text-sm font-bold text-[#1D725E]">
+              {formattedSubtotal}
+            </span>
           </div>
 
           <div className="pt-2 border-t border-[#E9ECEA] flex items-center justify-between">
-            <span className="text-xs font-bold text-[#1D2522]">Tổng tiền tạm tính:</span>
-            <span className="text-base font-bold text-[#1D2522]">{formattedSubtotal}</span>
+            <span className="text-xs font-bold text-[#1D2522]">
+              Tổng tiền tạm tính:
+            </span>
+            <span className="text-base font-bold text-[#1D2522]">
+              {formattedSubtotal}
+            </span>
           </div>
 
           <div className="p-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2 text-[11px] text-[#727B77] mt-2">
-            <Info className="w-3.5 h-3.5 text-[#35977D] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <Info
+              className="w-3.5 h-3.5 text-[#35977D] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <span>
-              Tổng tiền tạm tính. Quán sẽ xác nhận giá và tình trạng món khi nhận đơn thật.
+              Tổng tiền tạm tính. Quán sẽ xác nhận giá và tình trạng món khi
+              nhận đơn thật.
             </span>
           </div>
         </div>
@@ -645,18 +740,29 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
       {/* =======================================================================
           5. Khung Hành Động Đáy (Footer CTAs P3-G01 / P6-G02)
          ======================================================================= */}
-      <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-2 flex-shrink-0">
-        {checkout.status === 'submitting' ? (
+      <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-2 shrink-0">
+        {checkout.status === "submitting" ? (
           <button
             type="button"
             disabled={true}
             className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#1D725E]/70 text-white flex items-center justify-center gap-2 cursor-wait"
-            aria-label={isTakeaway ? 'Đang tạo mã thanh toán VietQR' : 'Đang gửi đơn đặt món'}
+            aria-label={
+              isTakeaway
+                ? "Đang tạo mã thanh toán VietQR"
+                : "Đang gửi đơn đặt món"
+            }
           >
-            <Loader2 className="w-4 h-4 animate-spin text-white" aria-hidden="true" />
-            <span>{isTakeaway ? 'Đang tạo mã thanh toán VietQR...' : 'Đang gửi đơn...'}</span>
+            <Loader2
+              className="w-4 h-4 animate-spin text-white"
+              aria-hidden="true"
+            />
+            <span>
+              {isTakeaway
+                ? "Đang tạo mã thanh toán VietQR..."
+                : "Đang gửi đơn..."}
+            </span>
           </button>
-        ) : checkout.status === 'uncertain' ? (
+        ) : checkout.status === "uncertain" ? (
           <button
             type="button"
             onClick={checkout.retryUncertainOrder}
@@ -678,7 +784,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
             <p className="text-[11px] text-[#D92D20] text-center leading-tight">
-              Giá món hoặc tình trạng món đã thay đổi. Vui lòng duyệt lại giỏ hàng.
+              Giá món hoặc tình trạng món đã thay đổi. Vui lòng duyệt lại giỏ
+              hàng.
             </p>
           </div>
         ) : isPaused ? (
@@ -693,8 +800,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             </button>
             <p className="text-[11px] text-[#B54708] text-center leading-tight font-medium">
               {isTakeaway
-                ? 'Quán đang tạm dừng nhận đơn mang đi.'
-                : 'Quán đang tạm dừng nhận đơn tại bàn.'}
+                ? "Quán đang tạm dừng nhận đơn mang đi."
+                : "Quán đang tạm dừng nhận đơn tại bàn."}
             </p>
           </div>
         ) : countdown > 0 ? (
@@ -709,7 +816,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               <span>Vui lòng chờ {countdown}s để thử lại</span>
             </button>
             <p className="text-[11px] text-[#8A4D00] text-center leading-tight">
-              Bạn thao tác hơi nhanh. Vui lòng chờ đồng hồ đếm ngược kết thúc để thử lại.
+              Bạn thao tác hơi nhanh. Vui lòng chờ đồng hồ đếm ngược kết thúc để
+              thử lại.
             </p>
           </div>
         ) : !isTakeaway && !isTableVerified ? (
@@ -724,7 +832,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
             <p className="text-[11px] text-[#8A4D00] text-center leading-tight">
-              Bàn chưa được xác thực. Bạn cần nhập mã phiên bàn trước khi gửi đơn.
+              Bàn chưa được xác thực. Bạn cần nhập mã phiên bàn trước khi gửi
+              đơn.
             </p>
           </div>
         ) : !isTakeaway && isCheckoutPending ? (
@@ -767,7 +876,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               <span>Bàn đang có khách đặt món</span>
             </button>
             <p className="text-[11px] text-[#B54708] text-center leading-tight font-medium">
-              Vui lòng nhờ người đã đặt món gọi thêm hoặc liên hệ nhân viên quán.
+              Vui lòng nhờ người đã đặt món gọi thêm hoặc liên hệ nhân viên
+              quán.
             </p>
           </div>
         ) : isTakeaway ? (
@@ -778,8 +888,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               onClick={checkout.submitOrder}
               className={`w-full h-12 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
                 !canSubmit
-                  ? 'bg-[#FAFBFB] border border-[#E9ECEA] text-[#A0A8A5] cursor-not-allowed'
-                  : 'bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white'
+                  ? "bg-[#FAFBFB] border border-[#E9ECEA] text-[#A0A8A5] cursor-not-allowed"
+                  : "bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white"
               }`}
               aria-label="Tiếp tục thanh toán VietQR cho đơn mang đi"
             >
@@ -787,7 +897,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
             <p className="text-[11px] text-[#727B77] text-center leading-tight">
-              Nhấn tiếp tục để nhận mã VietQR thanh toán chính thức trước khi quán bắt đầu chế biến.
+              Nhấn tiếp tục để nhận mã VietQR thanh toán chính thức trước khi
+              quán bắt đầu chế biến.
             </p>
           </div>
         ) : (
@@ -798,8 +909,8 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               onClick={checkout.submitOrder}
               className={`w-full h-12 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
                 !canSubmit
-                  ? 'bg-[#FAFBFB] border border-[#E9ECEA] text-[#A0A8A5] cursor-not-allowed'
-                  : 'bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white'
+                  ? "bg-[#FAFBFB] border border-[#E9ECEA] text-[#A0A8A5] cursor-not-allowed"
+                  : "bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white"
               }`}
               aria-label="Xác nhận đặt món ăn tại bàn"
             >
@@ -811,15 +922,15 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
 
         <button
           type="button"
-          disabled={checkout.status === 'submitting'}
+          disabled={checkout.status === "submitting"}
           onClick={onBackToCart}
           className="w-full h-10 rounded-xl text-xs font-semibold text-[#1D725E] hover:bg-[#E8F4F0] transition-colors disabled:opacity-50"
         >
-          {checkout.status === 'uncertain'
-            ? '← Xem giỏ hàng (giỏ hàng đang khóa)'
+          {checkout.status === "uncertain"
+            ? "← Xem giỏ hàng (giỏ hàng đang khóa)"
             : isTableInUse
-            ? '← Xem lại giỏ hàng (chỉ xem)'
-            : '← Quay lại chỉnh sửa giỏ hàng'}
+              ? "← Xem lại giỏ hàng (chỉ xem)"
+              : "← Quay lại chỉnh sửa giỏ hàng"}
         </button>
       </div>
 
@@ -841,22 +952,37 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
             </div>
 
             <div className="text-center space-y-1.5">
-              <h3 id="assistance-dialog-title" className="text-base font-bold text-[#1D2522]">
+              <h3
+                id="assistance-dialog-title"
+                className="text-base font-bold text-[#1D2522]"
+              >
                 Hỗ trợ tại {tableLabel}
               </h3>
               <p className="text-xs text-[#55605C] leading-relaxed">
-                Để bảo đảm an toàn và không tạo đơn trùng lặp, mỗi bàn chỉ cho phép một thiết bị đại diện đặt món.
+                Để bảo đảm an toàn và không tạo đơn trùng lặp, mỗi bàn chỉ cho
+                phép một thiết bị đại diện đặt món.
               </p>
             </div>
 
             <div className="p-3.5 bg-[#FAFBFB] border border-[#E9ECEA] rounded-2xl text-xs space-y-2.5 text-[#55605C]">
               <div className="flex items-start gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#E8F4F0] text-[#1D725E] font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
-                <span><strong>Đi cùng bạn bè:</strong> Nhờ người đã gửi đơn đầu tiên chọn <em>&quot;Gọi thêm món&quot;</em> trên máy của họ.</span>
+                <span className="w-5 h-5 rounded-full bg-[#E8F4F0] text-[#1D725E] font-bold text-[11px] flex items-center justify-center shrink-0">
+                  1
+                </span>
+                <span>
+                  <strong>Đi cùng bạn bè:</strong> Nhờ người đã gửi đơn đầu tiên
+                  chọn <em>&quot;Gọi thêm món&quot;</em> trên máy của họ.
+                </span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#E8F4F0] text-[#1D725E] font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
-                <span><strong>Đổi điện thoại / Hết pin:</strong> Lấy mã ghép đôi bên dưới và cung cấp cho nhân viên quán để được chuyển quyền sang máy này.</span>
+                <span className="w-5 h-5 rounded-full bg-[#E8F4F0] text-[#1D725E] font-bold text-[11px] flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <span>
+                  <strong>Đổi điện thoại / Hết pin:</strong> Lấy mã ghép đôi bên
+                  dưới và cung cấp cho nhân viên quán để được chuyển quyền sang
+                  máy này.
+                </span>
               </div>
 
               {/* Khối hiển thị / tạo mã ghép đôi chuyển thiết bị */}
@@ -887,13 +1013,16 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
                       )}
                     </button>
                     <p className="text-[10px] text-[#727B77]">
-                      Mã có hiệu lực 5 phút. Vui lòng đọc mã này cho nhân viên quán tại bàn.
+                      Mã có hiệu lực 5 phút. Vui lòng đọc mã này cho nhân viên
+                      quán tại bàn.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {recoveryChallengeError && (
-                      <p className="text-[11px] text-[#B42318]">{recoveryChallengeError}</p>
+                      <p className="text-[11px] text-[#B42318]">
+                        {recoveryChallengeError}
+                      </p>
                     )}
                     <button
                       type="button"
@@ -903,12 +1032,18 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
                     >
                       {isRequestingChallenge ? (
                         <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                          <Loader2
+                            className="w-3.5 h-3.5 animate-spin"
+                            aria-hidden="true"
+                          />
                           <span>Đang lấy mã ghép đôi...</span>
                         </>
                       ) : (
                         <>
-                          <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
+                          <KeyRound
+                            className="w-3.5 h-3.5"
+                            aria-hidden="true"
+                          />
                           <span>Lấy mã ghép đôi thiết bị</span>
                         </>
                       )}

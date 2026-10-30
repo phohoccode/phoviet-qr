@@ -152,7 +152,7 @@ async function authorize(
         version: order.version,
         ticketNo: order.ticketNo ?? undefined,
         paymentStatus: order.paymentStatus,
-        paymentIntentStatus: order.payment.intentStatus,
+        paymentIntentStatus: order.payment.kind === "takeaway" ? order.payment.intentStatus : undefined,
         reconciliationRequired: order.payment.reconciliationRequired,
         paymentReviewRequired:
           order.paymentReviewRequired === true ||

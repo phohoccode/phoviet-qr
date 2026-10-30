@@ -154,11 +154,29 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
 
   // Phase 5 Hóa đơn bàn state
   const {
-    selectedTableForDetail, setSelectedTableForDetail, tableBill, setTableBill,
-    isLoadingTableBill, tableBillError, setTableBillError, handleOpenTableDetail,
-    refreshBill, beginCheckout, cancelCheckout, confirmSettlement, closeSession,
-    endEmptySession, sessionUpdated, tableSessionClosed,
-  } = useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBill, onTableUpdated, onRefresh });
+    selectedTableForDetail,
+    setSelectedTableForDetail,
+    tableBill,
+    setTableBill,
+    isLoadingTableBill,
+    tableBillError,
+    setTableBillError,
+    handleOpenTableDetail,
+    refreshBill,
+    beginCheckout,
+    cancelCheckout,
+    confirmSettlement,
+    closeSession,
+    endEmptySession,
+    sessionUpdated,
+    tableSessionClosed,
+  } = useOwnerTableBill({
+    tables,
+    resolveActiveTableQr,
+    onFetchTableBill,
+    onTableUpdated,
+    onRefresh,
+  });
 
   // Action Menu dropdown cho từng bàn
   const [openMenuTableId, setOpenMenuTableId] = useState<string | null>(null);
@@ -171,32 +189,64 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     message: string;
   } | null>(null);
   const toastTimerRef = useRef<NodeJS.Timeout | null>(null);
-  useEffect(() => () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current); }, []);
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    },
+    [],
+  );
 
-  const showToast = useCallback((type: "success" | "error" | "info", message: string) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast({ type, message });
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, 4000);
-  }, [setToast]);
+  const showToast = useCallback(
+    (type: "success" | "error" | "info", message: string) => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      setToast({ type, message });
+      toastTimerRef.current = setTimeout(() => {
+        setToast(null);
+      }, 4000);
+    },
+    [setToast],
+  );
 
   const {
-    tableToTransfer, setTableToTransfer, transferChallenge, setTransferChallenge,
-    transferReason, setTransferReason, transferConfirmed, setTransferConfirmed,
-    isTransferringDevice, transferDeviceError, setTransferDeviceError,
+    tableToTransfer,
+    setTableToTransfer,
+    transferChallenge,
+    setTransferChallenge,
+    transferReason,
+    setTransferReason,
+    transferConfirmed,
+    setTransferConfirmed,
+    isTransferringDevice,
+    transferDeviceError,
+    setTransferDeviceError,
     handleConfirmTransferDevice,
   } = useOwnerTableRecovery({ onTransferDevice, onRefresh, setToast });
 
   const {
-    openingTableId, openedSessionView, setOpenedSessionView, openSessionError,
-    setOpenSessionError, togglingTableId, actionError, setActionError,
-    tableToDelete, setTableToDelete, isDeletingTable, deleteTableError,
-    setDeleteTableError, handleConfirmDeleteTable, handleOpenTableSession,
+    openingTableId,
+    openedSessionView,
+    setOpenedSessionView,
+    openSessionError,
+    setOpenSessionError,
+    togglingTableId,
+    actionError,
+    setActionError,
+    tableToDelete,
+    setTableToDelete,
+    isDeletingTable,
+    deleteTableError,
+    setDeleteTableError,
+    handleConfirmDeleteTable,
+    handleOpenTableSession,
     handleToggleTableActive,
   } = useOwnerTableCommands({
-    resolveActiveTableQr, setOpenMenuTableId, showToast,
-    onRefresh, onTableUpdated, onDeleteTable, onTableDeleted,
+    resolveActiveTableQr,
+    setOpenMenuTableId,
+    showToast,
+    onRefresh,
+    onTableUpdated,
+    onDeleteTable,
+    onTableDeleted,
   });
 
   const {
@@ -217,8 +267,11 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     onEndEmptySession,
   });
 
-  const { occupied: occupiedCount, empty: emptyCount, inactive: inactiveCount } =
-    getOwnerTableCounts(tables);
+  const {
+    occupied: occupiedCount,
+    empty: emptyCount,
+    inactive: inactiveCount,
+  } = getOwnerTableCounts(tables);
 
   return (
     <div className="flex-1 flex flex-col gap-4">
@@ -834,7 +887,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           />
           <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5 text-[#B42318]" aria-hidden="true" />
               </div>
               <div>
@@ -868,7 +921,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             {deleteTableError && (
               <div className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-start gap-2 text-xs text-[#912018]">
                 <AlertCircle
-                  className="w-4 h-4 text-[#B42318] flex-shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[#B42318] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <span>{deleteTableError}</span>
@@ -1027,7 +1080,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             {transferDeviceError && (
               <div className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-start gap-2 text-xs text-[#912018]">
                 <AlertCircle
-                  className="w-4 h-4 text-[#B42318] flex-shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[#B42318] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <span>{transferDeviceError}</span>

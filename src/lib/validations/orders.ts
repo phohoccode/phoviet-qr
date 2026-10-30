@@ -59,6 +59,8 @@ const takeawaySummary = z.object({
   ...dineInSummaryFields.omit({ type: true, table: true, tableSessionId: true, paymentStatus: true, ticketNo: true, serviceDate: true, acceptedAt: true }).shape,
   type: z.literal("takeaway"), tableSessionId: z.null(), table: z.null(),
   paymentReviewRequired: z.boolean().optional(),
+  orderSource: z.literal("owner_assisted").optional(), paymentMethod: z.enum(["cash", "payos"]).optional(),
+  cashPaymentRequested: z.boolean().optional(), canRequestCash: z.boolean().optional(), canConfirmCash: z.boolean().optional(),
   ticketNo: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).nullable(), serviceDate: z.iso.date().nullable(), acceptedAt: timestamp.nullable(),
   status: z.enum(["pending_payment", "accepted", "preparing", "ready", "completed", "cancelled", "payment_exception"]),
   statusLabel: z.string(), paymentStatus: z.enum(["pending", "paid", "expired", "exception"]),
@@ -73,14 +75,16 @@ const takeawaySummary = z.object({
   }
 });
 const paymentBase = z.object({ kind: z.literal("takeaway"), intentId: id, amountVnd: money, currency: z.literal("VND"),
-  updatedAt: timestamp, expiresAt: timestamp, statusLabel: z.string() });
+  updatedAt: timestamp, expiresAt: timestamp, statusLabel: z.string(), paymentMethod: z.enum(["cash", "payos"]).optional(), cashPaymentRequested: z.boolean().optional(), canRequestCash: z.boolean().optional() });
 export const takeawayPaymentResponse = z.discriminatedUnion("status", [
   paymentBase.extend({ status: z.literal("pending"), intentStatus: z.literal("pending"), reconciliationRequired: z.literal(false), checkoutUrl: z.url().nullable(), qrPayload: z.string().nullable() }),
   paymentBase.extend({ status: z.literal("paid"), intentStatus: z.literal("succeeded"), reconciliationRequired: z.boolean() }),
   paymentBase.extend({ status: z.literal("expired"), intentStatus: z.literal("expired"), reconciliationRequired: z.literal(false) }),
   paymentBase.extend({ status: z.literal("exception"), intentStatus: z.literal("exception"), reconciliationRequired: z.literal(true) }),
 ]).superRefine((p, ctx) => { if (p.statusLabel !== PAYMENT_STATUS_LABELS[p.status]) ctx.addIssue({ code: "custom", message: "Incorrect payment label" }); }).transform(p => p as TakeawayPaymentViewState);
-const takeawayDetail = takeawaySummary.and(z.object({ lines: z.array(lineView).min(1).max(100), note: viewNote, payment: takeawayPaymentResponse })).superRefine((o, ctx) => {
+const cashPaymentResponse = z.strictObject({ kind: z.literal("owner_cash"), method: z.literal("cash"), attestation: z.literal("owner_attested_cash"), receiptId: id, intentId: z.null(), intentStatus: z.null(), status: z.literal("paid"), statusLabel: z.literal("Đã thanh toán"), amountVnd: money, currency: z.literal("VND"), updatedAt: timestamp, reconciliationRequired: z.literal(false) });
+const takeawayDetail = takeawaySummary.and(z.object({ lines: z.array(lineView).min(1).max(100), note: viewNote, payment: z.union([takeawayPaymentResponse, cashPaymentResponse]) })).superRefine((o, ctx) => {
+  if ((o.payment.kind === "owner_cash") !== (o.orderSource === "owner_assisted" && o.paymentMethod === "cash")) ctx.addIssue({ code: "custom", message: "Cash source mismatch" });
   if (o.payment.status !== o.paymentStatus || o.payment.amountVnd !== o.totalVnd || o.itemCount !== o.lines.reduce((sum, l) => sum + l.quantity, 0) ||
     BigInt(o.totalVnd) !== o.lines.reduce((sum, l) => sum + BigInt(l.lineTotalVnd), BigInt(0)) ||
     o.lines.some(l => BigInt(l.unitPriceVnd) !== BigInt(l.baseUnitPriceVnd) + l.options.reduce((sum, opt) => sum + BigInt(opt.priceDeltaVnd), BigInt(0)) || BigInt(l.lineTotalVnd) !== BigInt(l.unitPriceVnd) * BigInt(l.quantity))) ctx.addIssue({ code: "custom", message: "Inconsistent takeaway snapshot" });

@@ -6,6 +6,7 @@ export const claimNextInput = z.strictObject({ requestId: orderId });
 export const readyOrderInput = claimNextInput.extend({ expectedVersion: version });
 export const completeOrderInput = z.discriminatedUnion("type", [
   readyOrderInput.extend({ type: z.literal("dine_in") }),
+  readyOrderInput.extend({ type: z.literal("owner_cash") }),
   readyOrderInput.extend({ type: z.literal("takeaway"), pickupCode: z.string().regex(/^[0-9]{6}$/) }),
 ]);
 export const ownerOrdersQuery = z.strictObject({

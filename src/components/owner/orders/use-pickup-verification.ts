@@ -48,7 +48,7 @@ export function usePickupVerification({ order, onClose, onConfirmPickup, onRefre
     }
   };
 
-  const isCodeValid = /^[0-9]{6}$/.test(pickupCode);
+  const isCodeValid = order.payment.kind === 'owner_cash' || /^[0-9]{6}$/.test(pickupCode);
   const canSubmit = isCodeValid && order.status === 'ready' && !isSubmitting;
 
   const handleSubmit = async (e?: FormEvent) => {

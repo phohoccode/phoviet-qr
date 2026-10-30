@@ -17,3 +17,15 @@ export const getCustomerPayment = (intentId: string, signal?: AbortSignal, retry
     signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
     retryProvision ? { 'X-Payment-Instruction-Retry': '1' } : undefined,
   );
+
+export const requestTakeawayCashPayment = (
+  orderId: string,
+  input: { requestId: string },
+  signal?: AbortSignal
+): Promise<OrderDetail> =>
+  menuRequest(
+    `/api/public/orders/${encodeURIComponent(orderId)}/request-cash-payment`,
+    "POST",
+    input,
+    signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000)
+  );

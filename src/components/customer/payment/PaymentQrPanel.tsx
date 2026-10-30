@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * PAYMENT QR PANEL — QR Ordering Minimal MVP (Phase 4 / P4-G01)
@@ -11,10 +11,10 @@
  * - Tối ưu mobile-first (360-430px), không tràn màn hình, nút chạm >= 44px.
  */
 
-import React, { useMemo } from 'react';
-import { usePaymentQrPresentation } from './use-payment-qr-presentation';
-import { paymentQrSvg } from './payment-qr-view-model';
-import Image from 'next/image';
+import React, { useMemo } from "react";
+import { usePaymentQrPresentation } from "./use-payment-qr-presentation";
+import { paymentQrSvg } from "./payment-qr-view-model";
+import Image from "next/image";
 import {
   Copy,
   Check,
@@ -23,8 +23,8 @@ import {
   QrCode as QrCodeIcon,
   ShieldCheck,
   ExternalLink,
-} from 'lucide-react';
-import type { PaymentQrPanelProps } from './types';
+} from "lucide-react";
+import type { PaymentQrPanelProps } from "./types";
 
 export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
   amountVnd,
@@ -34,26 +34,42 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
   expiresAt,
   isExpired = false,
   onExpired,
-  className = '',
+  className = "",
 }) => {
-  const { copiedAmount, copiedRef, remainingSeconds, handleCopyAmount, handleCopyReference } =
-    usePaymentQrPresentation({ amountVnd, reference, expiresAt, isExpired, onExpired });
+  const {
+    copiedAmount,
+    copiedRef,
+    remainingSeconds,
+    handleCopyAmount,
+    handleCopyReference,
+  } = usePaymentQrPresentation({
+    amountVnd,
+    reference,
+    expiresAt,
+    isExpired,
+    onExpired,
+  });
   const qrSvgDataUri = useMemo(() => paymentQrSvg(qrPayload), [qrPayload]);
   const checkoutQrSvgDataUri = useMemo(
-    () => !qrPayload ? paymentQrSvg(checkoutUrl, true) : null,
+    () => (!qrPayload ? paymentQrSvg(checkoutUrl, true) : null),
     [checkoutUrl, qrPayload],
   );
 
-  const formattedAmount = new Intl.NumberFormat('vi-VN').format(amountVnd) + ' đ';
+  const formattedAmount =
+    new Intl.NumberFormat("vi-VN").format(amountVnd) + " đ";
 
   const formatCountdown = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
 
-  const isLowTime = remainingSeconds !== null && remainingSeconds <= 120 && remainingSeconds > 0;
-  const isTimeOver = isExpired || (remainingSeconds !== null && remainingSeconds <= 0);
+  const isLowTime =
+    remainingSeconds !== null &&
+    remainingSeconds <= 120 &&
+    remainingSeconds > 0;
+  const isTimeOver =
+    isExpired || (remainingSeconds !== null && remainingSeconds <= 0);
 
   return (
     <div className={`space-y-4 ${className}`}>
@@ -71,12 +87,17 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
                   isLowTime
-                    ? 'bg-[#FEF6EE] text-[#B54708] border-[#F9DBAF] animate-pulse'
-                    : 'bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]'
+                    ? "bg-[#FEF6EE] text-[#B54708] border-[#F9DBAF] animate-pulse"
+                    : "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]"
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Thời gian còn hiệu lực: {remainingSeconds !== null ? formatCountdown(remainingSeconds) : '--:--'}</span>
+                <span>
+                  Thời gian còn hiệu lực:{" "}
+                  {remainingSeconds !== null
+                    ? formatCountdown(remainingSeconds)
+                    : "--:--"}
+                </span>
               </span>
             )}
           </div>
@@ -88,7 +109,9 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             <div className="flex flex-col items-center justify-center p-4 text-center space-y-2 bg-[#FAFBFB] rounded-xl w-full h-full">
               <Clock className="w-10 h-10 text-[#A0A8A5]" aria-hidden="true" />
               <p className="text-xs font-bold text-[#55605C]">QR đã hết hạn</p>
-              <p className="text-[11px] text-[#727B77]">Vui lòng tạo yêu cầu thanh toán mới</p>
+              <p className="text-[11px] text-[#727B77]">
+                Vui lòng tạo yêu cầu thanh toán mới
+              </p>
             </div>
           ) : qrSvgDataUri || checkoutQrSvgDataUri ? (
             <Image
@@ -99,7 +122,9 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
               width={240}
               height={240}
             />
-          ) : qrPayload && (qrPayload.startsWith('http') || qrPayload.startsWith('data:image')) ? (
+          ) : qrPayload &&
+            (qrPayload.startsWith("http") ||
+              qrPayload.startsWith("data:image")) ? (
             <Image
               unoptimized
               src={qrPayload}
@@ -112,15 +137,24 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             // Nếu payload không render được SVG: hiển thị fallback an toàn
             <div className="flex flex-col items-center justify-center p-4 text-center space-y-2">
               <QrCodeIcon className="w-8 h-8 text-[#1D725E]" />
-              <p className="text-xs font-semibold text-[#1D2522]">Quét mã VietQR trên App Ngân hàng</p>
+              <p className="text-xs font-semibold text-[#1D2522]">
+                Quét mã VietQR trên App Ngân hàng
+              </p>
             </div>
           ) : checkoutUrl ? (
             // Hosted checkout mode khi qrPayload=null
             <div className="flex flex-col items-center justify-center p-4 text-center space-y-3 bg-[#F0F9FF] rounded-xl w-full h-full">
-              <ExternalLink className="w-10 h-10 text-[#026AA2]" aria-hidden="true" />
+              <ExternalLink
+                className="w-10 h-10 text-[#026AA2]"
+                aria-hidden="true"
+              />
               <div>
-                <p className="text-xs font-bold text-[#026AA2]">Cổng thanh toán payOS</p>
-                <p className="text-[11px] text-[#026AA2]/80 mt-0.5">Mở liên kết bảo mật để thanh toán</p>
+                <p className="text-xs font-bold text-[#026AA2]">
+                  Cổng thanh toán payOS
+                </p>
+                <p className="text-[11px] text-[#026AA2]/80 mt-0.5">
+                  Mở liên kết bảo mật để thanh toán
+                </p>
               </div>
             </div>
           ) : (
@@ -129,7 +163,9 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
               <div className="w-12 h-12 rounded-xl bg-[#E9ECEA] flex items-center justify-center text-[#727B77]">
                 <QrCodeIcon className="w-6 h-6 animate-spin" />
               </div>
-              <p className="text-xs font-medium text-[#727B77]">Đang tải mã VietQR...</p>
+              <p className="text-xs font-medium text-[#727B77]">
+                Đang tải mã VietQR...
+              </p>
             </div>
           )}
         </div>
@@ -150,8 +186,8 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
         ) : (
           <p className="text-xs text-[#55605C] mt-3.5 leading-relaxed">
             {checkoutUrl && !qrPayload
-              ? 'Quét mã để mở cổng thanh toán payOS hoặc dùng nút mở liên kết bên dưới'
-              : 'Mở ứng dụng Ngân hàng hoặc Ví điện tử (ZaloPay, Momo, ShopeePay...) để quét mã'}
+              ? "Quét mã để mở cổng thanh toán payOS hoặc dùng nút mở liên kết bên dưới"
+              : "Mở ứng dụng Ngân hàng hoặc Ví điện tử (ZaloPay, Momo, ShopeePay...) để quét mã"}
           </p>
         )}
 
@@ -177,7 +213,9 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
         {/* Dòng Số tiền cần thanh toán */}
         <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <span className="text-[11px] text-[#727B77] block">Số tiền thanh toán:</span>
+            <span className="text-[11px] text-[#727B77] block">
+              Số tiền thanh toán:
+            </span>
             <span className="text-base sm:text-lg font-extrabold text-[#1D725E] mt-0.5 block truncate">
               {formattedAmount}
             </span>
@@ -186,7 +224,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
           <button
             type="button"
             onClick={handleCopyAmount}
-            className="h-11 px-3.5 rounded-xl bg-white hover:bg-[#E8F4F0] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] active:scale-95 flex-shrink-0"
+            className="h-11 px-3.5 rounded-xl bg-white hover:bg-[#E8F4F0] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] active:scale-95 shrink-0"
             aria-label="Sao chép số tiền thanh toán"
           >
             {copiedAmount ? (
@@ -207,7 +245,9 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
         {reference && (
           <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <span className="text-[11px] text-[#727B77] block">Nội dung chuyển khoản (Tham chiếu):</span>
+              <span className="text-[11px] text-[#727B77] block">
+                Nội dung chuyển khoản (Tham chiếu):
+              </span>
               <span className="text-sm sm:text-base font-bold font-mono text-[#1D2522] mt-0.5 block truncate">
                 {reference}
               </span>
@@ -216,7 +256,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             <button
               type="button"
               onClick={handleCopyReference}
-              className="h-11 px-3.5 rounded-xl bg-white hover:bg-[#E8F4F0] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] active:scale-95 flex-shrink-0"
+              className="h-11 px-3.5 rounded-xl bg-white hover:bg-[#E8F4F0] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] active:scale-95 shrink-0"
               aria-label="Sao chép nội dung chuyển khoản"
             >
               {copiedRef ? (
@@ -236,18 +276,29 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
 
         {/* Cảnh báo không sửa đổi nội dung */}
         <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2 text-xs text-[#8A4D00]">
-          <AlertTriangle className="w-4 h-4 text-[#B54708] flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <AlertTriangle
+            className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5"
+            aria-hidden="true"
+          />
           <div className="leading-relaxed text-[11px]">
             <span className="font-bold">Lưu ý quan trọng: </span>
-            Quý khách vui lòng chuyển đúng <span className="font-bold">chính xác số tiền</span> và{' '}
-            <span className="font-bold">nội dung chuyển khoản</span> để đơn được tự động xác nhận ngay.
+            Quý khách vui lòng chuyển đúng{" "}
+            <span className="font-bold">chính xác số tiền</span> và{" "}
+            <span className="font-bold">nội dung chuyển khoản</span> để đơn được
+            tự động xác nhận ngay.
           </div>
         </div>
 
         {/* Lưu ý bảo mật */}
         <div className="p-2.5 rounded-xl bg-[#FAFBFB] flex items-center gap-2 text-[11px] text-[#727B77]">
-          <ShieldCheck className="w-4 h-4 text-[#35977D] flex-shrink-0" aria-hidden="true" />
-          <span>Hệ thống bảo mật giao dịch tự động. Không chuyển tiền lần hai nếu chưa có kết quả.</span>
+          <ShieldCheck
+            className="w-4 h-4 text-[#35977D] shrink-0"
+            aria-hidden="true"
+          />
+          <span>
+            Hệ thống bảo mật giao dịch tự động. Không chuyển tiền lần hai nếu
+            chưa có kết quả.
+          </span>
         </div>
       </div>
     </div>

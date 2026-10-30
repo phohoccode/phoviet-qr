@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * ORDER CONFIRMED VIEW — QR Ordering Minimal MVP (P3-G01)
@@ -10,8 +10,8 @@
  * - Hai nút hành động chính: "Theo dõi tiến độ đơn" và "Gọi thêm món" (quay lại menu với giỏ mới).
  */
 
-import React, { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Clock,
@@ -20,14 +20,14 @@ import {
   PlusCircle,
   Info,
   ShoppingBag,
-} from 'lucide-react';
-import type { OrderDetail } from '../../../../docs/contracts/types';
-import { ORDER_STATUS_LABELS } from '../../../../docs/contracts/types';
-import { formatOrderLineVariantLabel } from '@/types/contracts/menu-variants';
+} from "lucide-react";
+import type { OrderDetail } from "../../../../docs/contracts/types";
+import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
+import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import {
   saveActiveOrderSummary,
   type ActiveOrderSummary,
-} from './active-order-storage';
+} from "./active-order-storage";
 
 export interface OrderConfirmedViewProps {
   order: OrderDetail;
@@ -41,16 +41,16 @@ export interface OrderConfirmedViewProps {
 export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
   order,
   qrCode,
-  tableLabel = 'Bàn',
+  tableLabel = "Bàn",
   onTrackOrder,
   onOrderMore,
-  className = '',
+  className = "",
 }) => {
   const router = useRouter();
 
   // Đồng bộ lưu trữ và broadcast ngay khi màn hình xác nhận đơn hiển thị
   useEffect(() => {
-    if (order) {
+    if (order && order.payment.kind !== "owner_cash") {
       const summary: ActiveOrderSummary = {
         id: order.id,
         ticketNo: order.ticketNo ?? 0,
@@ -66,31 +66,34 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
 
   const formattedTicketNo =
     order.ticketNo !== null && order.ticketNo !== undefined
-      ? `#${String(order.ticketNo).padStart(3, '0')}`
+      ? `#${String(order.ticketNo).padStart(3, "0")}`
       : `#${order.id.slice(0, 6).toUpperCase()}`;
 
-  const formattedTotal = new Intl.NumberFormat('vi-VN').format(order.totalVnd) + ' đ';
+  const formattedTotal =
+    new Intl.NumberFormat("vi-VN").format(order.totalVnd) + " đ";
 
   const orderTime = order.acceptedAt || order.createdAt;
   const formattedTime = orderTime
-    ? new Date(orderTime).toLocaleTimeString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
+    ? new Date(orderTime).toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
       }) +
-      ', ' +
-      new Date(orderTime).toLocaleDateString('vi-VN', {
-        day: '2-digit',
-        month: '2-digit',
+      ", " +
+      new Date(orderTime).toLocaleDateString("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
       })
-    : '';
+    : "";
 
-  const statusText = ORDER_STATUS_LABELS[order.status] || 'Đã nhận đơn';
+  const statusText = ORDER_STATUS_LABELS[order.status] || "Đã nhận đơn";
 
   const handleTrackClick = () => {
     if (onTrackOrder) {
       onTrackOrder(order.id);
     } else {
-      router.push(`/order/${encodeURIComponent(order.id)}?qrCode=${encodeURIComponent(qrCode)}`);
+      router.push(
+        `/order/${encodeURIComponent(order.id)}?qrCode=${encodeURIComponent(qrCode)}`,
+      );
     }
   };
 
@@ -131,11 +134,16 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
 
             <div className="text-right">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
-                <Clock className="w-3.5 h-3.5 animate-pulse" aria-hidden="true" />
+                <Clock
+                  className="w-3.5 h-3.5 animate-pulse"
+                  aria-hidden="true"
+                />
                 <span>{statusText}</span>
               </span>
               {formattedTime && (
-                <p className="text-[11px] text-[#727B77] mt-1">{formattedTime}</p>
+                <p className="text-[11px] text-[#727B77] mt-1">
+                  {formattedTime}
+                </p>
               )}
             </div>
           </div>
@@ -144,24 +152,34 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
           <div className="grid grid-cols-2 gap-3 py-1 text-xs">
             <div className="p-2.5 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA]">
               <span className="text-[#727B77] block text-[11px]">
-                {order.type === 'takeaway' ? 'Địa điểm nhận:' : 'Bàn phục vụ:'}
+                {order.type === "takeaway" ? "Địa điểm nhận:" : "Bàn phục vụ:"}
               </span>
               <span className="font-bold text-[#1D2522] text-sm mt-0.5 block">
-                {order.type === 'takeaway' ? 'Quầy nhận món' : (order.table?.label || tableLabel)}
+                {order.type === "takeaway"
+                  ? "Quầy nhận món"
+                  : order.table?.label || tableLabel}
               </span>
             </div>
 
             <div className="p-2.5 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA]">
-              <span className="text-[#727B77] block text-[11px]">Hình thức:</span>
+              <span className="text-[#727B77] block text-[11px]">
+                Hình thức:
+              </span>
               <span className="font-bold text-[#1D725E] text-sm mt-0.5 block flex items-center gap-1">
-                {order.type === 'takeaway' ? (
+                {order.type === "takeaway" ? (
                   <>
-                    <ShoppingBag className="w-3.5 h-3.5 text-[#026AA2]" aria-hidden="true" />
+                    <ShoppingBag
+                      className="w-3.5 h-3.5 text-[#026AA2]"
+                      aria-hidden="true"
+                    />
                     <span className="text-[#026AA2]">Mua mang đi</span>
                   </>
                 ) : (
                   <>
-                    <UtensilsCrossed className="w-3.5 h-3.5" aria-hidden="true" />
+                    <UtensilsCrossed
+                      className="w-3.5 h-3.5"
+                      aria-hidden="true"
+                    />
                     <span>Ăn tại bàn</span>
                   </>
                 )}
@@ -177,20 +195,26 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
 
             <div className="divide-y divide-[#E9ECEA]/70">
               {order.lines.map((line) => (
-                <div key={line.id} className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+                <div
+                  key={line.id}
+                  className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
+                >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] border border-[#E9ECEA] text-[11px] font-bold text-[#1D725E] flex items-center justify-center flex-shrink-0">
+                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] border border-[#E9ECEA] text-[11px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
                         {line.quantity}×
                       </span>
                       <p className="text-xs font-bold text-[#1D2522] truncate">
-                        {formatOrderLineVariantLabel(line.name, line.variantName)}
+                        {formatOrderLineVariantLabel(
+                          line.name,
+                          line.variantName,
+                        )}
                       </p>
                     </div>
 
                     {line.options.length > 0 && (
                       <p className="text-[11px] text-[#727B77] mt-0.5 pl-6">
-                        {line.options.map((o) => o.name).join(', ')}
+                        {line.options.map((o) => o.name).join(", ")}
                       </p>
                     )}
 
@@ -201,8 +225,8 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
                     )}
                   </div>
 
-                  <span className="text-xs font-semibold text-[#1D2522] flex-shrink-0 pt-0.5">
-                    {new Intl.NumberFormat('vi-VN').format(line.lineTotalVnd)} đ
+                  <span className="text-xs font-semibold text-[#1D2522] shrink-0 pt-0.5">
+                    {new Intl.NumberFormat("vi-VN").format(line.lineTotalVnd)} đ
                   </span>
                 </div>
               ))}
@@ -211,17 +235,26 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
 
           {/* Tổng tiền chốt từ máy chủ */}
           <div className="pt-3 border-t border-[#E9ECEA] flex items-center justify-between">
-            <span className="text-xs font-bold text-[#1D2522]">Tổng tiền chốt:</span>
-            <span className="text-base font-extrabold text-[#1D725E]">{formattedTotal}</span>
+            <span className="text-xs font-bold text-[#1D2522]">
+              Tổng tiền chốt:
+            </span>
+            <span className="text-base font-extrabold text-[#1D725E]">
+              {formattedTotal}
+            </span>
           </div>
 
           {/* Chú thích thanh toán Dine-in / Takeaway minh bạch */}
           <div className="p-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2 text-[11px] text-[#55605C]">
-            <Info className="w-4 h-4 text-[#35977D] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <Info
+              className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <span>
-              {order.type === 'takeaway'
-                ? 'Đơn mang đi đã được xác nhận thanh toán qua VietQR và chuyển vào hàng đợi chế biến. Quý khách vui lòng chú ý số thứ tự để nhận món tại quầy.'
-                : 'Quý khách thanh toán tại bàn hoặc quầy thu ngân khi dùng xong bữa. Đơn này không cần thanh toán trước.'}
+              {order.payment.kind === "owner_cash"
+                ? "Tiền mặt đã được chủ quán chứng thực. Đơn đã vào hàng đợi. Giao món qua quản lý đơn khi sẵn sàng; không cần điện thoại khách."
+                : order.type === "takeaway"
+                  ? "Đơn mang đi đã được xác nhận thanh toán qua VietQR và chuyển vào hàng đợi chế biến. Quý khách vui lòng chú ý số thứ tự để nhận món tại quầy."
+                  : "Quý khách thanh toán tại bàn hoặc quầy thu ngân khi dùng xong bữa. Đơn này không cần thanh toán trước."}
             </span>
           </div>
         </div>
@@ -230,7 +263,7 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
       {/* ===================================================================
           3. Khung Nút Hành Động Đáy (Footer CTAs)
          =================================================================== */}
-      <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-2 flex-shrink-0">
+      <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-2 shrink-0">
         <button
           type="button"
           onClick={handleTrackClick}

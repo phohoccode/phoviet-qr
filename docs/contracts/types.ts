@@ -132,7 +132,7 @@ type State<S extends OrderStatus, F extends FulfillmentStatus> = {
 };
 type DineInContext = { type: 'dine_in'; tableSessionId: Id; table: TableRef; paymentStatus: 'unpaid' | 'paid' };
 /** A paid review hold retains its historical ticket; it is ineligible for preparation/pickup. */
-type TakeawayContext = { type: 'takeaway'; tableSessionId: null; table: null; paymentReviewRequired?: boolean };
+type TakeawayContext = { type: 'takeaway'; tableSessionId: null; table: null; paymentReviewRequired?: boolean; orderSource?: 'owner_assisted'; paymentMethod?: 'cash' | 'payos'; cashPaymentRequested?: boolean; canRequestCash?: boolean; canConfirmCash?: boolean };
 type ActiveState =
   | State<'accepted', 'awaiting_preparation'>
   | State<'preparing', 'preparing'>
@@ -159,7 +159,7 @@ export type DineInPaymentViewState = PaymentBase & {
   kind: 'table_session'; tableSessionId: Id; intentId: null; intentStatus: null;
   reconciliationRequired: false;
 } & (PaymentLabel<'unpaid'> | PaymentLabel<'paid'>);
-type IntentViewBase = PaymentBase & { kind: 'takeaway'; intentId: Id; expiresAt: IsoTimestamp };
+type IntentViewBase = PaymentBase & { kind: 'takeaway'; intentId: Id; expiresAt: IsoTimestamp; paymentMethod?: 'cash' | 'payos'; cashPaymentRequested?: boolean; canRequestCash?: boolean };
 /** Authenticated order scope only. checkoutUrl/qrPayload are payment instructions, never proof. */
 export type TakeawayPaymentViewState = IntentViewBase & (
   | (PaymentLabel<'pending'> & {
@@ -172,11 +172,15 @@ export type TakeawayPaymentViewState = IntentViewBase & (
   | (PaymentLabel<'exception'> & { intentStatus: 'exception'; reconciliationRequired: true })
 );
 export type PaymentViewState = DineInPaymentViewState | TakeawayPaymentViewState;
+export type OwnerCashPaymentView = PaymentBase & PaymentLabel<'paid'> & {
+  kind: 'owner_cash'; method: 'cash'; attestation: 'owner_attested_cash'; receiptId: Id;
+  intentId: null; intentStatus: null; reconciliationRequired: false;
+};
 type DetailFields = { lines: OrderLine[]; note: string | null };
 /** payment must agree with paymentStatus; server validates equality at serialization. */
 export type OrderDetail =
   | (DineInOrderSummary & DetailFields & { payment: DineInPaymentViewState })
-  | (TakeawayOrderSummary & DetailFields & { payment: TakeawayPaymentViewState });
+  | (TakeawayOrderSummary & DetailFields & { payment: TakeawayPaymentViewState | OwnerCashPaymentView });
 
 export interface TableSessionView {
   id: Id;
@@ -254,6 +258,8 @@ export type ApiErrorCode =
   | 'RATE_LIMITED' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'VALIDATION_ERROR'
   | 'STORE_NOT_ACCEPTING_ORDERS' | 'LOCATION_REQUIRED' | 'LOCATION_OUTSIDE_ALLOWED_AREA' | 'LOCATION_ACCURACY_INSUFFICIENT' | 'RESOURCE_NOT_FOUND' | 'INTERNAL_ERROR';
 export interface ApiErrorDetails {
+  currentTotalVnd?: MoneyVnd;
+  menuRevision?: string;
   menuItemIds?: Id[];
   currentPrices?: { menuItemId: Id; priceVnd: MoneyVnd }[];
   retryAfterSeconds?: number;
@@ -315,6 +321,7 @@ export interface RequestCommand { requestId: Id }
 export interface OrderTransitionInput extends RequestCommand { expectedVersion: number }
 export type CompleteOrderInput = OrderTransitionInput & (
   | { type: 'dine_in' }
+  | { type: 'owner_cash' }
   | { type: 'takeaway'; pickupCode: string } // exactly six ASCII digits; transient, redact logs/results
 );
 export interface OwnerOrdersQuery {

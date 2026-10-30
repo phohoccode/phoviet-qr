@@ -1,7 +1,13 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { MapPin, Loader2, AlertCircle, KeyRound, RefreshCw } from 'lucide-react';
+import React from "react";
+import {
+  MapPin,
+  Loader2,
+  AlertCircle,
+  KeyRound,
+  RefreshCw,
+} from "lucide-react";
 
 export interface TableLocationAuthCardProps {
   tableLabel: string;
@@ -25,7 +31,7 @@ export const TableLocationAuthCard: React.FC<TableLocationAuthCardProps> = ({
   errorMessage = null,
   onRequestLocation,
   onFallbackPin,
-  className = '',
+  className = "",
 }) => {
   return (
     <div
@@ -34,7 +40,7 @@ export const TableLocationAuthCard: React.FC<TableLocationAuthCardProps> = ({
       aria-label={`Xác thực vị trí ${tableLabel}`}
     >
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center flex-shrink-0 shadow-2xs">
+        <div className="w-10 h-10 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0 shadow-2xs">
           <MapPin className="w-5 h-5" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
@@ -42,7 +48,8 @@ export const TableLocationAuthCard: React.FC<TableLocationAuthCardProps> = ({
             {tableLabel} · Xác thực vị trí tại quán
           </h3>
           <p className="text-xs text-[#727B77] mt-0.5 leading-relaxed">
-            Quán đang áp dụng đặt món nhanh kèm kiểm tra vị trí. Vui lòng cho phép trình duyệt truy cập định vị để bắt đầu gọi món.
+            Quán đang áp dụng đặt món nhanh kèm kiểm tra vị trí. Vui lòng cho
+            phép trình duyệt truy cập định vị để bắt đầu gọi món.
           </p>
         </div>
       </div>
@@ -53,7 +60,7 @@ export const TableLocationAuthCard: React.FC<TableLocationAuthCardProps> = ({
           aria-live="polite"
           className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-start gap-2.5 text-xs text-[#912018] animate-dialog-card-in"
         >
-          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 leading-relaxed">{errorMessage}</div>
         </div>
       )}
@@ -99,7 +106,8 @@ export const TableLocationAuthCard: React.FC<TableLocationAuthCardProps> = ({
       </div>
 
       <p className="text-[11px] text-[#A0A8A5] text-center leading-relaxed">
-        * Vị trí chỉ được sử dụng một lần để mở quyền đặt món cho phiên bàn này. Không lưu trữ tọa độ cá nhân.
+        * Vị trí chỉ được sử dụng một lần để mở quyền đặt món cho phiên bàn này.
+        Không lưu trữ tọa độ cá nhân.
       </p>
     </div>
   );

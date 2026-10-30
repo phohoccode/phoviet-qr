@@ -12,6 +12,7 @@ import {
   Loader2,
   CheckCircle2,
   XCircle,
+  Banknote,
 } from "lucide-react";
 import type { OrderDetail } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
@@ -28,6 +29,7 @@ export interface OrderDetailPanelProps {
   onMarkReady?: (order: OrderDetail) => Promise<void>;
   onComplete?: (order: OrderDetail) => Promise<void>;
   onVerifyTakeawayPickup?: (order: OrderDetail) => void;
+  onOpenCashConfirm?: (order: OrderDetail) => void;
   onCloseMobile?: () => void;
   className?: string;
 }
@@ -49,6 +51,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   onMarkReady,
   onComplete,
   onVerifyTakeawayPickup,
+  onOpenCashConfirm,
   className = "",
 }) => {
   if (isLoadingDetail) {
@@ -90,7 +93,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
       className={`flex flex-col h-full min-h-0 bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden ${className}`}
     >
       {/* 1. Header chi tiết phiếu đơn */}
-      <div className="p-4 border-b border-[#E9ECEA] bg-[#FAFBFB] flex-shrink-0">
+      <div className="p-4 border-b border-[#E9ECEA] bg-[#FAFBFB] shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-extrabold text-[#1D2522]">
@@ -108,10 +111,13 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {isHeld && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3F2] text-[#D92D20] border border-[#FECDCA]">
-                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                <AlertCircle
+                  className="w-3.5 h-3.5 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>Cần đối soát</span>
               </span>
             )}
@@ -140,8 +146,13 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
               : isHeld
                 ? "Đang đối soát thanh toán"
                 : order.paymentStatus === "paid"
-                  ? "Đã thanh toán VietQR"
-                  : "Chưa thanh toán"}
+                  ? order.paymentMethod === "cash" ||
+                    order.payment?.kind === "owner_cash"
+                    ? "Đã thanh toán Tiền mặt"
+                    : "Đã thanh toán VietQR"
+                  : order.cashPaymentRequested
+                    ? "Yêu cầu trả tiền mặt"
+                    : "Chưa thanh toán"}
           </span>
         </div>
       </div>
@@ -162,12 +173,15 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                 <div key={line.id} className="py-2.5 first:pt-0 last:pb-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                      <span className="w-6 h-6 rounded-md bg-[#F7F8F7] text-[#1D725E] font-bold text-xs flex items-center justify-center flex-shrink-0 border border-[#E9ECEA]">
+                      <span className="w-6 h-6 rounded-md bg-[#F7F8F7] text-[#1D725E] font-bold text-xs flex items-center justify-center shrink-0 border border-[#E9ECEA]">
                         {line.quantity}×
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-[#1D2522] leading-tight truncate">
-                          {formatOrderLineVariantLabel(line.name, line.variantName)}
+                          {formatOrderLineVariantLabel(
+                            line.name,
+                            line.variantName,
+                          )}
                         </p>
                         {line.options && line.options.length > 0 && (
                           <p className="text-[11px] text-[#727B77] mt-0.5">
@@ -182,7 +196,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                       </div>
                     </div>
 
-                    <span className="text-xs font-semibold text-[#1D2522] flex-shrink-0 pt-0.5">
+                    <span className="text-xs font-semibold text-[#1D2522] shrink-0 pt-0.5">
                       {formattedLineTotal}
                     </span>
                   </div>
@@ -209,7 +223,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
       </div>
 
       {/* 3. Tóm tắt tổng tiền & Hành động chuyển trạng thái chuẩn */}
-      <div className="p-4 border-t border-[#E9ECEA] bg-[#FAFBFB] space-y-3 flex-shrink-0">
+      <div className="p-4 border-t border-[#E9ECEA] bg-[#FAFBFB] space-y-3 shrink-0">
         <div className="flex items-center justify-between text-sm">
           <span className="font-semibold text-[#727B77]">Tổng tiền:</span>
           <span className="text-lg font-extrabold text-[#1D725E]">
@@ -227,11 +241,14 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
         {isHeld ? (
           <div className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] space-y-1.5 text-xs text-[#D92D20]">
             <div className="flex items-center gap-2 font-bold">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>Đơn hàng đang bị tạm giữ để đối soát thanh toán</span>
             </div>
             <p className="text-[11px] text-[#55605C] leading-relaxed">
-              Đơn hàng này phát sinh bất thường đối soát từ cổng thanh toán (paymentReviewRequired). Máy chủ chặn toàn bộ thao tác chế biến và giao món (PAYMENT_REVIEW_REQUIRED). Vui lòng kiểm tra sao kê ngân hàng của quán trước khi tiếp tục.
+              Đơn hàng này phát sinh bất thường đối soát từ cổng thanh toán
+              (paymentReviewRequired). Máy chủ chặn toàn bộ thao tác chế biến và
+              giao món (PAYMENT_REVIEW_REQUIRED). Vui lòng kiểm tra sao kê ngân
+              hàng của quán trước khi tiếp tục.
             </p>
           </div>
         ) : (
@@ -331,29 +348,48 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
             {order.status === "payment_exception" && (
               <div className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] space-y-1.5 text-xs text-[#D92D20]">
                 <div className="flex items-center gap-2 font-bold">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>Giao dịch cần đối soát thanh toán</span>
                 </div>
                 <p className="text-[11px] text-[#55605C] leading-relaxed">
-                  Thanh toán của đơn này chưa khớp hoặc phát sinh ngoại lệ từ cổng
-                  thanh toán. Vui lòng đối soát tài khoản ngân hàng của quán trước
-                  khi tiếp tục. Không có quyền cưỡng chế hoàn thành (No Force Paid).
+                  Thanh toán của đơn này chưa khớp hoặc phát sinh ngoại lệ từ
+                  cổng thanh toán. Vui lòng đối soát tài khoản ngân hàng của
+                  quán trước khi tiếp tục. Không có quyền cưỡng chế hoàn thành
+                  (No Force Paid).
                 </p>
               </div>
             )}
 
             {/* 7. Trạng thái PENDING_PAYMENT */}
             {order.status === "pending_payment" && (
-              <div className="p-3.5 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] space-y-1.5 text-xs text-[#55605C]">
+              <div className="p-3.5 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] space-y-2.5 text-xs text-[#55605C]">
                 <div className="flex items-center gap-2 font-bold text-[#1D2522]">
-                  <Clock className="w-4 h-4 text-[#727B77] flex-shrink-0" />
-                  <span>Đang chờ khách thanh toán VietQR</span>
+                  <Clock className="w-4 h-4 text-[#727B77] shrink-0" />
+                  <span>
+                    {order.cashPaymentRequested
+                      ? "Khách yêu cầu thanh toán tiền mặt"
+                      : "Đang chờ khách thanh toán VietQR"}
+                  </span>
                 </div>
                 <p className="text-[11px] text-[#727B77] leading-relaxed">
-                  Đơn hàng này chưa được xác nhận thanh toán. Hệ thống sẽ tự động
-                  đưa đơn vào hàng đợi chế biến ngay khi nhận được thanh toán hợp
-                  lệ.
+                  {order.cashPaymentRequested
+                    ? "Khách hàng đã chọn thanh toán tiền mặt tại quầy. Hãy thu đủ tiền thực tế trước khi bấm xác nhận."
+                    : "Đơn hàng này chưa được xác nhận thanh toán. Hệ thống sẽ tự động đưa đơn vào hàng đợi chế biến ngay khi nhận được thanh toán hợp lệ."}
                 </p>
+
+                {/* CTA Xác nhận đã nhận tiền mặt cho đơn Mang đi */}
+                {order.type === "takeaway" &&
+                  order.canConfirmCash !== false && (
+                    <button
+                      type="button"
+                      disabled={isActionPending}
+                      onClick={() => onOpenCashConfirm?.(order)}
+                      className="w-full mt-1.5 py-2.5 px-3 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                    >
+                      <Banknote className="w-4 h-4" />
+                      <span>Xác nhận đã nhận tiền mặt</span>
+                    </button>
+                  )}
               </div>
             )}
           </>

@@ -11,7 +11,7 @@ export function paymentDatabase() {
     global: { fetch: (url, init) => fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(15000) }) },
   });
 }
-export async function paymentRpc<T>(name: "p4_checkout" | "p4_ingest" | "p4_process" | "p4_payment_execute" | "p4_renew_payment", args: Record<string, unknown>): Promise<T> {
+export async function paymentRpc<T>(name: "p4_checkout" | "p4_ingest" | "p4_process" | "p4_payment_execute" | "p4_renew_payment" | "b02_cash_execute", args: Record<string, unknown>): Promise<T> {
   const { data, error } = await paymentDatabase().rpc(name, args);
   if (error || !data || typeof data !== "object") throw new OrderFault("INTERNAL_ERROR");
   if (data.error) {
@@ -19,7 +19,7 @@ export async function paymentRpc<T>(name: "p4_checkout" | "p4_ingest" | "p4_proc
       case "RESOURCE_NOT_FOUND": case "PAYMENT_PROVIDER_UNAVAILABLE": case "PAYMENT_REVIEW_REQUIRED": throw new ApiFault(data.error);
       case "ITEM_UNAVAILABLE": throw new OrderFault("ITEM_UNAVAILABLE", { menuItemIds: Array.isArray(data.menuItemIds) ? data.menuItemIds.filter((id: unknown) => typeof id === "string" && /^[a-f0-9-]{36}$/i.test(id)).slice(0, 100) : [] });
       case "INVALID_QR": case "UNAUTHORIZED": case "FORBIDDEN": case "VALIDATION_ERROR": case "OUT_OF_STOCK": case "PRICE_CHANGED":
-      case "DUPLICATE_REQUEST_CONFLICT": case "INVALID_STATE_TRANSITION": case "STORE_NOT_ACCEPTING_ORDERS": throw new OrderFault(data.error);
+      case "DUPLICATE_REQUEST_CONFLICT": case "INVALID_STATE_TRANSITION": case "STORE_NOT_ACCEPTING_ORDERS": case "ORDER_NOT_FOUND": throw new OrderFault(data.error);
       case "RATE_LIMITED": throw new OrderFault("RATE_LIMITED", { retryAfterSeconds: Math.max(1, Math.min(60, Number(data.retryAfterSeconds) || 60)) });
       default: throw new OrderFault("INTERNAL_ERROR");
     }

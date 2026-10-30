@@ -1,9 +1,15 @@
-'use client';
+"use client";
 
-import React, { useId } from 'react';
-import { useOwnerCategoryForm } from './use-owner-category-form';
-import { X, FolderPlus, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
-import type { OwnerMenuCategory } from '../../../../docs/contracts/types';
+import React, { useId } from "react";
+import { useOwnerCategoryForm } from "./use-owner-category-form";
+import {
+  X,
+  FolderPlus,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+} from "lucide-react";
+import type { OwnerMenuCategory } from "../../../../docs/contracts/types";
 
 export interface OwnerCategoryDialogProps {
   isOpen: boolean;
@@ -24,17 +30,33 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
 }) => {
   const titleId = useId();
   const {
-    name, setName, sortOrder, setSortOrder, isActive, setIsActive, isSubmitting,
-    fieldError, setFieldError, serverError, successMessage, isClosing,
-    handleAnimatedClose, handleSubmit,
-  } = useOwnerCategoryForm({ isOpen, onClose, onCategoryCreated, existingCategoriesCount });
+    name,
+    setName,
+    sortOrder,
+    setSortOrder,
+    isActive,
+    setIsActive,
+    isSubmitting,
+    fieldError,
+    setFieldError,
+    serverError,
+    successMessage,
+    isClosing,
+    handleAnimatedClose,
+    handleSubmit,
+  } = useOwnerCategoryForm({
+    isOpen,
+    onClose,
+    onCategoryCreated,
+    existingCategoriesCount,
+  });
 
   if (!isOpen) return null;
 
   return (
     <div
       className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 ${
-        isClosing ? 'animate-dialog-backdrop-out' : 'animate-dialog-backdrop-in'
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
       }`}
       role="dialog"
       aria-modal="true"
@@ -48,7 +70,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
 
       <div
         className={`w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col ${
-          isClosing ? 'animate-dialog-card-out' : 'animate-dialog-card-in'
+          isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
         }`}
       >
         {/* Header Dialog */}
@@ -61,7 +83,9 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               <h3 id={titleId} className="text-sm font-bold text-[#1D2522]">
                 Thêm danh mục mới
               </h3>
-              <p className="text-[11px] text-[#727B77]">Phân loại món ăn trong thực đơn</p>
+              <p className="text-[11px] text-[#727B77]">
+                Phân loại món ăn trong thực đơn
+              </p>
             </div>
           </div>
 
@@ -76,7 +100,6 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
           </button>
         </div>
 
-
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {serverError && (
@@ -84,7 +107,10 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#912018] flex items-start gap-2"
               role="alert"
             >
-              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertCircle
+                className="w-4 h-4 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <span>{serverError}</span>
             </div>
           )}
@@ -94,14 +120,17 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               className="p-3 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-xs text-[#1D725E] flex items-center gap-2"
               role="status"
             >
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{successMessage}</span>
             </div>
           )}
 
           {/* Tên danh mục */}
           <div className="space-y-1">
-            <label htmlFor="cat-name-input" className="text-xs font-semibold text-[#1D2522]">
+            <label
+              htmlFor="cat-name-input"
+              className="text-xs font-semibold text-[#1D2522]"
+            >
               Tên danh mục <span className="text-[#B42318]">*</span>
             </label>
             <input
@@ -116,16 +145,21 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               placeholder="Ví dụ: Cà phê, Trà sữa, Bánh mì..."
               className={`w-full h-10 px-3 rounded-xl border text-sm text-[#1D2522] placeholder-[#727B77] bg-[#F7F8F7] focus:bg-white focus:outline-none transition-colors ${
                 fieldError
-                  ? 'border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]'
-                  : 'border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]'
+                  ? "border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]"
+                  : "border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]"
               }`}
             />
-            {fieldError && <p className="text-[11px] text-[#B42318]">{fieldError}</p>}
+            {fieldError && (
+              <p className="text-[11px] text-[#B42318]">{fieldError}</p>
+            )}
           </div>
 
           {/* Thứ tự hiển thị */}
           <div className="space-y-1">
-            <label htmlFor="cat-sort-input" className="text-xs font-semibold text-[#1D2522]">
+            <label
+              htmlFor="cat-sort-input"
+              className="text-xs font-semibold text-[#1D2522]"
+            >
               Thứ tự hiển thị
             </label>
             <input
@@ -138,15 +172,19 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               onChange={(e) => setSortOrder(parseInt(e.target.value, 10) || 1)}
               className="w-full h-10 px-3 rounded-xl border border-[#E9ECEA] text-sm text-[#1D2522] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors"
             />
-            <p className="text-[10px] text-[#727B77]">Số nhỏ hơn sẽ hiển thị trước trên thực đơn khách.</p>
+            <p className="text-[10px] text-[#727B77]">
+              Số nhỏ hơn sẽ hiển thị trước trên thực đơn khách.
+            </p>
           </div>
 
           {/* Trạng thái hoạt động */}
           <div className="flex items-center justify-between pt-2 border-t border-[#E9ECEA]">
             <div>
-              <span className="text-xs font-semibold text-[#1D2522] block">Trạng thái danh mục</span>
+              <span className="text-xs font-semibold text-[#1D2522] block">
+                Trạng thái danh mục
+              </span>
               <span className="text-[11px] text-[#727B77]">
-                {isActive ? 'Đang kích hoạt và hiển thị' : 'Đang tạm ẩn'}
+                {isActive ? "Đang kích hoạt và hiển thị" : "Đang tạm ẩn"}
               </span>
             </div>
             <button
@@ -156,12 +194,12 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               disabled={isSubmitting}
               onClick={() => setIsActive(!isActive)}
               className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
-                isActive ? 'bg-[#1D725E]' : 'bg-[#E9ECEA]'
+                isActive ? "bg-[#1D725E]" : "bg-[#E9ECEA]"
               }`}
             >
               <span
                 className={`block w-4 h-4 rounded-full bg-white shadow-xs transform transition-transform ${
-                  isActive ? 'translate-x-6' : 'translate-x-1'
+                  isActive ? "translate-x-6" : "translate-x-1"
                 } top-1 absolute`}
               />
             </button>
@@ -182,8 +220,13 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               disabled={isSubmitting}
               className="h-10 px-5 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50"
             >
-              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
-              <span>{isSubmitting ? 'Đang lưu...' : 'Lưu danh mục'}</span>
+              {isSubmitting && (
+                <Loader2
+                  className="w-3.5 h-3.5 animate-spin"
+                  aria-hidden="true"
+                />
+              )}
+              <span>{isSubmitting ? "Đang lưu..." : "Lưu danh mục"}</span>
             </button>
           </div>
         </form>

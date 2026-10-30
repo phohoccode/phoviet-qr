@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import type { MenuCategory } from '../../../docs/contracts/types';
+import React from "react";
+import type { MenuCategory } from "../../../docs/contracts/types";
 
 export interface CategoryChipsProps {
   categories: MenuCategory[];
@@ -21,17 +21,17 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
   categories,
   activeCategoryId,
   onSelectCategory,
-  className = '',
+  className = "",
   showAllOption = true,
-  allLabel = 'Tất cả',
+  allLabel = "Tất cả",
 }) => {
   // Không render nếu không có danh mục nào
   if (!categories || categories.length === 0) {
     return null;
   }
 
-  const isAllActive = activeCategoryId === 'cat-all' || !activeCategoryId;
-  const filteredCategories = categories.filter((c) => c.id !== 'cat-all');
+  const isAllActive = activeCategoryId === "cat-all" || !activeCategoryId;
+  const filteredCategories = categories.filter((c) => c.id !== "cat-all");
 
   return (
     <nav
@@ -42,13 +42,13 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
         <button
           key="cat-all"
           type="button"
-          onClick={() => onSelectCategory('cat-all')}
-          className={`flex-shrink-0 h-9 px-4 rounded-full text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] focus-visible:ring-offset-1 ${
+          onClick={() => onSelectCategory("cat-all")}
+          className={`shrink-0 h-9 px-4 rounded-full text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] focus-visible:ring-offset-1 ${
             isAllActive
-              ? 'bg-[#35977D] text-white shadow-sm font-semibold'
-              : 'bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:text-[#1D725E]'
+              ? "bg-[#35977D] text-white shadow-sm font-semibold"
+              : "bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:text-[#1D725E]"
           }`}
-          aria-current={isAllActive ? 'page' : undefined}
+          aria-current={isAllActive ? "page" : undefined}
         >
           {allLabel}
         </button>
@@ -61,12 +61,12 @@ export const CategoryChips: React.FC<CategoryChipsProps> = ({
             key={cat.id}
             type="button"
             onClick={() => onSelectCategory(cat.id)}
-            className={`flex-shrink-0 h-9 px-4 rounded-full text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] focus-visible:ring-offset-1 ${
+            className={`shrink-0 h-9 px-4 rounded-full text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] focus-visible:ring-offset-1 ${
               isActive
-                ? 'bg-[#35977D] text-white shadow-sm font-semibold'
-                : 'bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:text-[#1D725E]'
+                ? "bg-[#35977D] text-white shadow-sm font-semibold"
+                : "bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:text-[#1D725E]"
             }`}
-            aria-current={isActive ? 'page' : undefined}
+            aria-current={isActive ? "page" : undefined}
           >
             {cat.name}
           </button>

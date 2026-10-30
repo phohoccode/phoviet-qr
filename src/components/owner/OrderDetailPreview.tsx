@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 import {
   Clock,
   MapPin,
@@ -10,9 +10,9 @@ import {
   PackageCheck,
   FileText,
   AlertCircle,
-} from 'lucide-react';
-import type { OrderDetail } from '../../../docs/contracts/types';
-import { OwnerStatusBadge } from './OwnerStatusBadge';
+} from "lucide-react";
+import type { OrderDetail } from "../../../docs/contracts/types";
+import { OwnerStatusBadge } from "./OwnerStatusBadge";
 
 interface OrderDetailPreviewProps {
   order: OrderDetail | null;
@@ -29,13 +29,20 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
   order,
   onMarkReady,
   onComplete,
-  className = '',
+  className = "",
 }) => {
   if (!order) {
     return (
-      <div className={`h-full flex flex-col items-center justify-center p-8 text-center text-[#727B77] bg-white rounded-2xl border border-[#E9ECEA] ${className}`}>
-        <FileText className="w-12 h-12 text-[#E9ECEA] mb-3" aria-hidden="true" />
-        <p className="text-sm font-semibold text-[#1D2522]">Chưa chọn đơn hàng</p>
+      <div
+        className={`h-full flex flex-col items-center justify-center p-8 text-center text-[#727B77] bg-white rounded-2xl border border-[#E9ECEA] ${className}`}
+      >
+        <FileText
+          className="w-12 h-12 text-[#E9ECEA] mb-3"
+          aria-hidden="true"
+        />
+        <p className="text-sm font-semibold text-[#1D2522]">
+          Chưa chọn đơn hàng
+        </p>
         <p className="text-xs text-[#727B77] mt-1">
           Chọn một đơn từ danh sách bên trái để xem chi tiết và xử lý món.
         </p>
@@ -43,22 +50,27 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
     );
   }
 
-  const isDineIn = order.type === 'dine_in';
-  const formattedTotal = new Intl.NumberFormat('vi-VN').format(order.totalVnd) + ' đ';
+  const isDineIn = order.type === "dine_in";
+  const formattedTotal =
+    new Intl.NumberFormat("vi-VN").format(order.totalVnd) + " đ";
 
   return (
-    <div className={`flex flex-col h-full bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden ${className}`}>
+    <div
+      className={`flex flex-col h-full bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden ${className}`}
+    >
       {/* 1. Header chi tiết đơn */}
       <div className="p-4 border-b border-[#E9ECEA] bg-[#FAFBFB]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-bold text-[#1D2522]">
-              {order.ticketNo ? `#${String(order.ticketNo).padStart(3, '0')}` : 'Đơn mới'}
+              {order.ticketNo
+                ? `#${String(order.ticketNo).padStart(3, "0")}`
+                : "Đơn mới"}
             </h3>
             {isDineIn ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-[#E8F4F0] text-[#1D725E]">
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{order.table?.label || 'Tại bàn'}</span>
+                <span>{order.table?.label || "Tại bàn"}</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-[#F1F3F2] text-[#55605C]">
@@ -88,13 +100,13 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
         <div className="divide-y divide-[#E9ECEA]">
           {order.lines.map((line) => {
             const formattedLineTotal =
-              new Intl.NumberFormat('vi-VN').format(line.lineTotalVnd) + ' đ';
+              new Intl.NumberFormat("vi-VN").format(line.lineTotalVnd) + " đ";
 
             return (
               <div key={line.id} className="py-2.5 first:pt-0 last:pb-0">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2">
-                    <span className="w-6 h-6 rounded bg-[#F7F8F7] text-[#1D2522] font-bold text-xs flex items-center justify-center flex-shrink-0 border border-[#E9ECEA]">
+                    <span className="w-6 h-6 rounded bg-[#F7F8F7] text-[#1D2522] font-bold text-xs flex items-center justify-center shrink-0 border border-[#E9ECEA]">
                       {line.quantity}
                     </span>
                     <div>
@@ -103,7 +115,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
                       </p>
                       {line.options && line.options.length > 0 && (
                         <p className="text-xs text-[#727B77] mt-0.5">
-                          {line.options.map((o) => o.name).join(', ')}
+                          {line.options.map((o) => o.name).join(", ")}
                         </p>
                       )}
                       {line.note && (
@@ -138,16 +150,19 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
       <div className="p-4 border-t border-[#E9ECEA] bg-[#FAFBFB] space-y-3">
         <div className="flex items-center justify-between text-sm">
           <span className="text-[#727B77]">Tổng cộng:</span>
-          <span className="text-base font-bold text-[#1D2522]">{formattedTotal}</span>
+          <span className="text-base font-bold text-[#1D2522]">
+            {formattedTotal}
+          </span>
         </div>
 
         {/* Thông báo bản xem trước */}
         <div className="p-2 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-[11px] text-[#1D725E] text-center font-medium">
-          Bản xem trước UI · Phân quyền & state machine FIFO sẽ do Codex xây dựng ở Phase 3
+          Bản xem trước UI · Phân quyền & state machine FIFO sẽ do Codex xây
+          dựng ở Phase 3
         </div>
 
         {/* Nút hành động hợp lệ theo từng trạng thái */}
-        {order.status === 'preparing' && (
+        {order.status === "preparing" && (
           <button
             type="button"
             onClick={() => onMarkReady?.(order.id)}
@@ -158,24 +173,31 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
           </button>
         )}
 
-        {order.status === 'ready' && (
+        {order.status === "ready" && (
           <button
             type="button"
             onClick={() => onComplete?.(order.id)}
             className="w-full h-11 bg-[#1D725E] hover:bg-[#165B4B] text-white rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
           >
             <PackageCheck className="w-4 h-4" aria-hidden="true" />
-            <span>{isDineIn ? 'Xác nhận đã phục vụ ra bàn' : 'Xác minh & Đã giao món'} (Xem trước)</span>
+            <span>
+              {isDineIn
+                ? "Xác nhận đã phục vụ ra bàn"
+                : "Xác minh & Đã giao món"}{" "}
+              (Xem trước)
+            </span>
           </button>
         )}
 
-        {order.status === 'accepted' && (
+        {order.status === "accepted" && (
           <div className="p-2.5 rounded-xl bg-[#F1F3F2] text-[#55605C] text-xs text-center">
-            Đơn đang ở hàng đợi chờ làm. Bấm <strong>&ldquo;Nhận đơn tiếp theo&rdquo;</strong> để tiếp nhận chế biến.
+            Đơn đang ở hàng đợi chờ làm. Bấm{" "}
+            <strong>&ldquo;Nhận đơn tiếp theo&rdquo;</strong> để tiếp nhận chế
+            biến.
           </div>
         )}
 
-        {order.status === 'completed' && (
+        {order.status === "completed" && (
           <div className="p-2.5 rounded-xl bg-[#EAF5EA] text-[#1E561E] text-xs font-semibold text-center flex items-center justify-center gap-1.5">
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             <span>Đơn hàng đã hoàn tất phục vụ</span>

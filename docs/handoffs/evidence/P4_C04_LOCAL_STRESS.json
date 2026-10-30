@@ -7,8 +7,8 @@
   "successes": 100,
   "errors": 0,
   "applicationRetries": 0,
-  "durationMs": 1111,
-  "p50Ms": 756,
-  "p95Ms": 1092,
+  "durationMs": 1894,
+  "p50Ms": 1263,
+  "p95Ms": 1858,
   "failedInbox": 0
 }

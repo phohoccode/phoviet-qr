@@ -1,9 +1,20 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { ClipboardList, LayoutGrid, BookOpen, BarChart3, Settings } from 'lucide-react';
+import React from "react";
+import {
+  ClipboardList,
+  LayoutGrid,
+  BookOpen,
+  BarChart3,
+  Settings,
+} from "lucide-react";
 
-export type OwnerTabType = 'orders' | 'tables' | 'menu' | 'reports' | 'settings';
+export type OwnerTabType =
+  | "orders"
+  | "tables"
+  | "menu"
+  | "reports"
+  | "settings";
 
 interface OwnerHeaderPillsProps {
   activeTab: OwnerTabType;
@@ -14,15 +25,18 @@ interface OwnerHeaderPillsProps {
 interface TabItem {
   id: OwnerTabType;
   label: string;
-  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
+  icon: React.ComponentType<{
+    className?: string;
+    "aria-hidden"?: boolean | "true" | "false";
+  }>;
 }
 
 const TABS: TabItem[] = [
-  { id: 'orders', label: 'Đơn hàng', icon: ClipboardList },
-  { id: 'tables', label: 'Bàn', icon: LayoutGrid },
-  { id: 'menu', label: 'Menu', icon: BookOpen },
-  { id: 'reports', label: 'Báo cáo', icon: BarChart3 },
-  { id: 'settings', label: 'Cài đặt', icon: Settings },
+  { id: "orders", label: "Đơn hàng", icon: ClipboardList },
+  { id: "tables", label: "Bàn", icon: LayoutGrid },
+  { id: "menu", label: "Menu", icon: BookOpen },
+  { id: "reports", label: "Báo cáo", icon: BarChart3 },
+  { id: "settings", label: "Cài đặt", icon: Settings },
 ];
 
 /**
@@ -33,7 +47,7 @@ const TABS: TabItem[] = [
 export const OwnerHeaderPills: React.FC<OwnerHeaderPillsProps> = ({
   activeTab,
   onTabChange,
-  className = '',
+  className = "",
 }) => {
   return (
     <nav
@@ -49,14 +63,14 @@ export const OwnerHeaderPills: React.FC<OwnerHeaderPillsProps> = ({
             key={tab.id}
             type="button"
             onClick={() => onTabChange(tab.id)}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-xs md:text-sm font-semibold transition-all duration-150 flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-xs md:text-sm font-semibold transition-all duration-150 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
               isActive
-                ? 'bg-[#35977D] text-white shadow-sm'
-                : 'text-[#727B77] hover:text-[#1D2522] hover:bg-black/5'
+                ? "bg-[#35977D] text-white shadow-sm"
+                : "text-[#727B77] hover:text-[#1D2522] hover:bg-black/5"
             }`}
-            aria-current={isActive ? 'page' : undefined}
+            aria-current={isActive ? "page" : undefined}
           >
-            <Icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+            <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{tab.label}</span>
           </button>
         );

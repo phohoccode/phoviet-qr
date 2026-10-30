@@ -29,6 +29,15 @@ export function getOwnerOrders(query: OwnerOrdersQuery = {}, signal?: AbortSigna
 export const claimNextOrder = (input: RequestCommand): Promise<OrderDetail | null> => menuRequest("/api/owner/queue/claim-next", "POST", input);
 export const markOrderReady = (id: string, input: OrderTransitionInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/ready`, "POST", input);
 export const completeOrder = (id: string, input: CompleteOrderInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/complete`, "POST", input);
+export const confirmOwnerCashPayment = (
+  orderId: string,
+  input: { requestId: string; receivedConfirmed: true }
+): Promise<OrderDetail> =>
+  menuRequest(
+    `/api/owner/orders/${encodeURIComponent(orderId)}/confirm-cash-payment`,
+    "POST",
+    input
+  );
 export const fetchOwnerSessionBill = (id: string, signal?: AbortSignal): Promise<TableBillView> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/bill`, "GET", undefined, signal);
 export const settleOwnerSession = (id: string, input: SettleSessionInput): Promise<SessionSettlementResult> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/settle`, "POST", input);
 export const closeEmptyOwnerSession = (id: string, input: CloseEmptySessionInput): Promise<SessionLifecycleResult> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/close-empty`, "POST", input);

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Image from 'next/image';
+import React from "react";
+import Image from "next/image";
 import {
   X,
   Plus,
@@ -15,12 +15,12 @@ import {
   Layers,
   Tag,
   Info,
-} from 'lucide-react';
+} from "lucide-react";
 import type {
   OwnerMenuItem,
   MenuCategory,
-} from '../../../../docs/contracts/types';
-import { useOwnerMenuItemForm } from './use-owner-menu-item-form';
+} from "../../../../docs/contracts/types";
+import { useOwnerMenuItemForm } from "./use-owner-menu-item-form";
 
 interface OwnerMenuItemFormProps {
   item: OwnerMenuItem | null;
@@ -46,38 +46,87 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   onSaved,
   onUploadImage,
   isSidePanel = false,
-  className = '',
+  className = "",
 }) => {
   const {
-    isEditing, name, setName, categoryId, setCategoryId, priceMode,
-    priceDisplay, setPriceDisplay, variants, showModeSwitchConfirm,
-    setShowModeSwitchConfirm, description, setDescription, isAvailable,
-    setIsAvailable, isActive, setIsActive, options, errors, setErrors,
-    fileInputRef, selectedFile, previewUrl, uploadStatus, uploadError,
-    isDragging, isSubmitting, serverError, successMessage, isClosing,
-    handleAnimatedClose, handleSelectPriceMode, handleConfirmSwitchToSingle,
-    handleAddVariant, handleRemoveVariant, handleVariantChange,
-    handleSetDefaultVariant, handleQuick3Sizes, handleAddOption,
-    handleRemoveOption, handleOptionChange, formatFileSize,
-    handleFileChange, handleRemoveImage, handleRetryUpload,
-    handleDragOver, handleDragLeave, handleDrop, handleSubmit,
-    formatNumberInput, parseNumberInput,
+    isEditing,
+    name,
+    setName,
+    categoryId,
+    setCategoryId,
+    priceMode,
+    priceDisplay,
+    setPriceDisplay,
+    variants,
+    showModeSwitchConfirm,
+    setShowModeSwitchConfirm,
+    description,
+    setDescription,
+    isAvailable,
+    setIsAvailable,
+    isActive,
+    setIsActive,
+    options,
+    errors,
+    setErrors,
+    fileInputRef,
+    selectedFile,
+    previewUrl,
+    uploadStatus,
+    uploadError,
+    isDragging,
+    isSubmitting,
+    serverError,
+    successMessage,
+    isClosing,
+    handleAnimatedClose,
+    handleSelectPriceMode,
+    handleConfirmSwitchToSingle,
+    handleAddVariant,
+    handleRemoveVariant,
+    handleVariantChange,
+    handleSetDefaultVariant,
+    handleQuick3Sizes,
+    handleAddOption,
+    handleRemoveOption,
+    handleOptionChange,
+    formatFileSize,
+    handleFileChange,
+    handleRemoveImage,
+    handleRetryUpload,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    handleSubmit,
+    formatNumberInput,
+    parseNumberInput,
   } = useOwnerMenuItemForm({
-    item, categories, isOpen, onClose, onSaved, onUploadImage, isSidePanel,
+    item,
+    categories,
+    isOpen,
+    onClose,
+    onSaved,
+    onUploadImage,
+    isSidePanel,
   });
 
   if (!isOpen && !isSidePanel) return null;
 
   const formContent = (
-    <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col flex-1 min-h-0 overflow-hidden"
+    >
       {/* Header khu vực soạn thảo */}
-      <div className="px-5 py-3.5 border-b border-[#E9ECEA] flex items-center justify-between bg-white flex-shrink-0 z-10">
+      <div className="px-5 py-3.5 border-b border-[#E9ECEA] flex items-center justify-between bg-white shrink-0 z-10">
         <div>
           <h3 className="text-sm font-bold text-[#1D2522]">
-            {isEditing ? `Sửa món: ${item?.name}` : 'Thêm món mới vào thực đơn'}
+            {isEditing ? `Sửa món: ${item?.name}` : "Thêm món mới vào thực đơn"}
           </h3>
           <p className="text-[11px] text-[#727B77]">
-            {isEditing ? 'Cập nhật thông tin, giá và tình trạng' : 'Điền chi tiết để tạo món mới'}
+            {isEditing
+              ? "Cập nhật thông tin, giá và tình trạng"
+              : "Điền chi tiết để tạo món mới"}
           </p>
         </div>
 
@@ -101,7 +150,10 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#912018] flex items-start gap-2"
             role="alert"
           >
-            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle
+              className="w-4 h-4 shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <span>{serverError}</span>
           </div>
         )}
@@ -111,14 +163,17 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             className="p-3 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-xs text-[#1D725E] flex items-center gap-2"
             role="status"
           >
-            <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{successMessage}</span>
           </div>
         )}
 
         {/* 1. Tên món ăn */}
         <div className="space-y-1">
-          <label htmlFor="item-name" className="text-xs font-semibold text-[#1D2522]">
+          <label
+            htmlFor="item-name"
+            className="text-xs font-semibold text-[#1D2522]"
+          >
             Tên món ăn <span className="text-[#B42318]">*</span>
           </label>
           <input
@@ -128,21 +183,26 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             value={name}
             onChange={(e) => {
               setName(e.target.value);
-              if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
+              if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
             }}
             placeholder="Ví dụ: Phở bò tái lăn, Cà phê muối..."
             className={`w-full h-10 px-3 rounded-xl border text-sm text-[#1D2522] placeholder-[#727B77] bg-[#F7F8F7] focus:bg-white focus:outline-none transition-colors ${
               errors.name
-                ? 'border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]'
-                : 'border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]'
+                ? "border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]"
+                : "border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]"
             }`}
           />
-          {errors.name && <p className="text-[11px] text-[#B42318]">{errors.name}</p>}
+          {errors.name && (
+            <p className="text-[11px] text-[#B42318]">{errors.name}</p>
+          )}
         </div>
 
         {/* 2. Danh mục món ăn */}
         <div className="space-y-1">
-          <label htmlFor="item-category" className="text-xs font-semibold text-[#1D2522]">
+          <label
+            htmlFor="item-category"
+            className="text-xs font-semibold text-[#1D2522]"
+          >
             Danh mục <span className="text-[#B42318]">*</span>
           </label>
           <select
@@ -151,13 +211,14 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             value={categoryId}
             onChange={(e) => {
               setCategoryId(e.target.value);
-              if (errors.categoryId) setErrors((prev) => ({ ...prev, categoryId: '' }));
+              if (errors.categoryId)
+                setErrors((prev) => ({ ...prev, categoryId: "" }));
             }}
             className="w-full h-10 px-3 rounded-xl border border-[#E9ECEA] text-sm text-[#1D2522] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors"
           >
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>
-                {cat.name} {!cat.active ? '(Đã ẩn)' : ''}
+                {cat.name} {!cat.active ? "(Đã ẩn)" : ""}
               </option>
             ))}
           </select>
@@ -173,81 +234,105 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               Cách tính giá <span className="text-[#B42318]">*</span>
             </label>
             <p className="text-[11px] text-[#727B77] mt-0.5">
-              Chọn định dạng giá cố định một mức hoặc thiết lập nhiều size với giá riêng biệt.
+              Chọn định dạng giá cố định một mức hoặc thiết lập nhiều size với
+              giá riêng biệt.
             </p>
           </div>
 
           {/* Bộ chọn chế độ tính giá Radio */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup" aria-label="Cách tính giá món ăn">
+          <div
+            className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+            role="radiogroup"
+            aria-label="Cách tính giá món ăn"
+          >
             <button
               type="button"
               role="radio"
-              aria-checked={priceMode === 'single'}
+              aria-checked={priceMode === "single"}
               disabled={isSubmitting}
-              onClick={() => handleSelectPriceMode('single')}
+              onClick={() => handleSelectPriceMode("single")}
               className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
-                priceMode === 'single'
-                  ? 'bg-white border-[#35977D] shadow-xs ring-1 ring-[#35977D]'
-                  : 'bg-[#F7F8F7] border-[#E9ECEA] hover:bg-white text-[#727B77]'
+                priceMode === "single"
+                  ? "bg-white border-[#35977D] shadow-xs ring-1 ring-[#35977D]"
+                  : "bg-[#F7F8F7] border-[#E9ECEA] hover:bg-white text-[#727B77]"
               }`}
             >
               <div
-                className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 ${
-                  priceMode === 'single'
-                    ? 'border-[#1D725E] bg-[#1D725E]'
-                    : 'border-[#CBD5E1] bg-white'
+                className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                  priceMode === "single"
+                    ? "border-[#1D725E] bg-[#1D725E]"
+                    : "border-[#CBD5E1] bg-white"
                 }`}
               >
-                {priceMode === 'single' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                {priceMode === "single" && (
+                  <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <Tag className={`w-3.5 h-3.5 ${priceMode === 'single' ? 'text-[#1D725E]' : 'text-[#727B77]'}`} />
-                  <span className={`text-xs font-bold ${priceMode === 'single' ? 'text-[#1D2522]' : 'text-[#55605C]'}`}>
+                  <Tag
+                    className={`w-3.5 h-3.5 ${priceMode === "single" ? "text-[#1D725E]" : "text-[#727B77]"}`}
+                  />
+                  <span
+                    className={`text-xs font-bold ${priceMode === "single" ? "text-[#1D2522]" : "text-[#55605C]"}`}
+                  >
                     Một giá cố định
                   </span>
                 </div>
-                <p className="text-[10px] text-[#727B77] mt-0.5">Phù hợp món ăn thông thường không chia size</p>
+                <p className="text-[10px] text-[#727B77] mt-0.5">
+                  Phù hợp món ăn thông thường không chia size
+                </p>
               </div>
             </button>
 
             <button
               type="button"
               role="radio"
-              aria-checked={priceMode === 'variants'}
+              aria-checked={priceMode === "variants"}
               disabled={isSubmitting}
-              onClick={() => handleSelectPriceMode('variants')}
+              onClick={() => handleSelectPriceMode("variants")}
               className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
-                priceMode === 'variants'
-                  ? 'bg-white border-[#35977D] shadow-xs ring-1 ring-[#35977D]'
-                  : 'bg-[#F7F8F7] border-[#E9ECEA] hover:bg-white text-[#727B77]'
+                priceMode === "variants"
+                  ? "bg-white border-[#35977D] shadow-xs ring-1 ring-[#35977D]"
+                  : "bg-[#F7F8F7] border-[#E9ECEA] hover:bg-white text-[#727B77]"
               }`}
             >
               <div
-                className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 ${
-                  priceMode === 'variants'
-                    ? 'border-[#1D725E] bg-[#1D725E]'
-                    : 'border-[#CBD5E1] bg-white'
+                className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                  priceMode === "variants"
+                    ? "border-[#1D725E] bg-[#1D725E]"
+                    : "border-[#CBD5E1] bg-white"
                 }`}
               >
-                {priceMode === 'variants' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                {priceMode === "variants" && (
+                  <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <Layers className={`w-3.5 h-3.5 ${priceMode === 'variants' ? 'text-[#1D725E]' : 'text-[#727B77]'}`} />
-                  <span className={`text-xs font-bold ${priceMode === 'variants' ? 'text-[#1D2522]' : 'text-[#55605C]'}`}>
+                  <Layers
+                    className={`w-3.5 h-3.5 ${priceMode === "variants" ? "text-[#1D725E]" : "text-[#727B77]"}`}
+                  />
+                  <span
+                    className={`text-xs font-bold ${priceMode === "variants" ? "text-[#1D2522]" : "text-[#55605C]"}`}
+                  >
                     Nhiều size / biến thể
                   </span>
                 </div>
-                <p className="text-[10px] text-[#727B77] mt-0.5">Tô nhỏ, vừa, lớn, đặc biệt có giá riêng</p>
+                <p className="text-[10px] text-[#727B77] mt-0.5">
+                  Tô nhỏ, vừa, lớn, đặc biệt có giá riêng
+                </p>
               </div>
             </button>
           </div>
 
           {/* Trường nhập giá khi chọn "MỘT GIÁ CỐ ĐỊNH" */}
-          {priceMode === 'single' && (
+          {priceMode === "single" && (
             <div className="space-y-1 pt-1">
-              <label htmlFor="item-price" className="text-xs font-semibold text-[#1D2522]">
+              <label
+                htmlFor="item-price"
+                className="text-xs font-semibold text-[#1D2522]"
+              >
                 Giá bán (VND) <span className="text-[#B42318]">*</span>
               </label>
               <div className="relative">
@@ -258,30 +343,36 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                   value={priceDisplay}
                   onChange={(e) => {
                     setPriceDisplay(formatNumberInput(e.target.value));
-                    if (errors.price) setErrors((prev) => ({ ...prev, price: '' }));
+                    if (errors.price)
+                      setErrors((prev) => ({ ...prev, price: "" }));
                   }}
                   placeholder="35.000"
                   className={`w-full h-10 pl-3 pr-8 rounded-xl border text-sm text-[#1D2522] placeholder-[#727B77] bg-white focus:outline-none transition-colors ${
                     errors.price
-                      ? 'border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]'
-                      : 'border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]'
+                      ? "border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]"
+                      : "border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]"
                   }`}
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#727B77] pointer-events-none">
                   đ
                 </span>
               </div>
-              {errors.price && <p className="text-[11px] text-[#B42318]">{errors.price}</p>}
+              {errors.price && (
+                <p className="text-[11px] text-[#B42318]">{errors.price}</p>
+              )}
             </div>
           )}
 
           {/* Bảng nhập size khi chọn "NHIỀU SIZE / BIẾN THỂ" */}
-          {priceMode === 'variants' && (
+          {priceMode === "variants" && (
             <div className="space-y-3 pt-1">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-[11px] text-[#55605C]">
-                  <Info className="w-3.5 h-3.5 text-[#35977D] flex-shrink-0" />
-                  <span>Mỗi size có giá bán riêng. Khách sẽ chọn một size khi gọi món.</span>
+                  <Info className="w-3.5 h-3.5 text-[#35977D] shrink-0" />
+                  <span>
+                    Mỗi size có giá bán riêng. Khách sẽ chọn một size khi gọi
+                    món.
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-auto">
@@ -315,7 +406,9 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
               {variants.length === 0 ? (
                 <div className="p-4 rounded-xl bg-white border border-dashed border-[#E9ECEA] text-center text-xs text-[#727B77]">
-                  Chưa có size nào. Bấm <strong>&quot;Tạo nhanh 3 size&quot;</strong> hoặc <strong>&quot;+ Thêm size&quot;</strong> để bắt đầu.
+                  Chưa có size nào. Bấm{" "}
+                  <strong>&quot;Tạo nhanh 3 size&quot;</strong> hoặc{" "}
+                  <strong>&quot;+ Thêm size&quot;</strong> để bắt đầu.
                 </div>
               ) : (
                 <div className="rounded-xl border border-[#E9ECEA] bg-white overflow-hidden shadow-2xs divide-y divide-[#E9ECEA]">
@@ -347,15 +440,21 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                             type="text"
                             disabled={isSubmitting}
                             value={v.name}
-                            onChange={(e) => handleVariantChange(idx, 'name', e.target.value)}
+                            onChange={(e) =>
+                              handleVariantChange(idx, "name", e.target.value)
+                            }
                             placeholder="Ví dụ: Thường, Lớn, Đặc biệt..."
                             className={`w-full h-8 px-2.5 rounded-lg border text-xs bg-white text-[#1D2522] focus:outline-none transition-colors ${
                               nameErr
-                                ? 'border-[#FDA29B] focus:ring-1 focus:ring-[#FDA29B]'
-                                : 'border-[#E9ECEA] focus:ring-1 focus:ring-[#35977D]'
+                                ? "border-[#FDA29B] focus:ring-1 focus:ring-[#FDA29B]"
+                                : "border-[#E9ECEA] focus:ring-1 focus:ring-[#35977D]"
                             }`}
                           />
-                          {nameErr && <p className="text-[10px] text-[#B42318]">{nameErr}</p>}
+                          {nameErr && (
+                            <p className="text-[10px] text-[#B42318]">
+                              {nameErr}
+                            </p>
+                          )}
                         </div>
 
                         {/* 2. Giá bán VND */}
@@ -371,28 +470,35 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                               onChange={(e) =>
                                 handleVariantChange(
                                   idx,
-                                  'priceVnd',
-                                  parseNumberInput(e.target.value)
+                                  "priceVnd",
+                                  parseNumberInput(e.target.value),
                                 )
                               }
                               placeholder="35.000"
                               className={`w-full h-8 pl-2 pr-6 rounded-lg border text-xs bg-white text-[#1D2522] focus:outline-none transition-colors ${
                                 priceErr
-                                  ? 'border-[#FDA29B] focus:ring-1 focus:ring-[#FDA29B]'
-                                  : 'border-[#E9ECEA] focus:ring-1 focus:ring-[#35977D]'
+                                  ? "border-[#FDA29B] focus:ring-1 focus:ring-[#FDA29B]"
+                                  : "border-[#E9ECEA] focus:ring-1 focus:ring-[#35977D]"
                               }`}
                             />
                             <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#727B77] pointer-events-none">
                               đ
                             </span>
                           </div>
-                          {priceErr && <p className="text-[10px] text-[#B42318]">{priceErr}</p>}
+                          {priceErr && (
+                            <p className="text-[10px] text-[#B42318]">
+                              {priceErr}
+                            </p>
+                          )}
                         </div>
 
                         {/* Thao tác phụ: Mặc định, Bán?, Xóa */}
                         <div className="sm:col-span-4 flex items-center justify-between sm:justify-around pt-1 sm:pt-0 border-t sm:border-t-0 border-[#F2F4F2]">
                           {/* Radio Mặc định */}
-                          <div className="flex items-center gap-1.5" title="Chọn size gợi ý mặc định khi mở món">
+                          <div
+                            className="flex items-center gap-1.5"
+                            title="Chọn size gợi ý mặc định khi mở món"
+                          >
                             <button
                               type="button"
                               role="radio"
@@ -401,29 +507,41 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                               onClick={() => handleSetDefaultVariant(idx)}
                               className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
                                 v.isDefault
-                                  ? 'border-[#1D725E] bg-[#1D725E]'
-                                  : 'border-[#CBD5E1] bg-white hover:border-[#1D725E]'
+                                  ? "border-[#1D725E] bg-[#1D725E]"
+                                  : "border-[#CBD5E1] bg-white hover:border-[#1D725E]"
                               }`}
                               aria-label={`Đặt size ${v.name || idx + 1} làm mặc định`}
                             >
-                              {v.isDefault && <div className="w-2 h-2 rounded-full bg-white" />}
+                              {v.isDefault && (
+                                <div className="w-2 h-2 rounded-full bg-white" />
+                              )}
                             </button>
-                            <span className="text-xs sm:hidden font-medium text-[#55605C]">Mặc định</span>
+                            <span className="text-xs sm:hidden font-medium text-[#55605C]">
+                              Mặc định
+                            </span>
                           </div>
 
                           {/* Switch Bán? */}
                           <button
                             type="button"
                             disabled={isSubmitting}
-                            onClick={() => handleVariantChange(idx, 'isActive', !v.isActive)}
+                            onClick={() =>
+                              handleVariantChange(idx, "isActive", !v.isActive)
+                            }
                             className={`h-7 px-2 rounded-lg text-[10px] font-semibold border flex items-center gap-1 transition-colors ${
                               v.isActive !== false
-                                ? 'bg-[#E8F4F0] border-[#35977D]/30 text-[#1D725E]'
-                                : 'bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]'
+                                ? "bg-[#E8F4F0] border-[#35977D]/30 text-[#1D725E]"
+                                : "bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]"
                             }`}
-                            title={v.isActive !== false ? 'Đang bán (bấm để ngưng phục vụ size này)' : 'Đang tạm ngưng size này (bấm để bán lại)'}
+                            title={
+                              v.isActive !== false
+                                ? "Đang bán (bấm để ngưng phục vụ size này)"
+                                : "Đang tạm ngưng size này (bấm để bán lại)"
+                            }
                           >
-                            <span>{v.isActive !== false ? 'Đang bán' : 'Ngừng'}</span>
+                            <span>
+                              {v.isActive !== false ? "Đang bán" : "Ngừng"}
+                            </span>
                           </button>
 
                           {/* Nút Xóa size */}
@@ -433,9 +551,16 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                             onClick={() => handleRemoveVariant(idx)}
                             className="w-7 h-7 rounded-lg text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                             aria-label={`Xóa size ${v.name || idx + 1}`}
-                            title={variants.length <= 1 ? 'Cần giữ ít nhất 1 size' : `Xóa size ${v.name || idx + 1}`}
+                            title={
+                              variants.length <= 1
+                                ? "Cần giữ ít nhất 1 size"
+                                : `Xóa size ${v.name || idx + 1}`
+                            }
                           >
-                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            <Trash2
+                              className="w-3.5 h-3.5"
+                              aria-hidden="true"
+                            />
                           </button>
                         </div>
                       </div>
@@ -449,7 +574,10 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
         {/* 4. Mô tả món */}
         <div className="space-y-1">
-          <label htmlFor="item-desc" className="text-xs font-semibold text-[#1D2522]">
+          <label
+            htmlFor="item-desc"
+            className="text-xs font-semibold text-[#1D2522]"
+          >
             Mô tả món ăn
           </label>
           <textarea
@@ -465,7 +593,10 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
         {/* 5. Hình ảnh món ăn: Khung tải ảnh trực tiếp từ thiết bị (HF01) */}
         <div className="space-y-1.5">
-          <label htmlFor="item-image-file-input" className="text-xs font-semibold text-[#1D2522] block">
+          <label
+            htmlFor="item-image-file-input"
+            className="text-xs font-semibold text-[#1D2522] block"
+          >
             Hình ảnh món ăn
           </label>
 
@@ -473,7 +604,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             ref={fileInputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            disabled={isSubmitting || uploadStatus === 'uploading'}
+            disabled={isSubmitting || uploadStatus === "uploading"}
             onChange={handleFileChange}
             className="hidden"
             id="item-image-file-input"
@@ -487,22 +618,22 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => {
-                if (!isSubmitting && uploadStatus !== 'uploading') {
+                if (!isSubmitting && uploadStatus !== "uploading") {
                   fileInputRef.current?.click();
                 }
               }}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
+                if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   fileInputRef.current?.click();
                 }
               }}
               className={`w-full p-5 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
                 isDragging
-                  ? 'border-[#35977D] bg-[#E8F4F0]'
-                  : 'border-[#D0D5DD] bg-[#F7F8F7] hover:border-[#35977D] hover:bg-[#F2F8F5]'
+                  ? "border-[#35977D] bg-[#E8F4F0]"
+                  : "border-[#D0D5DD] bg-[#F7F8F7] hover:border-[#35977D] hover:bg-[#F2F8F5]"
               }`}
             >
               <div className="w-10 h-10 rounded-full bg-white border border-[#E9ECEA] flex items-center justify-center mb-2 shadow-2xs">
@@ -523,15 +654,17 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             <div className="p-3 rounded-2xl border border-[#E9ECEA] bg-[#FAFBFB] space-y-2">
               <div className="flex items-center gap-3">
                 {/* Ảnh preview 1:1 tỉ lệ vuông bo góc */}
-                <div className="w-16 h-16 rounded-xl bg-white border border-[#E9ECEA] overflow-hidden flex-shrink-0 relative">
+                <div className="w-16 h-16 rounded-xl bg-white border border-[#E9ECEA] overflow-hidden shrink-0 relative">
                   <Image
                     src={previewUrl}
-                    alt={selectedFile ? selectedFile.name : (name || 'Ảnh món ăn')}
+                    alt={
+                      selectedFile ? selectedFile.name : name || "Ảnh món ăn"
+                    }
                     fill
                     className="object-cover"
                     unoptimized
                   />
-                  {uploadStatus === 'uploading' && (
+                  {uploadStatus === "uploading" && (
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                       <Loader2 className="w-5 h-5 text-white animate-spin" />
                     </div>
@@ -541,16 +674,18 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 {/* Thông tin ảnh & Các nút hành động */}
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-[#1D2522] truncate">
-                    {selectedFile ? selectedFile.name : 'Ảnh món hiện tại'}
+                    {selectedFile ? selectedFile.name : "Ảnh món hiện tại"}
                   </p>
                   <p className="text-[11px] text-[#727B77]">
-                    {selectedFile ? formatFileSize(selectedFile.size) : 'Đã lưu trên hệ thống'}
+                    {selectedFile
+                      ? formatFileSize(selectedFile.size)
+                      : "Đã lưu trên hệ thống"}
                   </p>
 
                   <div className="flex items-center gap-3 mt-1.5">
                     <button
                       type="button"
-                      disabled={isSubmitting || uploadStatus === 'uploading'}
+                      disabled={isSubmitting || uploadStatus === "uploading"}
                       onClick={() => fileInputRef.current?.click()}
                       className="text-xs font-semibold text-[#1D725E] hover:text-[#165B4B] disabled:opacity-50 transition-colors"
                     >
@@ -559,7 +694,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                     <span className="text-[#D0D5DD] text-xs">·</span>
                     <button
                       type="button"
-                      disabled={isSubmitting || uploadStatus === 'uploading'}
+                      disabled={isSubmitting || uploadStatus === "uploading"}
                       onClick={handleRemoveImage}
                       className="text-xs font-semibold text-[#B42318] hover:text-[#912018] disabled:opacity-50 transition-colors"
                     >
@@ -569,20 +704,20 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 </div>
 
                 {/* Status badge */}
-                <div className="flex-shrink-0">
-                  {uploadStatus === 'uploading' && (
+                <div className="shrink-0">
+                  {uploadStatus === "uploading" && (
                     <span className="text-[11px] text-[#1D725E] font-medium flex items-center gap-1 bg-[#E8F4F0] px-2 py-0.5 rounded-full border border-[#C6E7DC]">
                       <Loader2 className="w-3 h-3 animate-spin" />
                       <span>Đang tải...</span>
                     </span>
                   )}
-                  {uploadStatus === 'uploaded' && (
+                  {uploadStatus === "uploaded" && (
                     <span className="text-[11px] text-[#1D725E] font-medium flex items-center gap-1 bg-[#E8F4F0] px-2 py-0.5 rounded-full border border-[#C6E7DC]">
                       <CheckCircle2 className="w-3 h-3" />
                       <span>Đã tải lên</span>
                     </span>
                   )}
-                  {uploadStatus === 'failed' && (
+                  {uploadStatus === "failed" && (
                     <button
                       type="button"
                       onClick={handleRetryUpload}
@@ -599,8 +734,14 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           )}
 
           {uploadError && (
-            <p className="text-[11px] text-[#B42318] flex items-center gap-1 mt-1.5" role="alert">
-              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+            <p
+              className="text-[11px] text-[#B42318] flex items-center gap-1 mt-1.5"
+              role="alert"
+            >
+              <AlertCircle
+                className="w-3.5 h-3.5 shrink-0"
+                aria-hidden="true"
+              />
               <span>{uploadError}</span>
             </p>
           )}
@@ -611,9 +752,11 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           {/* Tình trạng còn hàng (available) */}
           <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]">
             <div>
-              <span className="text-xs font-semibold text-[#1D2522] block">Tình trạng món</span>
+              <span className="text-xs font-semibold text-[#1D2522] block">
+                Tình trạng món
+              </span>
               <span className="text-[11px] text-[#727B77]">
-                {isAvailable ? 'Còn phục vụ' : 'Tạm hết món'}
+                {isAvailable ? "Còn phục vụ" : "Tạm hết món"}
               </span>
             </div>
             <button
@@ -623,12 +766,12 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               disabled={isSubmitting}
               onClick={() => setIsAvailable(!isAvailable)}
               className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
-                isAvailable ? 'bg-[#1D725E]' : 'bg-[#E9ECEA]'
+                isAvailable ? "bg-[#1D725E]" : "bg-[#E9ECEA]"
               }`}
             >
               <span
                 className={`block w-4 h-4 rounded-full bg-white shadow-xs transform transition-transform ${
-                  isAvailable ? 'translate-x-6' : 'translate-x-1'
+                  isAvailable ? "translate-x-6" : "translate-x-1"
                 } top-1 absolute`}
               />
             </button>
@@ -637,9 +780,13 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           {/* Hiển thị trên thực đơn (active) */}
           <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]">
             <div>
-              <span className="text-xs font-semibold text-[#1D2522] block">Hiển thị trong thực đơn</span>
+              <span className="text-xs font-semibold text-[#1D2522] block">
+                Hiển thị trong thực đơn
+              </span>
               <span className="text-[11px] text-[#727B77]">
-                {isActive ? 'Đang hiển thị cho khách quét QR' : 'Đã ẩn (khách không nhìn thấy)'}
+                {isActive
+                  ? "Đang hiển thị cho khách quét QR"
+                  : "Đã ẩn (khách không nhìn thấy)"}
               </span>
             </div>
             <button
@@ -649,12 +796,12 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               disabled={isSubmitting}
               onClick={() => setIsActive(!isActive)}
               className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
-                isActive ? 'bg-[#1D725E]' : 'bg-[#E9ECEA]'
+                isActive ? "bg-[#1D725E]" : "bg-[#E9ECEA]"
               }`}
             >
               <span
                 className={`block w-4 h-4 rounded-full bg-white shadow-xs transform transition-transform ${
-                  isActive ? 'translate-x-6' : 'translate-x-1'
+                  isActive ? "translate-x-6" : "translate-x-1"
                 } top-1 absolute`}
               />
             </button>
@@ -669,7 +816,8 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 Tùy chọn kèm theo ({options.length})
               </h4>
               <p className="text-[10px] text-[#727B77]">
-                Topping và phụ phí thêm (ví dụ: Thêm trứng chần, Ít đá, Trân châu...). Tách biệt với chọn size.
+                Topping và phụ phí thêm (ví dụ: Thêm trứng chần, Ít đá, Trân
+                châu...). Tách biệt với chọn size.
               </p>
             </div>
             <button
@@ -679,7 +827,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               className="px-2.5 py-1 rounded-lg bg-[#E8F4F0] text-[#1D725E] hover:bg-[#1D725E] hover:text-white text-xs font-bold flex items-center gap-1 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className='whitespace-nowrap'>Thêm tùy chọn</span>
+              <span className="whitespace-nowrap">Thêm tùy chọn</span>
             </button>
           </div>
 
@@ -700,7 +848,9 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                       type="text"
                       disabled={isSubmitting}
                       value={opt.name}
-                      onChange={(e) => handleOptionChange(idx, 'name', e.target.value)}
+                      onChange={(e) =>
+                        handleOptionChange(idx, "name", e.target.value)
+                      }
                       placeholder="Tên tùy chọn (vd: Thêm trứng chần)"
                       className="w-full h-8 px-2.5 rounded-lg border border-[#E9ECEA] text-xs bg-white text-[#1D2522] focus:outline-none focus:ring-1 focus:ring-[#35977D]"
                     />
@@ -712,7 +862,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                   </div>
 
                   {/* Giá phụ thu (priceDeltaVnd) */}
-                  <div className="w-24 relative flex-shrink-0">
+                  <div className="w-24 relative shrink-0">
                     <input
                       type="text"
                       disabled={isSubmitting}
@@ -720,8 +870,8 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                       onChange={(e) =>
                         handleOptionChange(
                           idx,
-                          'priceDeltaVnd',
-                          parseNumberInput(e.target.value)
+                          "priceDeltaVnd",
+                          parseNumberInput(e.target.value),
                         )
                       }
                       placeholder="+0"
@@ -736,15 +886,25 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                   <button
                     type="button"
                     disabled={isSubmitting}
-                    onClick={() => handleOptionChange(idx, 'available', opt.available === false)}
-                    className={`h-8 px-2 rounded-lg text-[10px] font-semibold border flex items-center gap-1 transition-colors flex-shrink-0 ${
+                    onClick={() =>
+                      handleOptionChange(
+                        idx,
+                        "available",
+                        opt.available === false,
+                      )
+                    }
+                    className={`h-8 px-2 rounded-lg text-[10px] font-semibold border flex items-center gap-1 transition-colors shrink-0 ${
                       opt.available !== false
-                        ? 'bg-[#E8F4F0] border-[#35977D]/30 text-[#1D725E]'
-                        : 'bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]'
+                        ? "bg-[#E8F4F0] border-[#35977D]/30 text-[#1D725E]"
+                        : "bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]"
                     }`}
-                    title={opt.available !== false ? 'Đang phục vụ (Bấm để tạm ngưng)' : 'Đang tạm ngưng (Bấm để phục vụ)'}
+                    title={
+                      opt.available !== false
+                        ? "Đang phục vụ (Bấm để tạm ngưng)"
+                        : "Đang tạm ngưng (Bấm để phục vụ)"
+                    }
                   >
-                    <span>{opt.available !== false ? 'Còn' : 'Hết'}</span>
+                    <span>{opt.available !== false ? "Còn" : "Hết"}</span>
                   </button>
 
                   {/* Xóa tùy chọn */}
@@ -752,7 +912,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => handleRemoveOption(idx)}
-                    className="w-8 h-8 rounded-lg text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] flex items-center justify-center transition-colors flex-shrink-0"
+                    className="w-8 h-8 rounded-lg text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] flex items-center justify-center transition-colors shrink-0"
                     aria-label={`Xóa tùy chọn ${opt.name || idx + 1}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -765,7 +925,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       </div>
 
       {/* Footer Form: Nút Lưu & Hủy - Luôn cố định ở chân dialog */}
-      <div className="p-4 bg-white border-t border-[#E9ECEA] flex items-center justify-end gap-2 flex-shrink-0 z-10">
+      <div className="p-4 bg-white border-t border-[#E9ECEA] flex items-center justify-end gap-2 shrink-0 z-10">
         {onClose && (
           <button
             type="button"
@@ -778,23 +938,33 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
         )}
         <button
           type="submit"
-          disabled={isSubmitting || uploadStatus === 'uploading' || uploadStatus === 'validating'}
+          disabled={
+            isSubmitting ||
+            uploadStatus === "uploading" ||
+            uploadStatus === "validating"
+          }
           className="h-10 px-5 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              <Loader2
+                className="w-3.5 h-3.5 animate-spin"
+                aria-hidden="true"
+              />
               <span>Đang lưu...</span>
             </>
-          ) : uploadStatus === 'uploading' ? (
+          ) : uploadStatus === "uploading" ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              <Loader2
+                className="w-3.5 h-3.5 animate-spin"
+                aria-hidden="true"
+              />
               <span>Đang tải ảnh...</span>
             </>
           ) : (
             <>
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isEditing ? 'Lưu thay đổi' : 'Thêm vào thực đơn'}</span>
+              <span>{isEditing ? "Lưu thay đổi" : "Thêm vào thực đơn"}</span>
             </>
           )}
         </button>
@@ -805,11 +975,16 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 space-y-3">
             <div className="flex items-center gap-2.5 text-[#B54708]">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
-              <h4 className="text-sm font-bold text-[#1D2522]">Chuyển sang một giá cố định?</h4>
+              <AlertCircle className="w-5 h-5 shrink-0" />
+              <h4 className="text-sm font-bold text-[#1D2522]">
+                Chuyển sang một giá cố định?
+              </h4>
             </div>
             <p className="text-xs text-[#55605C] leading-relaxed">
-              Bạn đang chuyển từ <strong>Nhiều size</strong> sang <strong>Một giá cố định</strong>. Các thông tin size đã nhập sẽ không xuất hiện trên thực đơn và dữ liệu trên máy chủ chỉ thay đổi khi bạn bấm &quot;Lưu&quot;.
+              Bạn đang chuyển từ <strong>Nhiều size</strong> sang{" "}
+              <strong>Một giá cố định</strong>. Các thông tin size đã nhập sẽ
+              không xuất hiện trên thực đơn và dữ liệu trên máy chủ chỉ thay đổi
+              khi bạn bấm &quot;Lưu&quot;.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
@@ -836,7 +1011,9 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   // Nếu là Side panel (trên desktop lg+)
   if (isSidePanel) {
     return (
-      <div className={`h-full bg-white rounded-2xl border border-[#E9ECEA] shadow-xs overflow-hidden flex flex-col ${className}`}>
+      <div
+        className={`h-full bg-white rounded-2xl border border-[#E9ECEA] shadow-xs overflow-hidden flex flex-col ${className}`}
+      >
         {formContent}
       </div>
     );
@@ -846,7 +1023,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   return (
     <div
       className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 ${
-        isClosing ? 'animate-dialog-backdrop-out' : 'animate-dialog-backdrop-in'
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
       }`}
       role="dialog"
       aria-modal="true"
@@ -859,7 +1036,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
       <div
         className={`w-full max-w-2xl max-h-[88vh] bg-white rounded-2xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col ${
-          isClosing ? 'animate-dialog-card-out' : 'animate-dialog-card-in'
+          isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
         } ${className}`}
       >
         {formContent}

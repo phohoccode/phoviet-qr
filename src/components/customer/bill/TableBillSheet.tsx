@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   X,
   Receipt,
@@ -15,12 +15,16 @@ import {
   ChevronDown,
   ChevronUp,
   ShieldAlert,
-} from 'lucide-react';
-import type { TableBillView, TableBillOrder } from './types';
-import { ORDER_STATUS_LABELS } from '../../../../docs/contracts/types';
-import { formatOrderLineVariantLabel } from '@/types/contracts/menu-variants';
-import type { ConnectionViewState } from '@/components/realtime';
-import { VoiceControlPill, useVoiceControlFacade, type VoiceControlFacade } from '@/components/voice';
+} from "lucide-react";
+import type { TableBillView, TableBillOrder } from "./types";
+import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
+import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
+import type { ConnectionViewState } from "@/components/realtime";
+import {
+  VoiceControlPill,
+  useVoiceControlFacade,
+  type VoiceControlFacade,
+} from "@/components/voice";
 
 export interface TableBillSheetProps {
   isOpen: boolean;
@@ -46,19 +50,19 @@ export interface TableBillSheetProps {
  * Format thời gian thanh toán từ ISO timestamp sang định dạng tiếng Việt.
  */
 export function formatSettledTime(isoString?: string | null): string {
-  if (!isoString) return '';
+  if (!isoString) return "";
   try {
     const d = new Date(isoString);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleString('vi-VN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleString("vi-VN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
     });
   } catch {
-    return '';
+    return "";
   }
 }
 
@@ -66,9 +70,9 @@ export function formatSettledTime(isoString?: string | null): string {
  * Chuyển đổi mã phương thức thanh toán sang nhãn tiếng Việt chuẩn.
  */
 function formatPaymentMethod(method?: string | null): string {
-  if (method === 'cash') return 'Tiền mặt';
-  if (method === 'bank_transfer') return 'Chuyển khoản';
-  return 'Thanh toán tại quầy';
+  if (method === "cash") return "Tiền mặt";
+  if (method === "bank_transfer") return "Chuyển khoản";
+  return "Thanh toán tại quầy";
 }
 
 /**
@@ -95,18 +99,21 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
   storeName,
   qrCode,
   voiceFacade,
-  className = '',
+  className = "",
 }) => {
   const defaultVoiceFacade = useVoiceControlFacade({
-    audience: 'guest',
-    guestScope: bill?.session.id && qrCode
-      ? { audience: 'guest_dinein', sessionId: bill.session.id, qrCode }
-      : undefined,
+    audience: "guest",
+    guestScope:
+      bill?.session.id && qrCode
+        ? { audience: "guest_dinein", sessionId: bill.session.id, qrCode }
+        : undefined,
   });
   const activeVoiceFacade = voiceFacade || defaultVoiceFacade;
   const [isClosing, setIsClosing] = useState(false);
 
-  const [collapsedTickets, setCollapsedTickets] = useState<Record<string, boolean>>({});
+  const [collapsedTickets, setCollapsedTickets] = useState<
+    Record<string, boolean>
+  >({});
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
 
   const handleRefresh = async () => {
@@ -121,31 +128,33 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
     }
   };
 
-  const displayTable = bill?.table.label || tableLabel || 'Bàn phục vụ';
+  const displayTable = bill?.table.label || tableLabel || "Bàn phục vụ";
   const sessionStatus = bill?.session.status;
-  const isCheckoutPending = sessionStatus === 'checkout_pending';
-  const isClosed = sessionStatus === 'closed';
+  const isCheckoutPending = sessionStatus === "checkout_pending";
+  const isClosed = sessionStatus === "closed";
 
   // Nhận diện trạng thái ĐÃ THANH TOÁN chính thức từ máy chủ
   const isPaid = Boolean(
     bill &&
-      (bill.session.paymentStatus === 'paid' ||
-        (isClosed && Boolean(bill.settledAt)))
+    (bill.session.paymentStatus === "paid" ||
+      (isClosed && Boolean(bill.settledAt))),
   );
 
   // Quyền truy cập bị từ chối / hết hạn mà chưa có hóa đơn thanh toán
   const isAccessDenied = Boolean(
     !isPaid &&
-      (errorCode === 'SESSION_REQUIRED' ||
-        errorCode === 'SESSION_EXPIRED' ||
-        errorCode === 'FORBIDDEN')
+    (errorCode === "SESSION_REQUIRED" ||
+      errorCode === "SESSION_EXPIRED" ||
+      errorCode === "FORBIDDEN"),
   );
 
-  const canOrderMore = Boolean(bill?.canAcceptMoreOrders && !isCheckoutPending && !isClosed && !isPaid);
+  const canOrderMore = Boolean(
+    bill?.canAcceptMoreOrders && !isCheckoutPending && !isClosed && !isPaid,
+  );
 
   const formattedTotal = bill
-    ? new Intl.NumberFormat('vi-VN').format(bill.totalVnd) + ' đ'
-    : '0 đ';
+    ? new Intl.NumberFormat("vi-VN").format(bill.totalVnd) + " đ"
+    : "0 đ";
 
   if (!isOpen) return null;
 
@@ -172,7 +181,9 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
          ===================================================================== */}
       <div
         className={`fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex sm:justify-end items-end sm:items-stretch ${
-          isClosing ? 'animate-dialog-backdrop-out' : 'animate-dialog-backdrop-in'
+          isClosing
+            ? "animate-dialog-backdrop-out"
+            : "animate-dialog-backdrop-in"
         } ${className}`}
         role="dialog"
         aria-modal="true"
@@ -182,25 +193,28 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
         <div
           className={`w-full sm:max-w-md h-[92vh] sm:h-full bg-[#F5F6F5] rounded-t-3xl sm:rounded-none sm:rounded-l-3xl shadow-2xl border-t sm:border-t-0 sm:border-l border-[#E9ECEA] flex flex-col overflow-hidden pointer-events-auto ${
             isClosing
-              ? 'animate-sheet-slide-down sm:animate-drawer-out'
-              : 'animate-sheet-slide-up sm:animate-drawer-in'
+              ? "animate-sheet-slide-down sm:animate-drawer-out"
+              : "animate-sheet-slide-up sm:animate-drawer-in"
           }`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* =====================================================================
               1. Header Hóa Đơn Bàn / Thanh Toán Thành Công
              ===================================================================== */}
-          <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between flex-shrink-0 z-10 gap-3">
+          <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between shrink-0 z-10 gap-3">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <div
-                className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs ${
+                className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${
                   isPaid
-                    ? 'bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]'
-                    : 'bg-[#E8F4F0] text-[#1D725E]'
+                    ? "bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]"
+                    : "bg-[#E8F4F0] text-[#1D725E]"
                 }`}
               >
                 {isPaid ? (
-                  <CheckCircle2 className="w-5 h-5 text-[#027A48]" aria-hidden="true" />
+                  <CheckCircle2
+                    className="w-5 h-5 text-[#027A48]"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Receipt className="w-5 h-5" aria-hidden="true" />
                 )}
@@ -211,7 +225,9 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                     id="table-bill-title"
                     className="text-base font-bold text-[#1D2522] leading-tight"
                   >
-                    {isPaid ? 'THANH TOÁN THÀNH CÔNG' : `Hóa đơn ${displayTable}`}
+                    {isPaid
+                      ? "THANH TOÁN THÀNH CÔNG"
+                      : `Hóa đơn ${displayTable}`}
                   </h2>
                   {/* Badge trạng thái phiên */}
                   {isPaid ? (
@@ -233,17 +249,17 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                 </div>
                 <p className="text-[11px] text-[#727B77] mt-0.5 truncate">
                   {isPaid
-                    ? `${displayTable}${storeName ? ` · ${storeName}` : ''}`
+                    ? `${displayTable}${storeName ? ` · ${storeName}` : ""}`
                     : isLoading && !bill
-                    ? 'Đang tải thông tin hóa đơn...'
-                    : bill?.orders.length
-                    ? `${bill.orders.length} lượt gọi món trong phiên này`
-                    : 'Chi tiết các lần gọi món tại bàn'}
+                      ? "Đang tải thông tin hóa đơn..."
+                      : bill?.orders.length
+                        ? `${bill.orders.length} lượt gọi món trong phiên này`
+                        : "Chi tiết các lần gọi món tại bàn"}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 flex-shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <VoiceControlPill
                 facade={activeVoiceFacade}
                 audience="guest"
@@ -261,8 +277,8 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   <RefreshCw
                     className={`w-4 h-4 ${
                       isLoading || isManualRefreshing
-                        ? 'animate-spin text-[#1D725E]'
-                        : 'transition-transform duration-300'
+                        ? "animate-spin text-[#1D725E]"
+                        : "transition-transform duration-300"
                     }`}
                   />
                 </button>
@@ -309,9 +325,10 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                 {isStale && (
                   <div className="p-3 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2 shadow-2xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      <AlertTriangle className="w-4 h-4 text-[#B54708] flex-shrink-0" />
+                      <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0" />
                       <span className="font-semibold truncate">
-                        Mất kết nối — Đang hiển thị hóa đơn đã thanh toán từ bộ nhớ đệm
+                        Mất kết nối — Đang hiển thị hóa đơn đã thanh toán từ bộ
+                        nhớ đệm
                       </span>
                     </div>
                     {onRefresh && (
@@ -341,13 +358,17 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
 
                     <div className="grid grid-cols-2 gap-2 text-xs pt-1 text-[#55605C]">
                       <div>
-                        <span className="text-[11px] text-[#727B77] block">Thời gian:</span>
+                        <span className="text-[11px] text-[#727B77] block">
+                          Thời gian:
+                        </span>
                         <span className="font-semibold text-[#1D2522]">
-                          {formatSettledTime(bill.settledAt) || 'Vừa xong'}
+                          {formatSettledTime(bill.settledAt) || "Vừa xong"}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[11px] text-[#727B77] block">Phương thức:</span>
+                        <span className="text-[11px] text-[#727B77] block">
+                          Phương thức:
+                        </span>
                         <span className="font-semibold text-[#1D2522]">
                           {formatPaymentMethod(bill.paymentMethod)}
                         </span>
@@ -356,7 +377,10 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                         <div className="col-span-2 pt-1 border-t border-[#E9ECEA]/60 flex items-center justify-between text-[11px] text-[#727B77]">
                           <span>Mã biên nhận:</span>
                           <span className="font-mono font-medium text-[#1D2522]">
-                            #{(bill as { receiptId: string }).receiptId.slice(0, 8).toUpperCase()}
+                            #
+                            {(bill as { receiptId: string }).receiptId
+                              .slice(0, 8)
+                              .toUpperCase()}
                           </span>
                         </div>
                       )}
@@ -372,7 +396,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                     {bill.orders.map((order: TableBillOrder) => {
                       const ticketText =
                         order.ticketNo !== null && order.ticketNo !== undefined
-                          ? `#${String(order.ticketNo).padStart(3, '0')}`
+                          ? `#${String(order.ticketNo).padStart(3, "0")}`
                           : `#${order.id.slice(0, 6).toUpperCase()}`;
 
                       return (
@@ -385,7 +409,10 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                               Lượt gọi {ticketText}
                             </span>
                             <span className="font-semibold text-[#1D725E]">
-                              {new Intl.NumberFormat('vi-VN').format(order.totalVnd)} đ
+                              {new Intl.NumberFormat("vi-VN").format(
+                                order.totalVnd,
+                              )}{" "}
+                              đ
                             </span>
                           </div>
 
@@ -397,16 +424,21 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                               >
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-1.5">
-                                    <span className="w-4 h-4 rounded bg-[#E8F4F0] text-[10px] font-bold text-[#1D725E] flex items-center justify-center flex-shrink-0">
+                                    <span className="w-4 h-4 rounded bg-[#E8F4F0] text-[10px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
                                       {line.quantity}×
                                     </span>
                                     <span className="font-semibold text-[#1D2522] truncate">
-                                      {formatOrderLineVariantLabel(line.name, line.variantName)}
+                                      {formatOrderLineVariantLabel(
+                                        line.name,
+                                        line.variantName,
+                                      )}
                                     </span>
                                   </div>
                                   {line.options && line.options.length > 0 && (
                                     <p className="text-[11px] text-[#727B77] mt-0.5 pl-5.5">
-                                      {line.options.map((o) => o.name).join(', ')}
+                                      {line.options
+                                        .map((o) => o.name)
+                                        .join(", ")}
                                     </p>
                                   )}
                                   {line.note && (
@@ -415,8 +447,11 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                                     </p>
                                   )}
                                 </div>
-                                <span className="font-semibold text-[#1D2522] flex-shrink-0">
-                                  {new Intl.NumberFormat('vi-VN').format(line.lineTotalVnd)} đ
+                                <span className="font-semibold text-[#1D2522] shrink-0">
+                                  {new Intl.NumberFormat("vi-VN").format(
+                                    line.lineTotalVnd,
+                                  )}{" "}
+                                  đ
                                 </span>
                               </div>
                             ))}
@@ -459,8 +494,9 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                     Không thể mở lại hóa đơn trên thiết bị này
                   </h3>
                   <p className="text-xs text-[#55605C] mt-1.5 leading-relaxed max-w-xs mx-auto">
-                    Phiên bàn đã kết thúc hoặc quyền xem hóa đơn trên thiết bị này không còn hiệu lực.
-                    Vui lòng liên hệ quán nếu quý khách cần hỗ trợ!
+                    Phiên bàn đã kết thúc hoặc quyền xem hóa đơn trên thiết bị
+                    này không còn hiệu lực. Vui lòng liên hệ quán nếu quý khách
+                    cần hỗ trợ!
                   </p>
                 </div>
                 {onRefresh && (
@@ -483,15 +519,17 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   <div className="p-4 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] space-y-1.5 animate-dialog-card-in">
                     <div className="flex items-center gap-2">
                       <Clock
-                        className="w-4 h-4 text-[#B54708] flex-shrink-0 animate-spin"
+                        className="w-4 h-4 text-[#B54708] shrink-0 animate-spin"
                         aria-hidden="true"
                       />
                       <h3 className="text-xs font-bold text-[#B54708]">
-                        Quán đang chốt hóa đơn. Bạn tạm thời không thể gọi thêm món.
+                        Quán đang chốt hóa đơn. Bạn tạm thời không thể gọi thêm
+                        món.
                       </h3>
                     </div>
                     <p className="text-[11px] text-[#55605C] leading-relaxed pl-6">
-                      Đang chờ xác nhận thanh toán từ quầy… Danh sách các món đã gọi được giữ nguyên bên dưới.
+                      Đang chờ xác nhận thanh toán từ quầy… Danh sách các món đã
+                      gọi được giữ nguyên bên dưới.
                     </p>
                   </div>
                 )}
@@ -500,9 +538,10 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                 {isStale && bill && (
                   <div className="p-3.5 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2 shadow-2xs animate-dialog-card-in">
                     <div className="flex items-center gap-2 min-w-0">
-                      <AlertTriangle className="w-4 h-4 text-[#B54708] flex-shrink-0" />
+                      <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0" />
                       <span className="font-semibold truncate">
-                        Mất kết nối — Đang hiển thị hóa đơn đã lưu (Chưa cập nhật)
+                        Mất kết nối — Đang hiển thị hóa đơn đã lưu (Chưa cập
+                        nhật)
                       </span>
                     </div>
                     {onRefresh && (
@@ -522,20 +561,24 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   <div
                     className={`p-4 rounded-2xl border flex items-start gap-2.5 text-xs ${
                       isBlockedByApi
-                        ? 'bg-[#FEF6EE] border-[#F9DBAF] text-[#8A4D00]'
-                        : 'bg-[#FEF3F2] border-[#FECDCA] text-[#D92D20]'
+                        ? "bg-[#FEF6EE] border-[#F9DBAF] text-[#8A4D00]"
+                        : "bg-[#FEF3F2] border-[#FECDCA] text-[#D92D20]"
                     }`}
                   >
                     <AlertCircle
-                      className={`w-4 h-4 flex-shrink-0 mt-0.5 ${
-                        isBlockedByApi ? 'text-[#B54708]' : 'text-[#D92D20]'
+                      className={`w-4 h-4 shrink-0 mt-0.5 ${
+                        isBlockedByApi ? "text-[#B54708]" : "text-[#D92D20]"
                       }`}
                     />
                     <div className="flex-1">
                       <p className="font-bold">
-                        {isBlockedByApi ? 'Đang kết nối API máy chủ' : 'Không thể tải thông tin hóa đơn'}
+                        {isBlockedByApi
+                          ? "Đang kết nối API máy chủ"
+                          : "Không thể tải thông tin hóa đơn"}
                       </p>
-                      <p className="text-[11px] text-[#55605C] mt-0.5">{errorMessage}</p>
+                      <p className="text-[11px] text-[#55605C] mt-0.5">
+                        {errorMessage}
+                      </p>
                       {onRefresh && (
                         <button
                           type="button"
@@ -604,31 +647,32 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                       const isCollapsed = Boolean(collapsedTickets[order.id]);
                       const ticketText =
                         order.ticketNo !== null && order.ticketNo !== undefined
-                          ? `#${String(order.ticketNo).padStart(3, '0')}`
+                          ? `#${String(order.ticketNo).padStart(3, "0")}`
                           : `#${order.id.slice(0, 6).toUpperCase()}`;
 
                       const orderTime = order.acceptedAt || order.createdAt;
                       const formattedTime = orderTime
-                        ? new Date(orderTime).toLocaleTimeString('vi-VN', {
-                            hour: '2-digit',
-                            minute: '2-digit',
+                        ? new Date(orderTime).toLocaleTimeString("vi-VN", {
+                            hour: "2-digit",
+                            minute: "2-digit",
                           })
-                        : '';
+                        : "";
 
-                      const statusLabel = ORDER_STATUS_LABELS[order.status] || order.status;
-                      const isCancelled = order.status === 'cancelled';
-                      const isReady = order.status === 'ready';
-                      const isCompleted = order.status === 'completed';
+                      const statusLabel =
+                        ORDER_STATUS_LABELS[order.status] || order.status;
+                      const isCancelled = order.status === "cancelled";
+                      const isReady = order.status === "ready";
+                      const isCompleted = order.status === "completed";
 
                       return (
                         <div
                           key={order.id}
                           className={`bg-white rounded-2xl border overflow-hidden shadow-2xs transition-colors ${
                             isCancelled
-                              ? 'border-[#FECDCA] opacity-75'
+                              ? "border-[#FECDCA] opacity-75"
                               : isReady
-                              ? 'border-[#B2DDFF]'
-                              : 'border-[#E9ECEA]'
+                                ? "border-[#B2DDFF]"
+                                : "border-[#E9ECEA]"
                           }`}
                         >
                           {/* Header lượt gọi */}
@@ -639,7 +683,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                             aria-expanded={!isCollapsed}
                           >
                             <div className="flex items-center gap-2">
-                              <span className="w-6 h-6 rounded-lg bg-[#F7F8F7] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center justify-center flex-shrink-0">
+                              <span className="w-6 h-6 rounded-lg bg-[#F7F8F7] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center justify-center shrink-0">
                                 {idx + 1}
                               </span>
                               <div>
@@ -650,12 +694,12 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                                   <span
                                     className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
                                       isCancelled
-                                        ? 'bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]'
+                                        ? "bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]"
                                         : isCompleted
-                                        ? 'bg-[#ECFDF3] text-[#027A48] border-[#ABEFC6]'
-                                        : isReady
-                                        ? 'bg-[#EFF8FF] text-[#175CD3] border-[#B2DDFF]'
-                                        : 'bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]'
+                                          ? "bg-[#ECFDF3] text-[#027A48] border-[#ABEFC6]"
+                                          : isReady
+                                            ? "bg-[#EFF8FF] text-[#175CD3] border-[#B2DDFF]"
+                                            : "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]"
                                     }`}
                                   >
                                     {statusLabel}
@@ -671,7 +715,10 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
 
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-bold text-[#1D2522]">
-                                {new Intl.NumberFormat('vi-VN').format(order.totalVnd)} đ
+                                {new Intl.NumberFormat("vi-VN").format(
+                                  order.totalVnd,
+                                )}{" "}
+                                đ
                               </span>
                               {isCollapsed ? (
                                 <ChevronDown className="w-4 h-4 text-[#727B77]" />
@@ -691,19 +738,25 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                                 >
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="w-4 h-4 rounded bg-[#F7F8F7] border border-[#E9ECEA] text-[10px] font-bold text-[#1D725E] flex items-center justify-center flex-shrink-0">
+                                      <span className="w-4 h-4 rounded bg-[#F7F8F7] border border-[#E9ECEA] text-[10px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
                                         {line.quantity}×
                                       </span>
                                       <span className="font-semibold text-[#1D2522] truncate">
-                                        {formatOrderLineVariantLabel(line.name, line.variantName)}
+                                        {formatOrderLineVariantLabel(
+                                          line.name,
+                                          line.variantName,
+                                        )}
                                       </span>
                                     </div>
 
-                                    {line.options && line.options.length > 0 && (
-                                      <p className="text-[11px] text-[#727B77] mt-0.5 pl-5.5">
-                                        {line.options.map((o) => o.name).join(', ')}
-                                      </p>
-                                    )}
+                                    {line.options &&
+                                      line.options.length > 0 && (
+                                        <p className="text-[11px] text-[#727B77] mt-0.5 pl-5.5">
+                                          {line.options
+                                            .map((o) => o.name)
+                                            .join(", ")}
+                                        </p>
+                                      )}
 
                                     {line.note && (
                                       <p className="text-[11px] text-[#55605C] italic mt-0.5 pl-5.5">
@@ -712,8 +765,11 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                                     )}
                                   </div>
 
-                                  <span className="font-semibold text-[#1D2522] flex-shrink-0">
-                                    {new Intl.NumberFormat('vi-VN').format(line.lineTotalVnd)} đ
+                                  <span className="font-semibold text-[#1D2522] shrink-0">
+                                    {new Intl.NumberFormat("vi-VN").format(
+                                      line.lineTotalVnd,
+                                    )}{" "}
+                                    đ
                                   </span>
                                 </div>
                               ))}
@@ -730,9 +786,12 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                       <UtensilsCrossed className="w-6 h-6" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-[#1D2522]">Bàn chưa có đơn hàng</h4>
+                      <h4 className="text-sm font-bold text-[#1D2522]">
+                        Bàn chưa có đơn hàng
+                      </h4>
                       <p className="text-xs text-[#727B77] mt-1 max-w-xs mx-auto leading-relaxed">
-                        Quý khách có thể xem thực đơn và chọn món bất cứ lúc nào trong bữa ăn.
+                        Quý khách có thể xem thực đơn và chọn món bất cứ lúc nào
+                        trong bữa ăn.
                       </p>
                     </div>
                   </div>
@@ -760,11 +819,12 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                     {/* Hướng dẫn thanh toán tại quầy */}
                     <div className="p-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2 text-xs text-[#55605C]">
                       <Info
-                        className="w-4 h-4 text-[#35977D] flex-shrink-0 mt-0.5"
+                        className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                       <p className="text-[11px] text-[#727B77] leading-relaxed">
-                        Khi dùng xong bữa, quý khách vui lòng báo nhân viên hoặc đến quầy để thanh toán toàn bộ hóa đơn của bàn.
+                        Khi dùng xong bữa, quý khách vui lòng báo nhân viên hoặc
+                        đến quầy để thanh toán toàn bộ hóa đơn của bàn.
                       </p>
                     </div>
                   </div>
@@ -776,7 +836,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
           {/* =====================================================================
               3. Footer Hành Động
              ===================================================================== */}
-          <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-2 flex-shrink-0 z-10 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+          <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-2 shrink-0 z-10 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
             {isPaid ? (
               <button
                 type="button"

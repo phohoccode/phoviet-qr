@@ -1,10 +1,15 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Image from 'next/image';
-import { ShoppingBag, Receipt } from 'lucide-react';
-import type { StoreView, OrderType, TableOrderingAccess, TableEntryMode } from '../../../docs/contracts/types';
-import { CustomerModeBadge } from './CustomerModeBadge';
+import React from "react";
+import Image from "next/image";
+import { ShoppingBag, Receipt } from "lucide-react";
+import type {
+  StoreView,
+  OrderType,
+  TableOrderingAccess,
+  TableEntryMode,
+} from "../../../docs/contracts/types";
+import { CustomerModeBadge } from "./CustomerModeBadge";
 
 interface CustomerOrderModeHeaderProps {
   store: StoreView;
@@ -30,7 +35,9 @@ interface CustomerOrderModeHeaderProps {
  *   "Bạn đang gọi món tại Bàn 01" (claimed_by_me), "Bàn đang được sử dụng" (table_in_use)...
  * - Nút Hóa đơn bàn (Dine-in) & Nút giỏ hàng nhỏ trên header đạt touch target >= 44x44px.
  */
-export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = ({
+export const CustomerOrderModeHeader: React.FC<
+  CustomerOrderModeHeaderProps
+> = ({
   store,
   mode,
   tableLabel,
@@ -39,28 +46,35 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
   onOpenBill,
   orderingAccess,
   effectiveTableEntryMode,
-  className = '',
+  className = "",
 }) => {
-  const isDineIn = mode === 'dine_in';
+  const isDineIn = mode === "dine_in";
   let subtitle = isDineIn
-    ? 'Đặt món trực tiếp tại bàn'
-    : 'Đặt và thanh toán trước — nhận món tại quầy';
+    ? "Đặt món trực tiếp tại bàn"
+    : "Đặt và thanh toán trước — nhận món tại quầy";
 
   if (isDineIn) {
-    if (orderingAccess === 'eligible_unclaimed' || (effectiveTableEntryMode === 'QR_QUICK' && !orderingAccess)) {
-      subtitle = tableLabel ? `${tableLabel} · Sẵn sàng đặt món` : 'Sẵn sàng đặt món';
-    } else if (orderingAccess === 'claimed_by_me') {
-      subtitle = tableLabel ? `Bạn đang gọi món tại ${tableLabel}` : 'Bạn đang gọi món tại bàn';
-    } else if (orderingAccess === 'table_in_use') {
-      subtitle = 'Bàn đang được sử dụng';
-    } else if (orderingAccess === 'checkout_pending') {
-      subtitle = 'Bàn đang thanh toán';
-    } else if (orderingAccess === 'session_closed') {
-      subtitle = 'Phiên bàn đã kết thúc';
-    } else if (orderingAccess === 'grant_expired') {
-      subtitle = 'Phiên truy cập hết hạn';
-    } else if (orderingAccess === 'admission_disabled') {
-      subtitle = 'Quán đang tạm ngừng nhận đơn tại bàn';
+    if (
+      orderingAccess === "eligible_unclaimed" ||
+      (effectiveTableEntryMode === "QR_QUICK" && !orderingAccess)
+    ) {
+      subtitle = tableLabel
+        ? `${tableLabel} · Sẵn sàng đặt món`
+        : "Sẵn sàng đặt món";
+    } else if (orderingAccess === "claimed_by_me") {
+      subtitle = tableLabel
+        ? `Bạn đang gọi món tại ${tableLabel}`
+        : "Bạn đang gọi món tại bàn";
+    } else if (orderingAccess === "table_in_use") {
+      subtitle = "Bàn đang được sử dụng";
+    } else if (orderingAccess === "checkout_pending") {
+      subtitle = "Bàn đang thanh toán";
+    } else if (orderingAccess === "session_closed") {
+      subtitle = "Phiên bàn đã kết thúc";
+    } else if (orderingAccess === "grant_expired") {
+      subtitle = "Phiên truy cập hết hạn";
+    } else if (orderingAccess === "admission_disabled") {
+      subtitle = "Quán đang tạm ngừng nhận đơn tại bàn";
     }
   }
 
@@ -70,7 +84,7 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
     >
       {/* 1. Logo quán & Tên quán & Badge loại đơn */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-10 h-10 rounded-2xl bg-[#E8F4F0] overflow-hidden flex items-center justify-center flex-shrink-0 text-[#1D725E] shadow-xs">
+        <div className="w-10 h-10 rounded-2xl bg-[#E8F4F0] overflow-hidden flex items-center justify-center shrink-0 text-[#1D725E] shadow-xs">
           <Image
             src="/brand/logo.png"
             alt={store.name}
@@ -92,12 +106,14 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
               effectiveTableEntryMode={effectiveTableEntryMode}
             />
           </div>
-          <p className="text-[11px] text-[#727B77] mt-0.5 truncate">{subtitle}</p>
+          <p className="text-[11px] text-[#727B77] mt-0.5 truncate">
+            {subtitle}
+          </p>
         </div>
       </div>
 
       {/* 2. Cụm nút hành động bên phải: Hóa đơn bàn, Đơn đang xử lý & Nút giỏ hàng */}
-      <div className="flex items-center gap-2 flex-shrink-0">
+      <div className="flex items-center gap-2 shrink-0">
         {/* Nút xem hóa đơn bàn cho khách ăn tại bàn */}
         {isDineIn && onOpenBill && (
           <button
@@ -136,7 +152,7 @@ export const CustomerOrderModeHeader: React.FC<CustomerOrderModeHeaderProps> = (
         <button
           type="button"
           onClick={onOpenCart}
-          className="relative w-11 h-11 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] hover:bg-[#E8F4F0] active:scale-95 transition-all flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+          className="relative w-11 h-11 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] hover:bg-[#E8F4F0] active:scale-95 transition-all shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
           aria-label={`Mở giỏ hàng xem trước, hiện có ${cartItemCount} món`}
         >
           <ShoppingBag className="w-5 h-5 text-[#1D2522]" aria-hidden="true" />

@@ -525,8 +525,13 @@ it("pickup: replay belongs to the initiating owner and rechecks current membersh
 });
 it("pickup: correct code cannot bypass accepted/preparing/review/version/type/store checks", async () => {
   const p = await paid();
+  await expect(completeOwnerOrder(owner, p.order.id, { requestId: randomUUID(), expectedVersion: p.order.version, type: "owner_cash" }))
+    .rejects.toMatchObject({ code: "INVALID_STATE_TRANSITION" });
   await expect(complete(p.order, p.code)).rejects.toMatchObject({ code: "PICKUP_NOT_ALLOWED" });
   const o = await ready(p.order);
+  // H01 may not turn the owner cash command into a QR/payOS pickup bypass.
+  await expect(completeOwnerOrder(owner, o.id, { requestId: randomUUID(), expectedVersion: o.version, type: "owner_cash" }))
+    .rejects.toMatchObject({ code: "INVALID_STATE_TRANSITION" });
   // Deferred guards reject either half of completion outside the transaction.
   expect(() => sql(`update public.orders set status='completed' where id='${o.id}'`)).toThrow();
   expect(() => sql(`update public.pickup_credentials set verified_at=clock_timestamp(),verified_by='${actor}',completed_at=clock_timestamp() where order_id='${o.id}'`)).toThrow();

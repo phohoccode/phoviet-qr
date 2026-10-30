@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { ShoppingBag, ArrowRight } from 'lucide-react';
+import React from "react";
+import { ShoppingBag, ArrowRight } from "lucide-react";
 
 interface StickyCartPreviewProps {
   itemCount: number;
@@ -20,14 +20,14 @@ export const StickyCartPreview: React.FC<StickyCartPreviewProps> = ({
   itemCount,
   totalVnd,
   onOpenCart,
-  className = '',
+  className = "",
 }) => {
   if (itemCount <= 0) return null;
 
   const formattedTotal =
     totalVnd === null
-      ? 'Vượt giới hạn tạm tính'
-      : new Intl.NumberFormat('vi-VN').format(totalVnd) + ' đ';
+      ? "Vượt giới hạn tạm tính"
+      : new Intl.NumberFormat("vi-VN").format(totalVnd) + " đ";
 
   return (
     <aside
@@ -42,7 +42,7 @@ export const StickyCartPreview: React.FC<StickyCartPreviewProps> = ({
       >
         {/* Số lượng món & icon giỏ */}
         <div className="flex items-center gap-3">
-          <div className="relative w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+          <div className="relative w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
             <ShoppingBag className="w-5 h-5 text-white" aria-hidden="true" />
             <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-white/50">
               {itemCount}

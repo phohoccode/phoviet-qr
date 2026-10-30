@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   QrCode,
   AlertCircle,
@@ -10,25 +10,25 @@ import {
   Lock,
   Store,
   ShieldAlert,
-} from 'lucide-react';
+} from "lucide-react";
 
 export type QRResolutionUiState =
-  | 'resolving'
-  | 'invalid_qr'
-  | 'inactive_qr'
-  | 'inactive_table'
-  | 'no_active_session'
-  | 'session_locked_or_closed'
-  | 'store_closed'
-  | 'table_in_use'
-  | 'rate_limited'
-  | 'network_error'
-  | 'offline'
-  | 'guest_grant_expired'
-  | 'qr_invalid_or_rotated'
-  | 'admission_disabled'
-  | 'session_closed'
-  | 'checkout_pending';
+  | "resolving"
+  | "invalid_qr"
+  | "inactive_qr"
+  | "inactive_table"
+  | "no_active_session"
+  | "session_locked_or_closed"
+  | "store_closed"
+  | "table_in_use"
+  | "rate_limited"
+  | "network_error"
+  | "offline"
+  | "guest_grant_expired"
+  | "qr_invalid_or_rotated"
+  | "admission_disabled"
+  | "session_closed"
+  | "checkout_pending";
 
 interface QRResolutionStateViewProps {
   state: QRResolutionUiState;
@@ -48,11 +48,11 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
   retryAfterSeconds,
   retryAt,
   onRetry,
-  className = '',
+  className = "",
 }) => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (state !== 'rate_limited' || !retryAt) return;
+    if (state !== "rate_limited" || !retryAt) return;
     const timer = window.setInterval(() => {
       const current = Date.now();
       setNow(current);
@@ -60,10 +60,12 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
     }, 1000);
     return () => window.clearInterval(timer);
   }, [state, retryAt]);
-  const remainingSeconds = retryAt ? Math.max(0, Math.ceil((retryAt - now) / 1000)) : retryAfterSeconds;
+  const remainingSeconds = retryAt
+    ? Math.max(0, Math.ceil((retryAt - now) / 1000))
+    : retryAfterSeconds;
   switch (state) {
     // 1. Trạng thái phân giải QR (Resolving skeleton)
-    case 'resolving':
+    case "resolving":
       return (
         <section
           className={`p-6 bg-white rounded-2xl border border-[#E9ECEA] shadow-xs animate-pulse mx-4 my-6 text-center space-y-3 ${className}`}
@@ -79,7 +81,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 2. Mã QR không hợp lệ (INVALID_QR)
-    case 'invalid_qr':
+    case "invalid_qr":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#FECDCA] shadow-sm mx-4 my-8 text-center ${className}`}
@@ -93,7 +95,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Mã QR không hợp lệ
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Mã QR này không tồn tại trong hệ thống quán hoặc đường dẫn đã thay đổi. Vui lòng quét lại mã QR tại bàn hoặc liên hệ nhân viên.
+            Mã QR này không tồn tại trong hệ thống quán hoặc đường dẫn đã thay
+            đổi. Vui lòng quét lại mã QR tại bàn hoặc liên hệ nhân viên.
           </p>
           {onRetry && (
             <button
@@ -109,8 +112,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 3. Mã QR hoặc Bàn bị tạm khóa (INACTIVE_QR / INACTIVE_TABLE)
-    case 'inactive_qr':
-    case 'inactive_table':
+    case "inactive_qr":
+    case "inactive_table":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#E9ECEA] shadow-sm mx-4 my-8 text-center ${className}`}
@@ -124,13 +127,14 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Khu vực đang tạm ngừng phục vụ
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Mã QR hoặc vị trí bàn này hiện đang được tạm dừng nhận khách. Vui lòng chuyển sang bàn khác hoặc nhờ nhân viên hướng dẫn.
+            Mã QR hoặc vị trí bàn này hiện đang được tạm dừng nhận khách. Vui
+            lòng chuyển sang bàn khác hoặc nhờ nhân viên hướng dẫn.
           </p>
         </main>
       );
 
     // 4. Bàn chưa mở phiên (NO_ACTIVE_SESSION)
-    case 'no_active_session':
+    case "no_active_session":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#FFE082] shadow-sm mx-4 my-8 text-center bg-[#FFF8E6]/40 ${className}`}
@@ -144,7 +148,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Bàn chưa được mở phiên phục vụ
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Bàn này hiện chưa được nhân viên kích hoạt phiên gọi món. Bạn có thể nhờ chủ quán mở bàn trên POS, sau đó bấm nút kiểm tra lại.
+            Bàn này hiện chưa được nhân viên kích hoạt phiên gọi món. Bạn có thể
+            nhờ chủ quán mở bàn trên POS, sau đó bấm nút kiểm tra lại.
           </p>
           {onRetry && (
             <button
@@ -160,7 +165,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 5. Phiên bàn đã đóng hoặc đang chờ tính tiền (SESSION_CHECKOUT_PENDING / SESSION_EXPIRED)
-    case 'session_locked_or_closed':
+    case "session_locked_or_closed":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#E9ECEA] shadow-sm mx-4 my-8 text-center ${className}`}
@@ -174,7 +179,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Bàn đang chờ thanh toán hoặc đã đóng
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Phiên phục vụ của bàn này đang ở trạng thái tính tiền hoặc đã kết thúc. Vui lòng liên hệ nhân viên nếu bạn muốn mở phiên mới.
+            Phiên phục vụ của bàn này đang ở trạng thái tính tiền hoặc đã kết
+            thúc. Vui lòng liên hệ nhân viên nếu bạn muốn mở phiên mới.
           </p>
           {onRetry && (
             <button
@@ -190,14 +196,14 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 6. Quán tạm ngưng nhận đơn (STORE_NOT_ACCEPTING_ORDERS)
-    case 'store_closed':
+    case "store_closed":
       return (
         <aside
           className={`p-4 bg-[#FEF6EE] border border-[#F9DBAF] rounded-2xl mx-4 my-4 flex items-center gap-3 ${className}`}
           role="status"
           aria-live="polite"
         >
-          <div className="w-9 h-9 rounded-xl bg-[#FFF4E5] text-[#8A4D00] flex items-center justify-center flex-shrink-0 shadow-xs">
+          <div className="w-9 h-9 rounded-xl bg-[#FFF4E5] text-[#8A4D00] flex items-center justify-center shrink-0 shadow-xs">
             <Store className="w-5 h-5" aria-hidden="true" />
           </div>
           <div className="flex-1">
@@ -205,14 +211,15 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
               Quán hiện đang tạm ngừng nhận đơn
             </h3>
             <p className="text-[11px] text-[#A76200] mt-0.5">
-              Bạn vẫn có thể xem trước thực đơn bên dưới, nhưng tính năng gửi đơn tạm khóa.
+              Bạn vẫn có thể xem trước thực đơn bên dưới, nhưng tính năng gửi
+              đơn tạm khóa.
             </p>
           </div>
         </aside>
       );
 
     // 7. Vượt quá tần suất kiểm tra (RATE_LIMITED)
-    case 'rate_limited':
+    case "rate_limited":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#FECDCA] shadow-sm mx-4 my-8 text-center ${className}`}
@@ -228,8 +235,9 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
             {remainingSeconds
               ? `Vui lòng chờ khoảng ${remainingSeconds} giây trước khi thử lại.`
-              : retryAt ? 'Bạn có thể thử lại ngay bây giờ.'
-                : 'Hệ thống đang tạm hạn chế yêu cầu để bảo đảm an toàn. Vui lòng chờ ít giây rồi thử lại.'}
+              : retryAt
+                ? "Bạn có thể thử lại ngay bây giờ."
+                : "Hệ thống đang tạm hạn chế yêu cầu để bảo đảm an toàn. Vui lòng chờ ít giây rồi thử lại."}
           </p>
           {onRetry && (
             <button
@@ -246,8 +254,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 8. Lỗi mạng hoặc Mất kết nối (NETWORK_ERROR / OFFLINE)
-    case 'network_error':
-    case 'offline':
+    case "network_error":
+    case "offline":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#DDE2E0] shadow-sm mx-4 my-8 text-center ${className}`}
@@ -261,7 +269,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Không có kết nối mạng Internet
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Không thể kiểm tra thông tin phiên bàn lúc này. Vui lòng kiểm tra Wi-Fi hoặc 4G/5G rồi bấm thử lại.
+            Không thể kiểm tra thông tin phiên bàn lúc này. Vui lòng kiểm tra
+            Wi-Fi hoặc 4G/5G rồi bấm thử lại.
           </p>
           {onRetry && (
             <button
@@ -277,7 +286,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 9. Bàn đang được sử dụng (TABLE_IN_USE)
-    case 'table_in_use':
+    case "table_in_use":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#F9DBAF] shadow-sm mx-4 my-8 text-center bg-[#FEF6EE]/30 ${className}`}
@@ -291,7 +300,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Bàn đang được sử dụng
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.
+            Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang
+            ngồi tại bàn.
           </p>
           {onRetry && (
             <div className="mt-5 flex items-center justify-center">
@@ -309,7 +319,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 10. Phiên truy cập hết hạn (GUEST_GRANT_EXPIRED)
-    case 'guest_grant_expired':
+    case "guest_grant_expired":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#FFE082] shadow-sm mx-4 my-8 text-center bg-[#FFF8E6]/40 ${className}`}
@@ -339,7 +349,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 11. Mã QR không còn hiệu lực (QR_INVALID_OR_ROTATED)
-    case 'qr_invalid_or_rotated':
+    case "qr_invalid_or_rotated":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#FECDCA] shadow-sm mx-4 my-8 text-center ${className}`}
@@ -353,13 +363,14 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Mã QR không còn hiệu lực
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Mã QR này không còn hiệu lực hoặc đã được đổi mã mới. Vui lòng quét lại mã QR tại bàn.
+            Mã QR này không còn hiệu lực hoặc đã được đổi mã mới. Vui lòng quét
+            lại mã QR tại bàn.
           </p>
         </main>
       );
 
     // 12. Quán tạm ngừng nhận đơn tại bàn (ADMISSION_DISABLED)
-    case 'admission_disabled':
+    case "admission_disabled":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#F9DBAF] shadow-sm mx-4 my-8 text-center bg-[#FEF6EE]/30 ${className}`}
@@ -373,7 +384,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Quán đang tạm ngừng nhận đơn tại bàn
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Hiện tại quán đang tạm ngưng tiếp nhận đơn tại bàn. Quý khách vui lòng kiểm tra lại sau hoặc liên hệ nhân viên.
+            Hiện tại quán đang tạm ngưng tiếp nhận đơn tại bàn. Quý khách vui
+            lòng kiểm tra lại sau hoặc liên hệ nhân viên.
           </p>
           {onRetry && (
             <button
@@ -389,7 +401,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 13. Phiên bàn đã kết thúc (SESSION_CLOSED)
-    case 'session_closed':
+    case "session_closed":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#E9ECEA] shadow-sm mx-4 my-8 text-center ${className}`}
@@ -403,7 +415,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Phiên bàn đã kết thúc
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Phiên bàn đã kết thúc. Vui lòng quét lại QR khi bàn được phục vụ phiên mới.
+            Phiên bàn đã kết thúc. Vui lòng quét lại QR khi bàn được phục vụ
+            phiên mới.
           </p>
           {onRetry && (
             <button
@@ -419,7 +432,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
       );
 
     // 14. Bàn đang thanh toán (CHECKOUT_PENDING)
-    case 'checkout_pending':
+    case "checkout_pending":
       return (
         <main
           className={`p-6 sm:p-8 bg-white rounded-2xl border border-[#F9DBAF] shadow-sm mx-4 my-8 text-center bg-[#FEF6EE]/30 ${className}`}

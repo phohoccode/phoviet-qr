@@ -163,4 +163,19 @@ export class PayosGateway implements PaymentGateway {
       reference: String(data.orderCode),
     };
   }
+
+  /** Cancellation is checked against provider money/transactions, not a UI flag.
+   * Signed late bank transfers still enter the durable reconciliation inbox. */
+  async cancelUnpaidPayment(reference: string, amountVnd: number, paymentLinkId: string | null): Promise<boolean> {
+    const projection = z.object({ id: z.string().regex(/^[a-f0-9]{32}$/i), orderCode: z.number().int().positive(), amount: z.number().int().positive(), amountPaid: z.number().int().nonnegative(), status: z.string(), transactions: z.array(z.unknown()) });
+    const matches = (value: z.infer<typeof projection>) => String(value.orderCode) === reference && value.amount === amountVnd && (!paymentLinkId || value.id === paymentLinkId) && value.amountPaid === 0 && value.transactions.length === 0;
+    const current = projection.parse(await this.client.paymentRequests.get(Number(reference)));
+    if (!matches(current) || !["PENDING", "CANCELLED"].includes(current.status)) return false;
+    if (current.status === "PENDING") {
+      const cancelled = projection.parse(await this.client.paymentRequests.cancel(Number(reference), "Customer requested cash at counter"));
+      if (!matches(cancelled) || cancelled.id !== current.id || cancelled.status !== "CANCELLED") return false;
+    }
+    const final = projection.parse(await this.client.paymentRequests.get(Number(reference)));
+    return matches(final) && final.id === current.id && final.status === "CANCELLED";
+  }
 }

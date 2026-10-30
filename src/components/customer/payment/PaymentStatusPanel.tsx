@@ -39,16 +39,49 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
   onContactSupport,
   errorMessage,
   className = "",
+  isCashWaiting = false,
 }) => {
   switch (status) {
     case "pending_payment":
+      if (isCashWaiting) {
+        return (
+          <div
+            className={`p-4 rounded-3xl bg-[#E8F4F0] border border-[#C6E7DC] space-y-3 ${className}`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-[#1D725E] text-white flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4 animate-pulse" aria-hidden="true" />
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-[#1D725E] uppercase tracking-wide block">
+                    Đang chờ thanh toán
+                  </span>
+                  <span className="text-[11px] text-[#1D725E]/80">
+                    Chờ chủ quán xác nhận đã nhận tiền mặt
+                  </span>
+                </div>
+              </div>
+
+              <span className="text-[11px] whitespace-nowrap font-semibold text-[#1D725E] bg-white px-2.5 py-1 rounded-full border border-[#C6E7DC]">
+                Tiền mặt
+              </span>
+            </div>
+
+            <p className="text-xs text-[#1D725E] leading-relaxed">
+              Vui lòng thanh toán trực tiếp cho chủ quán. Đơn sẽ được xác nhận
+              sau khi chủ quán nhận đủ tiền mặt.
+            </p>
+          </div>
+        );
+      }
       return (
         <div
           className={`p-4 rounded-3xl bg-[#F0F9FF] border border-[#B9E6FE] space-y-3 ${className}`}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-[#026AA2] text-white flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#026AA2] text-white flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4 animate-pulse" aria-hidden="true" />
               </div>
               <div>
@@ -79,7 +112,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
           className={`p-4 rounded-3xl bg-[#EFF8FF] border border-[#B2DDFF] space-y-3 ${className}`}
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#175CD3] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#175CD3] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
             </div>
             <div>
@@ -139,7 +172,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
           className={`p-4 rounded-3xl bg-[#FEF3F2] border border-[#FECDCA] space-y-3 ${className}`}
         >
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#C84A43] text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#C84A43] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
               <Clock className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="flex-1">
@@ -156,6 +189,24 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               </p>
             </div>
           </div>
+
+          {onRetry && (
+            <button
+              type="button"
+              disabled={isRetrying}
+              onClick={onRetry}
+              className="w-full h-11 rounded-xl bg-[#C84A43] hover:bg-[#A63B35] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-98 shadow-xs"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${isRetrying ? "animate-spin" : ""}`}
+              />
+              <span>
+                {isRetrying
+                  ? "Đang làm mới..."
+                  : retryLabel || "Làm mới mã thanh toán"}
+              </span>
+            </button>
+          )}
         </div>
       );
 
@@ -165,7 +216,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
           className={`p-4 rounded-3xl bg-[#FEF3F2] border border-[#FECDCA] space-y-3 ${className}`}
         >
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#D92D20] text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#D92D20] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
               <XCircle className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="flex-1">
@@ -210,7 +261,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
           className={`p-4 sm:p-5 rounded-3xl bg-[#FFFAEB] border border-[#FEDF89] space-y-3 ${className}`}
         >
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#B54708] text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#B54708] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
               <AlertTriangle className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="flex-1">
@@ -264,7 +315,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
           className={`p-4 rounded-3xl bg-[#FEF6EE] border border-[#F9DBAF] space-y-3 ${className}`}
         >
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#B54708] text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#B54708] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
               <WifiOff className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="flex-1">

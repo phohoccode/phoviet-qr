@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 
 /**
  * OrdersQueueSkeleton — Khung xương tải hàng đợi đơn hàng (Tab Đơn hàng - Cột trái).
@@ -41,7 +41,9 @@ export const OrdersQueueSkeleton: React.FC = () => {
  * OrderDetailSkeleton — Khung xương chi tiết phiếu đơn (Tab Đơn hàng - Cột phải).
  * Đồng bộ bố cục với OrderDetailPanel.
  */
-export const OrderDetailSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => {
+export const OrderDetailSkeleton: React.FC<{ className?: string }> = ({
+  className = "",
+}) => {
   return (
     <div
       className={`flex flex-col h-full bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden animate-pulse ${className}`}
@@ -50,7 +52,7 @@ export const OrderDetailSkeleton: React.FC<{ className?: string }> = ({ classNam
       aria-label="Đang tải chi tiết đơn hàng..."
     >
       {/* 1. Header chi tiết */}
-      <div className="p-4 border-b border-[#E9ECEA] bg-[#FAFBFB] flex items-center justify-between flex-shrink-0">
+      <div className="p-4 border-b border-[#E9ECEA] bg-[#FAFBFB] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-20 h-6 bg-[#E9ECEA] rounded-lg" />
           <div className="w-16 h-5 bg-[#E8F4F0] rounded" />
@@ -61,7 +63,10 @@ export const OrderDetailSkeleton: React.FC<{ className?: string }> = ({ classNam
       {/* 2. Danh sách món đang làm */}
       <div className="p-4 flex-1 space-y-3.5 overflow-hidden">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="flex items-start justify-between gap-3 pb-3 border-b border-[#F7F8F7]">
+          <div
+            key={i}
+            className="flex items-start justify-between gap-3 pb-3 border-b border-[#F7F8F7]"
+          >
             <div className="space-y-1.5 flex-1">
               <div className="flex items-center gap-2">
                 <div className="w-5 h-5 rounded bg-[#E8F4F0]" />
@@ -75,7 +80,7 @@ export const OrderDetailSkeleton: React.FC<{ className?: string }> = ({ classNam
       </div>
 
       {/* 3. Tạm tính & Nút hành động */}
-      <div className="p-4 bg-[#FAFBFB] border-t border-[#E9ECEA] space-y-3 flex-shrink-0">
+      <div className="p-4 bg-[#FAFBFB] border-t border-[#E9ECEA] space-y-3 shrink-0">
         <div className="flex items-center justify-between">
           <div className="w-16 h-4 bg-[#E9ECEA] rounded" />
           <div className="w-24 h-5 bg-[#E8F4F0] rounded" />
@@ -167,7 +172,9 @@ export const MenuGridSkeleton: React.FC = () => {
  * TakeawayQrSkeleton — Khung xương tải mã QR mang đi (Tab Cài đặt).
  * Đồng bộ chính xác với bố cục thẻ QrCodeView, thông tin chi tiết và 3 nút tải/in.
  */
-export const TakeawayQrSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => {
+export const TakeawayQrSkeleton: React.FC<{ className?: string }> = ({
+  className = "",
+}) => {
   return (
     <div
       className={`space-y-4 animate-pulse ${className}`}
@@ -177,7 +184,7 @@ export const TakeawayQrSkeleton: React.FC<{ className?: string }> = ({ className
     >
       <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-[#F7F8F7] rounded-2xl border border-[#E9ECEA]">
         {/* QR preview box */}
-        <div className="w-[140px] h-[140px] rounded-xl bg-[#E9ECEA] flex-shrink-0" />
+        <div className="w-[140px] h-[140px] rounded-xl bg-[#E9ECEA] shrink-0" />
         {/* Detail info */}
         <div className="flex-1 space-y-2.5 w-full">
           <div className="w-24 h-5 rounded-full bg-[#E8F4F0]" />
@@ -203,7 +210,7 @@ export const TakeawayQrSkeleton: React.FC<{ className?: string }> = ({ className
  * Đồng bộ pixel-perfect với StoreAdmissionControlCard.
  */
 export const StoreAdmissionSkeleton: React.FC<{ className?: string }> = ({
-  className = '',
+  className = "",
 }) => {
   return (
     <section
@@ -260,7 +267,7 @@ export const StoreAdmissionSkeleton: React.FC<{ className?: string }> = ({
  * Đồng bộ với VietQrPaymentSettingsCard.
  */
 export const VietQrPaymentSkeleton: React.FC<{ className?: string }> = ({
-  className = '',
+  className = "",
 }) => {
   return (
     <div
@@ -313,7 +320,7 @@ export const VietQrPaymentSkeleton: React.FC<{ className?: string }> = ({
  * Hiển thị mượt mà khi vào tab Cài đặt trong lúc call API.
  */
 export const SettingsTabSkeleton: React.FC<{ className?: string }> = ({
-  className = '',
+  className = "",
 }) => {
   return (
     <div
@@ -337,4 +344,3 @@ export const SettingsTabSkeleton: React.FC<{ className?: string }> = ({
     </div>
   );
 };
-

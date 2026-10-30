@@ -18,7 +18,9 @@ export interface CloseEmptySessionDialogProps {
  * An toàn, không bắt chủ quán thao tác thanh toán giả khi bàn chưa phát sinh đơn hàng.
  * Thu hồi mã PIN và giải phóng bàn để sẵn sàng đón lượt khách mới.
  */
-export const CloseEmptySessionDialog: React.FC<CloseEmptySessionDialogProps> = ({
+export const CloseEmptySessionDialog: React.FC<
+  CloseEmptySessionDialogProps
+> = ({
   isOpen,
   table,
   isSubmitting = false,
@@ -41,7 +43,9 @@ export const CloseEmptySessionDialog: React.FC<CloseEmptySessionDialogProps> = (
   if (!isOpen || !table || !table.session) return null;
 
   const isExpired = table.session.pinState === "expired";
-  const actionTitle = isExpired ? "Kết thúc phiên hết hạn" : "Kết thúc phiên trống";
+  const actionTitle = isExpired
+    ? "Kết thúc phiên hết hạn"
+    : "Kết thúc phiên trống";
   const sessionSnippet = table.session.id.slice(0, 8);
 
   return (
@@ -64,7 +68,7 @@ export const CloseEmptySessionDialog: React.FC<CloseEmptySessionDialogProps> = (
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs ${
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${
                 isExpired
                   ? "bg-[#FFF4ED] text-[#B54708] border border-[#FEDF89]"
                   : "bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]"
@@ -84,7 +88,10 @@ export const CloseEmptySessionDialog: React.FC<CloseEmptySessionDialogProps> = (
                 {actionTitle} · {table.label}
               </h3>
               <p className="text-xs text-[#727B77] mt-0.5">
-                Mã phiên: <span className="font-mono font-medium text-[#1D2522]">{sessionSnippet}...</span>
+                Mã phiên:{" "}
+                <span className="font-mono font-medium text-[#1D2522]">
+                  {sessionSnippet}...
+                </span>
               </p>
             </div>
           </div>
@@ -106,7 +113,7 @@ export const CloseEmptySessionDialog: React.FC<CloseEmptySessionDialogProps> = (
             role="alert"
             className="p-3 bg-[#FEF3F2] border border-[#FECDCA] rounded-xl text-xs text-[#912018] flex items-start gap-2 animate-in fade-in"
           >
-            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span className="flex-1 leading-relaxed">{errorMessage}</span>
           </div>
         )}
@@ -123,10 +130,14 @@ export const CloseEmptySessionDialog: React.FC<CloseEmptySessionDialogProps> = (
             <li>Phiên bàn hiện tại chưa phát sinh đơn hàng nào (0 món).</li>
             <li>
               Mã PIN và quyền truy cập QR Quick của khách tại phiên này sẽ{" "}
-              <strong className="text-[#B42318]">hết hiệu lực ngay lập tức</strong>.
+              <strong className="text-[#B42318]">
+                hết hiệu lực ngay lập tức
+              </strong>
+              .
             </li>
             <li>
-              Bàn sẽ trở lại trạng thái <strong>Bàn trống</strong> để mở phiên mới và cấp mã PIN mới.
+              Bàn sẽ trở lại trạng thái <strong>Bàn trống</strong> để mở phiên
+              mới và cấp mã PIN mới.
             </li>
           </ul>
         </div>
@@ -154,7 +165,10 @@ export const CloseEmptySessionDialog: React.FC<CloseEmptySessionDialogProps> = (
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                <Loader2
+                  className="w-3.5 h-3.5 animate-spin"
+                  aria-hidden="true"
+                />
                 <span>Đang kết thúc phiên...</span>
               </>
             ) : (
