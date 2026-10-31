@@ -3,7 +3,7 @@ import { publicQrCode } from "@/lib/validations/table-sessions";
 import { fetchQrResolution, fetchPublicMenu, MenuApiError } from "@/features/customer/api-client";
 import { browserCartStorage, readCart, writeCart, type CartStorage } from "./storage";
 import { cartIssue, cartReducer, cartScopeKey, getCartView, getCheckoutReadiness, initialCartState, prepareOrderDraft } from "./domain";
-import type { AddCartLineInput, CartAction, CartIssue, CartResult, CartState, CartLoadError } from "./types";
+import type { AddCartLineInput, EditCartLineInput, CartAction, CartIssue, CartResult, CartState, CartLoadError } from "./types";
 
 export interface CartStoreOptions {
   qrCode: string;
@@ -106,6 +106,7 @@ export function createCartStore(options: CartStoreOptions) {
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     initialize: refresh, refresh, refreshIfNeeded,
     addLine: (input: AddCartLineInput) => dispatch({ type: "add", input }),
+    editLine: (lineKey: string, input: EditCartLineInput) => dispatch({ type: "edit", lineKey, input }),
     updateQuantity: (lineKey: string, quantity: number) => dispatch({ type: "quantity", lineKey, quantity }),
     updateOptions: (lineKey: string, optionIds: string[]) => dispatch({ type: "options", lineKey, optionIds }),
     updateNote: (lineKey: string, note: string | null) => dispatch({ type: "note", lineKey, note }),

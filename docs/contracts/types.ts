@@ -176,7 +176,26 @@ export type OwnerCashPaymentView = PaymentBase & PaymentLabel<'paid'> & {
   kind: 'owner_cash'; method: 'cash'; attestation: 'owner_attested_cash'; receiptId: Id;
   intentId: null; intentStatus: null; reconciliationRequired: false;
 };
-type DetailFields = { lines: OrderLine[]; note: string | null };
+/** Owner-only addition. Guest serializers never include cancellation audit data. */
+export type OrderCancellationReason = 'CUSTOMER_REQUEST'|'ORDER_MISTAKE'|'OUT_OF_STOCK'|'UNABLE_TO_SERVE'|'OTHER';
+export type OrderCancellationBlockedReason = 'TAKEAWAY_NOT_SUPPORTED'|'ORDER_ALREADY_CANCELLED'|'ORDER_NOT_CANCELLABLE'|'SESSION_NOT_ACTIVE'|'SESSION_CHECKOUT_PENDING'|'PAYMENT_REVIEW_REQUIRED';
+export interface OrderCancellationRecord {
+  eventId: Id; requestId: Id; reasonCode: OrderCancellationReason; note: string|null;
+  cancelledBy: Id; cancelledAt: IsoTimestamp; previousStatus: 'accepted'|'preparing'|'ready';
+}
+export interface OwnerOrderCancellationView {
+  canCancel: boolean; blockedReason: OrderCancellationBlockedReason|null;
+  warning: 'PREPARATION_STARTED'|'READY_TO_SERVE'|null; record: OrderCancellationRecord|null;
+}
+export interface CancelOwnerOrderInput extends OrderTransitionInput {
+  reasonCode: OrderCancellationReason; note?: string|null; acknowledgePreparation: boolean;
+}
+export interface CancelOwnerOrderResult {
+  order: OrderDetail & { cancellation: OwnerOrderCancellationView };
+  cancellation: OrderCancellationRecord;
+  revalidate: { tableSessionId: Id; billVersion: string };
+}
+type DetailFields = { lines: OrderLine[]; note: string | null; cancellation?: OwnerOrderCancellationView };
 /** payment must agree with paymentStatus; server validates equality at serialization. */
 export type OrderDetail =
   | (DineInOrderSummary & DetailFields & { payment: DineInPaymentViewState })
@@ -252,7 +271,7 @@ export type ApiErrorCode =
   | 'PAYMENT_PROVIDER_UNAVAILABLE' | 'PAYMENT_REVIEW_REQUIRED'
   | 'INVALID_PICKUP_CODE' | 'PICKUP_CREDENTIAL_UNAVAILABLE' | 'PICKUP_NOT_ALLOWED' | 'ORDER_ALREADY_COMPLETED'
   | 'VARIANT_REQUIRED' | 'VARIANT_NOT_FOUND' | 'VARIANT_UNAVAILABLE' | 'INVALID_VARIANT_PRICE' | 'MENU_PRICE_CHANGED'
-  | 'INVALID_STATE_TRANSITION' | 'SESSION_STATE_CHANGED' | 'SESSION_ALREADY_CLOSED' | 'SESSION_HAS_ORDERS' | 'DUPLICATE_REQUEST_CONFLICT'
+  | 'INVALID_STATE_TRANSITION' | 'ORDER_ALREADY_CANCELLED' | 'ORDER_VERSION_CONFLICT' | 'SESSION_STATE_CHANGED' | 'SESSION_ALREADY_CLOSED' | 'SESSION_HAS_ORDERS' | 'DUPLICATE_REQUEST_CONFLICT'
   | 'BILL_CHANGED' | 'SESSION_ORDERS_OUTSTANDING'
   | 'RECEIPT_NOT_READY' | 'RECEIPT_ACCESS_DENIED' | 'RECEIPT_EXPIRED'
   | 'RATE_LIMITED' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'VALIDATION_ERROR'

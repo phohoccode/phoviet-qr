@@ -15,6 +15,7 @@ import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
+  X,
 } from "lucide-react";
 import type { OwnerTable, OwnerQrCode } from "@/types/contracts/table-qr";
 import { AddEditTableDialog } from "./AddEditTableDialog";
@@ -874,7 +875,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       {/* Dialog xác nhận Xóa bàn trống (AlertDialog) */}
       {tableToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-dialog-backdrop-in"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-table-title"
@@ -885,7 +886,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             onClick={() => !isDeletingTable && setTableToDelete(null)}
             aria-hidden="true"
           />
-          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5 text-[#B42318]" aria-hidden="true" />
@@ -971,6 +972,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           aria-modal="true"
           aria-labelledby="transfer-device-title"
           aria-describedby="transfer-device-desc"
+          onClick={() => !isTransferringDevice && setTableToTransfer(null)}
         >
           <div
             className="w-full max-w-md bg-white rounded-3xl p-6 shadow-xl border border-[#E9ECEA] space-y-4 animate-dialog-card-in"
@@ -1159,7 +1161,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             className="ml-2 text-white/70 hover:text-white"
             aria-label="Đóng thông báo"
           >
-            ✕
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       )}

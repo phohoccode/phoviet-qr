@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { OwnerLoginSection } from '@/components/owner/auth/OwnerLoginSection';
+import { getCurrentOwner } from '@/server/auth/require-owner';
+import { OwnerAccessError } from '@/server/auth/verify-owner';
 
 export const metadata: Metadata = {
   title: 'Đăng nhập quản lý | Phở Việt QR',
@@ -28,6 +31,22 @@ export default async function OwnerLoginPage({ searchParams }: OwnerLoginPagePro
   } else if (params?.reason === 'service_unavailable') {
     systemMessage = 'Dịch vụ xác thực tạm thời không khả dụng. Vui lòng thử lại sau.';
   }
+
+  let destination: string | undefined;
+  try {
+    if (await getCurrentOwner()) destination = '/dashboard';
+  } catch (error) {
+    unstable_rethrow(error);
+    if (error instanceof OwnerAccessError && error.code === 'refresh_required') {
+      destination = '/api/owner/auth/refresh';
+    } else {
+      systemMessage = error instanceof OwnerAccessError && error.code === 'forbidden'
+        ? 'Tài khoản không có quyền quản lý quán. Vui lòng liên hệ quản trị viên.'
+        : 'Dịch vụ xác thực tạm thời không khả dụng. Vui lòng thử lại sau.';
+    }
+  }
+  // Next redirects throw; keep them outside the auth error handler.
+  if (destination) redirect(destination);
 
   return (
     <main className="min-h-screen w-full bg-[#F5F6F5] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">

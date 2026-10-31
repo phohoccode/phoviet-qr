@@ -305,9 +305,10 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setUserChoice("payos")}
-                      className="text-xs font-semibold text-[#026AA2] hover:text-[#025684] inline-flex items-center gap-1 transition-colors"
+                      className="text-xs font-semibold text-[#026AA2] hover:text-[#025684] inline-flex items-center gap-1.5 transition-colors"
                     >
-                      <span>← Quay lại thanh toán bằng VietQR</span>
+                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Quay lại thanh toán bằng VietQR</span>
                     </button>
                   </div>
                 )}
@@ -517,9 +518,10 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             <button
               type="button"
               onClick={onBackToMenu}
-              className="w-full h-10 rounded-xl text-xs font-semibold text-[#1D725E] hover:bg-[#E8F4F0] transition-colors"
+              className="w-full h-10 rounded-xl text-xs font-semibold text-[#1D725E] hover:bg-[#E8F4F0] transition-colors inline-flex items-center justify-center gap-1.5"
             >
-              ← Quay lại thực đơn món ăn
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Quay lại thực đơn món ăn</span>
             </button>
           )}
         </div>

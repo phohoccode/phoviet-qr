@@ -174,3 +174,72 @@
   border-color: #35977d;
 }
 
+/* ==========================================================================
+   5. Unified Radio Styles (.qr-radio & .qr-radio-card)
+   - Tái sử dụng chuẩn phong cách Phở Việt trên toàn website:
+   - Kích thước: 1.25rem (20px), hình tròn hoàn toàn: border-radius: 9999px
+   - Trạng thái chưa chọn: Viền 1.5px #CBD5E1, nền trắng, hover viền #35977D
+   - Trạng thái đã chọn: Nền #1D725E, viền #1D725E, chấm tròn trắng ở giữa
+   - Focus: Ring 2px #35977D with 2px offset
+   ========================================================================== */
+.qr-radio {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  border: 1.5px solid #cbd5e1;
+  background-color: #ffffff;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+  vertical-align: middle;
+  position: relative;
+  outline: none;
+}
+
+.qr-radio:hover:not(:disabled) {
+  border-color: #35977d;
+}
+
+.qr-radio:focus-visible {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #35977d;
+}
+
+.qr-radio:checked {
+  background-color: #1d725e;
+  border-color: #1d725e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23ffffff'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.qr-radio:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #f7f8f7;
+  border-color: #e9ecea;
+}
+
+/* Thẻ bọc radio card đồng bộ */
+.qr-radio-card {
+  transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #e9ecea;
+  background-color: #ffffff;
+}
+
+.qr-radio-card:hover:not([data-disabled="true"]):not(:disabled) {
+  border-color: #c6e7dc;
+  background-color: #fafbfb;
+}
+
+.qr-radio-card[data-checked="true"],
+.qr-radio-card:has(.qr-radio:checked) {
+  background-color: rgba(232, 244, 240, 0.6);
+  border-color: #1d725e;
+}
+
+

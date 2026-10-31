@@ -216,4 +216,31 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
     const panelHeaderMatches = panelHtml.match(/<span[^>]*>Cần đối soát<\/span>/g);
     expect(panelHeaderMatches).toHaveLength(1);
   });
+
+  it('8. Không hiển thị trùng lặp 2 huy hiệu "Cần đối soát" khi đơn có status exception', () => {
+    const mockExceptionOrder: OrderDetail = {
+      ...mockHeldPreparingOrder,
+      id: 'c4000000-0000-4000-8000-000000000098',
+      status: 'exception' as unknown as OrderDetail['status'],
+      statusLabel: 'Cần đối soát',
+    };
+
+    const cardHtml = renderToStaticMarkup(
+      React.createElement(OrderQueueCard, {
+        order: mockExceptionOrder,
+        isSelected: false,
+        onSelect: () => {},
+      })
+    );
+    const cardBadgeMatches = cardHtml.match(/<span[^>]*>Cần đối soát<\/span>/g);
+    expect(cardBadgeMatches).toHaveLength(1);
+
+    const panelHtml = renderToStaticMarkup(
+      React.createElement(OrderDetailPanel, {
+        order: mockExceptionOrder,
+      })
+    );
+    const panelHeaderMatches = panelHtml.match(/<span[^>]*>Cần đối soát<\/span>/g);
+    expect(panelHeaderMatches).toHaveLength(1);
+  });
 });

@@ -1065,8 +1065,12 @@ export const TableBillSettlementSheet: React.FC<
           aria-modal="true"
           aria-labelledby="settle-dialog-title"
           aria-describedby="settle-dialog-desc"
+          onClick={() => !isSubmittingSettle && setShowConfirmSettlement(false)}
         >
-          <div className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in">
+          <div
+            className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-11 h-11 rounded-2xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" />
             </div>
@@ -1149,8 +1153,12 @@ export const TableBillSettlementSheet: React.FC<
           aria-modal="true"
           aria-labelledby="rotate-dialog-title"
           aria-describedby="rotate-dialog-desc"
+          onClick={() => !isRotating && setShowRotateConfirm(false)}
         >
-          <div className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in">
+          <div
+            className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-10 h-10 rounded-2xl bg-[#FEF3F2] text-[#B42318] flex items-center justify-center">
               <RotateCcw className="w-5 h-5" />
             </div>
@@ -1216,8 +1224,12 @@ export const TableBillSettlementSheet: React.FC<
           aria-modal="true"
           aria-labelledby="close-dialog-title"
           aria-describedby="close-dialog-desc"
+          onClick={() => !isSubmittingClose && setShowConfirmClose(false)}
         >
-          <div className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in">
+          <div
+            className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-10 h-10 rounded-2xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </div>

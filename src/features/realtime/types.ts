@@ -1,5 +1,5 @@
 export const REALTIME_TOPICS = [
-  'order.created', 'order.accepted', 'order.preparing', 'order.ready', 'order.completed',
+  'order.created', 'order.accepted', 'order.preparing', 'order.ready', 'order.completed', 'order.cancelled',
   'order.payment_updated', 'payment.updated', 'payment.exception', 'payment.review_required',
   'payment.expired', 'payment.instructions', 'pickup.issued', 'table_session.opened',
   'table_session.updated', 'table_session.closed', 'table_session.receipt_ready',

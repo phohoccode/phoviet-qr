@@ -18,11 +18,16 @@ import type { OrderDetail } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
+import {
+  resolveOrderCancellationEligibility,
+  CANCELLATION_REASON_LABELS,
+  type OwnerOrderCancellationView,
+} from "./order-cancellation-types";
 
 import { OrderDetailSkeleton } from "../OwnerTabSkeletons";
 
 export interface OrderDetailPanelProps {
-  order: OrderDetail | null;
+  order: (OrderDetail & { cancellation?: OwnerOrderCancellationView | null }) | null;
   isLoadingDetail?: boolean;
   isActionPending?: boolean;
   pendingActionType?: "ready" | "complete" | null;
@@ -30,6 +35,7 @@ export interface OrderDetailPanelProps {
   onComplete?: (order: OrderDetail) => Promise<void>;
   onVerifyTakeawayPickup?: (order: OrderDetail) => void;
   onOpenCashConfirm?: (order: OrderDetail) => void;
+  onOpenCancel?: (order: OrderDetail) => void;
   onCloseMobile?: () => void;
   className?: string;
 }
@@ -52,6 +58,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   onComplete,
   onVerifyTakeawayPickup,
   onOpenCashConfirm,
+  onOpenCancel,
   className = "",
 }) => {
   if (isLoadingDetail) {
@@ -80,6 +87,8 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
 
   const isDineIn = order.type === "dine_in";
   const isHeld = isPaymentReviewRequired(order);
+  const cancellationEligibility = resolveOrderCancellationEligibility(order);
+  const canCancelDineIn = cancellationEligibility.canCancel;
   const ticketDisplay =
     order.ticketNo !== null && order.ticketNo !== undefined
       ? `#${String(order.ticketNo).padStart(3, "0")}`
@@ -112,7 +121,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
             )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            {isHeld && order.status !== "payment_exception" && (
+            {isHeld && order.status !== "payment_exception" && (order.status as string) !== "exception" && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3F2] text-[#D92D20] border border-[#FECDCA]">
                 <AlertCircle
                   className="w-3.5 h-3.5 shrink-0"
@@ -255,63 +264,105 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
           <>
             {/* 1. Trạng thái ACCEPTED: Tuyệt đối không có nút per-card Start */}
             {order.status === "accepted" && (
-              <div className="p-3 rounded-xl bg-[#F1F3F2] text-[#55605C] text-xs leading-relaxed text-center">
-                Đơn đang chờ làm. Bấm{" "}
-                <strong>&ldquo;Nhận đơn tiếp theo&rdquo;</strong> ở danh sách để
-                tiếp nhận theo đúng thứ tự.
+              <div className="space-y-2">
+                <div className="p-3 rounded-xl bg-[#F1F3F2] text-[#55605C] text-xs leading-relaxed text-center">
+                  Đơn đang chờ làm. Bấm{" "}
+                  <strong>&ldquo;Nhận đơn tiếp theo&rdquo;</strong> ở danh sách để
+                  tiếp nhận theo đúng thứ tự.
+                </div>
+                {canCancelDineIn && (
+                  <button
+                    type="button"
+                    disabled={isActionPending}
+                    onClick={() => onOpenCancel?.(order)}
+                    className="w-full min-h-[44px] py-2.5 px-3 rounded-xl border border-[#FECDCA] text-[#D92D20] bg-white hover:bg-[#FEF3F2] active:scale-[0.99] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20] disabled:opacity-50"
+                    aria-label={`Hủy đơn hàng ${ticketDisplay}`}
+                    data-testid="order-detail-cancel-button"
+                  >
+                    <span>Hủy đơn</span>
+                  </button>
+                )}
               </div>
             )}
 
             {/* 2. Trạng thái PREPARING: Nút "Đã làm xong" */}
             {order.status === "preparing" && (
-              <button
-                type="button"
-                disabled={isActionPending}
-                onClick={() => onMarkReady?.(order)}
-                className="w-full h-12 bg-[#35977D] hover:bg-[#1D725E] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
-                aria-label="Đánh dấu món đã làm xong và sẵn sàng phục vụ"
-              >
-                {isActionPending && pendingActionType === "ready" ? (
-                  <>
-                    <Loader2
-                      className="w-4 h-4 animate-spin text-white"
-                      aria-hidden="true"
-                    />
-                    <span>Đang cập nhật...</span>
-                  </>
-                ) : (
-                  <>
-                    <Bell className="w-4 h-4" aria-hidden="true" />
-                    <span>Đã làm xong (Chuyển sang Sẵn sàng)</span>
-                  </>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  disabled={isActionPending}
+                  onClick={() => onMarkReady?.(order)}
+                  className="w-full h-12 bg-[#35977D] hover:bg-[#1D725E] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
+                  aria-label="Đánh dấu món đã làm xong và sẵn sàng phục vụ"
+                >
+                  {isActionPending && pendingActionType === "ready" ? (
+                    <>
+                      <Loader2
+                        className="w-4 h-4 animate-spin text-white"
+                        aria-hidden="true"
+                      />
+                      <span>Đang cập nhật...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Bell className="w-4 h-4" aria-hidden="true" />
+                      <span>Đã làm xong (Chuyển sang Sẵn sàng)</span>
+                    </>
+                  )}
+                </button>
+                {canCancelDineIn && (
+                  <button
+                    type="button"
+                    disabled={isActionPending}
+                    onClick={() => onOpenCancel?.(order)}
+                    className="w-full min-h-[44px] py-2.5 px-3 rounded-xl border border-[#FECDCA] text-[#D92D20] bg-white hover:bg-[#FEF3F2] active:scale-[0.99] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20] disabled:opacity-50"
+                    aria-label={`Hủy đơn hàng ${ticketDisplay}`}
+                    data-testid="order-detail-cancel-button"
+                  >
+                    <span>Hủy đơn</span>
+                  </button>
                 )}
-              </button>
+              </div>
             )}
 
             {/* 3. Trạng thái READY: Phục vụ */}
             {order.status === "ready" && isDineIn && (
-              <button
-                type="button"
-                disabled={isActionPending}
-                onClick={() => onComplete?.(order)}
-                className="w-full h-12 bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
-                aria-label="Xác nhận đã phục vụ món ra bàn"
-              >
-                {isActionPending && pendingActionType === "complete" ? (
-                  <>
-                    <Loader2
-                      className="w-4 h-4 animate-spin text-white"
-                      aria-hidden="true"
-                    />
-                    <span>Đang cập nhật...</span>
-                  </>
-                ) : (
-                  <>
-                    <PackageCheck className="w-4 h-4" aria-hidden="true" />
-                    <span>Đã phục vụ ra bàn (Hoàn thành)</span>
-                  </>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  disabled={isActionPending}
+                  onClick={() => onComplete?.(order)}
+                  className="w-full h-12 bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
+                  aria-label="Xác nhận đã phục vụ món ra bàn"
+                >
+                  {isActionPending && pendingActionType === "complete" ? (
+                    <>
+                      <Loader2
+                        className="w-4 h-4 animate-spin text-white"
+                        aria-hidden="true"
+                      />
+                      <span>Đang cập nhật...</span>
+                    </>
+                  ) : (
+                    <>
+                      <PackageCheck className="w-4 h-4" aria-hidden="true" />
+                      <span>Đã phục vụ ra bàn (Hoàn thành)</span>
+                    </>
+                  )}
+                </button>
+                {canCancelDineIn && (
+                  <button
+                    type="button"
+                    disabled={isActionPending}
+                    onClick={() => onOpenCancel?.(order)}
+                    className="w-full min-h-[44px] py-2.5 px-3 rounded-xl border border-[#FECDCA] text-[#D92D20] bg-white hover:bg-[#FEF3F2] active:scale-[0.99] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20] disabled:opacity-50"
+                    aria-label={`Hủy đơn hàng ${ticketDisplay}`}
+                    data-testid="order-detail-cancel-button"
+                  >
+                    <span>Hủy đơn</span>
+                  </button>
                 )}
-              </button>
+              </div>
             )}
 
             {/* Takeaway Ready: Kích hoạt CTA Xác minh mã & Giao món */}
@@ -336,11 +387,36 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
               </div>
             )}
 
-            {/* 5. Trạng thái CANCELLED: Read-only */}
+            {/* 5. Trạng thái CANCELLED: Read-only kèm thông tin audit */}
             {order.status === "cancelled" && (
-              <div className="p-3 rounded-xl bg-[#FEF3F2] text-[#D92D20] text-xs font-bold text-center flex items-center justify-center gap-1.5 border border-[#FECDCA]">
-                <XCircle className="w-4 h-4 text-[#D92D20]" />
-                <span>Đơn hàng này đã bị hủy</span>
+              <div className="p-3.5 rounded-xl bg-[#FEF3F2] text-[#D92D20] text-xs border border-[#FECDCA] space-y-2">
+                <div className="font-bold flex items-center justify-center gap-1.5">
+                  <XCircle className="w-4 h-4 text-[#D92D20]" />
+                  <span>Đơn hàng này đã bị hủy</span>
+                </div>
+                {order.cancellation?.record && (
+                  <div className="text-[11px] text-[#55605C] bg-white/80 p-2.5 rounded-lg border border-[#FECDCA]/60 space-y-1">
+                    <p>
+                      <strong className="text-[#1D2522]">Lý do:</strong>{" "}
+                      {CANCELLATION_REASON_LABELS[order.cancellation.record.reasonCode] ||
+                        order.cancellation.record.reasonCode}
+                    </p>
+                    {order.cancellation.record.note && (
+                      <p>
+                        <strong className="text-[#1D2522]">Ghi chú:</strong>{" "}
+                        {order.cancellation.record.note}
+                      </p>
+                    )}
+                    {order.cancellation.record.cancelledAt && (
+                      <p className="text-[10px] text-[#727B77]">
+                        Thời gian:{" "}
+                        {new Date(order.cancellation.record.cancelledAt).toLocaleString(
+                          "vi-VN"
+                        )}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 

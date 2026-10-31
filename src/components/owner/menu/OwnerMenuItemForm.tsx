@@ -972,11 +972,20 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
       {/* Hộp thoại xác nhận khi chuyển từ Nhiều size sang Một giá cố định (Dirty state protection) */}
       {showModeSwitchConfirm && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 space-y-3">
+        <div
+          className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-dialog-backdrop-in"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="mode-switch-title"
+          onClick={() => setShowModeSwitchConfirm(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 space-y-3 animate-dialog-card-in"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center gap-2.5 text-[#B54708]">
               <AlertCircle className="w-5 h-5 shrink-0" />
-              <h4 className="text-sm font-bold text-[#1D2522]">
+              <h4 id="mode-switch-title" className="text-sm font-bold text-[#1D2522]">
                 Chuyển sang một giá cố định?
               </h4>
             </div>

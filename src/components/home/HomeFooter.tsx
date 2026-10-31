@@ -63,7 +63,7 @@ export const HomeFooter: React.FC = () => {
 
         {/* Thông tin bản quyền & ghi chú thân thiện */}
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#727B77]">
-          <p>© 2026 QR Ordering. Tất cả các quyền được bảo lưu.</p>
+          <p>© 2026 phohoccode. Tất cả các quyền được bảo lưu.</p>
           <p className="text-[11px] text-[#727B77]">
             Ứng dụng gọi món bằng mã QR trên điện thoại · Phục vụ nhanh chóng, chính xác và đúng thứ tự
           </p>

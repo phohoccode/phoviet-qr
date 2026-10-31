@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction, type RefObject } from 'react';
 import type { OrderDetail } from '../../../../docs/contracts/types';
 import { claimNextOrder, markOrderReady, completeOrder, confirmOwnerCashPayment, MenuApiError } from '@/features/owner/api-client';
+import { cancelOwnerOrder, type CancelOwnerOrderInput } from './order-cancellation-types';
 
 interface Input {
   selectedOrderId: string | null;
@@ -22,6 +23,7 @@ export function useOwnerOrderActions({
 
   const [takeawayVerifyingOrder, setTakeawayVerifyingOrder] = useState<OrderDetail | null>(null);
   const [cashConfirmingOrder, setCashConfirmingOrder] = useState<OrderDetail | null>(null);
+  const [cancellingOrder, setCancellingOrder] = useState<OrderDetail | null>(null);
 
   // Stable UUID ref cho claim FIFO
   const claimRequestIdRef = useRef<string | null>(null);
@@ -315,11 +317,45 @@ export function useOwnerOrderActions({
     [selectedOrderId, loadOrders, showToast, setSelectedOrder]
   );
 
+  // =========================================================================
+  // THAO TÁC 5: HỦY ĐƠN HÀNG TẠI BÀN (C01 POST /api/owner/orders/:id/cancel)
+  // =========================================================================
+  const handleOpenCancelOrder = useCallback((order: OrderDetail) => {
+    setCancellingOrder(order);
+  }, []);
+
+  const handleConfirmCancelOrder = useCallback(
+    async (order: OrderDetail, input: CancelOwnerOrderInput) => {
+      try {
+        const result = await cancelOwnerOrder(order.id, input);
+        const ticketStr = order.ticketNo
+          ? `#${String(order.ticketNo).padStart(3, '0')}`
+          : `#${order.id.slice(0, 6).toUpperCase()}`;
+
+        showToast('success', `Đã hủy đơn hàng ${ticketStr} thành công.`);
+        setCancellingOrder(null);
+
+        if (result?.order && selectedOrderId === order.id) {
+          setSelectedOrder(result.order);
+        }
+
+        // Revalidate danh sách đơn và đếm số lượng qua P02 sync
+        await loadOrders(false);
+      } catch (err: unknown) {
+        // Ném lỗi tiếp để DineInCancelOrderDialog hiển thị thông điệp chi tiết
+        throw err;
+      }
+    },
+    [selectedOrderId, loadOrders, showToast, setSelectedOrder]
+  );
+
   return {
     isClaiming, isActionPending, pendingActionType, takeawayVerifyingOrder,
     setTakeawayVerifyingOrder, cashConfirmingOrder, setCashConfirmingOrder,
+    cancellingOrder, setCancellingOrder,
     handleClaimNext, handleMarkReady, handleComplete,
     handleVerifyTakeawayPickup, handleConfirmTakeawayPickup,
     handleOpenCashConfirm, handleConfirmCashPayment,
+    handleOpenCancelOrder, handleConfirmCancelOrder,
   };
 }

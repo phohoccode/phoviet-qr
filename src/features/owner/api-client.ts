@@ -5,6 +5,7 @@ import type { OwnerTablePinView, RotateTablePinInput } from "@contracts";
 import type { TableBillView, SettleSessionInput, SessionSettlementResult, CloseEmptySessionInput, SessionLifecycleResult } from "@contracts";
 import type { OwnerOrdersQuery, OwnerOrdersView, OwnerOrdersSyncInput, OwnerOrdersSyncView, RequestCommand, OrderDetail, OrderTransitionInput, CompleteOrderInput } from "@contracts";
 import type { OwnerTableList, OwnerTable, OwnerQrCode, CreateTableInput, UpdateTableInput, WriteQrInput, RotateQrInput } from "@/types/contracts/table-qr";
+import type { CancelOwnerOrderInput, CancelOwnerOrderResult } from '@contracts';
 export { MenuApiError };
 export const fetchOwnerMenu = (includeInactive = true): Promise<OwnerMenuView> => menuRequest(`/api/owner/menu?includeInactive=${includeInactive}`);
 export const createMenuItem = (input: CreateMenuItemInput): Promise<OwnerMenuItem> => menuRequest("/api/owner/menu", "POST", input);
@@ -30,6 +31,7 @@ export const syncOwnerOrders = (input: OwnerOrdersSyncInput, signal?: AbortSigna
   menuRequest('/api/owner/orders/sync', 'POST', input, signal);
 export const claimNextOrder = (input: RequestCommand): Promise<OrderDetail | null> => menuRequest("/api/owner/queue/claim-next", "POST", input);
 export const markOrderReady = (id: string, input: OrderTransitionInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/ready`, "POST", input);
+export const cancelOwnerOrder = (id:string,input:CancelOwnerOrderInput):Promise<CancelOwnerOrderResult> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/cancel`,'POST',input);
 export const completeOrder = (id: string, input: CompleteOrderInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/complete`, "POST", input);
 export const confirmOwnerCashPayment = (
   orderId: string,

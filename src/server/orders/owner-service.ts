@@ -11,6 +11,7 @@ import { OrderFault } from "./database";
 import { executeOwnerOrder, executeOwnerOrdersSync } from "./owner-database";
 import { completeTakeawayPickup } from "@/server/pickup/service";
 import { legacyOwnerCashRpc } from "./legacy-owner-cash";
+import { ownerOrderDetailResponse } from '@/lib/validations/order-cancellation';
 
 const context = (owner: OwnerContext) => ({ storeId: owner.storeId, ownerId: owner.authUserId });
 function snapshot(value: unknown): OrderDetail {
@@ -19,7 +20,7 @@ function snapshot(value: unknown): OrderDetail {
   return parsed.data;
 }
 const listResponse = z.strictObject({
-  storeId: orderId, orders: z.array(orderSummaryResponse).max(50), detail: orderResponse.nullable(),
+  storeId: orderId, orders: z.array(orderSummaryResponse).max(50), detail: ownerOrderDetailResponse.nullable(),
   counts: z.strictObject({ accepted: z.number().int().nonnegative(), preparing: z.number().int().nonnegative(), ready: z.number().int().nonnegative(), paymentException: z.number().int().nonnegative() }),
   total: z.number().int().nonnegative(), countAsOf: z.iso.datetime({ offset: true }),
   rowRevisions: z.record(z.string(), z.string().regex(/^[a-f0-9]{32}$/)),

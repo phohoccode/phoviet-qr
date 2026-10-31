@@ -1,0 +1,16 @@
+{
+  "result": "PASS",
+  "environment": "local Next production build + real Supabase Auth/membership/PostgREST",
+  "cases": [
+    "owner-selected-detail-eligibility",
+    "anonymous-401",
+    "cross-store-404",
+    "cross-origin-403",
+    "spoofed-store-400",
+    "cancel-success-original-ticket-audit-private-cache",
+    "same-key-replay",
+    "different-key-conflict",
+    "canonical-bill-recomputed-session-retained",
+    "owner-history-queryable-record"
+  ]
+}

@@ -27,7 +27,7 @@ export function useCart(store: CartStore) {
     };
   }, [store]);
   return { state, view: getCartView(state), checkoutReadiness: getCheckoutReadiness(state),
-    addLine: store.addLine, updateQuantity: store.updateQuantity, updateOptions: store.updateOptions, updateNote: store.updateNote,
+    addLine: store.addLine, editLine: store.editLine, updateQuantity: store.updateQuantity, updateOptions: store.updateOptions, updateNote: store.updateNote,
     removeLine: store.removeLine, clear: store.clear, refresh: store.refresh, reconcileWithMenu: store.reconcileWithMenu,
     applyResolution: store.applyResolution, confirmReview: store.confirmReview, confirmContextChange: store.confirmContextChange,
     prepareOrderDraft: store.prepareOrderDraft };

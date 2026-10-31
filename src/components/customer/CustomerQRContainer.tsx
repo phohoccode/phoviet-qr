@@ -378,9 +378,10 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
               <button
                 type="button"
                 onClick={() => setIsBillSheetOpen(true)}
-                className="text-[11px] font-bold text-[#027A48] hover:underline whitespace-nowrap shrink-0"
+                className="text-[11px] font-bold text-[#027A48] hover:underline whitespace-nowrap shrink-0 inline-flex items-center gap-1"
               >
-                Xem lại hóa đơn →
+                <span>Xem lại hóa đơn</span>
+                <ChevronRight className="w-3 h-3" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -493,9 +494,10 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsBillSheetOpen(true)}
-                  className="mt-2.5 px-3 py-1.5 rounded-lg bg-[#B54708] hover:bg-[#93370D] text-white text-xs font-bold transition-colors shadow-xs"
+                  className="mt-2.5 px-3 py-1.5 rounded-lg bg-[#B54708] hover:bg-[#93370D] text-white text-xs font-bold transition-colors shadow-xs inline-flex items-center gap-1"
                 >
-                  Xem hóa đơn bàn →
+                  <span>Xem hóa đơn bàn</span>
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>

@@ -166,7 +166,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               checked={currentMode === "PIN_REQUIRED"}
               onChange={() => handleSelectMode("PIN_REQUIRED")}
               disabled={isSubmitting}
-              className="w-4 h-4 text-[#1D725E] focus:ring-[#1D725E]"
+              className="qr-radio"
             />
           </div>
           <div className="flex-1 space-y-1">
@@ -217,7 +217,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 checked={currentMode === "QR_QUICK"}
                 onChange={() => handleSelectMode("QR_QUICK")}
                 disabled={isSubmitting}
-                className="w-4 h-4 text-[#1D725E] focus:ring-[#1D725E]"
+                className="qr-radio"
               />
             </div>
             <div className="flex-1 space-y-1">
@@ -276,7 +276,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               checked={currentMode === "QR_QUICK_WITH_LOCATION"}
               onChange={() => handleSelectMode("QR_QUICK_WITH_LOCATION")}
               disabled={isSubmitting}
-              className="w-4 h-4 text-[#1D725E] focus:ring-[#1D725E]"
+              className="qr-radio"
             />
           </div>
           <div className="flex-1 space-y-1">

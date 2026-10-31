@@ -586,9 +586,10 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
                 <button
                   type="button"
                   onClick={onGoToVerifyTable}
-                  className="text-xs font-bold text-[#D92D20] underline hover:text-[#912018]"
+                  className="text-xs font-bold text-[#D92D20] underline hover:text-[#912018] inline-flex items-center gap-1"
                 >
-                  Nhập lại mã phiên bàn →
+                  <span>Nhập lại mã phiên bàn</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -924,13 +925,16 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
           type="button"
           disabled={checkout.status === "submitting"}
           onClick={onBackToCart}
-          className="w-full h-10 rounded-xl text-xs font-semibold text-[#1D725E] hover:bg-[#E8F4F0] transition-colors disabled:opacity-50"
+          className="w-full h-10 rounded-xl text-xs font-semibold text-[#1D725E] hover:bg-[#E8F4F0] transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
         >
-          {checkout.status === "uncertain"
-            ? "← Xem giỏ hàng (giỏ hàng đang khóa)"
-            : isTableInUse
-              ? "← Xem lại giỏ hàng (chỉ xem)"
-              : "← Quay lại chỉnh sửa giỏ hàng"}
+          <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            {checkout.status === "uncertain"
+              ? "Xem giỏ hàng (giỏ hàng đang khóa)"
+              : isTableInUse
+                ? "Xem lại giỏ hàng (chỉ xem)"
+                : "Quay lại chỉnh sửa giỏ hàng"}
+          </span>
         </button>
       </div>
 

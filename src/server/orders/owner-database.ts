@@ -11,6 +11,9 @@ export async function executeOwnerOrder(action: "list" | "claim" | "ready" | "co
 export async function executeOwnerOrdersSync(input: Record<string, unknown>): Promise<unknown> {
   return executeOwnerRpc("p02_owner_orders_sync", { input });
 }
+export async function executeOwnerOrderCancellation(input: Record<string, unknown>): Promise<unknown> {
+  return executeOwnerRpc('p3_owner_order_cancel', { input });
+}
 async function executeOwnerRpc(name: string, args: Record<string, unknown>): Promise<unknown> {
   try {
     const client = createClient(getClientEnv().NEXT_PUBLIC_SUPABASE_URL, getServerEnv().SUPABASE_SERVICE_ROLE_KEY, {
@@ -22,6 +25,7 @@ async function executeOwnerRpc(name: string, args: Record<string, unknown>): Pro
     if (data.error) {
       switch (data.error) {
         case "PAYMENT_REVIEW_REQUIRED": throw new ApiFault("PAYMENT_REVIEW_REQUIRED");
+        case 'ORDER_ALREADY_CANCELLED': case 'ORDER_VERSION_CONFLICT': case 'SESSION_EXPIRED': case 'SESSION_CHECKOUT_PENDING': throw new ApiFault(data.error);
         case "VALIDATION_ERROR": throw new ApiFault("VALIDATION_ERROR");
         case "FORBIDDEN": case "ORDER_NOT_FOUND": case "DUPLICATE_REQUEST_CONFLICT": case "INVALID_STATE_TRANSITION":
           throw new OrderFault(data.error);

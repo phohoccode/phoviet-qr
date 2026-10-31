@@ -139,9 +139,9 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
           )}
         </div>
 
-        {/* Trạng thái đơn từ API hoặc cảnh báo cần đối soát nếu held (tránh lặp khi status đã là payment_exception) */}
+        {/* Trạng thái đơn từ API hoặc cảnh báo cần đối soát nếu held (tránh lặp khi status đã là payment_exception hoặc exception) */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {isHeld && order.status !== "payment_exception" && (
+          {isHeld && order.status !== "payment_exception" && (order.status as string) !== "exception" && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3F2] text-[#D92D20] border border-[#FECDCA]">
               <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
               <span>Cần đối soát</span>

@@ -89,6 +89,7 @@ const TakeawayCashConfirmModalContent: React.FC<ModalContentProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="cash-confirm-dialog-title"
+      onClick={() => !isSubmitting && onClose()}
     >
       <div
         className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-[#E9ECEA] overflow-hidden animate-dialog-card-in"

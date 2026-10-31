@@ -50,7 +50,7 @@ export const CloseEmptySessionDialog: React.FC<
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-dialog-backdrop-in"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="close-empty-dialog-title"
@@ -63,7 +63,7 @@ export const CloseEmptySessionDialog: React.FC<
         aria-hidden="true"
       />
 
-      <div className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl p-4 sm:p-6 space-y-4 animate-in zoom-in-95 duration-150 overflow-hidden">
+      <div className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl p-4 sm:p-6 space-y-4 animate-dialog-card-in overflow-hidden">
         {/* Header với Icon nhận diện & Nút đóng */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">

@@ -199,9 +199,19 @@ export const TableSessionOpenedDialog: React.FC<
                 <button
                   type="button"
                   onClick={handleCopyQrLink}
-                  className="px-2.5 py-1 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-[11px] font-semibold text-[#1D2522] transition-colors"
+                  className="px-2.5 py-1 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-[11px] font-semibold text-[#1D2522] flex items-center gap-1 transition-colors"
                 >
-                  {copiedQrLink ? "Đã chép link" : "Chép link QR"}
+                  {copiedQrLink ? (
+                    <>
+                      <Check className="w-3 h-3 text-[#1D725E]" aria-hidden="true" />
+                      <span>Đã chép link</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3 text-[#55605C]" aria-hidden="true" />
+                      <span>Chép link QR</span>
+                    </>
+                  )}
                 </button>
                 <a
                   href={qrCode.path}
@@ -672,8 +682,17 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
           aria-modal="true"
           aria-labelledby="rotate-dialog-title"
           aria-describedby="rotate-dialog-desc"
+          onClick={() => {
+            if (!isRotating) {
+              setShowRotateConfirm(false);
+              setRotateError(null);
+            }
+          }}
         >
-          <div className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in">
+          <div
+            className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-10 h-10 rounded-2xl bg-[#FEF3F2] text-[#B42318] flex items-center justify-center">
               <RotateCcw className="w-5 h-5" aria-hidden="true" />
             </div>

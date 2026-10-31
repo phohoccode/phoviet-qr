@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "environment": "local Supabase actual private WS + production data/cache/controller code",
+  "initialLoaded": 150,
+  "afterFirstCancel": 149,
+  "afterSecondCancel": 148,
+  "uniqueCancelledEvents": 2,
+  "publicationFailure": "PUBLISH_FAILED with cancellation still committed",
+  "rejoin": true,
+  "visibilityRecovery": true,
+  "guestDelivery": "existing scoped polling; tested in C01 integration suite"
+}

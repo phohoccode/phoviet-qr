@@ -129,8 +129,17 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         return { ...failed(state, cartIssue("MENU_INVALID")), menuFresh: false };
       return { ...state, menu, menuFresh: true, reviewedRevision: state.lines.length ? state.reviewedRevision : menu.menuRevision, lastIssue: null };
     }
-    case "add": {
-      const parsed = addCartLineSchema.safeParse(action.input);
+    case "add": case "edit": {
+      const previous = action.type === "edit" ? state.lines.find(line => line.lineKey === action.lineKey) : undefined;
+      if (action.type === "edit" && !previous) return failed(state, cartIssue("ITEM_NOT_FOUND"));
+      const input = action.type === "edit" && previous ? {
+        menuItemId: previous.menuItemId,
+        variantId: action.input.variantId === undefined ? previous.variantId ?? previous.snapshot.variantId ?? null : action.input.variantId,
+        quantity: action.input.quantity === undefined ? previous.quantity : action.input.quantity,
+        optionIds: action.input.optionIds,
+        note: action.input.note === undefined ? previous.note : action.input.note,
+      } : action.input;
+      const parsed = addCartLineSchema.safeParse(input);
       if (!parsed.success) {
         const field = parsed.error.issues[0]?.path[0];
         return failed(state, cartIssue(field === "quantity" ? "QUANTITY_INVALID" : field === "note" ? "NOTE_TOO_LONG" : field === "optionIds" ? "INVALID_OPTION" : "INVALID_INPUT"));
@@ -138,7 +147,9 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       if (!state.context || !state.menuFresh) return failed(state, cartIssue("MENU_REFRESH_NEEDED"));
       const snapshot = currentSnapshot(parsed.data, state.menu);
       if (!snapshot.ok) return failed(state, snapshot.issue);
-      return replaceLine(state, null, { ...parsed.data, snapshot: snapshot.value, lineKey: lineKeyFor(parsed.data), noteNeedsReview: false });
+      // Validate and merge against the original cart. Failure retains every old
+      // line; subscribers/storage only see the final replacement, never a removal.
+      return replaceLine(state, previous?.lineKey ?? null, { ...parsed.data, snapshot: snapshot.value, lineKey: lineKeyFor(parsed.data), noteNeedsReview: false });
     }
     case "quantity": case "note": case "options": {
       const line = state.lines.find(row => row.lineKey === action.lineKey);

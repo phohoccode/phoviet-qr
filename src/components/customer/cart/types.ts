@@ -119,8 +119,9 @@ export interface CustomerCartActions {
     lineId: string,
     updates: {
       optionIds: string[];
-      note?: string;
+      note?: string | null;
       quantity?: number;
+      variantId?: string | null;
     }
   ) => CartResult;
   /** Làm trống giỏ hàng */

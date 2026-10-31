@@ -46,10 +46,12 @@ export interface CartState {
   refreshing: boolean; loadError: CartLoadError | null;
 }
 export interface AddCartLineInput { menuItemId: string; variantId?: string | null; quantity: number; optionIds: string[]; note?: string | null }
+export interface EditCartLineInput { optionIds: string[]; variantId?: string | null; quantity?: number; note?: string | null }
 export type OrderDraft = Omit<CreateOrderV1Input, "clientRequestId">;
 export type CartResult<T = undefined> = { ok: true; value: T } | { ok: false; issue: CartIssue };
 export type CartAction =
   | { type: "add"; input: unknown }
+  | { type: "edit"; lineKey: string; input: EditCartLineInput }
   | { type: "quantity"; lineKey: string; quantity: unknown }
   | { type: "options"; lineKey: string; optionIds: unknown }
   | { type: "note"; lineKey: string; note: unknown }

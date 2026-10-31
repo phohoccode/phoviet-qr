@@ -19,6 +19,7 @@ import { ClaimNextButton } from "./ClaimNextButton";
 import { OrderDetailPanel } from "./OrderDetailPanel";
 import { TakeawayPickupVerificationDialog } from "./TakeawayPickupVerificationDialog";
 import { TakeawayCashConfirmDialog } from "./TakeawayCashConfirmDialog";
+import { DineInCancelOrderDialog } from "./DineInCancelOrderDialog";
 import { OrdersPaginationFooter } from "./OrdersPaginationFooter";
 import { resolvePaginationCounts } from "./orders-pagination-types";
 import { useOrdersInfiniteScroll } from "./use-orders-infinite-scroll";
@@ -155,6 +156,8 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     setTakeawayVerifyingOrder,
     cashConfirmingOrder,
     setCashConfirmingOrder,
+    cancellingOrder,
+    setCancellingOrder,
     handleClaimNext,
     handleMarkReady,
     handleComplete,
@@ -162,6 +165,8 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     handleConfirmTakeawayPickup,
     handleOpenCashConfirm,
     handleConfirmCashPayment,
+    handleOpenCancelOrder,
+    handleConfirmCancelOrder,
   } = useOwnerOrderActions({
     selectedOrderId,
     selectedOrderIdRef,
@@ -446,6 +451,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
               onComplete={handleComplete}
               onVerifyTakeawayPickup={handleVerifyTakeawayPickup}
               onOpenCashConfirm={handleOpenCashConfirm}
+              onOpenCancel={handleOpenCancelOrder}
             />
           )}
         </aside>
@@ -499,6 +505,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                 onComplete={handleComplete}
                 onVerifyTakeawayPickup={handleVerifyTakeawayPickup}
                 onOpenCashConfirm={handleOpenCashConfirm}
+                onOpenCancel={handleOpenCancelOrder}
               />
             </div>
           </div>
@@ -524,6 +531,16 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
         isOpen={Boolean(cashConfirmingOrder)}
         onClose={() => setCashConfirmingOrder(null)}
         onConfirmCashPayment={handleConfirmCashPayment}
+      />
+
+      {/* =====================================================================
+          DIALOG / DRAWER XÁC NHẬN HỦY ĐƠN HÀNG TẠI BÀN (C01)
+         ===================================================================== */}
+      <DineInCancelOrderDialog
+        order={cancellingOrder}
+        isOpen={Boolean(cancellingOrder)}
+        onClose={() => setCancellingOrder(null)}
+        onConfirmCancel={handleConfirmCancelOrder}
       />
     </div>
   );

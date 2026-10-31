@@ -9,10 +9,11 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Check, Plus, Minus } from 'lucide-react';
+import { X, Check, Plus, Minus, AlertCircle } from 'lucide-react';
 import type { MenuItem } from '../../../../docs/contracts/types';
 import type { CustomerCartItem } from './types';
 import { calculateLineTotalVnd } from './types';
+import type { CartResult } from '@/features/cart';
 
 interface EditCartItemDialogProps {
   item: CustomerCartItem | null;
@@ -23,10 +24,11 @@ interface EditCartItemDialogProps {
     lineId: string,
     updates: {
       optionIds: string[];
-      note?: string;
+      note?: string | null;
       quantity?: number;
+      variantId?: string | null;
     }
-  ) => void;
+  ) => void | CartResult;
 }
 
 export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
@@ -39,6 +41,7 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
   const [selectedOptionIds, setSelectedOptionIds] = useState<Set<string>>(new Set());
   const [note, setNote] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(1);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [isClosing, setIsClosing] = useState<boolean>(false);
 
@@ -60,8 +63,10 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
     setSelectedOptionIds(new Set(item.selectedOptions.map((o) => o.id)));
     setNote(item.note || '');
     setQuantity(item.quantity);
+    setErrorMessage(null);
   } else if (!isOpen && prevLineId !== null) {
     setPrevLineId(null);
+    setErrorMessage(null);
   }
 
   // Hỗ trợ đóng bằng phím Escape
@@ -100,11 +105,17 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
   };
 
   const handleSave = () => {
-    onSave(item.lineId, {
+    const res = onSave(item.lineId, {
       optionIds: Array.from(selectedOptionIds),
-      note: note.trim() || undefined,
+      note: note.trim() || null,
       quantity,
+      variantId: item.variantId ?? null,
     });
+    if (res && typeof res === 'object' && 'ok' in res && !res.ok) {
+      setErrorMessage(res.issue?.message || 'Không thể cập nhật món.');
+      return;
+    }
+    setErrorMessage(null);
     handleAnimatedClose();
   };
 
@@ -144,7 +155,14 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
             <h3 id="edit-cart-item-title" className="text-sm font-bold text-[#1D2522]">
               Sửa tùy chọn món
             </h3>
-            <p className="text-xs text-[#1D725E] font-medium mt-0.5">{item.name}</p>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="text-xs text-[#1D725E] font-medium">{item.name}</span>
+              {item.variantName && (
+                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
+                  {item.variantName}
+                </span>
+              )}
+            </div>
           </div>
 
           <button
@@ -245,6 +263,16 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Thông báo lỗi nếu update thất bại */}
+        {errorMessage && (
+          <div className="pt-2">
+            <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-[11px] text-[#B42318] flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{errorMessage}</span>
+            </div>
+          </div>
+        )}
 
         {/* Footer */}
         <div className="pt-3 border-t border-[#E9ECEA] flex items-center gap-2">

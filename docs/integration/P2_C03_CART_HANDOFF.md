@@ -58,7 +58,9 @@ const changeOptions = (line: DraftCartLine, ids: string[]) => cart.updateOptions
 const remove = (line: DraftCartLine) => cart.removeLine(line.lineKey);
 ```
 
-Mỗi action cần xử lý `CartResult`. Quantity0 không tự remove: gọi `removeLine` khi khách xác nhận xóa. Note/options đổi có thể đổi `lineKey` và merge; đọc dòng/key mới từ snapshot sau action trước khi thao tác tiếp. Không tái dùng key cũ cho nhiều update của một form; nếu UI cần save đồng thời nhiều fields, adapter phải quản lý key mới/merge đúng, không assume các lệnh trên là transaction.
+Mỗi action cần xử lý `CartResult`. Quantity0 không tự remove: gọi `removeLine` khi khách xác nhận xóa. Note/options đổi có thể đổi `lineKey` và merge; đọc dòng/key mới từ snapshot sau action trước khi thao tác tiếp.
+
+**Cập nhật 2026-10-31:** store/hook bổ sung `editLine(lineKey, { optionIds, variantId?, quantity?, note? })` cho form lưu nhiều trường cùng lúc. Command xác thực candidate rồi thay/gộp dòng trong một lần commit; nếu bị từ chối, dòng cũ và snapshot vẫn nguyên vẹn. Không dùng chuỗi remove/add hoặc nhiều mutation riêng lẻ cho form này. Các trường optional bị bỏ qua giữ giá trị hiện tại; `note: null` (hoặc chuỗi rỗng) xóa ghi chú. Cần menu mới và món/size/options còn hợp lệ. Test hồi quy gọi hook thật tại `tests/ui/customer/presentation-cart-edit.test.ts`.
 
 Chuẩn contract: `CartLine {menuItemId,quantity,optionIds,note:string|null}` giữ nguyên. `DraftCartLine` thêm lineKey/snapshot/noteNeedsReview; `CartView` có lines/itemCount/estimatedSubtotalVnd/currency/isEmpty/requiresReview/issues/hydrated. [Addendum](../contracts/P2_C03_CART_ADDENDUM.md) và `src/features/cart/types.ts` mô tả đầy đủ.
 

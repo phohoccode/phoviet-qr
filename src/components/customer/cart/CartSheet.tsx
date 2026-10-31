@@ -374,9 +374,10 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                 <button
                   type="button"
                   onClick={() => setCurrentStep("review")}
-                  className="text-xs font-bold text-[#B54708] underline hover:text-[#93370D] shrink-0"
+                  className="text-xs font-bold text-[#B54708] underline hover:text-[#93370D] shrink-0 inline-flex items-center gap-1"
                 >
-                  Kiểm tra lại →
+                  <span>Kiểm tra lại</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -470,9 +471,10 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                             >
                               <span>
                                 {statusConfig.isCompleted
-                                  ? "Xem chi tiết đơn này →"
-                                  : "Xem tiến độ đơn này →"}
+                                  ? "Xem chi tiết đơn này"
+                                  : "Xem tiến độ đơn này"}
                               </span>
+                              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                           </div>
                         );
