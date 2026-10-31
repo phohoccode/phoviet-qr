@@ -112,7 +112,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
             )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            {isHeld && (
+            {isHeld && order.status !== "payment_exception" && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3F2] text-[#D92D20] border border-[#FECDCA]">
                 <AlertCircle
                   className="w-3.5 h-3.5 shrink-0"

@@ -15,18 +15,24 @@ export interface OrderFiltersProps {
   onTypeChange: (type: OrderTypeFilter) => void;
   statusFilter: OrderStatusFilter;
   onStatusChange: (status: OrderStatusFilter) => void;
-  totalOrders: number;
+  /** Tổng số đơn thực tế khớp bộ lọc (null nếu backend chưa xác nhận) */
+  totalOrders?: number | null;
+  /** Số lượng đơn tại bàn chính xác nếu backend hỗ trợ */
+  dineInCount?: number | null;
+  /** Số lượng đơn mang đi chính xác nếu backend hỗ trợ */
+  takeawayCount?: number | null;
   exceptionCount?: number;
   isLoading?: boolean;
   className?: string;
 }
 
 /**
- * OrderFilters — Bộ lọc danh sách đơn hàng cho Chủ quán (P3-G02).
+ * OrderFilters — Bộ lọc danh sách đơn hàng cho Chủ quán (P3-G02 / P02).
  * - Nhóm 1: Chế độ xem: Hàng đợi (đang xử lý) vs Lịch sử (đã xong/hủy) vs Ngoại lệ (cần đối soát)
  * - Nhóm 2: Loại đơn: Tất cả | Tại bàn | Mang đi
  * - Nhóm 3: Trạng thái đơn (tương thích với view đang chọn theo API contract)
  * - Hiệu ứng loading động khi gọi API chuyển tab/bộ lọc.
+ * - Tuân thủ P02: Chỉ hiển thị số lượng Y khi máy chủ xác nhận; không gán bừa orders.length làm tổng.
  */
 export const OrderFilters: React.FC<OrderFiltersProps> = ({
   view,
@@ -36,6 +42,8 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
   statusFilter,
   onStatusChange,
   totalOrders,
+  dineInCount,
+  takeawayCount,
   exceptionCount = 0,
   isLoading = false,
   className = "",
@@ -133,8 +141,10 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                 <Loader2 className="w-3 h-3 animate-spin text-[#1D2522]" />
                 <span>Tất cả</span>
               </>
-            ) : (
+            ) : totalOrders !== null && totalOrders !== undefined ? (
               <span>Tất cả ({totalOrders})</span>
+            ) : (
+              <span>Tất cả</span>
             )}
           </button>
 
@@ -153,7 +163,12 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
             ) : (
               <MapPin className="w-3 h-3 text-[#1D725E]" />
             )}
-            <span>Tại bàn</span>
+            <span>
+              Tại bàn
+              {dineInCount !== null && dineInCount !== undefined
+                ? ` (${dineInCount})`
+                : ""}
+            </span>
           </button>
 
           <button
@@ -171,7 +186,12 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
             ) : (
               <ShoppingBag className="w-3 h-3" />
             )}
-            <span>Mang đi</span>
+            <span>
+              Mang đi
+              {takeawayCount !== null && takeawayCount !== undefined
+                ? ` (${takeawayCount})`
+                : ""}
+            </span>
           </button>
         </div>
       </div>

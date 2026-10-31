@@ -1,0 +1,322 @@
+{
+  "phase": "after",
+  "node": "v22.13.1",
+  "app": "local Next production build",
+  "fixture": "501 orders per view (1503 total); mixed types/states; timestamp ties",
+  "methodology": "Real Auth + HTTP + PostgreSQL; uncompressed JSON response bytes; n=20 initial per view, n=3 successive-page chain, n=5 count-as-limit1; p95 only for n>=20. No external provider. Slow-network delay is simulated client latency, not a mobile-device measurement.",
+  "samples": [
+    {
+      "view": "queue",
+      "operation": "initial",
+      "latencyMs": {
+        "n": 20,
+        "p50": 47.41,
+        "p95": 68.5,
+        "min": 42.77,
+        "max": 206.84
+      },
+      "bytes": {
+        "n": 20,
+        "p50": 31942,
+        "p95": 31942,
+        "min": 31940,
+        "max": 31942
+      },
+      "rows": 50,
+      "total": 501
+    },
+    {
+      "view": "queue",
+      "operation": "three-page-chain",
+      "latencyMs": {
+        "n": 3,
+        "p50": 45.1,
+        "p95": null,
+        "min": 44.16,
+        "max": 46.93
+      },
+      "bytes": {
+        "n": 3,
+        "p50": 31948,
+        "p95": null,
+        "min": 31942,
+        "max": 31987
+      },
+      "uniqueLoaded": 150
+    },
+    {
+      "view": "queue",
+      "operation": "unchanged-window-sync-150",
+      "latencyMs": {
+        "n": 5,
+        "p50": 65.1,
+        "p95": null,
+        "min": 60.12,
+        "max": 70.85
+      },
+      "bytes": {
+        "n": 5,
+        "p50": 1164,
+        "p95": null,
+        "min": 1162,
+        "max": 1164
+      },
+      "summaries": 0
+    },
+    {
+      "view": "queue",
+      "operation": "20-row-update-sync",
+      "ms": 66.56,
+      "bytes": 13651,
+      "summaries": 20
+    },
+    {
+      "view": "queue",
+      "operation": "simulated-400ms-client-latency-sync",
+      "ms": 481.87,
+      "bytes": 13651,
+      "summaries": 20,
+      "delayMs": 400
+    },
+    {
+      "view": "history",
+      "operation": "initial",
+      "latencyMs": {
+        "n": 20,
+        "p50": 52.57,
+        "p95": 59.23,
+        "min": 50.72,
+        "max": 60.06
+      },
+      "bytes": {
+        "n": 20,
+        "p50": 32364,
+        "p95": 32364,
+        "min": 32362,
+        "max": 32364
+      },
+      "rows": 50,
+      "total": 501
+    },
+    {
+      "view": "history",
+      "operation": "three-page-chain",
+      "latencyMs": {
+        "n": 3,
+        "p50": 54.56,
+        "p95": null,
+        "min": 53.11,
+        "max": 55.06
+      },
+      "bytes": {
+        "n": 3,
+        "p50": 32364,
+        "p95": null,
+        "min": 32364,
+        "max": 32364
+      },
+      "uniqueLoaded": 150
+    },
+    {
+      "view": "history",
+      "operation": "unchanged-window-sync-150",
+      "latencyMs": {
+        "n": 5,
+        "p50": 97.71,
+        "p95": null,
+        "min": 94.09,
+        "max": 104.33
+      },
+      "bytes": {
+        "n": 5,
+        "p50": 1212,
+        "p95": null,
+        "min": 1212,
+        "max": 1212
+      },
+      "summaries": 0
+    },
+    {
+      "view": "history",
+      "operation": "20-row-update-sync",
+      "ms": 105.41,
+      "bytes": 13852,
+      "summaries": 20
+    },
+    {
+      "view": "history",
+      "operation": "simulated-400ms-client-latency-sync",
+      "ms": 514.93,
+      "bytes": 13852,
+      "summaries": 20,
+      "delayMs": 400
+    },
+    {
+      "view": "exceptions",
+      "operation": "initial",
+      "latencyMs": {
+        "n": 20,
+        "p50": 60.22,
+        "p95": 68.65,
+        "min": 56.87,
+        "max": 70.94
+      },
+      "bytes": {
+        "n": 20,
+        "p50": 34302,
+        "p95": 34302,
+        "min": 34300,
+        "max": 34302
+      },
+      "rows": 50,
+      "total": 501
+    },
+    {
+      "view": "exceptions",
+      "operation": "three-page-chain",
+      "latencyMs": {
+        "n": 3,
+        "p50": 88.71,
+        "p95": null,
+        "min": 85.24,
+        "max": 90.34
+      },
+      "bytes": {
+        "n": 3,
+        "p50": 34302,
+        "p95": null,
+        "min": 34302,
+        "max": 34302
+      },
+      "uniqueLoaded": 150
+    },
+    {
+      "view": "exceptions",
+      "operation": "unchanged-window-sync-150",
+      "latencyMs": {
+        "n": 5,
+        "p50": 112.64,
+        "p95": null,
+        "min": 110.29,
+        "max": 146.72
+      },
+      "bytes": {
+        "n": 5,
+        "p50": 1220,
+        "p95": null,
+        "min": 1220,
+        "max": 1220
+      },
+      "summaries": 0
+    },
+    {
+      "view": "exceptions",
+      "operation": "20-row-update-sync",
+      "ms": 127.07,
+      "bytes": 14636,
+      "summaries": 20
+    },
+    {
+      "view": "exceptions",
+      "operation": "simulated-400ms-client-latency-sync",
+      "ms": 538.69,
+      "bytes": 14636,
+      "summaries": 20,
+      "delayMs": 400
+    },
+    {
+      "operation": "count-via-list-limit1",
+      "latencyMs": {
+        "n": 5,
+        "p50": 35.4,
+        "p95": null,
+        "min": 31.18,
+        "max": 42.57
+      },
+      "bytes": {
+        "n": 5,
+        "p50": 1727,
+        "p95": null,
+        "min": 1725,
+        "max": 1727
+      },
+      "total": 501
+    }
+  ],
+  "plan": [
+    {
+      "Plan": {
+        "Node Type": "Limit",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 0.28,
+        "Total Cost": 4.29,
+        "Plan Rows": 1,
+        "Plan Width": 24,
+        "Actual Startup Time": 0.038,
+        "Actual Total Time": 0.064,
+        "Actual Rows": 51,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 6,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Index Only Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "orders_owner_history",
+            "Relation Name": "orders",
+            "Alias": "orders",
+            "Startup Cost": 0.28,
+            "Total Cost": 4.29,
+            "Plan Rows": 1,
+            "Plan Width": 24,
+            "Actual Startup Time": 0.037,
+            "Actual Total Time": 0.06,
+            "Actual Rows": 51,
+            "Actual Loops": 1,
+            "Index Cond": "(store_id = '24f21fa2-499d-4dac-949d-60d9aefac50b'::uuid)",
+            "Rows Removed by Index Recheck": 0,
+            "Heap Fetches": 51,
+            "Shared Hit Blocks": 6,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        ]
+      },
+      "Planning": {
+        "Shared Hit Blocks": 326,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "Planning Time": 0.66,
+      "Triggers": [],
+      "Execution Time": 0.112
+    }
+  ],
+  "result": "PASS"
+}

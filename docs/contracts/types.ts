@@ -337,8 +337,30 @@ export interface OwnerOrdersView {
   orders: OrderSummary[];
   detail: OrderDetail | null;
   counts: { accepted: number; preparing: number; ready: number; paymentException: number };
+  /** Exact number of distinct matching orders for this view/type/status filter. */
+  total: number;
+  /** Statement snapshot time for total and page. */
+  countAsOf: IsoTimestamp;
   nextCursor: string | null;
+  endCursor: string | null;
+  rowRevisions: Record<string, string>;
   updatedAt: IsoTimestamp;
+}
+export interface OwnerOrdersSyncInput {
+  view?: 'queue'|'history'|'exceptions';
+  type?: OrderType;
+  status?: OrderStatus;
+  endCursor: string;
+  known: [Id, string][];
+  continuation?: string;
+  orderId?: Id;
+}
+export interface OwnerOrdersSyncView extends Omit<OwnerOrdersView, 'endCursor'> {
+  endCursor: string;
+  removedIds: Id[];
+  snapshotRevision: string;
+  continuation: string|null;
+  needsRevalidation: boolean;
 }
 export interface OwnerTablesView { tables: TableSummary[]; detail: TableSessionDetail | null }
 export interface OpenTableSessionInput extends RequestCommand { }

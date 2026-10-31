@@ -6,7 +6,7 @@ import { createCustomerOrder, getCustomerPayment, getTakeawayOrder, receivePayos
 import { requestTakeawayCash, confirmTakeawayCash } from "@/server/payments/takeaway-cash";
 import { PayosGateway } from "@/server/payments/payos";
 import { paymentDatabase, paymentRpc } from "@/server/payments/database";
-import { getOwnerOrders, claimNextOrder, markOwnerOrderReady, completeOwnerOrder } from "@/server/orders/owner-service";
+import { getOwnerOrders, syncOwnerOrders, claimNextOrder, markOwnerOrderReady, completeOwnerOrder } from "@/server/orders/owner-service";
 import { getDailyRevenue } from "@/server/reports/daily-revenue";
 import { getPrivateTakeawayTracking, recoverPickupCredentials } from "@/server/pickup/service";
 import { hashSecret } from "@/server/security/crypto";
@@ -88,6 +88,10 @@ it("owner confirms same order, existing paid view, queue, code pickup, pending o
   const before = await getOwnerOrders(owner, { view: "exceptions", orderId: order.id });
   expect(before.detail).toMatchObject({ canConfirmCash: true, status: "pending_payment" });
   const paid = await confirmTakeawayCash(order.id, key, owner);
+  const refreshedWindow = await syncOwnerOrders(owner, { view: 'exceptions', endCursor: before.endCursor!, known: Object.entries(before.rowRevisions) });
+  expect(refreshedWindow.removedIds).toContain(order.id);
+  expect(refreshedWindow.orders.some(o => o.id === order.id)).toBe(false);
+  expect(refreshedWindow.total).toBe(before.total - 1);
   expect(paid).toMatchObject({ id: order.id, status: "accepted", paymentStatus: "paid", paymentMethod: "cash", payment: { kind: "takeaway", intentId, status: "paid", intentStatus: "succeeded" } });
   expect(paymentUiFromOrder(paid)).toBe("paid");
   expect(await getCustomerPayment(intentId, g)).toMatchObject({ status: "paid", paymentMethod: "cash" });

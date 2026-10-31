@@ -1,0 +1,108 @@
+
+ RUN  v5.0.5 E:/Project/QR-Ordering-PV/.tmp-p02-baseline-TGogbW
+
+ ❯ tests/ui/owner/store-admission-control-card.test.ts (4 tests | 2 failed) 128ms
+   ❯ StoreAdmissionControlCard — Admission Control Integration & UI (4)
+     × renders both Dine-in and Takeaway channels with independent statuses 81ms
+     × renders Master Gate control in header and reflects effective availability when Master Gate is false 35ms
+ ❯ tests/ui/owner/daily-revenue-report.test.ts (21 tests | 3 failed) 158ms
+   ❯ Daily Revenue — Reconciliation Banner Component (4)
+     × renders warning banner when discrepancy difference exists 14ms
+     × renders notice when unallocated adjustments (discounts/surcharges) exist 2ms
+     × renders warning when refundSupport is false 1ms
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 20 passed (25)
+   Start at  10:59:30
+   Duration  2.46s (import 49%, transform 39%, tests 11%, worker 1%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/owner/daily-revenue-report.test.ts > Daily Revenue — Reconciliation Banner Component > renders warning banner when discrepancy difference exists
+AssertionError: expected '' to contain 'Chênh lệch thực thu vs tổng món:'
+
+- Expected
++ Received
+
+- Chênh lệch thực thu vs tổng món:
+
+ ❯ tests/ui/owner/daily-revenue-report.test.ts:215:18
+    213|     );
+    214|
+    215|     expect(html).toContain('Chênh lệch thực thu vs tổng món:');
+       |                  ^
+    216|     expect(html).toContain('50.000 ₫');
+    217|     expect(html).toContain('Có 1 đơn chưa xác thực hoàn tất');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/ui/owner/daily-revenue-report.test.ts > Daily Revenue — Reconciliation Banner Component > renders notice when unallocated adjustments (discounts/surcharges) exist
+AssertionError: expected '' to contain 'Khoản điều chỉnh chưa phân bổ:'
+
+- Expected
++ Received
+
+- Khoản điều chỉnh chưa phân bổ:
+
+ ❯ tests/ui/owner/daily-revenue-report.test.ts:233:18
+    231|     );
+    232|
+    233|     expect(html).toContain('Khoản điều chỉnh chưa phân bổ:');
+       |                  ^
+    234|     expect(html).toContain('45.000 ₫');
+    235|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/ui/owner/daily-revenue-report.test.ts > Daily Revenue — Reconciliation Banner Component > renders warning when refundSupport is false
+AssertionError: expected '' to contain 'Hệ thống thanh toán chưa tích hợp hoà…'
+
+- Expected
++ Received
+
+- Hệ thống thanh toán chưa tích hợp hoàn tiền tự động
+
+ ❯ tests/ui/owner/daily-revenue-report.test.ts:250:18
+    248|     );
+    249|
+    250|     expect(html).toContain('Hệ thống thanh toán chưa tích hợp hoàn tiề…
+       |                  ^
+    251|   });
+    252|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/ui/owner/store-admission-control-card.test.ts > StoreAdmissionControlCard — Admission Control Integration & UI > renders both Dine-in and Takeaway channels with independent statuses
+AssertionError: expected '<section class="p-5 bg-white rounded-…' to contain 'Tiếp nhận đơn hàng quán (Admission Co…'
+
+Expected: "Tiếp nhận đơn hàng quán (Admission Control)"
+Received: "<section class="p-5 bg-white rounded-2xl border border-[#E9ECEA] shadow-xs space-y-4 "><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"><div><div class="flex items-center gap-2"><h4 class="text-sm font-bold text-[#1D2522]">Tiếp nhận đơn hàng quán</h4></div><p class="text-xs text-[#727B77] mt-0.5 leading-relaxed">Tạm dừng hoặc mở nhận đơn độc lập giữa khách dùng tại bàn và mua mang đi khi quán đông.</p></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1"><div class="p-4 rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] flex flex-col justify-between gap-3"><div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-utensils-crossed lucide-fork-knife-crossed w-4 h-4" aria-hidden="true"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"></path><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"></path><path d="m2.1 21.8 6.4-6.3"></path><path d="m19 5-7 7"></path></svg></div><div><p class="text-xs font-bold text-[#1D2522]">Dùng tại bàn</p><p class="text-[11px] text-[#727B77]">QR cố định gắn bàn</p></div></div><span class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-[#ECFDF3] text-[#027A48] border-[#ABEFC6]"><span class="w-1.5 h-1.5 rounded-full shrink-0 bg-[#12B76A]"></span><span class="whitespace-nowrap">Đang nhận đơn</span></span></div><div class="pt-2 border-t border-[#E9ECEA] flex items-center justify-between"><span class="text-[11px] text-[#55605C]">Khách tại bàn có thể đặt món</span><button type="button" class="h-9 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50 bg-[#FEF3F2] text-[#B42318] hover:bg-[#FEE4E2] border border-[#FECDCA]" aria-label="Tạm dừng nhận đơn tại bàn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-pause lucide-pause-circle w-3.5 h-3.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="10" x2="10" y1="15" y2="9"></line><line x1="14" x2="14" y1="15" y2="9"></line></svg><span class="whitespace-nowrap">Tạm dừng</span></button></div></div><div class="p-4 rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] flex flex-col justify-between gap-3"><div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg bg-[#F0F9FF] text-[#026AA2] flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag w-4 h-4" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg></div><div><p class="text-xs font-bold text-[#1D2522]">Mua mang đi</p><p class="text-[11px] text-[#727B77]">QR quầy thanh toán VietQR</p></div></div><span class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]"><span class="w-1.5 h-1.5 rounded-full shrink-0 bg-[#F04438]"></span><span class="whitespace-nowrap">Đã tạm dừng</span></span></div><div class="pt-2 border-t border-[#E9ECEA] flex items-center justify-between"><span class="text-[11px] text-[#55605C]">Khách chỉ có thể xem menu</span><button type="button" class="h-9 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#026AA2] disabled:opacity-50 bg-[#026AA2] text-white hover:bg-[#025684]" aria-label="Mở lại nhận đơn mang đi"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check lucide-check-circle-2 w-3.5 h-3.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg><span class="whitespace-nowrap">Mở lại</span></button></div></div></div></section>"
+
+ ❯ tests/ui/owner/store-admission-control-card.test.ts:18:18
+     16|
+     17|     // Header & description
+     18|     expect(html).toContain('Tiếp nhận đơn hàng quán (Admission Control…
+       |                  ^
+     19|     expect(html).toContain('Tạm dừng hoặc mở nhận đơn độc lập giữa khá…
+     20|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/ui/owner/store-admission-control-card.test.ts > StoreAdmissionControlCard — Admission Control Integration & UI > renders Master Gate control in header and reflects effective availability when Master Gate is false
+AssertionError: expected '<section class="p-5 bg-white rounded-…' to contain 'Trạng thái quán:'
+
+Expected: "Trạng thái quán:"
+Received: "<section class="p-5 bg-white rounded-2xl border border-[#E9ECEA] shadow-xs space-y-4 "><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"><div><div class="flex items-center gap-2"><h4 class="text-sm font-bold text-[#1D2522]">Tiếp nhận đơn hàng quán</h4></div><p class="text-xs text-[#727B77] mt-0.5 leading-relaxed">Tạm dừng hoặc mở nhận đơn độc lập giữa khách dùng tại bàn và mua mang đi khi quán đông.</p></div></div><div role="status" class="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-start gap-2.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-triangle-alert lucide-alert-triangle w-4 h-4 text-[#B54708] shrink-0 mt-0.5" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><div class="flex-1 leading-relaxed"><span class="font-bold text-[#B54708]">Quán đang tạm ngừng nhận đơn. </span><span>Cả hai hình thức Tại bàn và Mang đi đều đang tạm dừng. Bật lại một trong hai hình thức để tiếp tục nhận đơn.</span></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1"><div class="p-4 rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] flex flex-col justify-between gap-3"><div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-utensils-crossed lucide-fork-knife-crossed w-4 h-4" aria-hidden="true"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"></path><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"></path><path d="m2.1 21.8 6.4-6.3"></path><path d="m19 5-7 7"></path></svg></div><div><p class="text-xs font-bold text-[#1D2522]">Dùng tại bàn</p><p class="text-[11px] text-[#727B77]">QR cố định gắn bàn</p></div></div><span class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]"><span class="w-1.5 h-1.5 rounded-full shrink-0 bg-[#F04438]"></span><span class="whitespace-nowrap">Đã tạm dừng</span></span></div><div class="pt-2 border-t border-[#E9ECEA] flex items-center justify-between"><span class="text-[11px] text-[#55605C]">Tạm dừng (do công tắc tổng đang tắt)</span><button type="button" class="h-9 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50 bg-[#1D725E] text-white hover:bg-[#165B4B]" aria-label="Mở lại nhận đơn tại bàn"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check lucide-check-circle-2 w-3.5 h-3.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg><span class="whitespace-nowrap">Mở lại</span></button></div></div><div class="p-4 rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] flex flex-col justify-between gap-3"><div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg bg-[#F0F9FF] text-[#026AA2] flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag w-4 h-4" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg></div><div><p class="text-xs font-bold text-[#1D2522]">Mua mang đi</p><p class="text-[11px] text-[#727B77]">QR quầy thanh toán VietQR</p></div></div><span class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]"><span class="w-1.5 h-1.5 rounded-full shrink-0 bg-[#F04438]"></span><span class="whitespace-nowrap">Đã tạm dừng</span></span></div><div class="pt-2 border-t border-[#E9ECEA] flex items-center justify-between"><span class="text-[11px] text-[#55605C]">Tạm dừng (do công tắc tổng đang tắt)</span><button type="button" class="h-9 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#026AA2] disabled:opacity-50 bg-[#026AA2] text-white hover:bg-[#025684]" aria-label="Mở lại nhận đơn mang đi"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check lucide-check-circle-2 w-3.5 h-3.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg><span class="whitespace-nowrap">Mở lại</span></button></div></div></div></section>"
+
+ ❯ tests/ui/owner/store-admission-control-card.test.ts:42:18
+     40|
+     41|     // Header Master Gate toggle button
+     42|     expect(html).toContain('Trạng thái quán:');
+       |                  ^
+     43|     expect(html).toContain('Tạm ngừng nhận đơn');
+     44|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

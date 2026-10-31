@@ -9,7 +9,7 @@ import { paymentRpc } from "../../../src/server/payments/database";
 import { hashSecret } from "../../../src/server/security/crypto";
 import { createDineInOrder } from "../../../src/server/orders/service";
 import type { GuestRequestContext } from "../../../src/server/security/request-context";
-import { getOwnerOrders, claimNextOrder, markOwnerOrderReady, completeOwnerOrder } from "../../../src/server/orders/owner-service";
+import { getOwnerOrders, syncOwnerOrders, claimNextOrder, markOwnerOrderReady, completeOwnerOrder } from "../../../src/server/orders/owner-service";
 import { ensurePickupCredential, getPrivateTakeawayTracking, recoverPickupCredentials } from "../../../src/server/pickup/service";
 import * as pickupCrypto from "../../../src/server/pickup/crypto";
 import type { CreateOrderV1Input, OrderDetail, PrivateOrderTrackingView } from "../../../docs/contracts/types";
@@ -103,8 +103,12 @@ it("pending snapshot has integer server price, scoped capability, no session or 
 });
 it("20 concurrent verified duplicate webhooks create exactly one ledger and one shared ticket", async () => {
   const guest = device(), input = cmd(), o = await createCustomerOrder(input, guest), body = await webhook(o), before = count("payments");
+  const pendingWindow = await getOwnerOrders(owner, { view: 'exceptions' });
   const result = await Promise.all(Array.from({ length: 20 }, () => receivePayosWebhook(body)));
   expect(result.filter(r => r.outcome === "accepted")).toHaveLength(1);
+  const paidWindow = await syncOwnerOrders(owner, { view: 'exceptions', endCursor: pendingWindow.endCursor!, known: Object.entries(pendingWindow.rowRevisions) });
+  expect(paidWindow.removedIds).toContain(o.id);
+  expect(paidWindow.total).toBe(pendingWindow.total - 1);
   expect(count("payments")).toBe(before + 1);
   expect(await getTakeawayOrder(o.id, guest, false)).toMatchObject({ status: "accepted", ticketNo: 1, paymentStatus: "paid" });
   expect(await createCustomerOrder(input, guest)).toEqual(o);

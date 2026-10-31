@@ -3,7 +3,7 @@ import { menuRequest, MenuApiError } from "@/features/customer/api-client";
 import { prepareMenuImage } from "./menu-image";
 import type { OwnerTablePinView, RotateTablePinInput } from "@contracts";
 import type { TableBillView, SettleSessionInput, SessionSettlementResult, CloseEmptySessionInput, SessionLifecycleResult } from "@contracts";
-import type { OwnerOrdersQuery, OwnerOrdersView, RequestCommand, OrderDetail, OrderTransitionInput, CompleteOrderInput } from "@contracts";
+import type { OwnerOrdersQuery, OwnerOrdersView, OwnerOrdersSyncInput, OwnerOrdersSyncView, RequestCommand, OrderDetail, OrderTransitionInput, CompleteOrderInput } from "@contracts";
 import type { OwnerTableList, OwnerTable, OwnerQrCode, CreateTableInput, UpdateTableInput, WriteQrInput, RotateQrInput } from "@/types/contracts/table-qr";
 export { MenuApiError };
 export const fetchOwnerMenu = (includeInactive = true): Promise<OwnerMenuView> => menuRequest(`/api/owner/menu?includeInactive=${includeInactive}`);
@@ -26,6 +26,8 @@ export function getOwnerOrders(query: OwnerOrdersQuery = {}, signal?: AbortSigna
   for (const [key, value] of Object.entries(query)) if (value !== undefined) params.set(key, String(value));
   return menuRequest(`/api/owner/orders${params.size ? `?${params}` : ""}`, "GET", undefined, signal);
 }
+export const syncOwnerOrders = (input: OwnerOrdersSyncInput, signal?: AbortSignal): Promise<OwnerOrdersSyncView> =>
+  menuRequest('/api/owner/orders/sync', 'POST', input, signal);
 export const claimNextOrder = (input: RequestCommand): Promise<OrderDetail | null> => menuRequest("/api/owner/queue/claim-next", "POST", input);
 export const markOrderReady = (id: string, input: OrderTransitionInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/ready`, "POST", input);
 export const completeOrder = (id: string, input: CompleteOrderInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/complete`, "POST", input);

@@ -7,7 +7,8 @@ import {
   CheckCircle2,
   Info,
   Inbox,
-  Loader2,
+  RefreshCw,
+  Bell,
 } from "lucide-react";
 import type { OrderDetail } from "../../../../docs/contracts/types";
 import { QueueHeader } from "./QueueHeader";
@@ -18,6 +19,9 @@ import { ClaimNextButton } from "./ClaimNextButton";
 import { OrderDetailPanel } from "./OrderDetailPanel";
 import { TakeawayPickupVerificationDialog } from "./TakeawayPickupVerificationDialog";
 import { TakeawayCashConfirmDialog } from "./TakeawayCashConfirmDialog";
+import { OrdersPaginationFooter } from "./OrdersPaginationFooter";
+import { resolvePaginationCounts } from "./orders-pagination-types";
+import { useOrdersInfiniteScroll } from "./use-orders-infinite-scroll";
 import { OrdersQueueSkeleton, OrderDetailSkeleton } from "../OwnerTabSkeletons";
 import type { ConnectionViewState } from "@/components/realtime";
 import { useOwnerOrdersQuery } from "./use-owner-orders-query";
@@ -79,6 +83,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     [],
   );
 
+  const queryResult = useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showToast });
   const {
     view,
     typeFilter,
@@ -104,7 +109,43 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     handleSelectOrder,
     loadOrders,
     queueSync,
-  } = useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showToast });
+  } = queryResult;
+
+  // Scroll container ref cho danh sách đơn hàng để IntersectionObserver gắn chính xác root
+  const listContainerRef = useRef<HTMLDivElement>(null);
+
+  // Nhận diện đơn mới xuất hiện trong thời gian thực khi đang cuộn xem các trang cũ
+  const [hasNewOrdersPending, setHasNewOrdersPending] = useState<boolean>(false);
+  const previousFirstOrderIdRef = useRef<string | null>(orders[0]?.id ?? null);
+
+  useEffect(() => {
+    const currentFirstId = orders[0]?.id ?? null;
+    const previousFirstId = previousFirstOrderIdRef.current;
+    previousFirstOrderIdRef.current = currentFirstId;
+
+    if (
+      previousFirstId &&
+      currentFirstId &&
+      previousFirstId !== currentFirstId &&
+      listContainerRef.current &&
+      listContainerRef.current.scrollTop > 120
+    ) {
+      const timer = setTimeout(() => {
+        setHasNewOrdersPending(true);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [orders]);
+
+  // Thu nhận các trường mở rộng theo P02 contract (docs/handoffs/OWNER_ORDERS_P02_API_CONTRACT.md)
+  const p02Props = queryResult as unknown as {
+    total?: number | null;
+    refreshAvailable?: boolean;
+    needsRevalidation?: boolean;
+    applyRefresh?: () => Promise<void>;
+  };
+  const explicitTotal = p02Props.total;
+  const isRefreshAvailable = Boolean(p02Props.refreshAvailable || hasNewOrdersPending);
 
   const {
     isClaiming,
@@ -139,6 +180,63 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     }, 180);
     timers.current.add(timer);
   }, []);
+
+  const onFiltersViewChange = useCallback(
+    (newView: Parameters<typeof handleViewChange>[0]) => {
+      setHasNewOrdersPending(false);
+      handleViewChange(newView);
+    },
+    [handleViewChange],
+  );
+
+  const onFiltersTypeChange = useCallback(
+    (newType: Parameters<typeof handleTypeChange>[0]) => {
+      setHasNewOrdersPending(false);
+      handleTypeChange(newType);
+    },
+    [handleTypeChange],
+  );
+
+  const onFiltersStatusChange = useCallback(
+    (newStatus: Parameters<typeof handleStatusChange>[0]) => {
+      setHasNewOrdersPending(false);
+      handleStatusChange(newStatus);
+    },
+    [handleStatusChange],
+  );
+
+  const handleApplyRefreshOrScroll = useCallback(async () => {
+    setHasNewOrdersPending(false);
+    if (p02Props.applyRefresh) {
+      await p02Props.applyRefresh();
+    }
+    listContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [p02Props]);
+
+  // Hook Infinite Scroll với root là chính scroll container nội bộ (không gán window toàn cục)
+  const { sentinelRef } = useOrdersInfiniteScroll({
+    containerRef: listContainerRef,
+    hasMore: Boolean(nextCursor),
+    isLoadingMore,
+    isLoading,
+    isRefreshing,
+    hasError: Boolean(errorMessage),
+    onLoadMore: handleLoadMore,
+    rootMargin: "200px 0px",
+  });
+
+  // Tính toán số lượng hiển thị và nhãn theo chuẩn P02
+  const paginationCounts = resolvePaginationCounts({
+    view,
+    typeFilter,
+    statusFilter,
+    loadedCount: orders.length,
+    counts,
+    hasMore: Boolean(nextCursor),
+    isLoading,
+    isRefreshing,
+    explicitTotalMatching: explicitTotal,
+  });
 
   const activeConnectionState: ConnectionViewState =
     connectionState || queueSync.state;
@@ -201,18 +299,33 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
            =================================================================== */}
         <section className="flex-1 lg:w-[65%] xl:w-[68%] flex flex-col min-h-0 overflow-hidden">
           {/* Bộ lọc Hàng đợi / Lịch sử / Loại đơn / Trạng thái */}
-          <div className="shrink-0 mb-3">
+          <div className="shrink-0 mb-2">
             <OrderFilters
               view={view}
-              onViewChange={handleViewChange}
+              onViewChange={onFiltersViewChange}
               typeFilter={typeFilter}
-              onTypeChange={handleTypeChange}
+              onTypeChange={onFiltersTypeChange}
               statusFilter={statusFilter}
-              onStatusChange={handleStatusChange}
-              totalOrders={orders.length}
+              onStatusChange={onFiltersStatusChange}
+              totalOrders={paginationCounts.chipTotal}
               exceptionCount={counts.paymentException}
               isLoading={isLoading}
             />
+          </div>
+
+          {/* Thanh tóm tắt số lượng đơn và trạng thái cập nhật (P02) */}
+          <div className="shrink-0 flex items-center justify-between text-xs text-[#727B77] px-1 pb-2 select-none">
+            <div className="flex items-center gap-1.5 font-medium">
+              <span data-testid="orders-count-summary" className="text-[#55605C]">
+                {paginationCounts.summaryText}
+              </span>
+              {isRefreshing && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-full border border-[#C6E7DC]/60">
+                  <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                  <span>Đang cập nhật…</span>
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Nút Nhận đơn tiếp theo FIFO duy nhất */}
@@ -227,7 +340,10 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           )}
 
           {/* Danh sách đơn cuộn mượt mà có scrollbar thanh lịch */}
-          <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1.5 focus:outline-none custom-scrollbar max-h-[calc(100dvh-280px)] lg:max-h-none">
+          <div
+            ref={listContainerRef}
+            className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1.5 focus:outline-none custom-scrollbar max-h-[calc(100dvh-280px)] lg:max-h-none"
+          >
             {isLoading ? (
               <OrdersQueueSkeleton />
             ) : errorMessage && orders.length === 0 ? (
@@ -261,6 +377,30 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
               </div>
             ) : (
               <>
+                {/* Banner thông báo đơn mới khi người dùng đang cuộn phía dưới (P02) */}
+                {isRefreshAvailable && (
+                  <div className="sticky top-2 z-10 flex justify-center animate-dialog-card-in">
+                    <button
+                      type="button"
+                      onClick={handleApplyRefreshOrScroll}
+                      className="py-1.5 px-3.5 rounded-full bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                      aria-label={
+                        p02Props.refreshAvailable
+                          ? "Có đơn mới, cập nhật danh sách"
+                          : "Có đơn mới, cuộn lên đầu danh sách"
+                      }
+                      data-testid="orders-new-order-banner"
+                    >
+                      <Bell className="w-3.5 h-3.5" />
+                      <span>
+                        {p02Props.refreshAvailable
+                          ? "Có đơn mới · Cập nhật danh sách"
+                          : "Có đơn mới · Cuộn lên đầu"}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
                 {orders.map((order) => (
                   <OrderQueueCard
                     key={order.id}
@@ -271,26 +411,20 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                   />
                 ))}
 
-                {/* Keyset Pagination Load More (F05) */}
-                {nextCursor && (
-                  <div className="pt-2 text-center">
-                    <button
-                      type="button"
-                      disabled={isLoadingMore}
-                      onClick={handleLoadMore}
-                      className="w-full py-2.5 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D725E] transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
-                    >
-                      {isLoadingMore ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Đang tải thêm đơn...</span>
-                        </>
-                      ) : (
-                        <span>Tải thêm đơn cũ hơn</span>
-                      )}
-                    </button>
-                  </div>
-                )}
+                {/* Điều khiển phân trang P02: Tự động tải với Sentinel + Fallback button */}
+                <OrdersPaginationFooter
+                  sentinelRef={sentinelRef}
+                  hasMore={Boolean(nextCursor)}
+                  isLoadingMore={isLoadingMore}
+                  loadedCount={orders.length}
+                  totalCount={paginationCounts.totalCount}
+                  loadMoreLabel={paginationCounts.loadMoreLabel}
+                  errorMessage={
+                    errorMessage && orders.length > 0 ? errorMessage : null
+                  }
+                  onLoadMore={handleLoadMore}
+                  onRetry={handleLoadMore}
+                />
               </>
             )}
           </div>

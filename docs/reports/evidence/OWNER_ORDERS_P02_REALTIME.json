@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "environment": "local Supabase real private Broadcast + unchanged SnapshotController + P02 cache/service; OS visibility supplied as controller input",
+  "loaded": 150,
+  "domainUpdates": 20,
+  "privateHints": 20,
+  "burstReads": 2,
+  "transferredSummaryRows": 20,
+  "finalLoaded": 150
+}
