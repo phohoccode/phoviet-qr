@@ -103,7 +103,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
       aria-pressed={isSelected}
     >
       {/* Hàng 1: Số Ticket lớn & Trạng thái */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <span className="text-base sm:text-lg font-extrabold text-[#1D2522]">
             {ticketDisplay}
