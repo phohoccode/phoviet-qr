@@ -20,6 +20,7 @@ export function useOwnerOrderActions({
   const [isClaiming, setIsClaiming] = useState<boolean>(false);
   const [isActionPending, setIsActionPending] = useState<boolean>(false);
   const [pendingActionType, setPendingActionType] = useState<'ready' | 'complete' | null>(null);
+  const [pendingActionOrderId, setPendingActionOrderId] = useState<string | null>(null);
 
   const [takeawayVerifyingOrder, setTakeawayVerifyingOrder] = useState<OrderDetail | null>(null);
   const [cashConfirmingOrder, setCashConfirmingOrder] = useState<OrderDetail | null>(null);
@@ -123,6 +124,7 @@ export function useOwnerOrderActions({
 
       setIsActionPending(true);
       setPendingActionType('ready');
+      setPendingActionOrderId(order.id);
 
       try {
         const updatedOrder = await markOrderReady(intent.orderId, {
@@ -156,6 +158,7 @@ export function useOwnerOrderActions({
       } finally {
         setIsActionPending(false);
         setPendingActionType(null);
+        setPendingActionOrderId(null);
       }
     },
     [isActionPending, loadOrders, showToast, setSelectedOrder]
@@ -193,6 +196,7 @@ export function useOwnerOrderActions({
 
       setIsActionPending(true);
       setPendingActionType('complete');
+      setPendingActionOrderId(order.id);
 
       try {
         const updatedOrder = await completeOrder(intent.orderId, {
@@ -227,6 +231,7 @@ export function useOwnerOrderActions({
       } finally {
         setIsActionPending(false);
         setPendingActionType(null);
+        setPendingActionOrderId(null);
       }
     },
     [isActionPending, loadOrders, showToast, setSelectedOrder]
@@ -350,7 +355,7 @@ export function useOwnerOrderActions({
   );
 
   return {
-    isClaiming, isActionPending, pendingActionType, takeawayVerifyingOrder,
+    isClaiming, isActionPending, pendingActionType, pendingActionOrderId, takeawayVerifyingOrder,
     setTakeawayVerifyingOrder, cashConfirmingOrder, setCashConfirmingOrder,
     cancellingOrder, setCancellingOrder,
     handleClaimNext, handleMarkReady, handleComplete,

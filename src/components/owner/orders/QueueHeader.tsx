@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Tv } from "lucide-react";
 import type { ConnectionViewState } from "@/components/realtime";
 import {
   VoiceControlPill,
@@ -87,8 +87,22 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
         </div>
       </div>
 
-      {/* Khối làm mới, giọng nói & thời gian cập nhật */}
+      {/* Khối làm mới, màn hình bếp, giọng nói & thời gian cập nhật */}
       <div className="flex items-center gap-2 sm:gap-2.5 text-xs text-[#727B77]">
+        {/* Liên kết mở Màn hình Bếp KDS TV (B01) */}
+        <a
+          href="/kitchen/display"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="h-9 px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] hover:text-[#1D725E] active:scale-95 text-xs font-semibold text-[#55605C] flex items-center gap-1.5 border border-[#E9ECEA] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+          aria-label="Mở màn hình bếp trong tab mới"
+          title="Mở màn hình bếp (TV KDS)"
+          data-testid="open-kitchen-display-link"
+        >
+          <Tv className="w-3.5 h-3.5 text-[#35977D]" aria-hidden="true" />
+          <span className="hidden sm:inline">Màn hình bếp</span>
+        </a>
+
         {/* Nút điều khiển giọng nói tiếng Việt cho Chủ quán */}
         <VoiceControlPill
           facade={activeVoiceFacade}

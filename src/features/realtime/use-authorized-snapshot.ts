@@ -1,12 +1,12 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SnapshotController, type SyncMetric } from './controller';
-import { ownerHintTransport } from './owner-transport';
+import { kitchenHintTransport, ownerHintTransport } from './owner-transport';
 import type { ConnectionMode, ConnectionViewState, DeliveryBlockReason } from './types';
 
 export interface AuthorizedSnapshotOptions<T> {
   scope: string;
-  audience: 'owner' | 'guest';
+  audience: 'owner' | 'guest' | 'kitchen';
   enabled?: boolean;
   fetchSnapshot: (signal: AbortSignal) => Promise<T>;
   onSnapshot: (snapshot: T) => void;
@@ -45,7 +45,7 @@ export function useAuthorizedSnapshot<T>(options: AuthorizedSnapshotOptions<T>) 
       stopStatuses: callbacks.current.stopStatuses,
       shouldPoll: value => callbacks.current.shouldPoll?.(value) ?? true,
       onResume: () => callbacks.current.onResume?.(),
-      transport: audience === 'owner' ? ownerHintTransport : undefined,
+      transport: audience === 'owner' ? ownerHintTransport : audience === 'kitchen' ? kitchenHintTransport : undefined,
       pollMs, safetyMs,
     });
     controller.current = sync;

@@ -9,6 +9,7 @@ import { logAuthEvent } from "@/server/auth/log";
 type ServerClientOptions = {
   /** Only server actions may write via cookies(); rendering must use read-only. */
   cookieMode: "read-only" | "write";
+  cookieName?: string;
   onRefreshRequired?: () => void;
 };
 
@@ -24,6 +25,7 @@ export async function createServerSupabaseClient(options: ServerClientOptions) {
       cookieOptions: {
         path: "/", sameSite: "lax", httpOnly: true,
         secure: process.env.NODE_ENV === "production",
+        ...(options.cookieName ? { name: options.cookieName } : {}),
       },
       cookies: {
         getAll: () => cookieStore.getAll(),

@@ -24,7 +24,7 @@ export type Database = {
         { active?: boolean }>;
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: { kds_b01_execute: { Args: { action: "snapshot" | "authorize" }; Returns: unknown } };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

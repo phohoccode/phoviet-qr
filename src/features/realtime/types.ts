@@ -22,7 +22,7 @@ export type ConnectionViewState = {
   retryAvailable: boolean;
 };
 export type DeliveryBlockReason = 'DISABLED' | 'GUEST_RT_BLOCKED' | null;
-export type OwnerRealtimeAuthorization = {
+export type SnapshotRealtimeAuthorization = {
   enabled: true;
   principalId: string;
   storeId: string;
@@ -32,6 +32,7 @@ export type OwnerRealtimeAuthorization = {
   /** Server opt-in after environment-specific voice acceptance; absent is OFF. */
   voiceEnabled?: boolean;
 } | { enabled: false; reason: 'DISABLED' };
+export type OwnerRealtimeAuthorization = SnapshotRealtimeAuthorization;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function parseRealtimeHint(input: unknown): RealtimeHint | null {
   if (!input || typeof input !== 'object') return null;

@@ -7,6 +7,7 @@ import { generateQrMatrix, matrixToSvg } from "@/lib/qr/qr-code";
 import type { PublicTakeawayQr } from "@/server/qr/public-takeaway";
 import { CssPhoneMockup } from "./CssPhoneMockup";
 import { TypewriterHeadline } from "./TypewriterHeadline";
+import { MagicDotBackground } from "@/components/ui/MagicDotBackground";
 
 export interface HomeHeroProps {
   takeawayQr: PublicTakeawayQr | null;
@@ -50,7 +51,20 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ takeawayQr }) => {
         aria-hidden="true"
       />
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Interactive Magic Dot Background (H03 Modern SaaS) */}
+      <MagicDotBackground
+        color="#1D725E"
+        dotSize={1.2}
+        spacing={22}
+        baseOpacity={0.22}
+        activeOpacity={0.75}
+        activeDotSize={2.0}
+        interactionRadius={135}
+        fadeEdges={true}
+        fadeStyle="radial"
+      />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           {/* CỘT TRÁI: SaaS Headline, Description, CTAs, Authentic Value Props */}
           <div className="lg:col-span-7 flex flex-col items-start">

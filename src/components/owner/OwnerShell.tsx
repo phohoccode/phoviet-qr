@@ -194,7 +194,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
               TAB 5: CÀI ĐẶT (Thiết lập quán & QR Mua mang đi tại quầy)
              ================================================================= */}
           {activeTab === "settings" && (
-            <div className="flex-1 max-w-3xl mx-auto w-full py-4 space-y-4">
+            <div className="flex-1 max-w-4xl mx-auto w-full py-4 sm:py-6 px-4 sm:px-6 divide-y divide-[#E9ECEA]">
               {isSettingsLoading ? (
                 <SettingsTabSkeleton />
               ) : (

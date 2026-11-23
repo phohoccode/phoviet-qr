@@ -8,12 +8,13 @@
     "npm": ">=10.9.2 <11"
   },
   "scripts": {
-    "predev": "node scripts/bootstrap-owner.mjs",
+    "predev": "node scripts/bootstrap-owner.mjs && node scripts/bootstrap-kds.mjs",
     "dev": "node scripts/dev-local.mjs",
     "build": "next build",
-    "prestart": "node scripts/bootstrap-owner.mjs",
+    "prestart": "node scripts/bootstrap-owner.mjs && node scripts/bootstrap-kds.mjs",
     "start": "next start",
     "bootstrap:owner": "node scripts/bootstrap-owner.mjs",
+    "bootstrap:kds": "node scripts/bootstrap-kds.mjs",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "test:auth": "vitest run --config tests/auth/vitest.config.mts",

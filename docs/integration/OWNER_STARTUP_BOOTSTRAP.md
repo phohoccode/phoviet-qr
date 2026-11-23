@@ -31,6 +31,23 @@ Giữ `NEXT_PUBLIC_SUPABASE_URL` và public key của cùng project. Lấy servi
 
 Log chỉ event/status/code và thông báo cố định, không in email/password/key/token/provider details. Script không import vào app/client bundle. Server đang chạy cần được khởi động lại bằng npm để kích hoạt; có thể tắt opt-in sau lần bootstrap thành công. Thay password env không đổi password của user đã tồn tại; đổi trong Supabase Auth khi cần.
 
+## Bootstrap tài khoản thiết bị bếp
+
+`npm run dev` và `npm run start` tạo thiết bị KDS sau khi bootstrap owner hoàn tất. Có thể chạy riêng `npm run bootstrap:kds`. Áp dụng migration `20261123000400_kds_startup_bootstrap.sql` trên project đích trước, rồi điền trong `.env.local` hoặc environment của server.
+
+```dotenv
+KDS_BOOTSTRAP_ENABLED=true
+KDS_BOOTSTRAP_EMAIL=kds-screen1@example.com
+KDS_BOOTSTRAP_PASSWORD=
+KDS_BOOTSTRAP_STORE_ID=
+KDS_BOOTSTRAP_TTL_DAYS=30
+```
+
+- Dùng email riêng và mật khẩu đáp ứng chính sách Supabase. Script yêu cầu ít nhất 12 ký tự và dùng cùng project và service-role key với owner. Store ID trống lấy `OWNER_BOOTSTRAP_STORE_ID`. Cửa hàng phải tồn tại.
+- Lần đầu script tạo Auth user đã xác nhận và cấp quyền đọc KDS cho cửa hàng. Nếu email thuộc user đã xác nhận, script dùng tài khoản đó và giữ mật khẩu hiện có.
+- Khởi động lại giữ nguyên grant và ngày hết hạn. Cấu hình TTL từ 1 đến 365 ngày áp dụng cho grant mới. Grant hết hạn, bị thu hồi hoặc thuộc quán khác cần xử lý riêng. Có thể tắt bootstrap sau lần tạo thành công.
+- Các entrypoint gọi Next trực tiếp, bao gồm Docker standalone hiện tại, chạy bootstrap riêng trước nếu cần cấp thiết bị.
+
 ## Xác minh 23/10/2026
 
 - `npm run test:auth`: 46 tests PASS (9 bootstrap unit cases).

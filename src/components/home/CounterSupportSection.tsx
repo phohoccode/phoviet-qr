@@ -3,6 +3,7 @@
 import React from 'react';
 import { Store } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/use-scroll-reveal';
+import { MagicDotBackground } from '@/components/ui/MagicDotBackground';
 
 export const CounterSupportSection: React.FC = () => {
   const { ref, isVisible } = useScrollReveal<HTMLDivElement>({ threshold: 0.15 });
@@ -10,9 +11,22 @@ export const CounterSupportSection: React.FC = () => {
   return (
     <section
       id="counter-support"
-      className="py-8 sm:py-10 bg-[#FAFBFB] border-b border-[#E9ECEA] scroll-mt-20 overflow-hidden"
+      className="relative overflow-hidden py-8 sm:py-10 bg-[#FAFBFB] border-b border-[#E9ECEA] scroll-mt-20"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Interactive Magic Dot Background */}
+      <MagicDotBackground
+        color="#35977D"
+        dotSize={1.1}
+        spacing={20}
+        baseOpacity={0.16}
+        activeOpacity={0.65}
+        activeDotSize={1.8}
+        interactionRadius={120}
+        fadeEdges={true}
+        fadeStyle="vertical"
+      />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div
           ref={ref}
           className={`reveal-transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 ${

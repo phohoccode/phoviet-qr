@@ -18,6 +18,7 @@ import type { OrderDetail } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
+import { formatReceivedAt } from "./order-time";
 import {
   resolveOrderCancellationEligibility,
   CANCELLATION_REASON_LABELS,
@@ -29,8 +30,10 @@ import { OrderDetailSkeleton } from "../OwnerTabSkeletons";
 export interface OrderDetailPanelProps {
   order: (OrderDetail & { cancellation?: OwnerOrderCancellationView | null }) | null;
   isLoadingDetail?: boolean;
+  showFullReceivedAt?: boolean;
   isActionPending?: boolean;
   pendingActionType?: "ready" | "complete" | null;
+  pendingActionOrderId?: string | null;
   onMarkReady?: (order: OrderDetail) => Promise<void>;
   onComplete?: (order: OrderDetail) => Promise<void>;
   onVerifyTakeawayPickup?: (order: OrderDetail) => void;
@@ -52,8 +55,10 @@ export interface OrderDetailPanelProps {
 export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   order,
   isLoadingDetail = false,
+  showFullReceivedAt = false,
   isActionPending = false,
   pendingActionType = null,
+  pendingActionOrderId = null,
   onMarkReady,
   onComplete,
   onVerifyTakeawayPickup,
@@ -134,18 +139,17 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-[#727B77] mt-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-[#727B77] mt-2">
           <span className="flex items-center gap-1 text-[11px]">
             <Clock className="w-3.5 h-3.5 text-[#A0A8A5]" aria-hidden="true" />
             <span>
-              Tiếp nhận:{" "}
-              {new Date(order.acceptedAt || order.createdAt).toLocaleTimeString(
-                "vi-VN",
-                {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                },
-              )}
+              {order.acceptedAt || !showFullReceivedAt ? "Tiếp nhận: " : "Tạo lúc: "}
+              {showFullReceivedAt
+                ? formatReceivedAt(order.acceptedAt || order.createdAt)
+                : new Date(order.acceptedAt || order.createdAt).toLocaleTimeString("vi-VN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
             </span>
           </span>
 
@@ -294,8 +298,9 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   onClick={() => onMarkReady?.(order)}
                   className="w-full h-12 bg-[#35977D] hover:bg-[#1D725E] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
                   aria-label="Đánh dấu món đã làm xong và sẵn sàng phục vụ"
+                  data-testid="order-detail-ready-button"
                 >
-                  {isActionPending && pendingActionType === "ready" ? (
+                  {isActionPending && pendingActionType === "ready" && (!pendingActionOrderId || pendingActionOrderId === order.id) ? (
                     <>
                       <Loader2
                         className="w-4 h-4 animate-spin text-white"
@@ -335,7 +340,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   className="w-full h-12 bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
                   aria-label="Xác nhận đã phục vụ món ra bàn"
                 >
-                  {isActionPending && pendingActionType === "complete" ? (
+                  {isActionPending && pendingActionType === "complete" && (!pendingActionOrderId || pendingActionOrderId === order.id) ? (
                     <>
                       <Loader2
                         className="w-4 h-4 animate-spin text-white"

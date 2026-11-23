@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { bootstrapConnection, createBootstrapClient, getOrCreateBootstrapUser } from "./bootstrap-auth.mjs";
 
 export class OwnerBootstrapError extends Error {
   constructor(code, message) {
@@ -12,34 +13,8 @@ export class OwnerBootstrapError extends Error {
 const fail = (code, message) => {
   throw new OwnerBootstrapError(code, message);
 };
-const isAdminKey = (value) => {
-  if (value.startsWith("sb_secret_")) return value.length > "sb_secret_".length;
-  try {
-    const parts = value.split(".");
-    return (
-      parts.length === 3 &&
-      JSON.parse(Buffer.from(parts[1], "base64url").toString()).role ===
-        "service_role"
-    );
-  } catch {
-    return false;
-  }
-};
-
 const schema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.url().refine((value) => {
-    try {
-      const url = new URL(value);
-      return (
-        url.protocol === "https:" ||
-        (url.protocol === "http:" &&
-          ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname))
-      );
-    } catch {
-      return false;
-    }
-  }),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().trim().refine(isAdminKey),
+  ...bootstrapConnection,
   OWNER_BOOTSTRAP_EMAIL: z.email().trim().toLowerCase(),
   OWNER_BOOTSTRAP_PASSWORD: z.string().min(8).max(72),
   OWNER_BOOTSTRAP_STORE_ID: z.uuid(),
@@ -63,20 +38,6 @@ export function readOwnerBootstrapEnv(env) {
     );
   }
   return result.data;
-}
-
-async function findUser(admin, email) {
-  for (let page = 1; ; page++) {
-    const { data, error } = await admin.listUsers({ page, perPage: 1000 });
-    if (error || !data)
-      fail(
-        "auth_unavailable",
-        "Không thể đọc Auth users. Kiểm tra service-role key và project Supabase.",
-      );
-    const user = data.users.find((user) => user.email?.toLowerCase() === email);
-    if (user) return user;
-    if (data.users.length < 1000) return null;
-  }
 }
 
 async function readMembership(client, userId) {
@@ -108,26 +69,7 @@ function matchesMembership(membership, storeId) {
 export async function bootstrapOwner(env, makeClient = createClient) {
   const config = readOwnerBootstrapEnv(env);
   if (!config) return { status: "disabled" };
-  const client = makeClient(
-    config.NEXT_PUBLIC_SUPABASE_URL,
-    config.SUPABASE_SERVICE_ROLE_KEY,
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-      global: {
-        fetch: (input, init = {}) =>
-          fetch(input, {
-            ...init,
-            signal: init.signal
-              ? AbortSignal.any([init.signal, AbortSignal.timeout(15000)])
-              : AbortSignal.timeout(15000),
-          }),
-      },
-    },
-  );
+  const client = createBootstrapClient(config, makeClient);
 
   // Refuse to create an Auth user before the foundation schema is accessible.
   const preflight = await client
@@ -152,41 +94,9 @@ export async function bootstrapOwner(env, makeClient = createClient) {
     );
   }
 
-  let user = await findUser(client.auth.admin, config.OWNER_BOOTSTRAP_EMAIL);
-  let created = false;
-  if (!user) {
-    const result = await client.auth.admin.createUser({
-      email: config.OWNER_BOOTSTRAP_EMAIL,
-      password: config.OWNER_BOOTSTRAP_PASSWORD,
-      email_confirm: true,
-    });
-
-    if (result.error) {
-      console.error("AUTH_CREATE_ERROR", {
-        code: result.error.code,
-        status: result.error.status,
-        message: result.error.message,
-      });
-    }
-
-    user = result.data?.user;
-    created = !result.error && !!user;
-    if (!created) {
-      // Another server may have created the same email during startup.
-      user = await findUser(client.auth.admin, config.OWNER_BOOTSTRAP_EMAIL);
-      if (!user)
-        fail(
-          "auth_create_failed",
-          "Không tạo được Auth user. Kiểm tra chính sách mật khẩu của Supabase và quyền admin.",
-        );
-    }
-  }
-  if (!user.email_confirmed_at) {
-    fail(
-      "email_unconfirmed",
-      "User đã tồn tại nhưng email chưa xác nhận. Xác nhận trong Supabase Auth; bootstrap không sửa tài khoản hiện có.",
-    );
-  }
+  const { user, created } = await getOrCreateBootstrapUser(
+    client.auth.admin, config.OWNER_BOOTSTRAP_EMAIL, config.OWNER_BOOTSTRAP_PASSWORD, fail,
+  );
 
   const membership = await readMembership(client, user.id);
   if (matchesMembership(membership, config.OWNER_BOOTSTRAP_STORE_ID))

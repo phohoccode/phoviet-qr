@@ -14,12 +14,14 @@ import type {
 } from "../../../../docs/contracts/types";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
+import { formatReceivedAt } from "./order-time";
 
 export interface OrderQueueCardProps {
   order: OrderSummary | OrderDetail;
   isSelected: boolean;
   isLoading?: boolean;
   onSelect: () => void;
+  showFullReceivedAt?: boolean;
   className?: string;
 }
 
@@ -62,6 +64,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
   isSelected,
   isLoading = false,
   onSelect,
+  showFullReceivedAt = false,
   className = "",
 }) => {
   const isDineIn = order.type === "dine_in";
@@ -75,7 +78,8 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
       ? `#${String(order.ticketNo).padStart(3, "0")}`
       : `#${order.id.slice(0, 6).toUpperCase()}`;
 
-  const timeLabel = formatTimeAgo(order.acceptedAt || order.createdAt);
+  const receivedAt = order.acceptedAt || order.createdAt;
+  const timeLabel = showFullReceivedAt ? formatReceivedAt(receivedAt) : formatTimeAgo(receivedAt);
 
   // Nếu là OrderDetail thì có lines, OrderSummary thì chỉ có itemCount
   const lines =
@@ -174,11 +178,11 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
         )}
       </div>
 
-      {/* Hàng 3: Thời gian đã trôi qua & Tổng tiền */}
-      <div className="mt-3 pt-2.5 border-t border-[#E9ECEA]/80 flex items-center justify-between text-xs">
+      {/* Hàng 3: Thời gian & Tổng tiền */}
+      <div className="mt-3 pt-2.5 border-t border-[#E9ECEA]/80 flex items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-1 text-[#727B77]">
-          <Clock className="w-3.5 h-3.5 text-[#A0A8A5]" aria-hidden="true" />
-          <span>{timeLabel}</span>
+          <Clock className="w-3.5 h-3.5 shrink-0 text-[#A0A8A5]" aria-hidden="true" />
+          <span>{showFullReceivedAt && (order.acceptedAt ? "Tiếp nhận: " : "Tạo lúc: ")}{timeLabel}</span>
         </div>
 
         <span className="font-extrabold text-[#1D2522] text-sm">

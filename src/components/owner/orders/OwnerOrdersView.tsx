@@ -152,6 +152,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     isClaiming,
     isActionPending,
     pendingActionType,
+    pendingActionOrderId,
     takeawayVerifyingOrder,
     setTakeawayVerifyingOrder,
     cashConfirmingOrder,
@@ -413,6 +414,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                     isSelected={selectedOrderId === order.id}
                     isLoading={isLoadingDetail && selectedOrderId === order.id}
                     onSelect={() => handleSelectOrder(order.id)}
+                    showFullReceivedAt={view === "history"}
                   />
                 ))}
 
@@ -444,9 +446,11 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           ) : (
             <OrderDetailPanel
               order={selectedOrder}
+              showFullReceivedAt={view === "history"}
               isLoadingDetail={isLoadingDetail}
               isActionPending={isActionPending}
               pendingActionType={pendingActionType}
+              pendingActionOrderId={pendingActionOrderId}
               onMarkReady={handleMarkReady}
               onComplete={handleComplete}
               onVerifyTakeawayPickup={handleVerifyTakeawayPickup}
@@ -498,9 +502,11 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
             <div className="flex-1 overflow-hidden">
               <OrderDetailPanel
                 order={selectedOrder}
+                showFullReceivedAt={view === "history"}
                 isLoadingDetail={isLoadingDetail}
                 isActionPending={isActionPending}
                 pendingActionType={pendingActionType}
+                pendingActionOrderId={pendingActionOrderId}
                 onMarkReady={handleMarkReady}
                 onComplete={handleComplete}
                 onVerifyTakeawayPickup={handleVerifyTakeawayPickup}

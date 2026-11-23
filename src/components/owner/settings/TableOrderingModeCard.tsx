@@ -3,8 +3,6 @@
 import React from "react";
 import { useTableOrderingMode } from "./use-table-ordering-mode";
 import {
-  KeyRound,
-  Zap,
   CheckCircle2,
   AlertTriangle,
   AlertCircle,
@@ -13,6 +11,8 @@ import {
   Info,
 } from "lucide-react";
 import type { TableEntryMode, OrderingSettingsView } from "@contracts";
+import { SettingsSection } from "./SettingsFlatLayout";
+
 export interface TableOrderingModeCardProps {
   /** Supplied by the dashboard; null means it owns the read but has no snapshot. */
   ordering?: OrderingSettingsView | null;
@@ -30,7 +30,9 @@ export interface TableOrderingModeCardProps {
 }
 
 /**
- * TableOrderingModeCard — Cài đặt quy trình nhận đơn tại bàn (TẾT QR QUICK + EXCLUSIVE TABLE SESSION I02).
+ * TableOrderingModeCard — Cài đặt quy trình nhận đơn tại bàn (Modern Flat UI).
+ * - Flat layout: loại bỏ card bao bọc ngoài, loại bỏ viền bóng nặng nề.
+ * - Giữ vững quy trình an toàn: PIN_REQUIRED, QR_QUICK, và Risk Modal 5-500 ký tự.
  */
 export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
   ordering,
@@ -64,40 +66,30 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
   });
 
   return (
-    <section
-      className={`p-5 bg-white rounded-2xl border border-[#E9ECEA] shadow-xs space-y-4 ${className}`}
-      aria-labelledby="table-ordering-mode-heading"
-    >
-      {/* 1. Header Card */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div>
-          <div className="flex items-center gap-2">
-            <h4
-              id="table-ordering-mode-heading"
-              className="text-sm font-bold text-[#1D2522]"
-            >
-              Quy trình đặt món tại bàn
-            </h4>
-            <span
-              className={`text-[10px] whitespace-nowrap font-bold px-2 py-0.5 rounded-full border ${
-                currentMode === "PIN_REQUIRED"
-                  ? "bg-[#F1F3F2] text-[#55605C] border-[#DDE2E0]"
-                  : "bg-[#ECFDF3] text-[#027A48] border-[#ABEFC6]"
-              }`}
-            >
-              {currentMode === "PIN_REQUIRED" ? "Mã PIN 6 số" : "QR Đặt nhanh"}
-            </span>
-          </div>
-          <p className="text-xs text-[#727B77] mt-0.5 leading-relaxed">
-            Chọn cách khách vào thực đơn khi quét mã QR bàn. Dịp lễ Tết hoặc giờ
-            cao điểm có thể bật đặt nhanh để giảm tải phục vụ.
-          </p>
+    <SettingsSection
+      id="table-ordering-mode-heading"
+      title={
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-sm sm:text-base font-bold text-[#1D2522]">
+            Quy trình đặt món tại bàn
+          </span>
+          <span
+            className={`text-[10px] whitespace-nowrap font-bold px-2 py-0.5 rounded-full ${
+              currentMode === "PIN_REQUIRED"
+                ? "bg-[#F1F3F2] text-[#55605C]"
+                : "bg-[#E8F4F0] text-[#1D725E]"
+            }`}
+          >
+            {currentMode === "PIN_REQUIRED" ? "Mã PIN 6 số" : "QR Đặt nhanh"}
+          </span>
         </div>
-      </div>
-
-      {/* Cảnh báo khi Dine-in đang bị tạm dừng ở StoreAdmissionControlCard */}
+      }
+      description="Chọn cách khách vào thực đơn khi quét mã QR bàn. Dịp lễ Tết hoặc giờ cao điểm có thể bật đặt nhanh để giảm tải phục vụ."
+      className={className}
+    >
+      {/* Cảnh báo khi Dine-in đang bị tạm dừng */}
       {!isDineInAccepting && (
-        <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-start gap-2.5">
+        <div className="mb-4 p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5" />
           <div className="flex-1 leading-relaxed">
             <span className="font-bold text-[#B54708]">
@@ -117,9 +109,9 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-2.5 ${
+          className={`mb-4 p-3 rounded-xl border text-xs flex items-center justify-between gap-2.5 ${
             statusFeedback.type === "success"
-              ? "bg-[#ECFDF3] border-[#ABEFC6] text-[#027A48]"
+              ? "bg-[#E8F4F0] border-[#C6E7DC] text-[#1D725E]"
               : statusFeedback.type === "error"
                 ? "bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]"
                 : "bg-[#FEF6EE] border-[#F9DBAF] text-[#8A4D00]"
@@ -127,10 +119,10 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
         >
           <div className="flex items-center gap-2">
             {statusFeedback.type === "success" && (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#12B76A]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1D725E]" />
             )}
             {statusFeedback.type === "error" && (
-              <AlertCircle className="w-4 h-4 shrink-0 text-[#D92D20]" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-[#B42318]" />
             )}
             {statusFeedback.type === "warning" && (
               <AlertTriangle className="w-4 h-4 shrink-0 text-[#B54708]" />
@@ -147,18 +139,18 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
         </div>
       )}
 
-      {/* 2. Danh sách 2 Lựa Chọn Cốt Lõi + 1 Lựa Chọn Phụ */}
-      <div className="space-y-3 pt-1">
-        {/* LỰA CHỌN 1: YÊU CẦU MÃ PIN 6 SỐ */}
-        <div
+      {/* LỰA CHỌN QUY TRÌNH PHẲNG */}
+      <div className="space-y-3">
+        {/* LỰA CHỌN 1: MÃ PIN 6 SỐ */}
+        <label
           onClick={() => handleSelectMode("PIN_REQUIRED")}
-          className={`p-4 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
+          className={`block p-3.5 rounded-xl border cursor-pointer transition-all select-none ${
             currentMode === "PIN_REQUIRED"
-              ? "bg-[#FAFBFB] border-[#1D725E] ring-2 ring-[#1D725E]/15 shadow-xs"
-              : "bg-white border-[#E9ECEA] hover:border-[#C6E7DC] hover:bg-[#FAFBFB]"
+              ? "border-[#1D725E] bg-[#E8F4F0]/30 ring-1 ring-[#1D725E]"
+              : "border-[#E9ECEA] bg-white hover:border-[#C6E7DC] hover:bg-[#FAFBFB]"
           }`}
         >
-          <div className="pt-0.5">
+          <div className="flex items-start gap-3">
             <input
               type="radio"
               name="tableEntryMode"
@@ -166,73 +158,60 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               checked={currentMode === "PIN_REQUIRED"}
               onChange={() => handleSelectMode("PIN_REQUIRED")}
               disabled={isSubmitting}
-              className="qr-radio"
+              className="qr-radio mt-0.5"
             />
-          </div>
-          <div className="flex-1 space-y-1">
-            <div className="flex gap-2 md:flex-row flex-col items-start">
-              <label
-                htmlFor="mode-pin-required"
-                className="text-xs font-bold text-[#1D2522] cursor-pointer"
-              >
-                1. Yêu cầu mã PIN 6 số (Khuyên dùng ngày thường)
-              </label>
+            <div className="flex-1 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] whitespace-nowrap font-semibold px-2 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E]">
+                <span className="text-xs sm:text-sm font-bold text-[#1D2522]">
+                  1. Yêu cầu mã PIN 6 số (Khuyên dùng ngày thường)
+                </span>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E]">
                   An toàn cao
                 </span>
                 {currentMode === "PIN_REQUIRED" && (
-                  <span className="text-[10px] whitespace-nowrap font-bold px-1.5 py-0.5 rounded-md bg-[#1D725E] text-white">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1D725E] text-white">
                     Đang áp dụng
                   </span>
                 )}
               </div>
+              <p className="text-xs text-[#55605C] leading-relaxed">
+                Khách quét mã QR tại bàn bắt buộc nhập mã PIN 6 số do nhân viên
+                quán cung cấp trước khi có thể xem thực đơn và đặt món. Giúp kiểm
+                soát chính xác khách ngồi đúng bàn.
+              </p>
             </div>
-            <p className="text-xs text-[#55605C] leading-relaxed">
-              Khách quét mã QR tại bàn bắt buộc nhập mã PIN 6 số do nhân viên
-              quán cung cấp trước khi có thể xem thực đơn và đặt món. Giúp kiểm
-              soát chính xác khách ngồi đúng bàn.
-            </p>
           </div>
-          <div className="shrink-0 w-8 h-8 rounded-lg bg-[#F7F8F7] text-[#55605C] flex items-center justify-center">
-            <KeyRound className="w-4 h-4" />
-          </div>
-        </div>
+        </label>
 
-        {/* LỰA CHỌN 2: QUÉT QR VÀ ĐẶT MÓN NHANH (TẾT / CAO ĐIỂM) */}
-        <div
+        {/* LỰA CHỌN 2: QR ĐẶT NHANH */}
+        <label
           onClick={() => handleSelectMode("QR_QUICK")}
-          className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col gap-2.5 ${
+          className={`block p-3.5 rounded-xl border cursor-pointer transition-all select-none ${
             currentMode === "QR_QUICK"
-              ? "bg-[#FAFBFB] border-[#1D725E] ring-2 ring-[#1D725E]/15 shadow-xs"
-              : "bg-white border-[#E9ECEA] hover:border-[#C6E7DC] hover:bg-[#FAFBFB]"
+              ? "border-[#1D725E] bg-[#E8F4F0]/30 ring-1 ring-[#1D725E]"
+              : "border-[#E9ECEA] bg-white hover:border-[#C6E7DC] hover:bg-[#FAFBFB]"
           }`}
         >
-          <div className="flex items-start gap-3.5">
-            <div className="pt-0.5">
-              <input
-                type="radio"
-                name="tableEntryMode"
-                id="mode-qr-quick"
-                checked={currentMode === "QR_QUICK"}
-                onChange={() => handleSelectMode("QR_QUICK")}
-                disabled={isSubmitting}
-                className="qr-radio"
-              />
-            </div>
+          <div className="flex items-start gap-3">
+            <input
+              type="radio"
+              name="tableEntryMode"
+              id="mode-qr-quick"
+              checked={currentMode === "QR_QUICK"}
+              onChange={() => handleSelectMode("QR_QUICK")}
+              disabled={isSubmitting}
+              className="qr-radio mt-0.5"
+            />
             <div className="flex-1 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <label
-                  htmlFor="mode-qr-quick"
-                  className="text-xs font-bold text-[#1D2522] cursor-pointer"
-                >
+                <span className="text-xs sm:text-sm font-bold text-[#1D2522]">
                   2. Quét QR và đặt món nhanh (Thích hợp giờ cao điểm / Tết)
-                </label>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]">
+                </span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ECFDF3] text-[#027A48]">
                   0 PIN · Đặt nhanh
                 </span>
                 {currentMode === "QR_QUICK" && (
-                  <span className="text-[10px] whitespace-nowrap font-bold px-1.5 py-0.5 rounded-md bg-[#1D725E] text-white">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1D725E] text-white">
                     Đang áp dụng
                   </span>
                 )}
@@ -242,93 +221,35 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 được khóa cho thiết bị đặt đơn đầu tiên, ngăn đặt trùng và bảo
                 vệ thông tin riêng tư.
               </p>
-            </div>
-            <div className="shrink-0 w-8 h-8 rounded-lg bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center">
-              <Zap className="w-4 h-4" />
-            </div>
-          </div>
 
-          {/* CẢNH BÁO RỦI RO NGẮN NGAY DƯỚI QR QUICK (YÊU CẦU ĐẶC TẢ) */}
-          <div className="ml-7 p-2.5 rounded-lg bg-[#FEF6EE] border border-[#F9DBAF] text-[11px] text-[#8A4D00] flex items-start gap-2">
-            <AlertTriangle className="w-3.5 h-3.5 text-[#B54708] shrink-0 mt-0.5" />
-            <span className="leading-relaxed">
-              <strong>Lưu ý rủi ro:</strong> Mã QR tại bàn là mã cố định. Người
-              có ảnh QR có thể thử đặt món từ xa. Hãy theo dõi các đơn bất
-              thường trên màn hình đơn hàng.
-            </span>
-          </div>
-        </div>
-
-        {/* LỰA CHỌN PHỤ: QUÉT QR KÈM ĐỊNH VỊ GPS */}
-        {/* <div
-          onClick={() => handleSelectMode("QR_QUICK_WITH_LOCATION")}
-          className={`p-4 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 ${
-            currentMode === "QR_QUICK_WITH_LOCATION"
-              ? "bg-[#FAFBFB] border-[#1D725E] ring-2 ring-[#1D725E]/15 shadow-xs"
-              : "bg-white border-[#E9ECEA] hover:border-[#C6E7DC] hover:bg-[#FAFBFB]"
-          }`}
-        >
-          <div className="pt-0.5">
-            <input
-              type="radio"
-              name="tableEntryMode"
-              id="mode-qr-quick-location"
-              checked={currentMode === "QR_QUICK_WITH_LOCATION"}
-              onChange={() => handleSelectMode("QR_QUICK_WITH_LOCATION")}
-              disabled={isSubmitting}
-              className="qr-radio"
-            />
-          </div>
-          <div className="flex-1 space-y-1">
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="mode-qr-quick-location"
-                className="text-xs font-bold text-[#1D2522] cursor-pointer"
-              >
-                3. Quét QR nhanh kèm vị trí GPS (Lựa chọn phụ hỗ trợ)
-              </label>
-              <span className="text-[10px] whitespace-nowrap font-semibold px-2 py-0.5 rounded-full bg-[#F0F9FF] text-[#026AA2]">
-                GPS-assisted
-              </span>
-              {currentMode === "QR_QUICK_WITH_LOCATION" && (
-                <span className="text-[10px] whitespace-nowrap font-bold px-1.5 py-0.5 rounded-md bg-[#1D725E] text-white">
-                  Đang áp dụng
+              {/* CẢNH BÁO RỦI RO NGẮN */}
+              <div className="pt-2 text-[11px] text-[#8A4D00] flex items-start gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-[#B54708] shrink-0 mt-0.5" />
+                <span className="leading-relaxed">
+                  <strong>Lưu ý rủi ro:</strong> Mã QR tại bàn là mã cố định. Người
+                  có ảnh QR có thể thử đặt món từ xa. Hãy theo dõi các đơn bất
+                  thường trên màn hình đơn hàng.
                 </span>
-              )}
-            </div>
-            <p className="text-xs text-[#55605C] leading-relaxed">
-              Yêu cầu trình duyệt khách chia sẻ vị trí để hỗ trợ kiểm tra bán
-              kính quanh quán. Lưu ý: GPS chỉ hỗ trợ phát hiện từ xa chứ không
-              chứng minh khách ngồi đúng bàn. Khách từ chối GPS sẽ tự động
-              chuyển về nhập mã PIN.
-            </p>
-            {locationPolicy && (
-              <div className="text-[11px] text-[#026AA2] font-medium pt-1">
-                Bán kính: {locationPolicy.radiusMeters}m · Độ chính xác tối đa:{" "}
-                {locationPolicy.maxAccuracyMeters}m
               </div>
-            )}
+            </div>
           </div>
-          <div className="shrink-0 w-8 h-8 rounded-lg bg-[#F0F9FF] text-[#026AA2] flex items-center justify-center">
-            <MapPin className="w-4 h-4" />
-          </div>
-        </div> */}
+        </label>
       </div>
 
-      {/* 3. Ghi chú hiệu lực Server Contract (Policy Timing) */}
-      <div className="p-3 bg-[#FAFBFB] border border-[#E9ECEA] rounded-xl text-xs text-[#55605C] flex items-start gap-2">
-        <Info className="w-4 h-4 text-[#727B77] shrink-0 mt-0.5" />
-        <p className="leading-relaxed">
-          <strong>Lưu ý hiệu lực:</strong> Thay đổi chỉ áp dụng cho các phiên
-          bàn mới sau khi lưu. Các bàn đang phục vụ vẫn sử dụng quy trình cũ cho
-          đến khi kết thúc phiên.
-        </p>
+      {/* Ghi chú hiệu lực Server Contract */}
+      <div className="pt-2 text-[11px] text-[#727B77] flex items-start gap-1.5 leading-relaxed">
+        <Info className="w-3.5 h-3.5 text-[#A0A8A5] shrink-0 mt-0.5" />
+        <span>
+          <strong className="text-[#55605C]">Lưu ý hiệu lực:</strong> Thay đổi
+          chỉ áp dụng cho các phiên bàn mới sau khi lưu. Các bàn đang phục vụ vẫn
+          sử dụng quy trình cũ cho đến khi kết thúc phiên.
+        </span>
       </div>
 
-      {/* 4. MODAL XÁC NHẬN RỦI RO KHI CHUYỂN TỪ PIN SANG QR NHANH */}
+      {/* MODAL XÁC NHẬN RỦI RO KHI CHUYỂN TỪ PIN SANG QR NHANH */}
       {showRiskModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-dialog-backdrop-in"
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 animate-dialog-backdrop-in"
           role="dialog"
           aria-modal="true"
           aria-labelledby="risk-dialog-title"
@@ -337,10 +258,10 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
           <form
             onSubmit={handleConfirmRiskModal}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white rounded-3xl p-6 shadow-xl border border-[#E9ECEA] space-y-4 animate-dialog-card-in"
+            className="w-full max-w-md bg-white rounded-2xl p-6 shadow-lg border border-[#E9ECEA] space-y-4 animate-dialog-card-in"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FEF6EE] text-[#B54708] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#FEF6EE] text-[#B54708] flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
@@ -354,7 +275,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               </div>
             </div>
 
-            <div className="p-3.5 bg-[#FEF6EE] border border-[#F9DBAF] rounded-2xl text-xs text-[#8A4D00] space-y-2">
+            <div className="p-3 bg-[#FEF6EE] border border-[#F9DBAF] rounded-xl text-xs text-[#8A4D00] space-y-1.5">
               <p className="font-semibold text-[#B54708]">
                 Mã QR tại bàn là mã cố định dán sẵn:
               </p>
@@ -374,7 +295,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               </ul>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <label
                 htmlFor="risk-reason-input"
                 className="block text-xs font-semibold text-[#1D2522]"
@@ -388,16 +309,16 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 onChange={(e) => setRiskReason(e.target.value)}
                 maxLength={500}
                 required
-                className="w-full px-3 py-2 rounded-xl border border-[#E9ECEA] bg-white text-xs text-[#1D2522] focus:outline-none focus:ring-2 focus:ring-[#35977D]"
+                className="w-full h-10 px-3 rounded-lg border border-[#E9ECEA] bg-[#F7F8F7] text-xs text-[#1D2522] focus:outline-none focus:border-[#35977D] focus:bg-white"
                 placeholder="Ví dụ: Giờ cao điểm phục vụ Tết, đông khách không kịp cấp mã PIN"
               />
             </div>
 
             <label
-              className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all select-none ${
+              className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer select-none transition-colors ${
                 riskAcknowledged
                   ? "bg-[#E8F4F0]/60 border-[#35977D]"
-                  : "bg-[#FAFBFB] border-[#E9ECEA] hover:bg-[#F2F4F3] hover:border-[#C6E7DC]"
+                  : "bg-white border-[#E9ECEA] hover:bg-[#FAFBFB]"
               }`}
             >
               <input
@@ -424,7 +345,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => setShowRiskModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors"
+                className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors cursor-pointer"
               >
                 Hủy
               </button>
@@ -435,7 +356,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                   !riskAcknowledged ||
                   riskReason.trim().length < 5
                 }
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center gap-1.5 transition-colors shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-9 px-4 rounded-lg text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -453,6 +374,6 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
           </form>
         </div>
       )}
-    </section>
+    </SettingsSection>
   );
 };

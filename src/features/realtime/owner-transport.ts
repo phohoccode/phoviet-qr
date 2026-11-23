@@ -1,15 +1,16 @@
 'use client';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { getClientEnv } from '@/lib/env/client';
-import { parseRealtimeHint, type OwnerRealtimeAuthorization, type RealtimeHint } from './types';
+import { parseRealtimeHint, type SnapshotRealtimeAuthorization, type RealtimeHint } from './types';
 import type { HintTransport, TransportState } from './controller';
 
 type Listener = { hint: (h: RealtimeHint) => void; state: (s: TransportState) => void };
 
-/** One private owner channel per browser tab, shared by all snapshot scopes.
+/** One private channel per audience per browser tab.
  * Native Auth access token stays in this closure; never storage/URL/logs.
  */
-class OwnerHintTransport implements HintTransport {
+class PrivateHintTransport implements HintTransport {
+  constructor(private authorizationPath: string) {}
   private scope: { principalId: string; storeId: string; expiresAt: number; voiceEnabled: boolean } | null = null;
   getScope() { return this.scope; }
   private listeners = new Set<Listener>();
@@ -43,8 +44,8 @@ class OwnerHintTransport implements HintTransport {
     if (close) void close();
     this.client = undefined;
   }
-  private async authorize(signal: AbortSignal): Promise<OwnerRealtimeAuthorization> {
-    const response = await fetch('/api/owner/realtime/authorization', {
+  private async authorize(signal: AbortSignal): Promise<SnapshotRealtimeAuthorization> {
+    const response = await fetch(this.authorizationPath, {
       method: 'POST', credentials: 'include', cache: 'no-store', signal,
       headers: { Accept: 'application/json' },
     });
@@ -107,4 +108,5 @@ class OwnerHintTransport implements HintTransport {
     } finally { clearTimeout(timeout); }
   }
 }
-export const ownerHintTransport = new OwnerHintTransport();
+export const ownerHintTransport = new PrivateHintTransport('/api/owner/realtime/authorization');
+export const kitchenHintTransport = new PrivateHintTransport('/api/kitchen/realtime/authorization');
