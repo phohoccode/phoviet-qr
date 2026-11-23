@@ -1,4 +1,4 @@
-import { useCallback, type Dispatch, type SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
 import { recoverOwnerTableSession, closeEmptyOwnerSession } from '@/features/owner/api-client';
 import type { TableManagementViewProps } from './tables/TableManagementView';
@@ -63,10 +63,5 @@ export function useOwnerDashboardCommands({
     await fetchTablesAndQRs();
   };
 
-  const handleQrUpdated = useCallback((updatedQr: OwnerQrCode) => {
-    setQrCodesList(prev => [...prev.filter(qr => qr.type !== 'takeaway'), updatedQr]);
-    void fetchTablesAndQRs();
-  }, [setQrCodesList, fetchTablesAndQRs]);
-
-  return { handleTableCreated, handleTableUpdated, handleTransferDevice, handleEndEmptySession, handleQrUpdated };
+  return { handleTableCreated, handleTableUpdated, handleTransferDevice, handleEndEmptySession };
 }

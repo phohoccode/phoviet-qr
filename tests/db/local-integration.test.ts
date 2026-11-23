@@ -148,7 +148,7 @@ describe("real local PostgreSQL/Auth/RLS with Next transport adapters", () => {
   });
 
   it("persists a genuinely refreshed session via the no-store route", async () => {
-    const request = new NextRequest("http://localhost/api/owner/auth/refresh");
+    const request = new NextRequest("https://0.0.0.0:3000/api/owner/auth/refresh");
     // Expire SDK metadata while retaining real signed tokens; forces a provider refresh.
     const cookieName = [...transport.jar.keys()].find(name => name.endsWith("-auth-token"));
     if (!cookieName) throw new Error("Expected unchunked local auth cookie");
@@ -161,7 +161,7 @@ describe("real local PostgreSQL/Auth/RLS with Next transport adapters", () => {
     request.cookies.set(cookieName, expired);
     const response = await refresh(request);
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe("http://localhost/dashboard");
+    expect(response.headers.get("location")).toBe("/dashboard");
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(response.cookies.getAll().length > 0).toBe(true);
     for (const cookie of response.cookies.getAll()) {
@@ -169,6 +169,22 @@ describe("real local PostgreSQL/Auth/RLS with Next transport adapters", () => {
       transport.jar.set(cookie.name, cookie.value);
     }
     expect((await getCurrentOwner())?.storeId).toBe(storeA);
+  });
+
+  it("keeps the browser origin for anonymous refresh and configuration errors", async () => {
+    const request = new NextRequest("https://0.0.0.0:3000/api/owner/auth/refresh");
+    const anonymous = await refresh(request);
+    expect(anonymous.status).toBe(303);
+    expect(anonymous.headers.get("location")).toBe("/login");
+
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    try {
+      const unavailable = await refresh(request);
+      expect(unavailable.status).toBe(303);
+      expect(unavailable.headers.get("location")).toBe("/login?reason=service_unavailable");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("logout clears the cookie session and subsequent guard denies access", async () => {

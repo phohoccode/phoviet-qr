@@ -519,19 +519,45 @@ it('selects a newer bill or serving snapshot and discards action state belonging
   expect(selectOwnerBill(newer, bill, 'different-session')).toBe(bill);
 });
 
-it('uses one authorized read path for dashboard tables and QR rather than duplicate mount queries', async () => {
+it('loads settings QR once and fetches tables only on the tables tab', async () => {
   vi.useFakeTimers();
   vi.spyOn(ownerApi, 'fetchOrderingSettings').mockResolvedValue(settings);
   const tables = vi.spyOn(ownerApi, 'fetchOwnerTables').mockResolvedValue({ tables: [] });
   const qrs = vi.spyOn(ownerApi, 'fetchOwnerQrCodes').mockResolvedValue([]);
-  render(() => useOwnerDashboardData({ initialTab: 'settings' }));
+  const Harness = () => useOwnerDashboardData({ initialTab: 'settings' });
+  render(Harness);
   await flush();
   expect(tables).not.toHaveBeenCalled();
   expect(qrs).not.toHaveBeenCalled();
   const signal = new AbortController().signal;
   await host.snapshot.mock.lastCall?.[0].fetchSnapshot(signal);
-  expect(tables).toHaveBeenCalledExactlyOnceWith(undefined, signal);
+  expect(tables).not.toHaveBeenCalled();
   expect(qrs).toHaveBeenCalledExactlyOnceWith(signal);
+  render(Harness).handleTabChange('tables');
+  render(Harness);
+  await host.snapshot.mock.lastCall?.[0].fetchSnapshot(signal);
+  expect(tables).toHaveBeenCalledExactlyOnceWith(undefined, signal);
+  expect(qrs).toHaveBeenCalledTimes(2);
+});
+
+it('keeps the confirmed takeaway QR until a newer snapshot arrives', async () => {
+  vi.spyOn(ownerApi, 'fetchOrderingSettings').mockResolvedValue(settings);
+  const oldQr = { ...qr, type: 'takeaway' as const };
+  const rotatedQr = { ...oldQr, id: 'rotated-qr' };
+  const remoteQr = { ...oldQr, id: 'remote-qr' };
+  const pending = Promise.withResolvers<OwnerQrCode[]>();
+  vi.spyOn(ownerApi, 'fetchOwnerQrCodes').mockReturnValueOnce(pending.promise).mockResolvedValueOnce([remoteQr]);
+  const Harness = () => useOwnerDashboardData({ initialTab: 'settings' });
+  render(Harness);
+  const snapshot = host.snapshot.mock.lastCall![0];
+  const signal = new AbortController().signal;
+  const stale = snapshot.fetchSnapshot(signal);
+  render(Harness).handleQrUpdated(rotatedQr);
+  pending.resolve([oldQr]);
+  snapshot.onSnapshot(await stale);
+  expect(render(Harness)).toMatchObject({ takeawayQr: rotatedQr, qrLoadState: 'ready' });
+  snapshot.onSnapshot(await snapshot.fetchSnapshot(signal));
+  expect(render(Harness).takeawayQr).toEqual(remoteQr);
 });
 
 it('refreshes the owner bill through its scoped scheduler and preserves a newer financial snapshot', async () => {

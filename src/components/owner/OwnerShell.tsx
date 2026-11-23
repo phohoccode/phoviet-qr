@@ -92,6 +92,10 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
     setTablesList,
     qrCodesList,
     setQrCodesList,
+    takeawayQr,
+    qrLoadState,
+    reloadTakeawayQr,
+    handleQrUpdated,
     currentTablesState,
     tablesErrorMessage,
     isFetchingTables,
@@ -102,7 +106,6 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
     handleTableUpdated,
     handleTransferDevice,
     handleEndEmptySession,
-    handleQrUpdated,
   } = useOwnerDashboardCommands({
     tablesList,
     setTablesList,
@@ -238,9 +241,9 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
 
                   <TakeawayQrCard
                     storeName={storeName}
-                    initialQrCode={qrCodesList.find(
-                      (q) => q.type === "takeaway" && q.active && !q.retiredAt,
-                    )}
+                    qrCode={takeawayQr}
+                    loadState={qrLoadState}
+                    onReloadQr={reloadTakeawayQr}
                     onQrUpdated={handleQrUpdated}
                   />
 

@@ -4,6 +4,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 import { createCategory, updateCategory, createMenuItem, updateMenuItem, fetchOwnerMenu, fetchPublicMenu, fetchCategories } from "../../../src/server/menu/service";
+import { createDineInOrder, getGuestOrder } from "../../../src/server/orders/service";
+import { archiveResource } from "../../../src/server/menu/hotfix";
 import { hashSecret } from "../../../src/server/security/crypto";
 import { publicMenuResponse, ownerMenuResponse } from "../../../src/lib/validations/menu";
 
@@ -28,7 +30,13 @@ beforeAll(async()=>{
 afterAll(async()=>{
  const qrIds=JSON.parse(sql(`select coalesce(json_agg(id),'[]') from public.qr_codes where store_id='${stores[0]}'`)) as string[];
  const bucketKeys=[...users.flatMap(id=>[`owner:${id}:read`,`owner:${id}:write`]),...qrIds.map(id=>`read:${context.browserHash}:${id}`)].map(hashSecret);
- sql(`begin;set local session_replication_role=replica;delete from public.menu_audit_log where store_id in('${stores.join("','")}');delete from public.operation_requests where store_id in('${stores.join("','")}');
+ sql(`begin;set local session_replication_role=replica;
+ delete from public.outbox_events where aggregate_id in(select id from public.orders where store_id='${stores[0]}');
+ delete from public.order_events where store_id='${stores[0]}';delete from public.order_requests where store_id='${stores[0]}';
+ delete from public.order_items where store_id='${stores[0]}';delete from public.orders where store_id='${stores[0]}';
+ delete from public.ticket_counters where store_id='${stores[0]}';delete from public.guest_access where store_id='${stores[0]}';
+ delete from public.table_sessions where store_id='${stores[0]}';
+ delete from public.menu_audit_log where store_id in('${stores.join("','")}');delete from public.operation_requests where store_id in('${stores.join("','")}');
  delete from public.outbox_events where aggregate_id in('${stores.join("','")}');delete from public.menu_item_options where store_id in('${stores.join("','")}');
  delete from public.menu_items where store_id in('${stores.join("','")}');delete from public.menu_categories where store_id in('${stores.join("','")}');
  delete from public.qr_codes where store_id in('${stores.join("','")}');delete from public.dining_tables where store_id in('${stores.join("','")}');
@@ -59,7 +67,9 @@ describe("real menu database and services",()=>{
  it("denies nonmembers, forged memberships and cross-store category/item updates",async()=>{
   await expect(fetchOwnerMenu({storeId:stores[0],authUserId:users[2]})).rejects.toMatchObject({code:"FORBIDDEN"});
   await expect(fetchOwnerMenu({...foreign(),storeId:stores[0]})).rejects.toMatchObject({code:"FORBIDDEN"});
-  await expect(updateMenuItem(foreign(),item.id,{requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,priceVnd:5})).rejects.toMatchObject({code:"RESOURCE_NOT_FOUND"});
+  const removeOptions={requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,options:[]};
+  await expect(updateMenuItem(foreign(),item.id,removeOptions)).rejects.toMatchObject({code:"RESOURCE_NOT_FOUND"});
+  await expect(updateMenuItem({storeId:stores[0],authUserId:users[2]},item.id,removeOptions)).rejects.toMatchObject({code:"FORBIDDEN"});
   await expect(createMenuItem(owner(),input(foreignCategory.id))).rejects.toMatchObject({code:"RESOURCE_NOT_FOUND"});
   await expect(updateCategory(foreign(),category.id,{requestId:randomUUID(),expectedUpdatedAt:category.updatedAt,name:"Stolen"})).rejects.toMatchObject({code:"RESOURCE_NOT_FOUND"});
  });
@@ -77,14 +87,60 @@ describe("real menu database and services",()=>{
   const after=await fetchOwnerMenu(owner());expect(after.menuRevision).toBe(before.menuRevision);expect(after.items).toEqual(before.items);
   await expect(createMenuItem(owner(),{...input(category.id),options:[{id:item.options[0].id,name:"Existing",priceDeltaVnd:0,available:true}]})).rejects.toMatchObject({code:"VALIDATION_ERROR"});
  });
- it("option replacement preserves inactive rows, public hides them, rejects duplicate IDs",async()=>{
-  const old=item.options[0];
-  await expect(updateMenuItem(owner(),item.id,{requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,options:[old,old]})).rejects.toMatchObject({code:"VALIDATION_ERROR"});
-  item=await updateMenuItem(owner(),item.id,{requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,options:[{name:"Extra coffee",priceDeltaVnd:6000,available:true}]});
-  expect(item.options.find(o=>o.id===old.id)?.available).toBe(false);
-  expect(sql(`select count(*) from public.menu_item_options where id='${old.id}'`)).toBe("1");
-  expect(sql("select has_table_privilege('service_role','public.menu_items','delete')")).toBe("f");
-  expect((await fetchPublicMenu(codes[0],context)).items[0].options.map(o=>o.name)).toEqual(["Extra coffee"]);
+ it("archives omitted add-ons, keeps unavailable add-ons editable and preserves checkout history",async()=>{
+  item=await updateMenuItem(owner(),item.id,{requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,options:[
+   ...item.options,
+   {name:"Extra coffee",priceDeltaVnd:6000,available:true},
+   {name:"Foam",priceDeltaVnd:2000,available:false},
+   {name:"Ice",priceDeltaVnd:0,available:true},
+  ]});
+  const [milk,extra,foam,ice]=item.options;
+  const session=randomUUID(),orderTable=randomUUID(),orderQr=randomUUID();
+  sql(`insert into public.dining_tables(id,store_id,label) values('${orderTable}','${stores[0]}','Add-on history table');
+   insert into public.qr_codes(store_id,type,table_id,public_code) values('${stores[0]}','table','${orderTable}','${orderQr}');
+   insert into public.table_sessions(id,store_id,table_id,code_hash,code_expires_at)
+    values('${session}','${stores[0]}','${orderTable}','${"a".repeat(64)}',clock_timestamp()+interval '1 hour');
+   insert into public.guest_access(store_id,scope_id,token_hash,browser_context_hash,expires_at)
+    values('${stores[0]}','${session}','${hashSecret(`${context.grantProof}:${session}`)}','${context.browserHash}',clock_timestamp()+interval '1 hour');`);
+  const publicBefore=await fetchPublicMenu(codes[0],context);
+  const orderInput={qrCode:orderQr,clientRequestId:randomUUID(),menuRevision:publicBefore.menuRevision,
+   items:[{menuItemId:item.id,quantity:1,optionIds:[extra.id],note:null}],note:null};
+  const accepted=await createDineInOrder(orderInput,context);
+
+  const patch={requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,options:[
+   {...foam,available:true},
+   {...milk,name:"Oat milk",priceDeltaVnd:4000,available:false},
+   {name:"Sugar",priceDeltaVnd:1000,available:true},
+  ]};
+  await expect(updateMenuItem(owner(),item.id,{...patch,options:[milk,milk]})).rejects.toMatchObject({code:"VALIDATION_ERROR"});
+  item=await updateMenuItem(owner(),item.id,patch);
+  expect(item.options).toEqual([patch.options[0],patch.options[1],{...patch.options[2],id:expect.any(String)}]);
+  expect((await fetchOwnerMenu(owner())).items[0].options).toEqual(item.options);
+  expect(await updateMenuItem(owner(),item.id,patch)).toEqual(item);
+  expect(sql(`select count(*) from public.menu_item_options where id in ('${extra.id}','${ice.id}') and not active and archived_at is not null`)).toBe("2");
+  expect(sql("select has_table_privilege('service_role','public.menu_item_options','delete')")).toBe("f");
+  const publicAfter=await fetchPublicMenu(codes[0],context);
+  expect(publicAfter.menuRevision).not.toBe(publicBefore.menuRevision);
+  expect(publicAfter.items[0].options.map(o=>o.name)).toEqual(["Foam","Sugar"]);
+  await expect(createDineInOrder({...orderInput,clientRequestId:randomUUID(),menuRevision:publicAfter.menuRevision},context))
+   .rejects.toMatchObject({code:"VALIDATION_ERROR"});
+  expect((await getGuestOrder(accepted.id,context)).lines[0].options).toEqual([
+   {menuOptionId:extra.id,name:"Extra coffee",priceDeltaVnd:6000},
+  ]);
+
+  await expect(updateMenuItem(owner(),item.id,{...patch,requestId:randomUUID(),options:[extra]})).rejects.toMatchObject({code:"INVALID_STATE_TRANSITION"});
+  await expect(updateMenuItem(owner(),item.id,{...patch,requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,options:[extra]})).rejects.toMatchObject({code:"VALIDATION_ERROR"});
+  const unchanged=item.options;
+  item=await updateMenuItem(owner(),item.id,{requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,description:"No option snapshot"});
+  expect(item.options).toEqual(unchanged);
+
+  item=await updateMenuItem(owner(),item.id,{requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,options:item.options.slice(1)});
+  expect(item.options).toEqual(unchanged.slice(1));
+  item=await updateMenuItem(owner(),item.id,{requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,options:[]});
+  expect(item.options).toEqual([]);
+  expect(sql(`select count(*) from public.menu_item_options where item_id='${item.id}' and archived_at is not null and not active`)).toBe("5");
+  expect((await fetchOwnerMenu(owner(),true)).items[0].options).toEqual([]);
+  expect((await fetchPublicMenu(codes[0],context)).items[0].options).toEqual([]);
  });
  it("available=false stays public; inactive category hides its items; owner can restore",async()=>{
   item=await updateMenuItem(owner(),item.id,{requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,available:false,priceVnd:0});
@@ -160,6 +216,22 @@ describe("real menu database and services",()=>{
     expect(sql(`select count(*) from public.menu_item_variants where menu_item_id='${sized.id}' and is_active and is_default`)).toBe("1");
     await expect(updateMenuItem(owner(),sized.id,{requestId:randomUUID(),expectedUpdatedAt:sized.updatedAt,priceMode:"variants",variants:[]})).rejects.toMatchObject({code:"VALIDATION_ERROR"});
   });
+ it("excludes archived categories from both owner reads while preserving inactive categories",async()=>{
+  const deleted=await createCategory(owner(),{requestId:randomUUID(),name:"Category to archive",sortOrder:4,active:true});
+  const inactive=await createCategory(owner(),{requestId:randomUUID(),name:"Inactive category",sortOrder:5,active:false});
+  expect((await fetchCategories(owner())).map(c=>c.id)).toContain(deleted.id);
+  const archived=await archiveResource(owner(),"category",deleted.id);
+  expect(archived).toMatchObject({id:deleted.id,success:true});
+  expect(sql(`select not active and archived_at is not null from public.menu_categories where id='${deleted.id}'`)).toBe("t");
+
+  const categories=await fetchCategories(owner());
+  const menu=await fetchOwnerMenu(owner(),true);
+  expect(categories.map(c=>c.id)).not.toContain(deleted.id);
+  expect(menu.categories.map(c=>c.id)).not.toContain(deleted.id);
+  expect(categories).toContainEqual(expect.objectContaining({id:inactive.id,active:false}));
+  expect(menu.categories).toContainEqual(expect.objectContaining({id:inactive.id,active:false}));
+  expect(await archiveResource(owner(),"category",deleted.id)).toEqual(archived);
+ });
  it("fresh isolated DB applies all migrations without default service privileges",()=>{
   const db=`menu_fresh_${randomUUID().replaceAll("-","")}`;sql(`create database ${db}`);
   try{

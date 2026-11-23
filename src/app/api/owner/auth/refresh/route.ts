@@ -7,7 +7,11 @@ import { logAuthEvent } from "@/server/auth/log";
 
 /** Cookie refresh transport only; authorization still runs in the dashboard guard. */
 export async function GET(request: NextRequest) {
-  const response = NextResponse.redirect(new URL("/dashboard", request.url), 303);
+  // Keep the browser's origin when Next runs behind a reverse proxy.
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: { Location: "/dashboard" },
+  });
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Pragma", "no-cache");
   response.headers.set("Expires", "0");
@@ -27,12 +31,12 @@ export async function GET(request: NextRequest) {
       },
     });
     const owner = await verifyOwner(client);
-    if (!owner) response.headers.set("Location", new URL("/login", request.url).href);
+    if (!owner) response.headers.set("Location", "/login");
   } catch (error) {
     if (!(error instanceof OwnerAccessError)) logAuthEvent("auth.refresh_failed");
     const reason = error instanceof OwnerAccessError && error.code === "forbidden"
       ? "access_denied" : "service_unavailable";
-    response.headers.set("Location", new URL(`/login?reason=${reason}`, request.url).href);
+    response.headers.set("Location", `/login?reason=${reason}`);
   }
   return response;
 }

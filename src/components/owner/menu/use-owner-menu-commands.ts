@@ -69,6 +69,7 @@ export function useOwnerMenuCommands({
         message: `Đã xóa danh mục "${cat.name}" thành công.`,
       });
       setCategoryToDelete(null);
+      void loadMenu();
     } catch (err: unknown) {
       if (err instanceof MenuApiError) {
         if (err.status === 409 || err.status === 400) {

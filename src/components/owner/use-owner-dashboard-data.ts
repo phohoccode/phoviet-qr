@@ -5,6 +5,7 @@ import type { TableSummary, OrderingSettingsView } from '@contracts';
 import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
 import type { OwnerShellProps, OwnerTabState } from './OwnerShell';
 import type { OwnerTabType } from './OwnerHeaderPills';
+import { activeTakeawayQr } from './qr/qr-view-model';
 
 function toOwnerTables(items: (TableSummary | OwnerTable)[]): OwnerTable[] {
   return items.map((t) => ({
@@ -32,6 +33,8 @@ export function useOwnerDashboardData({
     toOwnerTables(tables),
   );
   const [qrCodesList, setQrCodesList] = useState<OwnerQrCode[]>([]);
+  const [qrLoadState, setQrLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const qrWriteVersion = useRef(0);
   const [currentTablesState, setCurrentTablesState] = useState<OwnerTabState>(
     tables.length > 0 ? tablesState : "loading",
   );
@@ -95,20 +98,48 @@ export function useOwnerDashboardData({
   const tablesSync = useAuthorizedSnapshot({
     scope: 'owner-tables:' + activeTab, audience: 'owner',
     enabled: activeTab === 'tables' || activeTab === 'settings',
-    fetchSnapshot: signal => Promise.all([fetchOwnerTables(undefined, signal), fetchOwnerQrCodes(signal)]),
-    onSnapshot: ([tableData, qrData]) => {
-      setTablesList(tableData.tables); setQrCodesList(qrData);
-      setCurrentTablesState('ready'); setTablesErrorMessage(null); finishTablesLoading();
+    fetchSnapshot: signal => {
+      const qrVersion = qrWriteVersion.current;
+      return Promise.all([
+        activeTab === 'tables' ? fetchOwnerTables(undefined, signal) : null,
+        fetchOwnerQrCodes(signal),
+        qrVersion,
+      ]);
+    },
+    onSnapshot: ([tableData, qrData, qrVersion]) => {
+      if (qrVersion === qrWriteVersion.current) {
+        setQrCodesList(qrData);
+        setQrLoadState('ready');
+      }
+      if (tableData) {
+        setTablesList(tableData.tables);
+        setCurrentTablesState('ready'); setTablesErrorMessage(null); finishTablesLoading();
+      }
     },
     onError: err => {
+      setQrLoadState('error');
+      if (activeTab !== 'tables') return;
       setTablesErrorMessage(err instanceof MenuApiError ? err.error.message : 'Mất kết nối dịch vụ quản lý bàn.');
       setCurrentTablesState('error'); setIsFetchingTables(false); setIsTablesLoading(false);
     },
     onConnectionModeChange: mode => {
+      if (mode === 'offline' || mode === 'unauthorized') setQrLoadState('error');
       if (mode === 'unauthorized') { setTablesList([]); setQrCodesList([]); }
     },
   });
   const { retry: retryTables } = tablesSync;
+  const reloadTakeawayQr = useCallback(async () => {
+    if (navigator.onLine === false) return;
+    setQrLoadState('loading');
+    await retryTables();
+  }, [retryTables]);
+  const handleQrUpdated = useCallback((updatedQr: OwnerQrCode) => {
+    // A read already in flight can contain the QR this write just rotated.
+    qrWriteVersion.current += 1;
+    setQrCodesList(prev => [...prev.filter(qr => qr.type !== 'takeaway'), updatedQr]);
+    setQrLoadState('ready');
+    void retryTables();
+  }, [retryTables]);
   const fetchTablesAndQRs = useCallback(async () => {
     tablesLoadGeneration.current += 1;
     tablesLoadStarted.current = Date.now();
@@ -125,6 +156,7 @@ export function useOwnerDashboardData({
   return {
     activeTab, handleTabChange, isSettingsLoading, isTablesLoading, orderingSettings,
     setOrderingSettings, tablesList, setTablesList, qrCodesList, setQrCodesList,
+    takeawayQr: activeTakeawayQr(qrCodesList), qrLoadState, reloadTakeawayQr, handleQrUpdated,
     currentTablesState, tablesErrorMessage, isFetchingTables, fetchTablesAndQRs,
   };
 }

@@ -160,14 +160,8 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
 
   // Callback sau khi lưu món thành công
   const handleItemSaved = (savedItem: OwnerMenuItem) => {
-    setItems((prev) => {
-      const exists = prev.some((it) => it.id === savedItem.id);
-      if (exists) {
-        return prev.map((it) => (it.id === savedItem.id ? savedItem : it));
-      }
-      return [savedItem, ...prev];
-    });
-
+    // A replay can return an older committed response. Reopen from the latest read.
+    void loadMenu();
     setSelectedItemForEdit(null);
     setIsFormOpen(false);
     setNotification({

@@ -1,45 +1,56 @@
 import type { Metadata } from 'next';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { HomeHero } from '@/components/home/HomeHero';
-import { OrderingOptionsSection } from '@/components/home/OrderingOptionsSection';
-import { HomeBenefitsSection } from '@/components/home/HomeBenefitsSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
+import { DineInGuideSection } from '@/components/home/DineInGuideSection';
+import { CounterSupportSection } from '@/components/home/CounterSupportSection';
 import { HomeFooter } from '@/components/home/HomeFooter';
+import { getPublicTakeawayQr } from '@/server/qr/public-takeaway';
 
 export const metadata: Metadata = {
-  title: 'QR Ordering — Gọi món bằng điện thoại tại bàn & mang về',
+  title: 'Phở Việt — Đặt món bằng QR | Ăn tại bàn & Mang đi',
   description:
-    'Xem thực đơn, chọn món và gọi món trực tiếp bằng điện thoại tại quán. Hỗ trợ cả ngồi ăn tại bàn và mua mang về, tiện lợi và không cần cài đặt ứng dụng.',
+    'Quét mã QR tại quán để xem thực đơn và gọi món nhanh chóng trên điện thoại. Hỗ trợ khách ăn tại bàn và khách mua mang đi nhận tại quầy.',
   keywords: [
-    'QR Ordering',
-    'gọi món qua mã QR',
-    'gọi món bằng điện thoại',
-    'gọi món tại bàn',
-    'đặt món mang về',
+    'Phở Việt',
+    'gọi món bằng QR',
+    'đặt món tại bàn',
+    'đặt món mang đi',
     'thực đơn điện tử',
+    'quét mã gọi món',
   ],
 };
 
 /**
- * Trang chủ công khai (Public Homepage) — /
+ * Trang chủ công khai (Public Homepage) — https://phoviet.work/
  *
- * Giới thiệu giải pháp gọi món qua mã QR trực tiếp tại quán:
- * - Header: Logo, navigation điều hướng các mục và CTA dành cho chủ quán (/login).
- * - Hero: Giới thiệu ngắn gọn trang web làm gì, giúp gì cho người dùng, kèm thẻ điện thoại minh họa.
- * - 2 cách gọi món: Ăn tại bàn (nhập mã bàn) và Mua mang về (chuyển khoản VietQR tự động).
- * - Lợi ích thiết thực: Giải thích rõ ràng website giúp ích gì cho thực khách và chủ quán.
- * - 3 bước đơn giản: Hướng dẫn người dùng các bước thực hiện trên điện thoại.
- * - Footer: Tinh gọn, thân thiện, không dùng thuật ngữ kỹ thuật hàn lâm.
+ * Refactor H03: Modern SaaS Landing Page — Gradient Split Hero + Floating UI Showcase
+ * - Bám sát ngôn ngữ thiết kế tham khảo: Nền Soft Mesh Gradient xanh ngọc/trắng dịu mắt.
+ * - Hero Split-Screen: Headline lớn "Quét QR. Gọi món thật dễ dàng.", nhóm nút CTA đôi & thống kê 3 cột.
+ * - CSS Phone Mockup: Khung điện thoại thuần CSS dựng bằng Tailwind với screenshot giao diện đặt món thật.
+ * - Floating UI bao quanh: Thông tin bàn, trạng thái bếp, món gợi ý và thẻ QR Mang đi thật không bị biến dạng.
+ * - Minimal How It Works: 3 bước nằm trên một hàng (desktop) / xếp dọc (mobile), số lớn, không dùng card riêng.
+ * - Dine-In Guide riêng biệt: Nhấn mạnh "Ăn tại quán? Quét QR ngay trên bàn".
+ * - Dải nội dung Assistance: Hỗ trợ thực khách không có điện thoại / không rành công nghệ tại quầy.
  */
-export default function Home() {
+export default async function Home() {
+  const takeawayQr = await getPublicTakeawayQr();
+
   return (
     <div className="min-h-screen bg-[#F5F6F5] text-[#1D2522] flex flex-col font-sans selection:bg-[#E8F4F0] selection:text-[#1D725E]">
       <HomeHeader />
       <main className="flex-1">
-        <HomeHero />
-        <OrderingOptionsSection />
-        <HomeBenefitsSection />
+        {/* 1. Split-Screen Hero: Title & Selection bên trái, QR Mang đi thật & CTA bên phải */}
+        <HomeHero takeawayQr={takeawayQr} />
+
+        {/* 2. Minimal How It Works Guide: 01, 02, 03 không dùng card riêng */}
         <HowItWorksSection />
+
+        {/* 3. Dine-In Guide: "Ăn tại quán? Quét QR ngay trên bàn" */}
+        <DineInGuideSection />
+
+        {/* 4. Assistance: Dải nội dung hỗ trợ khách tại quầy thu ngân */}
+        <CounterSupportSection />
       </main>
       <HomeFooter />
     </div>

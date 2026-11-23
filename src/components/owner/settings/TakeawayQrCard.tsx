@@ -17,34 +17,38 @@ import type { OwnerQrCode } from "@/types/contracts/table-qr";
 import { QrCodeView } from "../qr/QrCodeView";
 import { PrintQrVoucher } from "../qr/PrintQrVoucher";
 import { TakeawayQrSkeleton } from "../OwnerTabSkeletons";
+import { publicQrUrl } from "../qr/qr-view-model";
 export interface TakeawayQrCardProps {
   storeName?: string;
-  initialQrCode?: OwnerQrCode | null;
-  isLoading?: boolean;
-  onQrUpdated?: (qr: OwnerQrCode) => void;
+  qrCode: OwnerQrCode | null;
+  loadState: "loading" | "ready" | "error";
+  onReloadQr: () => Promise<void>;
+  onQrUpdated: (qr: OwnerQrCode) => void;
 }
 
 /**
  * TakeawayQrCard — Thẻ quản lý mã QR Mua mang đi tại quầy trong tab Cài đặt.
  * - Render QR từ publicUrl thật do server trả về (/q/[code]). Không dùng URL giả.
  * - Hỗ trợ Tải SVG/PNG, In phiếu A6/A7, Sao chép link.
- * - Tự động tải mã QR mang đi active từ máy chủ khi vào tab Cài đặt.
+ * - Dùng dữ liệu mã QR từ dashboard.
  * - Giữ nguyên requestId qua các lần retry để hỗ trợ replay idempotency an toàn (UI-02).
  * - Tạo mới QR quầy qua POST /api/owner/qr-codes với type: 'takeaway', tableId: null.
  * - Đổi mã QR quầy an toàn qua POST /api/owner/qr-codes/:id/rotate với confirm: true và expectedUpdatedAt.
  */
 export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
   storeName = "PHỞ VIỆT QR",
-  initialQrCode,
-  isLoading,
+  qrCode: currentQr,
+  loadState,
+  onReloadQr,
   onQrUpdated,
 }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const {
-    currentQr, effectiveLoading, isCreating, isRotating, errorMessage, showRotateConfirm,
-    setShowRotateConfirm, justRotated, isValidPublicUrl, fullPublicUrl,
+    isCreating, isRotating, errorMessage, showRotateConfirm,
+    setShowRotateConfirm, justRotated,
     handleCreateTakeawayQr, handleRotateTakeawayQr,
-  } = useTakeawayQr({ initialQrCode, isLoading, onQrUpdated });
+  } = useTakeawayQr({ qrCode: currentQr, onReloadQr, onQrUpdated });
+  const fullPublicUrl = publicQrUrl(currentQr);
   const { copiedLink, isPrinting, handleCopyLink, handleDownloadSvg, handleDownloadPng, handlePrint } =
     useQrOutput(fullPublicUrl, 'QR_Mang_Di_Tai_Quay');
 
@@ -133,8 +137,15 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
           </div>
         )}
 
-        {effectiveLoading ? (
+        {!fullPublicUrl && loadState === "loading" ? (
           <TakeawayQrSkeleton />
+        ) : !fullPublicUrl && loadState === "error" ? (
+          <div role="alert" className="p-3 bg-[#FEF3F2] border border-[#FECDCA] rounded-xl text-xs text-[#912018] flex flex-wrap items-center justify-between gap-2">
+            <span>Không thể tải thông tin mã QR mang đi từ máy chủ.</span>
+            <button type="button" onClick={() => void onReloadQr()} className="font-semibold hover:underline">
+              Thử lại
+            </button>
+          </div>
         ) : !currentQr ? (
           /* Trạng thái chưa có QR Takeaway */
           <div className="p-6 bg-[#F7F8F7] border border-dashed border-[#E9ECEA] rounded-2xl text-center space-y-3">
@@ -163,7 +174,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
               )}
             </button>
           </div>
-        ) : !isValidPublicUrl ? (
+        ) : !fullPublicUrl ? (
           /* Trạng thái QR đã bị thu hồi / không hợp lệ */
           <div className="p-6 bg-[#FEF3F2] border border-dashed border-[#FECDCA] rounded-2xl text-center space-y-3">
             <p className="text-xs font-semibold text-[#912018]">

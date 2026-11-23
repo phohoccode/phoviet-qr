@@ -143,7 +143,7 @@ try {
   const refreshRedirect = await request("/dashboard");
   assert.equal(refreshRedirect.status, 307); assert.equal(pathOf(refreshRedirect), "/api/owner/auth/refresh");
   const refreshed = await request("/api/owner/auth/refresh");
-  assert.equal(refreshed.status, 303); assert.equal(pathOf(refreshed), "/dashboard");
+  assert.equal(refreshed.status, 303); assert.equal(refreshed.headers.get("location"), "/dashboard");
   assert(refreshed.headers.getSetCookie().some(cookie => /auth-token.*httponly/i.test(cookie)));
   assert.match(refreshed.headers.get("cache-control"), /no-store/);
   assert.equal((await request("/dashboard")).status, 200);
@@ -164,6 +164,9 @@ try {
   const denied = await request("/dashboard");
   assert.equal(denied.status, 307);
   assert.equal(new URL(denied.headers.get("location"), base).searchParams.get("reason"), "access_denied");
+  const deniedRefresh = await request("/api/owner/auth/refresh");
+  assert.equal(deniedRefresh.status, 303);
+  assert.equal(deniedRefresh.headers.get("location"), "/login?reason=access_denied");
   const deniedPage = await request("/login?reason=access_denied");
   assert((await deniedPage.text()).includes("Tài khoản không có quyền quản lý quán."));
   report("valid nonmember cookie denied by actual dashboard layout; safe login reason");
@@ -174,7 +177,7 @@ try {
   report("invalid session cookie fails closed");
   jar.clear();
   const refresh = await request("/api/owner/auth/refresh");
-  assert.equal(refresh.status, 303); assert.equal(pathOf(refresh), "/login");
+  assert.equal(refresh.status, 303); assert.equal(refresh.headers.get("location"), "/login");
   assert.match(refresh.headers.get("cache-control"), /no-store/);
   report("anonymous refresh utility -> login, no-store");
   const attackForm = formData(await (await request("/login")).text());

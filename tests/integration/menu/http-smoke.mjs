@@ -24,7 +24,8 @@ async function call(path,cookies=guest,method="GET",body,origin=base){
    contexts.add(await import("node:crypto").then(c=>c.createHash("sha256").update(token).digest("hex")));
   }
  }
- assert.match(response.headers.get("cache-control")||"",/no-store/);
+ const cachePolicy=path.startsWith("/api/public/menu?")&&response.ok?/no-cache, must-revalidate/:/no-store/;
+ assert.match(response.headers.get("cache-control")||"",cachePolicy);
  return response;
 }
 async function ok(path,cookies,method,body,expected=200){const r=await call(path,cookies,method,body);const j=await r.json();assert.equal(r.status,expected,JSON.stringify(j));assert.equal(j.error,null);return j.data;}
@@ -89,13 +90,23 @@ try{
  const badOption={requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,priceVnd:1,options:[{id:randomUUID(),name:"bad",priceDeltaVnd:0,available:true}]};
  await fail(`/api/owner/menu/${item.id}`,owners[0],"PATCH",badOption,422,"VALIDATION_ERROR");
  assert.equal((await ok("/api/owner/menu",owners[0])).items[0].priceVnd,31000);
+ const removedOption=item.options[0];
  item=await ok(`/api/owner/menu/${item.id}`,owners[0],"PATCH",{requestId:randomUUID(),expectedUpdatedAt:item.updatedAt,options:[]});
- assert.equal(item.options[0].available,false);assert.deepEqual((await ok(`/api/public/menu?qrCode=${codes[0]}`,guest)).items[0].options,[]);
+ assert.deepEqual(item.options,[]);
+ assert.deepEqual((await ok("/api/owner/menu",owners[0])).items[0].options,[]);
+ assert.deepEqual((await ok(`/api/public/menu?qrCode=${codes[0]}`,guest)).items[0].options,[]);
+ assert.equal(sql(`select not active and archived_at is not null from public.menu_item_options where id='${removedOption.id}'`),"t");
  category=await ok(`/api/owner/menu/categories/${category.id}`,owners[0],"PATCH",{requestId:randomUUID(),expectedUpdatedAt:category.updatedAt,active:false});
  assert.deepEqual((await ok(`/api/public/menu?qrCode=${codes[0]}`,guest)).items,[]);
  assert.equal((await ok("/api/owner/menu",owners[0])).items.length,1);
  assert.deepEqual((await ok("/api/owner/menu?includeInactive=false",owners[0])).items,[]);
- console.log("PASS public QR modes, hidden/unavailable semantics, CAS, option retention and immediate no-store revision updates");
+ const emptyCategory=await ok("/api/owner/menu/categories",owners[0],"POST",{...catCommand,requestId:randomUUID(),name:"Empty archive category"},201);
+ assert.equal((await ok(`/api/owner/menu/categories/${emptyCategory.id}`,owners[0],"DELETE")).success,true);
+ const categoryList=await ok("/api/owner/menu/categories",owners[0]);
+ const reloadedMenu=await ok("/api/owner/menu?includeInactive=true",owners[0]);
+ assert.deepEqual(categoryList.map(row=>row.id),[category.id]);
+ assert.deepEqual(reloadedMenu.categories.map(row=>row.id),[category.id]);
+ console.log("PASS public QR modes, hidden/unavailable semantics, CAS, add-on archive and immediate menu revision updates");
  sql(`update public.qr_codes set active=false where public_code='${codes[0]}'`);
  await fail(`/api/public/menu?qrCode=${codes[0]}`,guest,"GET",undefined,404,"INVALID_QR");
  sql(`update public.qr_codes set active=true where public_code='${codes[0]}';update public.dining_tables set active=false where id='${table}'`);

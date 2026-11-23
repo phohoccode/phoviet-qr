@@ -60,7 +60,8 @@ export function useOwnerMenuItemForm({
   const [prevItem, setPrevItem] = useState<OwnerMenuItem | null>(item);
   const [isClosing, setIsClosing] = useState(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingRequestIdRef = useRef<string | null>(null);
+  const pendingRequestRef = useRef<{ intent: string; requestId: string } | null>(null);
+  const submittingRef = useRef(false);
 
   if (item !== prevItem) {
     setPrevItem(item);
@@ -86,7 +87,7 @@ export function useOwnerMenuItemForm({
   }, [cleanupPreview, isSubmitting, onClose]);
 
   useEffect(() => {
-    pendingRequestIdRef.current = null;
+    pendingRequestRef.current = null;
   }, [item, isOpen]);
 
   useEffect(() => {
@@ -114,18 +115,23 @@ export function useOwnerMenuItemForm({
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submittingRef.current || isSubmitting) return;
     setServerError(null);
     setSuccessMessage(null);
     if (!validate()) return;
+    const form = { name, categoryId, priceMode, priceDisplay, variants, description, imageUrl, isAvailable, isActive, options };
+    const intent = JSON.stringify({ itemId: item?.id, expectedUpdatedAt: item?.updatedAt, form });
+    if (pendingRequestRef.current?.intent !== intent) {
+      pendingRequestRef.current = { intent, requestId: crypto.randomUUID() };
+    }
+    const { requestId } = pendingRequestRef.current;
+    submittingRef.current = true;
     setIsSubmitting(true);
-    if (!pendingRequestIdRef.current) pendingRequestIdRef.current = crypto.randomUUID();
-    const requestId = pendingRequestIdRef.current;
     try {
-      const form = { name, categoryId, priceMode, priceDisplay, variants, description, imageUrl, isAvailable, isActive, options };
       const savedItem = isEditing && item
         ? await updateMenuItem(item.id, patchMenuItemWriteInput(form, requestId, item.updatedAt))
         : await createMenuItem(createMenuItemWriteInput(form, requestId));
-      pendingRequestIdRef.current = null;
+      pendingRequestRef.current = null;
       setSuccessMessage(isEditing ? "Cập nhật món ăn thành công!" : "Thêm món mới thành công!");
       onSaved?.(savedItem);
       if (!isSidePanel && onClose) {
@@ -149,13 +155,15 @@ export function useOwnerMenuItemForm({
           setServerError("Thao tác quá thường xuyên. Vui lòng thử lại sau giây lát.");
         } else if (error.status === 400) {
           setServerError(error.error.message || "Dữ liệu nhập không hợp lệ.");
-          pendingRequestIdRef.current = null;
+          pendingRequestRef.current = null;
         } else {
           setServerError(error.error.message || "Lỗi xử lý từ máy chủ POS.");
         }
       } else {
         setServerError("Không thể kết nối đến máy chủ POS. Vui lòng kiểm tra mạng và thử lại.");
       }
+    } finally {
+      submittingRef.current = false;
     }
   };
 

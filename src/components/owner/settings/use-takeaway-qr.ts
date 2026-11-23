@@ -1,21 +1,9 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
-import type { OwnerQrCode } from '@/types/contracts/table-qr';
-import { fetchOwnerQrCodes, writeOwnerQrCode, rotateOwnerQrCode, MenuApiError } from '@/features/owner/api-client';
+import { useState, useRef, useEffect } from 'react';
+import { writeOwnerQrCode, rotateOwnerQrCode, MenuApiError } from '@/features/owner/api-client';
 import type { TakeawayQrCardProps } from './TakeawayQrCard';
-import { activeTakeawayQr, publicQrUrl } from '../qr/qr-view-model';
 
-/** Loads and mutates the takeaway QR through the owner API with retry identity. */
-export function useTakeawayQr({ initialQrCode, isLoading, onQrUpdated }: TakeawayQrCardProps) {
-  // Lọc chỉ nhận initialQrCode nếu nó thực sự active và chưa thu hồi
-  const cleanInitialQr =
-    initialQrCode && initialQrCode.active && !initialQrCode.retiredAt
-      ? initialQrCode
-      : null;
-
-  const [overrideQr, setOverrideQr] = useState<OwnerQrCode | null>(null);
-  const currentQr: OwnerQrCode | null = overrideQr ?? cleanInitialQr ?? null;
-  const [isLoadingQr, setIsLoadingQr] = useState<boolean>(!cleanInitialQr);
-  const effectiveLoading = isLoading !== undefined ? isLoading : isLoadingQr;
+/** Mutates the dashboard's takeaway QR with retry identity. */
+export function useTakeawayQr({ qrCode, onReloadQr, onQrUpdated }: Pick<TakeawayQrCardProps, 'qrCode' | 'onReloadQr' | 'onQrUpdated'>) {
   const [isCreating, setIsCreating] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -27,43 +15,13 @@ export function useTakeawayQr({ initialQrCode, isLoading, onQrUpdated }: Takeawa
   const rotateRequestIdRef = useRef<string | null>(null);
 
   const mounted = useRef(false);
-  const readGeneration = useRef(0);
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; readGeneration.current += 1; };
+    return () => { mounted.current = false; };
   }, []);
-
-  // One read path for mount, conflict recovery and manual reload.
-  const loadTakeawayQr = useCallback(async (signal?: AbortSignal) => {
-    const generation = ++readGeneration.current;
-    const isCurrent = () => mounted.current && !signal?.aborted && generation === readGeneration.current;
-    setIsLoadingQr(true);
-    setErrorMessage(null);
-    try {
-      const active = activeTakeawayQr(await fetchOwnerQrCodes(signal));
-      if (!isCurrent()) return;
-      setOverrideQr(active);
-      if (active) onQrUpdated?.(active);
-    } catch {
-      if (isCurrent()) setErrorMessage("Không thể tải thông tin mã QR mang đi từ máy chủ.");
-    } finally {
-      if (isCurrent()) setIsLoadingQr(false);
-    }
-  }, [onQrUpdated]);
-
-  useEffect(() => {
-    if (cleanInitialQr) return;
-    const controller = new AbortController();
-    queueMicrotask(() => { if (!controller.signal.aborted) void loadTakeawayQr(controller.signal); });
-    return () => controller.abort();
-  }, [cleanInitialQr, loadTakeawayQr]);
-
-  const fullPublicUrl = publicQrUrl(currentQr);
-  const isValidPublicUrl = Boolean(fullPublicUrl);
 
   const handleCreateTakeawayQr = async () => {
     if (isCreating) return;
-    readGeneration.current += 1;
     setIsCreating(true);
     setErrorMessage(null);
     if (!createRequestIdRef.current) {
@@ -82,18 +40,17 @@ export function useTakeawayQr({ initialQrCode, isLoading, onQrUpdated }: Takeawa
       // Thành công -> xóa requestId chờ
       if (!mounted.current) return;
       createRequestIdRef.current = null;
-      setOverrideQr(createdQr);
-      onQrUpdated?.(createdQr);
+      onQrUpdated(createdQr);
     } catch (err: unknown) {
       if (!mounted.current) return;
       if (err instanceof MenuApiError) {
         if (err.error.details?.field === "activeQr") {
           // Quán đã có active QR -> refetch để đồng bộ ngay (UI-01)
           createRequestIdRef.current = null;
-          await loadTakeawayQr();
           setErrorMessage(
-            "Quán đã có mã QR mang đi đang hoạt động. Đã đồng bộ mã mới nhất.",
+            "Quán đã có mã QR mang đi đang hoạt động. Đang tải mã mới nhất.",
           );
+          await onReloadQr();
           return;
         }
         setErrorMessage(err.error.message || "Không thể tạo mã QR mang đi.");
@@ -109,13 +66,12 @@ export function useTakeawayQr({ initialQrCode, isLoading, onQrUpdated }: Takeawa
 
   // Đổi mã QR mang đi qua POST /api/owner/qr-codes/:id/rotate
   const handleRotateTakeawayQr = async () => {
-    if (!currentQr?.id) {
+    if (!qrCode?.id) {
       setErrorMessage("Chưa có mã QR mang đi để thực hiện đổi mã.");
       return;
     }
 
     if (isRotating) return;
-    readGeneration.current += 1;
     setIsRotating(true);
     setErrorMessage(null);
     if (!rotateRequestIdRef.current) {
@@ -124,8 +80,8 @@ export function useTakeawayQr({ initialQrCode, isLoading, onQrUpdated }: Takeawa
     const requestId = rotateRequestIdRef.current;
 
     try {
-      const newQr = await rotateOwnerQrCode(currentQr.id, {
-        expectedUpdatedAt: currentQr.updatedAt,
+      const newQr = await rotateOwnerQrCode(qrCode.id, {
+        expectedUpdatedAt: qrCode.updatedAt,
         confirm: true,
         requestId,
       });
@@ -133,10 +89,9 @@ export function useTakeawayQr({ initialQrCode, isLoading, onQrUpdated }: Takeawa
       // Thành công -> xóa requestId chờ
       if (!mounted.current) return;
       rotateRequestIdRef.current = null;
-      setOverrideQr(newQr);
       setJustRotated(true);
       setShowRotateConfirm(false);
-      onQrUpdated?.(newQr);
+      onQrUpdated(newQr);
     } catch (err: unknown) {
       if (!mounted.current) return;
       if (err instanceof MenuApiError) {
@@ -146,11 +101,11 @@ export function useTakeawayQr({ initialQrCode, isLoading, onQrUpdated }: Takeawa
           setErrorMessage(
             "Mã QR quầy đã bị cập nhật bởi thao tác khác. Đang làm mới dữ liệu...",
           );
-          await loadTakeawayQr();
+          await onReloadQr();
         } else if (field === "rotation" || field === "retiredQr") {
           rotateRequestIdRef.current = null;
           setErrorMessage("Mã QR quầy không hợp lệ hoặc đã ngừng hoạt động.");
-          await loadTakeawayQr();
+          await onReloadQr();
         } else {
           setErrorMessage(err.error.message || "Không thể đổi mã QR quầy.");
         }
@@ -165,8 +120,7 @@ export function useTakeawayQr({ initialQrCode, isLoading, onQrUpdated }: Takeawa
   };
 
   return {
-    currentQr, effectiveLoading, isCreating, isRotating, errorMessage, showRotateConfirm,
-    setShowRotateConfirm, justRotated, isValidPublicUrl, fullPublicUrl,
-    loadTakeawayQr, handleCreateTakeawayQr, handleRotateTakeawayQr,
+    isCreating, isRotating, errorMessage, showRotateConfirm,
+    setShowRotateConfirm, justRotated, handleCreateTakeawayQr, handleRotateTakeawayQr,
   };
 }

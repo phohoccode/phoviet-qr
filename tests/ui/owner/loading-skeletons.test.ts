@@ -111,23 +111,42 @@ describe('Loading Skeletons — Chuyển đơn hàng & Tab Cài đặt khi Call 
       expect(html).not.toContain('aria-label="Tạm dừng nhận đơn tại bàn"');
     });
 
-    it('TakeawayQrCard hiển thị TakeawayQrSkeleton khi isLoading = true', () => {
+    it('renders the takeaway skeleton while the QR is missing', () => {
       const html = renderToStaticMarkup(
         React.createElement(TakeawayQrCard, {
-          isLoading: true,
-          initialQrCode: {
-            id: 'qr-takeaway-01',
-            code: 'TAKEAWAY01',
-            type: 'takeaway',
-            active: true,
-            publicUrl: 'http://localhost:3000/q/TAKEAWAY01',
-            createdAt: '2026-10-25T00:00:00Z',
-          },
+          loadState: 'loading',
+          qrCode: null,
+          onReloadQr: async () => {},
+          onQrUpdated: () => {},
         })
       );
 
       expect(html).toContain('aria-label="Đang kiểm tra mã QR mang đi..."');
       expect(html).toContain('animate-pulse');
+    });
+
+    it('renders an available takeaway QR during a refresh', () => {
+      const html = renderToStaticMarkup(
+        React.createElement(TakeawayQrCard, {
+          loadState: 'loading',
+          qrCode: {
+            id: 'qr-takeaway-01',
+            type: 'takeaway',
+            active: true,
+            publicCode: 'TAKEAWAY01',
+            path: '/q/TAKEAWAY01',
+            publicUrl: 'https://example.invalid/q/TAKEAWAY01',
+            updatedAt: '2026-10-25T00:00:00Z',
+            retiredAt: null,
+            table: null,
+          },
+          onReloadQr: async () => {},
+          onQrUpdated: () => {},
+        })
+      );
+
+      expect(html).toContain('width="140"');
+      expect(html).not.toContain('aria-label="Đang kiểm tra mã QR mang đi..."');
     });
 
     it('VietQrPaymentSettingsCard hiển thị VietQrPaymentSkeleton khi isLoading = true', () => {
