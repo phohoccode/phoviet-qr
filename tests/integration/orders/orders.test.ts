@@ -90,7 +90,7 @@ it("persists accepted order, two immutable item snapshots, options, integer tota
   expect(order.serviceDate).toBe(sql(`select public.p3_service_date('${order.acceptedAt}','Asia/Ho_Chi_Minh')`));
   expect(Number.isSafeInteger(order.totalVnd)).toBe(true); expect(orderCount()).toBe(before + 1);
   expect(sql(`select count(*) from public.order_events where order_id='${order.id}'`)).toBe("2");
-  expect(sql(`select count(*) from public.outbox_events where aggregate_id='${order.id}' and id=(payload->>'eventId')::uuid and published_at is null and not(payload ? 'note')`)).toBe("2");
+  expect(sql(`select string_agg(topic, ',' order by topic) from public.outbox_events where aggregate_id='${order.id}' and id=(payload->>'eventId')::uuid and not(payload ? 'note')`)).toBe("order.accepted,order.created");
   expect(await getGuestOrder(order.id, guest)).toEqual(order);
   expect(await getGuestOrder(order.id, guest, true)).toEqual({ order, pickup: null });
 });

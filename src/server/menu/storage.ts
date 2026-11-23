@@ -63,13 +63,12 @@ export async function uploadMenuImage(owner: OwnerContext, file: File) {
 export async function cleanupMenuImages(storeId?: string) {
   const paths = await hotfixRpc<string[]>("hf01_image_cleanup", "claim", storeId ? { storeId } : {});
   const client = menuStorageClient();
-  let removed = 0;
-  await Promise.all(paths.map(async path => {
-    if (!/^stores\/[a-f0-9-]{36}\/uploads\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(path)) return;
-    const result = await client.storage.from(bucket).remove([path]).catch(() => ({ error: true }));
-    if (result.error) return;
-    await hotfixRpc("hf01_image_cleanup", "done", { path });
-    removed++;
-  }));
+  const validPaths = paths.filter(path =>
+    /^stores\/[a-f0-9-]{36}\/uploads\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(path),
+  );
+  if (validPaths.length === 0) return { removed: 0, pending: paths.length };
+  const result = await client.storage.from(bucket).remove(validPaths).catch(() => ({ error: true }));
+  if (result.error) return { removed: 0, pending: paths.length };
+  const { removed } = await hotfixRpc<{ removed: number }>("hf01_image_cleanup", "done_batch", { paths: validPaths });
   return { removed, pending: paths.length - removed };
 }

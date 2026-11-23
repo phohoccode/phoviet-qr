@@ -29,27 +29,39 @@ export async function dispatchPushBatch() {
   await pushRpc("push_dispatch_execute", "cleanup", { vapidKeyId: keyId });
   await pushRpc("push_dispatch_execute", "materialize", { vapidKeyId: keyId });
   const jobs = await pushRpc<Job[]>("push_dispatch_execute", "claim", { vapidKeyId: keyId });
-  const results = await Promise.all(jobs.map(async job => {
-    const command = { deliveryId: job.deliveryId, leaseToken: job.leaseToken, vapidKeyId: keyId };
+  const completed = await Promise.all(jobs.map(async job => {
+    const command = { deliveryId: job.deliveryId, leaseToken: job.leaseToken };
     if (!PUSH_EVENT_TYPES.includes(job.eventType)) throw new ApiFault("INTERNAL_ERROR");
     let result: PushTransportResult = { status: 0, retryAfter: null };
     try {
       const subscription = validateSubscription(openSubscription(job.subscriptionCiphertext, job.encryptionKeyId, subscriptionAad(job.storeId, job.ownerId, job.deviceHash, job.endpointHash)));
-      const authorized = await pushRpc<boolean>("push_dispatch_execute", "authorize", { ...command, subscriptionUpdatedAt: job.subscriptionUpdatedAt });
+      const authorized = await pushRpc<boolean>("push_dispatch_execute", "authorize", {
+        ...command, vapidKeyId: keyId, subscriptionUpdatedAt: job.subscriptionUpdatedAt,
+      });
       if (!authorized) {
-        await pushRpc("push_dispatch_execute", "failure", { ...command, terminal: true, error: "AUTH_REVOKED", providerStatus: null });
-        return "revoked";
+        return {
+          status: "revoked",
+          update: { ...command, action: "failure", terminal: true, error: "AUTH_REVOKED", providerStatus: null },
+        };
       }
       result = await sendWebPush(subscription, pushPayload(job.eventId, job.eventType, job.createdAt));
     } catch { /* Uncertain transport outcome is retryable; never log capabilities. */ }
     const outcome = deliveryOutcome(result);
     if (outcome.success) {
-      await pushRpc("push_dispatch_execute", "success", { ...command, providerStatus: result.status });
-      return "providerAccepted";
+      return { status: "providerAccepted", update: { ...command, action: "success", providerStatus: result.status } };
     }
-    await pushRpc("push_dispatch_execute", "failure", { ...command, ...outcome, providerStatus: result.status || null, retryAfter: result.retryAfter });
-    return outcome.terminal ? "terminal" : "retry";
+    return {
+      status: outcome.terminal ? "terminal" : "retry",
+      update: { ...command, action: "failure", ...outcome, providerStatus: result.status || null, retryAfter: result.retryAfter },
+    };
   }));
+  if (completed.length) {
+    const { failed } = await pushRpc<{ failed: number }>("push_dispatch_execute", "finalize_batch", {
+      vapidKeyId: keyId, items: completed.map(result => result.update),
+    });
+    if (failed) throw new ApiFault("INTERNAL_ERROR");
+  }
+  const results = completed.map(result => result.status);
   return { claimed: jobs.length, providerAccepted: results.filter(x => x === "providerAccepted").length,
     retry: results.filter(x => x === "retry").length, terminal: results.filter(x => x === "terminal" || x === "revoked").length };
 }

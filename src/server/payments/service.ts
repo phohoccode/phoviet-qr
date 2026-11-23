@@ -39,6 +39,25 @@ function channel() {
     channelHash: createHash("sha256").update(env.PAYOS_CLIENT_ID).digest("hex"),
   };
 }
+async function mapWithConcurrency<T, R>(
+  values: T[],
+  limit: number,
+  worker: (value: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(values.length);
+  let next = 0;
+  async function run() {
+    while (true) {
+      const index = next++;
+      if (index >= values.length) return;
+      results[index] = await worker(values[index]);
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(limit, values.length) }, () => run()),
+  );
+  return results;
+}
 export async function createCustomerOrder(
   input: CreateOrderV1Input,
   context: GuestRequestContext,
@@ -196,40 +215,66 @@ export function verifyReconcileCronSecret(request: Request) {
 }
 export async function reconcilePayments() {
   const scope = channel();
-  const jobs = await paymentRpc<{ events: string[]; intents: string[] }>(
+  const jobs = await paymentRpc<{
+    events: Array<{ id: string; storeId: string | null }>;
+    intents: string[];
+  }>(
     "p4_payment_execute",
-    { action: "jobs", input: scope },
+    { action: "reconcile_jobs", input: scope },
   );
-  let retried = 0,
-    failedEvents = 0,
-    failedIntents = 0;
-  for (const id of jobs.events) {
-    try {
-      await paymentRpc("p4_process", { event_uuid: id });
-      retried++;
-    } catch {
-      failedEvents++; /* Durable failed item stays in the next batch. */
+  const eventGroups = new Map<string | null, string[]>();
+  for (const { id, storeId } of jobs.events) {
+    const ids = eventGroups.get(storeId) ?? [];
+    ids.push(id);
+    eventGroups.set(storeId, ids);
+  }
+  let retried = 0;
+  let failedEvents = 0;
+  for (const [storeId, ids] of eventGroups) {
+    for (let start = 0; start < ids.length; start += 10) {
+      const batch = ids.slice(start, start + 10);
+      try {
+        const result = await paymentRpc<{ retried: number; failed: number; deferred: boolean }>(
+          "p4_payment_execute",
+          { action: "reconcile_events", input: { storeId, ids: batch } },
+        );
+        retried += result.retried;
+        failedEvents += result.failed;
+        if (result.deferred) break;
+      } catch {
+        failedEvents += batch.length;
+        break;
+      }
     }
   }
-  for (const intentId of jobs.intents) {
+
+  let failedIntents = 0;
+  let inspections: Array<{
+    intentId: string;
+    reference: string;
+    hasInstructions: boolean;
+    pending: boolean;
+  }> = [];
+  if (jobs.intents.length) {
     try {
-      await paymentRpc("p4_payment_execute", {
-        action: "expire",
-        input: { intentId },
-      });
-      const remoteQuery = await paymentRpc<{
-        reference: string;
-        hasInstructions: boolean;
-        pending: boolean;
-      }>("p4_payment_execute", {
-        action: "inspect",
-        input: { intentId, ...scope },
-      });
-      if (remoteQuery.pending && remoteQuery.hasInstructions) {
+      const prepared = await paymentRpc<{ intents: typeof inspections; failed: number }>(
+        "p4_payment_execute",
+        { action: "reconcile_intents", input: { ids: jobs.intents, ...scope } },
+      );
+      inspections = prepared.intents;
+      failedIntents += prepared.failed;
+    } catch {
+      failedIntents += jobs.intents.length;
+    }
+  }
+
+  const intentResults = await mapWithConcurrency(inspections, 3, async inspection => {
+    const { intentId, reference, hasInstructions, pending } = inspection;
+    if (!pending) return true;
+    try {
+      if (hasInstructions) {
         try {
-          const remote = await new PayosGateway().getPaymentStatus(
-            remoteQuery.reference,
-          );
+          const remote = await new PayosGateway().getPaymentStatus(reference);
           await paymentRpc("p4_payment_execute", {
             action: "observe",
             input: { intentId, status: remote.status, ...scope },
@@ -237,11 +282,15 @@ export async function reconcilePayments() {
         } catch {
           /* Retain pending; the next scheduled run queries again. */
         }
-      } else if (remoteQuery.pending) await provisionPayment(intentId);
+      } else {
+        await provisionPayment(intentId);
+      }
+      return true;
     } catch {
-      failedIntents++; /* Durable intent remains for the next bounded run. */
+      return false; /* Durable intent remains for the next bounded run. */
     }
-  }
+  });
+  failedIntents += intentResults.filter(result => !result).length;
   const pickup = await recoverPickupCredentials();
   return {
     retried,

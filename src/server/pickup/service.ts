@@ -59,21 +59,26 @@ async function rpc<T>(
   if (!Object.hasOwn(data, "data")) throw new OrderFault("INTERNAL_ERROR");
   return data.data as T;
 }
+function pickupIssue(orderId: string, storeId: string, keys: ReturnType<typeof pickupKeys>) {
+  const { encryptionKeyId, hmacKeyId } = keys;
+  const code = newPickupCode();
+  return {
+    orderId,
+    codeHash: pickupVerifier(code, storeId, orderId, hmacKeyId),
+    ciphertext: encryptPickup(code, storeId, orderId, encryptionKeyId),
+    encryptionKeyId,
+    hmacKeyId,
+  };
+}
 export async function ensurePickupCredential(id: string): Promise<boolean> {
   const order = await rpc<{ id: string; storeId: string } | null>(
     "issue_context",
     { orderId: validate(orderId, id) },
   );
   if (!order) return false;
-  const { encryptionKeyId, hmacKeyId } = pickupKeys(),
-    code = newPickupCode();
   const result = await rpc<{ issued: boolean }>("issue", {
-    orderId: order.id,
     storeId: order.storeId,
-    codeHash: pickupVerifier(code, order.storeId, order.id, hmacKeyId),
-    ciphertext: encryptPickup(code, order.storeId, order.id, encryptionKeyId),
-    encryptionKeyId,
-    hmacKeyId,
+    ...pickupIssue(order.id, order.storeId, pickupKeys()),
   });
   return result.issued;
 }
@@ -88,11 +93,26 @@ export async function issuePickupAfterPayment(reference: string) {
   if (data) await ensurePickupCredential(data.order_id);
 }
 export async function recoverPickupCredentials() {
-  const orders = await rpc<string[]>("missing", {});
+  const orders = await rpc<Array<{ id: string; storeId: string }>>(
+    "missing_context",
+    {},
+  );
+  const groups = new Map<string, string[]>();
+  for (const order of orders) {
+    const ids = groups.get(order.storeId) ?? [];
+    ids.push(order.id);
+    groups.set(order.storeId, ids);
+  }
   let issued = 0;
-  for (const id of orders) {
+  for (const [storeId, ids] of groups) {
     try {
-      if (await ensurePickupCredential(id)) issued++;
+      const keys = pickupKeys();
+      const result = await rpc<{ issued: number; failed: number }>("issue_batch", {
+        storeId,
+        items: ids.map(id => pickupIssue(id, storeId, keys)),
+      });
+      issued += result.issued;
+      if (result.failed) traceEvent("pickup.recovery_pending");
     } catch {
       traceEvent("pickup.recovery_pending");
     }
