@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CloseEmptySessionInput, SettleSessionInput, TableBillView } from "@contracts";
+import type { CloseEmptySessionInput, CustomerSessionOrderHistory, SettleSessionInput, TableBillView } from "@contracts";
 import { resourceId, publicQrCode } from "./table-sessions";
 import { dineInOrderResponse } from "./orders";
 
@@ -20,6 +20,12 @@ export const closeEmptySessionInput = z.strictObject({
   confirm: z.literal(true),
 }) satisfies z.ZodType<CloseEmptySessionInput>;
 export const guestBillQuery = z.strictObject({ qrCode: publicQrCode, sessionId: resourceId.optional() });
+export const guestSessionOrdersQuery = z.strictObject({
+  qrCode: publicQrCode,
+  sessionId: resourceId.optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  cursor: resourceId.optional(),
+});
 const money = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const timestamp = z.iso.datetime({ offset: true });
 export const tableBillResponse = z.strictObject({
@@ -48,3 +54,31 @@ export const tableBillResponse = z.strictObject({
     ctx.addIssue({ code: "custom", message: "Inconsistent session bill" });
   }
 }).transform(bill => bill as TableBillView);
+
+const customerSessionOrder = z.strictObject({
+  id: resourceId,
+  ticketNo: z.number().int().positive().nullable(),
+  serviceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  acceptedAt: timestamp.nullable(),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+  status: z.enum(['pending_payment', 'accepted', 'preparing', 'ready', 'completed', 'cancelled', 'payment_exception']),
+  statusLabel: z.string().min(1).max(80),
+  fulfillmentStatus: z.enum(['awaiting_preparation', 'preparing', 'ready', 'served', 'collected', 'cancelled']),
+  itemCount: z.number().int().positive(),
+  note: z.string().nullable(),
+  lines: z.array(z.strictObject({
+    id: resourceId,
+    name: z.string().min(1),
+    variantName: z.string().nullable(),
+    optionNames: z.array(z.string()),
+    quantity: z.number().int().positive(),
+    note: z.string().nullable(),
+  })),
+});
+export const customerSessionOrderHistoryResponse = z.strictObject({
+  sessionId: resourceId,
+  sessionStatus: z.enum(['open', 'checkout_pending', 'closed']),
+  orders: z.array(customerSessionOrder),
+  nextCursor: z.string().nullable(),
+}).transform(value => value as CustomerSessionOrderHistory);

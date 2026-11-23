@@ -41,6 +41,8 @@ import { createCartStore } from "../../features/cart";
 import { useCustomerTableEntry } from "./use-customer-table-entry";
 import { CustomerActiveOrderCard } from "./CustomerActiveOrderCard";
 import { CustomerSettledTableCard } from "./CustomerSettledTableCard";
+import { CustomerSessionOrderHistory } from "./order/CustomerSessionOrderHistory";
+import { useCustomerSessionOrderHistory } from "./order/use-customer-session-order-history";
 
 interface CustomerQRContainerProps {
   qrCode: string;
@@ -84,6 +86,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
   const [forceShowPin, setForceShowPin] = useState(false);
   const [isCartSheetOpen, setIsCartSheetOpen] = useState(false);
   const [isBillSheetOpen, setIsBillSheetOpen] = useState(false);
+  const [isOrderHistorySheetOpen, setIsOrderHistorySheetOpen] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
   const [isOrderingNewSession, setIsOrderingNewSession] = useState(false);
 
@@ -175,6 +178,43 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       activeOrder?.sessionId)
     : undefined;
 
+  const sessionOrderHistoryState = useCustomerSessionOrderHistory({
+    qrCode,
+    sessionId: currentSessionId,
+    enabled: Boolean(isDineIn && currentSessionId),
+  });
+
+  const sessionOrders =
+    sessionOrderHistoryState.history?.orders ??
+    customerBillState.bill?.orders ??
+    [];
+
+  const sessionOrdersCount = sessionOrders.length;
+  const ordersCount =
+    sessionOrdersCount > 0 ? sessionOrdersCount : activeOrder ? 1 : 0;
+
+  const latestSessionOrder = sessionOrders[0];
+  const effectiveActiveOrder: ActiveOrderSummary | null =
+    activeOrder ??
+    (latestSessionOrder
+      ? {
+          id: latestSessionOrder.id,
+          ticketNo: latestSessionOrder.ticketNo ?? 0,
+          status: latestSessionOrder.status,
+          itemCount: latestSessionOrder.itemCount,
+          totalVnd:
+            "totalVnd" in latestSessionOrder
+              ? (latestSessionOrder.totalVnd as number)
+              : 0,
+          tableLabel:
+            resolution && resolution.type === "table"
+              ? resolution.table.label
+              : undefined,
+          sessionId: currentSessionId,
+          updatedAt: latestSessionOrder.updatedAt,
+        }
+      : null);
+
   const isOrderFromPastSession = Boolean(
     isDineIn &&
     activeOrder &&
@@ -187,7 +227,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
   );
 
   const shouldShowActiveOrder = Boolean(
-    activeOrder && !isSessionClosed && !isOrderFromPastSession,
+    effectiveActiveOrder && !isSessionClosed && !isOrderFromPastSession,
   );
 
   // Khi phiên bàn đã kết thúc (chủ quán chốt tiền/đóng phiên) hoặc bàn đã mở phiên mới:
@@ -524,12 +564,41 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         {/* =================================================================
             2c. Thẻ Theo Dõi Đơn Hàng Đang Chuẩn Bị (Active Order Tracking Card)
            ================================================================= */}
-        {shouldShowActiveOrder && activeOrder && (
+        {shouldShowActiveOrder && effectiveActiveOrder && (
           <CustomerActiveOrderCard
-            activeOrder={activeOrder}
-            onTrack={() => handleTrackOrder(activeOrder.id)}
+            activeOrder={effectiveActiveOrder}
+            ordersCount={ordersCount}
+            tableLabel={
+              resolution && resolution.type === "table"
+                ? resolution.table.label
+                : undefined
+            }
+            onTrack={() => handleTrackOrder(effectiveActiveOrder.id)}
+            onViewAllOrders={() => setIsOrderHistorySheetOpen(true)}
           />
         )}
+
+        {/* Modal / Drawer xem các lượt gọi món trong phiên (C02) */}
+        <CustomerSessionOrderHistory
+          history={sessionOrderHistoryState.history}
+          isLoading={sessionOrderHistoryState.isLoading}
+          isStale={sessionOrderHistoryState.isStale}
+          errorMessage={sessionOrderHistoryState.errorMessage}
+          onRetry={() => void sessionOrderHistoryState.refetch()}
+          isLoadingMore={sessionOrderHistoryState.isLoadingMore}
+          onLoadMore={() => void sessionOrderHistoryState.loadMore()}
+          isOpen={isOrderHistorySheetOpen}
+          onClose={() => setIsOrderHistorySheetOpen(false)}
+          tableLabel={
+            resolution && resolution.type === "table"
+              ? resolution.table.label
+              : undefined
+          }
+          onOpenBill={() => {
+            setIsOrderHistorySheetOpen(false);
+            setIsBillSheetOpen(true);
+          }}
+        />
 
         {/* =================================================================
             3. Vỏ Khung Xem Trước Thực Đơn (Menu Customer Shell P2-G02)

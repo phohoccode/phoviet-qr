@@ -6,6 +6,7 @@ import type {
   MenuV1View,
   QRResolution,
   TableSessionVerifyInput,
+  CustomerSessionOrderHistory,
 } from "@contracts";
 // Browser-safe adapters only. No Supabase SDK, server module or mock fallback.
 export class MenuApiError extends Error {
@@ -89,6 +90,17 @@ export const authorizeQuickTableSession = (input: { qrCode: string; location?: {
   menuRequest("/api/public/table-sessions/authorize", "POST", input);
 export const fetchPublicSessionBill = (qrCode: string, sessionId?: string, signal?: AbortSignal): Promise<TableBillView> =>
   menuRequest(`/api/public/table-sessions/current/bill?qrCode=${encodeURIComponent(qrCode)}${sessionId ? `&sessionId=${encodeURIComponent(sessionId)}` : ''}`, 'GET', undefined, signal);
+export const fetchPublicSessionOrderHistory = (
+  qrCode: string,
+  options: { sessionId?: string; limit?: number; cursor?: string } = {},
+  signal?: AbortSignal,
+): Promise<CustomerSessionOrderHistory> => {
+  const params = new URLSearchParams({ qrCode });
+  if (options.sessionId) params.set('sessionId', options.sessionId);
+  if (options.limit) params.set('limit', String(options.limit));
+  if (options.cursor) params.set('cursor', options.cursor);
+  return menuRequest(`/api/public/table-sessions/current/orders?${params.toString()}`, 'GET', undefined, signal);
+};
 export const fetchPublicSessionReceipt = (sessionId: string, signal?: AbortSignal): Promise<GuestPaidReceipt> =>
   menuRequest(`/api/public/table-sessions/${encodeURIComponent(sessionId)}/receipt`, 'GET', undefined, signal);
 export const requestRecoveryChallenge = (qrCode: string): Promise<{ challenge: string; expiresAt: string }> =>

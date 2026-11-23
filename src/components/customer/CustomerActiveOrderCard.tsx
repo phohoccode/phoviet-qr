@@ -8,12 +8,24 @@ import {
 interface CustomerActiveOrderCardProps {
   activeOrder: ActiveOrderSummary;
   onTrack: () => void;
+  ordersCount?: number;
+  tableLabel?: string;
+  onViewAllOrders?: () => void;
 }
 
-export function CustomerActiveOrderCard({ activeOrder, onTrack }: CustomerActiveOrderCardProps) {
+export function CustomerActiveOrderCard({
+  activeOrder,
+  onTrack,
+  ordersCount = 1,
+  tableLabel,
+  onViewAllOrders,
+}: CustomerActiveOrderCardProps) {
   const statusConfig = getOrderStatusBadgeConfig(activeOrder.status);
   const isDone = statusConfig.isCompleted;
   const isReady = activeOrder.status === "ready";
+  const isMultiOrder = ordersCount > 1;
+
+  const displayTable = tableLabel || activeOrder.tableLabel || "Bàn";
 
   return (
     <div className="px-4 pt-3 pb-1">
@@ -50,11 +62,13 @@ export function CustomerActiveOrderCard({ activeOrder, onTrack }: CustomerActive
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-[#1D2522]">
-                {activeOrder.ticketNo !== null &&
-                activeOrder.ticketNo !== undefined &&
-                activeOrder.ticketNo > 0
-                  ? `Đơn #${String(activeOrder.ticketNo).padStart(3, "0")}`
-                  : `Đơn #${activeOrder.id.slice(0, 6).toUpperCase()}`}
+                {isMultiOrder
+                  ? `${ordersCount} lượt gọi món`
+                  : activeOrder.ticketNo !== null &&
+                      activeOrder.ticketNo !== undefined &&
+                      activeOrder.ticketNo > 0
+                    ? `Đơn #${String(activeOrder.ticketNo).padStart(3, "0")}`
+                    : `Đơn #${activeOrder.id.slice(0, 6).toUpperCase()}`}
               </span>
               <span
                 className={`text-[10px] whitespace-nowrap font-semibold px-2 py-0.5 rounded-full border ${statusConfig.badgeClass}`}
@@ -63,14 +77,16 @@ export function CustomerActiveOrderCard({ activeOrder, onTrack }: CustomerActive
               </span>
             </div>
             <p className="text-[11px] text-[#55605C] truncate mt-0.5">
-              {getOrderStatusSubtitle(activeOrder, true)}
+              {isMultiOrder
+                ? `${displayTable} · ${ordersCount} lượt trong phiên hiện tại`
+                : getOrderStatusSubtitle(activeOrder, true)}
             </p>
           </div>
         </div>
 
         <button
           type="button"
-          onClick={onTrack}
+          onClick={isMultiOrder ? (onViewAllOrders ?? onTrack) : onTrack}
           className={`px-3 h-9 rounded-xl active:scale-95 text-white text-xs font-bold flex items-center gap-1 shadow-xs transition-all shrink-0 ${
             isDone
               ? "bg-[#027A48] hover:bg-[#05603A]"
@@ -79,7 +95,7 @@ export function CustomerActiveOrderCard({ activeOrder, onTrack }: CustomerActive
                 : "bg-[#1D725E] hover:bg-[#165B4B]"
           }`}
         >
-          <span>Xem đơn</span>
+          <span>{isMultiOrder ? "Xem các lượt gọi" : "Xem đơn"}</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>

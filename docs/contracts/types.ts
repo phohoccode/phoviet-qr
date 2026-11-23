@@ -441,6 +441,35 @@ export interface TableBillView {
   settledAt: IsoTimestamp | null;
   paymentMethod: PaymentMethod | null;
 }
+/** Customer-safe read model for all calls in the currently authorized table session. */
+export interface CustomerSessionOrderHistoryLine {
+  id: Id;
+  name: string;
+  variantName: string | null;
+  optionNames: string[];
+  quantity: number;
+  note: string | null;
+}
+export interface CustomerSessionOrderHistoryOrder {
+  id: Id;
+  ticketNo: number | null;
+  serviceDate: ServiceDate | null;
+  acceptedAt: IsoTimestamp | null;
+  createdAt: IsoTimestamp;
+  updatedAt: IsoTimestamp;
+  status: OrderStatus;
+  statusLabel: string;
+  fulfillmentStatus: FulfillmentStatus;
+  itemCount: number;
+  note: string | null;
+  lines: CustomerSessionOrderHistoryLine[];
+}
+export interface CustomerSessionOrderHistory {
+  sessionId: Id;
+  sessionStatus: TableSessionStatus;
+  orders: CustomerSessionOrderHistoryOrder[];
+  nextCursor: string | null;
+}
 /** Same bill serialization, with finality metadata. No new bearer credential. */
 export interface GuestPaidReceipt extends TableBillView {
   kind: 'paid_receipt';

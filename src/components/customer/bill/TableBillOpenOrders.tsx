@@ -18,6 +18,18 @@ export function TableBillOpenOrders({
   collapsedTickets,
   toggleTicketCollapse,
 }: TableBillOpenOrdersProps) {
+  const sortedOrders = bill
+    ? [...bill.orders].sort((a, b) => {
+        const aTime = Date.parse(a.acceptedAt || a.createdAt);
+        const bTime = Date.parse(b.acceptedAt || b.createdAt);
+        return (
+          bTime - aTime ||
+          (b.ticketNo ?? 0) - (a.ticketNo ?? 0) ||
+          b.id.localeCompare(a.id)
+        );
+      })
+    : [];
+
   return (
     bill && bill.orders.length > 0 ? (
       <div className="space-y-3">
@@ -32,7 +44,7 @@ export function TableBillOpenOrders({
           )}
         </div>
 
-        {bill.orders.map((order: TableBillOrder, idx: number) => {
+        {sortedOrders.map((order: TableBillOrder, idx: number) => {
           const isCollapsed = Boolean(collapsedTickets[order.id]);
           const ticketText =
             order.ticketNo !== null && order.ticketNo !== undefined

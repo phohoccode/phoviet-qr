@@ -1,12 +1,12 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import type { ApiErrorCode, GuestPaidReceipt, SessionSettlementResult, SettleSessionInput, TableBillView } from "@contracts";
+import type { ApiErrorCode, CustomerSessionOrderHistory, GuestPaidReceipt, SessionSettlementResult, SettleSessionInput, TableBillView } from "@contracts";
 import type { OwnerContext } from "@/server/auth/verify-owner";
 import type { GuestRequestContext } from "@/server/security/request-context";
 import { getClientEnv } from "@/lib/env/client";
 import { getServerEnv } from "@/lib/env/server";
 import { resourceId } from "@/lib/validations/table-sessions";
-import { guestBillQuery, settleSessionInput, tableBillResponse } from "@/lib/validations/session-billing";
+import { customerSessionOrderHistoryResponse, guestBillQuery, guestSessionOrdersQuery, settleSessionInput, tableBillResponse } from "@/lib/validations/session-billing";
 import { ApiFault, validate } from "@/server/security/api";
 
 const known = new Set<ApiErrorCode>(["TABLE_IN_USE", "GUEST_GRANT_EXPIRED", "RESOURCE_NOT_FOUND", "SESSION_REQUIRED", "SESSION_EXPIRED", "UNAUTHORIZED", "FORBIDDEN",
@@ -42,6 +42,51 @@ export async function getOwnerSessionBill(owner: OwnerContext, sessionId: string
 }
 export async function getGuestSessionBill(qrCode: string, context: GuestRequestContext, sessionId?: string): Promise<TableBillView> {
   return bill(await execute("guest_bill", { ...validate(guestBillQuery, { qrCode, sessionId }), browserHash: context.browserHash, grantProof: context.grantProof }));
+}
+export async function getGuestSessionOrderHistory(
+  query: { qrCode: string; sessionId?: string; limit?: number; cursor?: string },
+  context: GuestRequestContext,
+): Promise<CustomerSessionOrderHistory> {
+  const input = validate(guestSessionOrdersQuery, query);
+  const sessionBill = await getGuestSessionBill(input.qrCode, context, input.sessionId);
+  const orders = [...sessionBill.orders]
+    .sort((a, b) => {
+      const aTime = Date.parse(a.acceptedAt ?? a.createdAt);
+      const bTime = Date.parse(b.acceptedAt ?? b.createdAt);
+      return bTime - aTime || (b.ticketNo ?? 0) - (a.ticketNo ?? 0) || b.id.localeCompare(a.id);
+    })
+    .map(order => ({
+      id: order.id,
+      ticketNo: order.ticketNo ?? null,
+      serviceDate: order.serviceDate ?? null,
+      acceptedAt: order.acceptedAt ?? null,
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+      status: order.status,
+      statusLabel: order.statusLabel,
+      fulfillmentStatus: order.fulfillmentStatus,
+      itemCount: order.itemCount,
+      note: order.note,
+      lines: order.lines.map(line => ({
+        id: line.id,
+        name: line.name,
+        variantName: line.variantName ?? null,
+        optionNames: line.options.map(option => option.name),
+        quantity: line.quantity,
+        note: line.note,
+      })),
+    }));
+  const cursorIndex = input.cursor ? orders.findIndex(order => order.id === input.cursor) : -1;
+  if (input.cursor && cursorIndex < 0) throw new ApiFault('VALIDATION_ERROR');
+  const start = input.cursor ? cursorIndex + 1 : 0;
+  const page = orders.slice(Math.max(0, start), Math.max(0, start) + input.limit);
+  const nextCursor = page.length && Math.max(0, start) + page.length < orders.length ? page.at(-1)!.id : null;
+  return customerSessionOrderHistoryResponse.parse({
+    sessionId: sessionBill.session.id,
+    sessionStatus: sessionBill.session.status,
+    orders: page,
+    nextCursor,
+  });
 }
 function receipt(value: unknown): GuestPaidReceipt {
   const snapshot = bill(value);
