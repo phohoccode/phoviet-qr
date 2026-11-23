@@ -77,8 +77,7 @@ export const VietQrPaymentSettingsCard: React.FC<
             <span className="text-sm sm:text-base font-bold text-[#1D2522]">
               3. Cổng thanh toán VietQR (Tự động chuyển khoản)
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] whitespace-nowrap font-bold px-2 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1D725E] animate-pulse shrink-0" />
+            <span className="inline-flex items-center text-[11px] whitespace-nowrap font-bold px-2.5 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
               Đang hoạt động
             </span>
           </div>
@@ -90,7 +89,7 @@ export const VietQrPaymentSettingsCard: React.FC<
             onClick={handleCheckConnection}
             disabled={isCheckingConnection}
             aria-label="Kiểm tra kết nối Webhook"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[#1D2522] transition-colors disabled:opacity-70 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[#1D2522] border border-[#E9ECEA] transition-colors disabled:opacity-70 cursor-pointer"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 text-[#1D725E] ${

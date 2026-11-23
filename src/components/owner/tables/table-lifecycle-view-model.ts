@@ -153,7 +153,7 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Đang thanh toán / Chờ thanh toán",
-        badgeClass: "bg-[#FEE4E2] text-[#B42318] border-[#FECDCA] animate-pulse",
+        badgeClass: "bg-[#FEE4E2] text-[#B42318] border-[#FECDCA]",
         textClass: "text-[#B42318]",
         borderClass: "border-[#FECDCA]",
         iconName: "Clock",

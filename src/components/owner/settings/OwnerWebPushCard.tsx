@@ -63,10 +63,9 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
       case "active":
         return (
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#E8F4F0] text-[#1D725E]"
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]"
             data-testid="push-status-badge-active"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#1D725E] animate-pulse" />
             Đang bật trên thiết bị này
           </span>
         );

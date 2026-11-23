@@ -20,32 +20,27 @@ import React, { useEffect } from "react";
 import { useOrderTrackingSnapshot } from "@/features/realtime/use-order-tracking-snapshot";
 import { useRouter } from "next/navigation";
 import {
-  Clock,
-  ChefHat,
-  BellRing,
-  CheckCircle2,
   XCircle,
   RefreshCw,
   PlusCircle,
   AlertTriangle,
   ArrowLeft,
-  Info,
   Receipt,
 } from "lucide-react";
 import type {
   OrderDetail,
   OrderStatus,
 } from "../../../../docs/contracts/types";
-import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
-import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
 import {
   saveActiveOrderSummary,
   type ActiveOrderSummary,
 } from "./active-order-storage";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
 import { TakeawayPaymentView } from "../payment/TakeawayPaymentView";
-import { TakeawayPickupCard } from "./TakeawayPickupCard";
+import { OrderTrackingStatusPanel } from "./OrderTrackingStatusPanel";
 import type { ConnectionViewState } from "@/components/realtime";
+import { OrderTrackingDetails } from "./OrderTrackingDetails";
+import { TakeawayPickupCard } from "./TakeawayPickupCard";
 
 export interface OrderTrackingViewProps {
   orderId: string;
@@ -58,57 +53,6 @@ export interface OrderTrackingViewProps {
   className?: string;
 }
 
-const STEP_ORDER: Array<{
-  status: OrderStatus;
-  label: string;
-  desc: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  {
-    status: "accepted",
-    label: "Đã nhận đơn",
-    desc: "Quán đã tiếp nhận",
-    icon: Clock,
-  },
-  {
-    status: "preparing",
-    label: "Đang chế biến",
-    desc: "Bếp đang làm món",
-    icon: ChefHat,
-  },
-  {
-    status: "ready",
-    label: "Sẵn sàng",
-    desc: "Món đã sẵn sàng",
-    icon: BellRing,
-  },
-  {
-    status: "completed",
-    label: "Đã phục vụ",
-    desc: "Hoàn tất phục vụ",
-    icon: CheckCircle2,
-  },
-];
-
-function getStepIndex(status: OrderStatus): number {
-  switch (status) {
-    case "accepted":
-      return 0;
-    case "preparing":
-      return 1;
-    case "ready":
-      return 2;
-    case "completed":
-      return 3;
-    default:
-      return -1;
-  }
-}
-
-/**
- * OrderTrackingSkeleton — Khung xương tải tiến độ đơn hàng.
- * Đồng bộ pixel-perfect với bố cục thật: Header, Stepper 4 bước, Chi tiết món và Nút hành động đáy.
- */
 export const OrderTrackingSkeleton: React.FC<{
   className?: string;
   qrCode?: string;
@@ -362,8 +306,6 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   }
 
   const isHold = isPaymentReviewRequired(order);
-  const currentStepIdx = getStepIndex(order.status);
-  const isCancelled = order.status === "cancelled";
   const ticketDisplay =
     order.ticketNo !== null && order.ticketNo !== undefined
       ? `#${String(order.ticketNo).padStart(3, "0")}`
@@ -421,234 +363,28 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         {/* ===================================================================
             2. Thẻ Trạng Thái & Stepper Tiến Độ (Progress Stepper)
            =================================================================== */}
-        <div className="p-4 bg-[#FAFBFB] border-b border-[#E9ECEA] space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
-              Trạng thái đơn hàng
-            </span>
-            <span className="text-xs font-bold text-[#1D725E]">
-              {ORDER_STATUS_LABELS[order.status] || order.status}
-            </span>
-          </div>
-
-          {/* Cảnh báo tạm giữ đối soát thanh toán (P4-C04 / F08) */}
-          {isHold && (
-            <div className="p-4 rounded-2xl bg-[#FEF3F2] border border-[#FECDCA] text-[#D92D20] space-y-2 animate-dialog-card-in">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 shrink-0 text-[#D92D20]" />
-                <span className="text-sm font-bold">
-                  Đơn hàng đang chờ đối soát thanh toán
-                </span>
-              </div>
-              <p className="text-xs text-[#55605C] leading-relaxed">
-                Giao dịch thanh toán phát sinh thông tin cần đối soát lại với
-                ngân hàng (paymentReviewRequired). Quán đang kiểm tra lại giao
-                dịch và sẽ chuẩn bị món ngay sau khi hoàn tất đối soát.
-              </p>
-            </div>
+        <OrderTrackingStatusPanel order={order} isHold={isHold}>
+          {order.type === "takeaway" && order.status !== "cancelled" && !isHold && (
+            <TakeawayPickupCard
+              ticketNo={order.ticketNo}
+              orderStatus={order.status}
+              pickupCode={pickupCode}
+              isLoadingPickup={isLoadingPickup}
+              pickupMessage={pickupMessage}
+              completedAt={order.status === "completed" ? order.updatedAt : null}
+            />
           )}
-
-          {/* Nếu đơn bị hủy */}
-          {isCancelled ? (
-            <div className="p-4 rounded-2xl bg-[#FEF3F2] border border-[#FECDCA] text-[#D92D20] space-y-2">
-              <div className="flex items-center gap-2">
-                <XCircle className="w-5 h-5 shrink-0" />
-                <span className="text-sm font-bold">Đơn hàng đã bị hủy</span>
-              </div>
-              <p className="text-xs text-[#55605C] leading-relaxed">
-                Đơn hàng này đã được quán hủy. Quý khách vui lòng liên hệ nhân
-                viên phục vụ tại bàn nếu cần hỗ trợ.
-              </p>
-            </div>
-          ) : (
-            /* Stepper 4 bước bình thường */
-            <div className="py-2">
-              <div className="grid grid-cols-4 gap-2 relative">
-                {STEP_ORDER.map((step, idx) => {
-                  const StepIcon = step.icon;
-                  const isCompleted = currentStepIdx > idx;
-                  const isCurrent = currentStepIdx === idx;
-
-                  return (
-                    <div
-                      key={step.status}
-                      className="flex flex-col items-center text-center"
-                    >
-                      {/* Biểu tượng trạng thái */}
-                      <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                          isCompleted
-                            ? "bg-[#1D725E] text-white shadow-xs"
-                            : isCurrent
-                              ? "bg-[#E8F4F0] border-2 border-[#1D725E] text-[#1D725E] shadow-sm"
-                              : "bg-[#F0F2F1] text-[#A0A8A5]"
-                        }`}
-                      >
-                        <StepIcon className="w-5 h-5" />
-                      </div>
-
-                      {/* Tiêu đề bước */}
-                      <span
-                        className={`text-[11px] font-bold mt-2 leading-tight ${
-                          isCurrent
-                            ? "text-[#1D725E]"
-                            : isCompleted
-                              ? "text-[#1D2522]"
-                              : "text-[#A0A8A5]"
-                        }`}
-                      >
-                        {step.label}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Mô tả bước hiện tại */}
-              <div className="mt-4 p-3 rounded-xl bg-white border border-[#E9ECEA] flex items-center justify-between text-xs">
-                <span className="text-[#727B77]">Tiến độ hiện tại:</span>
-                <span className="font-bold text-[#1D725E]">
-                  {STEP_ORDER[currentStepIdx]?.desc || "Đang xử lý"}
-                </span>
-              </div>
-
-              {/* Thông báo sẵn sàng phục vụ cho Dine-in tại bàn */}
-              {order.status === "ready" && order.type === "dine_in" && (
-                <div className="mt-3 p-4 rounded-2xl bg-[#EFF8FF] border border-[#B2DDFF] space-y-2 text-[#175CD3] animate-dialog-card-in">
-                  <div className="flex items-center gap-2">
-                    <BellRing className="w-5 h-5 text-[#175CD3] animate-bounce shrink-0" />
-                    <span className="text-sm font-bold">
-                      Món ăn đã sẵn sàng phục vụ
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#175CD3]/90 leading-relaxed">
-                    Nhân viên đang mang món ăn đến bàn của quý khách. Chúc quý
-                    khách ngon miệng!
-                  </p>
-                </div>
-              )}
-
-              {/* Thẻ thông tin nhận món mang đi (TakeawayPickupCard) - Ẩn khi đang hold đối soát */}
-              {order.type === "takeaway" && !isCancelled && !isHold && (
-                <div className="mt-3">
-                  <TakeawayPickupCard
-                    ticketNo={order.ticketNo}
-                    orderStatus={order.status}
-                    pickupCode={pickupCode}
-                    isLoadingPickup={isLoadingPickup}
-                    pickupMessage={pickupMessage}
-                    completedAt={
-                      order.status === "completed" ? order.updatedAt : null
-                    }
-                  />
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        </OrderTrackingStatusPanel>
 
         {/* ===================================================================
             3. Chi Tiết Đơn Hàng (Order Detail Snapshot)
            =================================================================== */}
-        <div className="p-4 space-y-4 flex-1">
-          <div className="bg-white rounded-2xl border border-[#E9ECEA] p-4 space-y-3 shadow-xs">
-            <div className="flex items-center justify-between border-b border-[#E9ECEA] pb-2.5">
-              <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
-                Món đã gọi ({order.itemCount} phần)
-              </span>
-              <span className="text-xs font-semibold text-[#1D725E]">
-                {ticketDisplay}
-              </span>
-            </div>
-
-            <div className="divide-y divide-[#E9ECEA]/70">
-              {order.lines.map((line) => (
-                <div
-                  key={line.id}
-                  className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] border border-[#E9ECEA] text-[11px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
-                        {line.quantity}×
-                      </span>
-                      <p className="text-xs font-bold text-[#1D2522] truncate">
-                        {formatOrderLineVariantLabel(
-                          line.name,
-                          line.variantName,
-                        )}
-                      </p>
-                    </div>
-
-                    {line.options.length > 0 && (
-                      <p className="text-[11px] text-[#727B77] mt-0.5 pl-6">
-                        {line.options.map((o) => o.name).join(", ")}
-                      </p>
-                    )}
-
-                    {line.note && (
-                      <p className="text-[11px] text-[#55605C] italic mt-0.5 pl-6">
-                        Ghi chú: {line.note}
-                      </p>
-                    )}
-                  </div>
-
-                  <span className="text-xs font-semibold text-[#1D2522] shrink-0 pt-0.5">
-                    {new Intl.NumberFormat("vi-VN").format(line.lineTotalVnd)} đ
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Tổng tiền chốt */}
-            <div className="pt-3 border-t border-[#E9ECEA] flex items-center justify-between">
-              <span className="text-xs font-bold text-[#1D2522]">
-                Tổng tiền:
-              </span>
-              <span className="text-base font-extrabold text-[#1D725E]">
-                {formattedTotal}
-              </span>
-            </div>
-          </div>
-
-          {/* Lưu ý thanh toán */}
-          {order.type === "takeaway" ? (
-            <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2.5 text-xs text-[#55605C]">
-              <Info
-                className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-semibold text-[#1D2522]">
-                  {isHold
-                    ? "Đang đối soát thanh toán VietQR"
-                    : "Đã thanh toán VietQR"}
-                </p>
-                <p className="text-[11px] text-[#727B77] mt-0.5 leading-relaxed">
-                  {isHold
-                    ? "Giao dịch đang được đối soát với ngân hàng. Quý khách vui lòng liên hệ nhân viên nếu cần hỗ trợ."
-                    : `Đơn mang đi đã được thanh toán trước. Quý khách vui lòng đến quầy xuất trình số phiếu ${ticketDisplay} khi nhận món.`}
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2.5 text-xs text-[#55605C]">
-              <Info
-                className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-semibold text-[#1D2522]">
-                  Thanh toán tại bàn
-                </p>
-                <p className="text-[11px] text-[#727B77] mt-0.5 leading-relaxed">
-                  Khi dùng xong bữa, quý khách vui lòng báo nhân viên để thanh
-                  toán toàn bộ các đơn tại bàn.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
+        <OrderTrackingDetails
+          order={order}
+          ticketDisplay={ticketDisplay}
+          formattedTotal={formattedTotal}
+          isHold={isHold}
+        />
 
         {/* ===================================================================
             4. Nút Hành Động Đáy (Sticky Footer CTAs)

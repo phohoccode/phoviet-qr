@@ -22,10 +22,6 @@ export const KitchenConnectionBadge: React.FC<KitchenConnectionBadgeProps> = ({
         title="Đang nhận cập nhật trực tiếp theo thời gian thực (Realtime)"
         data-testid="kds-connection-live"
       >
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#16A34A]" />
-        </span>
         <Wifi className="w-3.5 h-3.5" aria-hidden="true" />
         <span>Trực tuyến</span>
       </div>

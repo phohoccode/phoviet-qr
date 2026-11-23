@@ -1,26 +1,21 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import {
   X,
-  Plus,
-  Trash2,
   Loader2,
   AlertCircle,
   CheckCircle2,
   Sparkles,
-  Upload,
-  RotateCcw,
-  Layers,
-  Tag,
-  Info,
 } from "lucide-react";
 import type {
   OwnerMenuItem,
   MenuCategory,
 } from "../../../../docs/contracts/types";
 import { useOwnerMenuItemForm } from "./use-owner-menu-item-form";
+import { MenuItemPricingFields } from "./MenuItemPricingFields";
+import { MenuItemImageFields } from "./MenuItemImageFields";
+import { MenuItemOptionsFields } from "./MenuItemOptionsFields";
 
 interface OwnerMenuItemFormProps {
   item: OwnerMenuItem | null;
@@ -48,59 +43,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   isSidePanel = false,
   className = "",
 }) => {
-  const {
-    isEditing,
-    name,
-    setName,
-    categoryId,
-    setCategoryId,
-    priceMode,
-    priceDisplay,
-    setPriceDisplay,
-    variants,
-    showModeSwitchConfirm,
-    setShowModeSwitchConfirm,
-    description,
-    setDescription,
-    isAvailable,
-    setIsAvailable,
-    isActive,
-    setIsActive,
-    options,
-    errors,
-    setErrors,
-    fileInputRef,
-    selectedFile,
-    previewUrl,
-    uploadStatus,
-    uploadError,
-    isDragging,
-    isSubmitting,
-    serverError,
-    successMessage,
-    isClosing,
-    handleAnimatedClose,
-    handleSelectPriceMode,
-    handleConfirmSwitchToSingle,
-    handleAddVariant,
-    handleRemoveVariant,
-    handleVariantChange,
-    handleSetDefaultVariant,
-    handleQuick3Sizes,
-    handleAddOption,
-    handleRemoveOption,
-    handleOptionChange,
-    formatFileSize,
-    handleFileChange,
-    handleRemoveImage,
-    handleRetryUpload,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleSubmit,
-    formatNumberInput,
-    parseNumberInput,
-  } = useOwnerMenuItemForm({
+  const form = useOwnerMenuItemForm({
     item,
     categories,
     isOpen,
@@ -109,6 +52,31 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     onUploadImage,
     isSidePanel,
   });
+  const {
+    isEditing,
+    name,
+    setName,
+    categoryId,
+    setCategoryId,
+    showModeSwitchConfirm,
+    setShowModeSwitchConfirm,
+    description,
+    setDescription,
+    isAvailable,
+    setIsAvailable,
+    isActive,
+    setIsActive,
+    errors,
+    setErrors,
+    uploadStatus,
+    isSubmitting,
+    serverError,
+    successMessage,
+    isClosing,
+    handleAnimatedClose,
+    handleConfirmSwitchToSingle,
+    handleSubmit,
+  } = form;
 
   if (!isOpen && !isSidePanel) return null;
 
@@ -228,349 +196,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
         </div>
 
         {/* 3. VÙNG CÁCH TÍNH GIÁ (Section B) */}
-        <div className="p-4 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] space-y-3.5">
-          <div>
-            <label className="text-xs font-bold text-[#1D2522] uppercase tracking-wider block">
-              Cách tính giá <span className="text-[#B42318]">*</span>
-            </label>
-            <p className="text-[11px] text-[#727B77] mt-0.5">
-              Chọn định dạng giá cố định một mức hoặc thiết lập nhiều size với
-              giá riêng biệt.
-            </p>
-          </div>
-
-          {/* Bộ chọn chế độ tính giá Radio */}
-          <div
-            className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-            role="radiogroup"
-            aria-label="Cách tính giá món ăn"
-          >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={priceMode === "single"}
-              disabled={isSubmitting}
-              onClick={() => handleSelectPriceMode("single")}
-              className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
-                priceMode === "single"
-                  ? "bg-white border-[#35977D] shadow-xs ring-1 ring-[#35977D]"
-                  : "bg-[#F7F8F7] border-[#E9ECEA] hover:bg-white text-[#727B77]"
-              }`}
-            >
-              <div
-                className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                  priceMode === "single"
-                    ? "border-[#1D725E] bg-[#1D725E]"
-                    : "border-[#CBD5E1] bg-white"
-                }`}
-              >
-                {priceMode === "single" && (
-                  <div className="w-1.5 h-1.5 rounded-full bg-white" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <Tag
-                    className={`w-3.5 h-3.5 ${priceMode === "single" ? "text-[#1D725E]" : "text-[#727B77]"}`}
-                  />
-                  <span
-                    className={`text-xs font-bold ${priceMode === "single" ? "text-[#1D2522]" : "text-[#55605C]"}`}
-                  >
-                    Một giá cố định
-                  </span>
-                </div>
-                <p className="text-[10px] text-[#727B77] mt-0.5">
-                  Phù hợp món ăn thông thường không chia size
-                </p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              role="radio"
-              aria-checked={priceMode === "variants"}
-              disabled={isSubmitting}
-              onClick={() => handleSelectPriceMode("variants")}
-              className={`p-3 rounded-xl border flex items-center gap-3 text-left transition-all ${
-                priceMode === "variants"
-                  ? "bg-white border-[#35977D] shadow-xs ring-1 ring-[#35977D]"
-                  : "bg-[#F7F8F7] border-[#E9ECEA] hover:bg-white text-[#727B77]"
-              }`}
-            >
-              <div
-                className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                  priceMode === "variants"
-                    ? "border-[#1D725E] bg-[#1D725E]"
-                    : "border-[#CBD5E1] bg-white"
-                }`}
-              >
-                {priceMode === "variants" && (
-                  <div className="w-1.5 h-1.5 rounded-full bg-white" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <Layers
-                    className={`w-3.5 h-3.5 ${priceMode === "variants" ? "text-[#1D725E]" : "text-[#727B77]"}`}
-                  />
-                  <span
-                    className={`text-xs font-bold ${priceMode === "variants" ? "text-[#1D2522]" : "text-[#55605C]"}`}
-                  >
-                    Nhiều size / biến thể
-                  </span>
-                </div>
-                <p className="text-[10px] text-[#727B77] mt-0.5">
-                  Tô nhỏ, vừa, lớn, đặc biệt có giá riêng
-                </p>
-              </div>
-            </button>
-          </div>
-
-          {/* Trường nhập giá khi chọn "MỘT GIÁ CỐ ĐỊNH" */}
-          {priceMode === "single" && (
-            <div className="space-y-1 pt-1">
-              <label
-                htmlFor="item-price"
-                className="text-xs font-semibold text-[#1D2522]"
-              >
-                Giá bán (VND) <span className="text-[#B42318]">*</span>
-              </label>
-              <div className="relative">
-                <input
-                  id="item-price"
-                  type="text"
-                  disabled={isSubmitting}
-                  value={priceDisplay}
-                  onChange={(e) => {
-                    setPriceDisplay(formatNumberInput(e.target.value));
-                    if (errors.price)
-                      setErrors((prev) => ({ ...prev, price: "" }));
-                  }}
-                  placeholder="35.000"
-                  className={`w-full h-10 pl-3 pr-8 rounded-xl border text-sm text-[#1D2522] placeholder-[#727B77] bg-white focus:outline-none transition-colors ${
-                    errors.price
-                      ? "border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]"
-                      : "border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]"
-                  }`}
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#727B77] pointer-events-none">
-                  đ
-                </span>
-              </div>
-              {errors.price && (
-                <p className="text-[11px] text-[#B42318]">{errors.price}</p>
-              )}
-            </div>
-          )}
-
-          {/* Bảng nhập size khi chọn "NHIỀU SIZE / BIẾN THỂ" */}
-          {priceMode === "variants" && (
-            <div className="space-y-3 pt-1">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-[11px] text-[#55605C]">
-                  <Info className="w-3.5 h-3.5 text-[#35977D] shrink-0" />
-                  <span>
-                    Mỗi size có giá bán riêng. Khách sẽ chọn một size khi gọi
-                    món.
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={handleQuick3Sizes}
-                    className="h-8 px-2.5 rounded-lg bg-[#F7F8F7] hover:bg-[#E8F4F0] text-[#55605C] hover:text-[#1D725E] border border-[#E9ECEA] text-xs font-semibold flex items-center gap-1 transition-colors"
-                    title="Điền sẵn gợi ý 3 size: Thường, Vừa, Đặc biệt (không đặt giá giả)"
-                  >
-                    <span>Tạo nhanh 3 size</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={handleAddVariant}
-                    className="h-8 px-2.5 rounded-lg bg-[#E8F4F0] text-[#1D725E] hover:bg-[#1D725E] hover:text-white text-xs font-bold flex items-center gap-1 transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Thêm size</span>
-                  </button>
-                </div>
-              </div>
-
-              {errors.variants && (
-                <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318]">
-                  {errors.variants}
-                </div>
-              )}
-
-              {variants.length === 0 ? (
-                <div className="p-4 rounded-xl bg-white border border-dashed border-[#E9ECEA] text-center text-xs text-[#727B77]">
-                  Chưa có size nào. Bấm{" "}
-                  <strong>&quot;Tạo nhanh 3 size&quot;</strong> hoặc{" "}
-                  <strong>&quot;+ Thêm size&quot;</strong> để bắt đầu.
-                </div>
-              ) : (
-                <div className="rounded-xl border border-[#E9ECEA] bg-white overflow-hidden shadow-2xs divide-y divide-[#E9ECEA]">
-                  {/* Header bảng trên màn hình lớn */}
-                  <div className="hidden sm:grid sm:grid-cols-12 gap-2 px-3 py-2 bg-[#F7F8F7] text-[11px] font-bold text-[#727B77] uppercase tracking-wider">
-                    <div className="col-span-5">Tên size / biến thể *</div>
-                    <div className="col-span-3">Giá bán (VND) *</div>
-                    <div className="col-span-2 text-center">Mặc định</div>
-                    <div className="col-span-1 text-center">Bán?</div>
-                    <div className="col-span-1 text-right">Xóa</div>
-                  </div>
-
-                  {/* Danh sách các dòng size */}
-                  {variants.map((v, idx) => {
-                    const nameErr = errors[`variant_name_${idx}`];
-                    const priceErr = errors[`variant_price_${idx}`];
-
-                    return (
-                      <div
-                        key={v.id || idx}
-                        className="p-3 sm:px-3 sm:py-2.5 flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:items-center hover:bg-[#FAFBFB] transition-colors"
-                      >
-                        {/* 1. Tên size */}
-                        <div className="sm:col-span-5 space-y-1">
-                          <label className="text-[11px] font-semibold text-[#1D2522] sm:hidden block">
-                            Tên size *
-                          </label>
-                          <input
-                            type="text"
-                            disabled={isSubmitting}
-                            value={v.name}
-                            onChange={(e) =>
-                              handleVariantChange(idx, "name", e.target.value)
-                            }
-                            placeholder="Ví dụ: Thường, Lớn, Đặc biệt..."
-                            className={`w-full h-8 px-2.5 rounded-lg border text-xs bg-white text-[#1D2522] focus:outline-none transition-colors ${
-                              nameErr
-                                ? "border-[#FDA29B] focus:ring-1 focus:ring-[#FDA29B]"
-                                : "border-[#E9ECEA] focus:ring-1 focus:ring-[#35977D]"
-                            }`}
-                          />
-                          {nameErr && (
-                            <p className="text-[10px] text-[#B42318]">
-                              {nameErr}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* 2. Giá bán VND */}
-                        <div className="sm:col-span-3 space-y-1">
-                          <label className="text-[11px] font-semibold text-[#1D2522] sm:hidden block">
-                            Giá bán (VND) *
-                          </label>
-                          <div className="relative">
-                            <input
-                              type="text"
-                              disabled={isSubmitting}
-                              value={formatNumberInput(v.priceVnd)}
-                              onChange={(e) =>
-                                handleVariantChange(
-                                  idx,
-                                  "priceVnd",
-                                  parseNumberInput(e.target.value),
-                                )
-                              }
-                              placeholder="35.000"
-                              className={`w-full h-8 pl-2 pr-6 rounded-lg border text-xs bg-white text-[#1D2522] focus:outline-none transition-colors ${
-                                priceErr
-                                  ? "border-[#FDA29B] focus:ring-1 focus:ring-[#FDA29B]"
-                                  : "border-[#E9ECEA] focus:ring-1 focus:ring-[#35977D]"
-                              }`}
-                            />
-                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#727B77] pointer-events-none">
-                              đ
-                            </span>
-                          </div>
-                          {priceErr && (
-                            <p className="text-[10px] text-[#B42318]">
-                              {priceErr}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Thao tác phụ: Mặc định, Bán?, Xóa */}
-                        <div className="sm:col-span-4 flex items-center justify-between sm:justify-around pt-1 sm:pt-0 border-t sm:border-t-0 border-[#F2F4F2]">
-                          {/* Radio Mặc định */}
-                          <div
-                            className="flex items-center gap-1.5"
-                            title="Chọn size gợi ý mặc định khi mở món"
-                          >
-                            <button
-                              type="button"
-                              role="radio"
-                              aria-checked={v.isDefault}
-                              disabled={isSubmitting}
-                              onClick={() => handleSetDefaultVariant(idx)}
-                              className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
-                                v.isDefault
-                                  ? "border-[#1D725E] bg-[#1D725E]"
-                                  : "border-[#CBD5E1] bg-white hover:border-[#1D725E]"
-                              }`}
-                              aria-label={`Đặt size ${v.name || idx + 1} làm mặc định`}
-                            >
-                              {v.isDefault && (
-                                <div className="w-2 h-2 rounded-full bg-white" />
-                              )}
-                            </button>
-                            <span className="text-xs sm:hidden font-medium text-[#55605C]">
-                              Mặc định
-                            </span>
-                          </div>
-
-                          {/* Switch Bán? */}
-                          <button
-                            type="button"
-                            disabled={isSubmitting}
-                            onClick={() =>
-                              handleVariantChange(idx, "isActive", !v.isActive)
-                            }
-                            className={`h-7 px-2 rounded-lg text-[10px] font-semibold border flex items-center gap-1 transition-colors ${
-                              v.isActive !== false
-                                ? "bg-[#E8F4F0] border-[#35977D]/30 text-[#1D725E]"
-                                : "bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]"
-                            }`}
-                            title={
-                              v.isActive !== false
-                                ? "Đang bán (bấm để ngưng phục vụ size này)"
-                                : "Đang tạm ngưng size này (bấm để bán lại)"
-                            }
-                          >
-                            <span>
-                              {v.isActive !== false ? "Đang bán" : "Ngừng"}
-                            </span>
-                          </button>
-
-                          {/* Nút Xóa size */}
-                          <button
-                            type="button"
-                            disabled={isSubmitting || variants.length <= 1}
-                            onClick={() => handleRemoveVariant(idx)}
-                            className="w-7 h-7 rounded-lg text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                            aria-label={`Xóa size ${v.name || idx + 1}`}
-                            title={
-                              variants.length <= 1
-                                ? "Cần giữ ít nhất 1 size"
-                                : `Xóa size ${v.name || idx + 1}`
-                            }
-                          >
-                            <Trash2
-                              className="w-3.5 h-3.5"
-                              aria-hidden="true"
-                            />
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        <MenuItemPricingFields form={form} />
 
         {/* 4. Mô tả món */}
         <div className="space-y-1">
@@ -592,160 +218,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
         </div>
 
         {/* 5. Hình ảnh món ăn: Khung tải ảnh trực tiếp từ thiết bị (HF01) */}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="item-image-file-input"
-            className="text-xs font-semibold text-[#1D2522] block"
-          >
-            Hình ảnh món ăn
-          </label>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={isSubmitting || uploadStatus === "uploading"}
-            onChange={handleFileChange}
-            className="hidden"
-            id="item-image-file-input"
-            aria-label="Tải ảnh món ăn từ thiết bị"
-          />
-
-          {!previewUrl ? (
-            /* Khung upload ban đầu: icon + CTA + mô tả */
-            <div
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onClick={() => {
-                if (!isSubmitting && uploadStatus !== "uploading") {
-                  fileInputRef.current?.click();
-                }
-              }}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  fileInputRef.current?.click();
-                }
-              }}
-              className={`w-full p-5 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
-                isDragging
-                  ? "border-[#35977D] bg-[#E8F4F0]"
-                  : "border-[#D0D5DD] bg-[#F7F8F7] hover:border-[#35977D] hover:bg-[#F2F8F5]"
-              }`}
-            >
-              <div className="w-10 h-10 rounded-full bg-white border border-[#E9ECEA] flex items-center justify-center mb-2 shadow-2xs">
-                <Upload className="w-5 h-5 text-[#35977D]" aria-hidden="true" />
-              </div>
-              <span className="text-xs font-bold text-[#1D2522]">
-                Chọn ảnh từ thiết bị
-              </span>
-              <span className="text-[11px] text-[#727B77] mt-0.5">
-                Kéo thả hoặc bấm để duyệt file
-              </span>
-              <span className="text-[10px] text-[#A0A8A5] mt-1.5 font-medium">
-                JPG, PNG, WebP · Tối đa 5 MB
-              </span>
-            </div>
-          ) : (
-            /* Khung xem trước ảnh & Trạng thái tải lên */
-            <div className="p-3 rounded-2xl border border-[#E9ECEA] bg-[#FAFBFB] space-y-2">
-              <div className="flex items-center gap-3">
-                {/* Ảnh preview 1:1 tỉ lệ vuông bo góc */}
-                <div className="w-16 h-16 rounded-xl bg-white border border-[#E9ECEA] overflow-hidden shrink-0 relative">
-                  <Image
-                    src={previewUrl}
-                    alt={
-                      selectedFile ? selectedFile.name : name || "Ảnh món ăn"
-                    }
-                    fill
-                    className="object-cover"
-                    unoptimized
-                  />
-                  {uploadStatus === "uploading" && (
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                      <Loader2 className="w-5 h-5 text-white animate-spin" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Thông tin ảnh & Các nút hành động */}
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-[#1D2522] truncate">
-                    {selectedFile ? selectedFile.name : "Ảnh món hiện tại"}
-                  </p>
-                  <p className="text-[11px] text-[#727B77]">
-                    {selectedFile
-                      ? formatFileSize(selectedFile.size)
-                      : "Đã lưu trên hệ thống"}
-                  </p>
-
-                  <div className="flex items-center gap-3 mt-1.5">
-                    <button
-                      type="button"
-                      disabled={isSubmitting || uploadStatus === "uploading"}
-                      onClick={() => fileInputRef.current?.click()}
-                      className="text-xs font-semibold text-[#1D725E] hover:text-[#165B4B] disabled:opacity-50 transition-colors"
-                    >
-                      Thay ảnh
-                    </button>
-                    <span className="text-[#D0D5DD] text-xs">·</span>
-                    <button
-                      type="button"
-                      disabled={isSubmitting || uploadStatus === "uploading"}
-                      onClick={handleRemoveImage}
-                      className="text-xs font-semibold text-[#B42318] hover:text-[#912018] disabled:opacity-50 transition-colors"
-                    >
-                      Bỏ ảnh
-                    </button>
-                  </div>
-                </div>
-
-                {/* Status badge */}
-                <div className="shrink-0">
-                  {uploadStatus === "uploading" && (
-                    <span className="text-[11px] text-[#1D725E] font-medium flex items-center gap-1 bg-[#E8F4F0] px-2 py-0.5 rounded-full border border-[#C6E7DC]">
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                      <span>Đang tải...</span>
-                    </span>
-                  )}
-                  {uploadStatus === "uploaded" && (
-                    <span className="text-[11px] text-[#1D725E] font-medium flex items-center gap-1 bg-[#E8F4F0] px-2 py-0.5 rounded-full border border-[#C6E7DC]">
-                      <CheckCircle2 className="w-3 h-3" />
-                      <span>Đã tải lên</span>
-                    </span>
-                  )}
-                  {uploadStatus === "failed" && (
-                    <button
-                      type="button"
-                      onClick={handleRetryUpload}
-                      className="text-[11px] text-[#B42318] font-medium flex items-center gap-1 bg-[#FEF3F2] px-2 py-0.5 rounded-full border border-[#FECDCA] hover:bg-[#FEE4E2] transition-colors"
-                      title="Bấm để thử lại"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Thử lại</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {uploadError && (
-            <p
-              className="text-[11px] text-[#B42318] flex items-center gap-1 mt-1.5"
-              role="alert"
-            >
-              <AlertCircle
-                className="w-3.5 h-3.5 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{uploadError}</span>
-            </p>
-          )}
-        </div>
+        <MenuItemImageFields form={form} />
 
         {/* 6. Công tắc Còn hàng & Hiển thị trên thực đơn */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E9ECEA]">
@@ -809,119 +282,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
         </div>
 
         {/* 7. Danh sách Tùy chọn món (Options Editor - Toppings / Phụ phí) */}
-        <div className="pt-2 border-t border-[#E9ECEA] space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h4 className="text-xs font-bold text-[#1D2522] uppercase tracking-wider">
-                Tùy chọn kèm theo ({options.length})
-              </h4>
-              <p className="text-[10px] text-[#727B77]">
-                Topping và phụ phí thêm (ví dụ: Thêm trứng chần, Ít đá, Trân
-                châu...). Tách biệt với chọn size.
-              </p>
-            </div>
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={handleAddOption}
-              className="px-2.5 py-1 rounded-lg bg-[#E8F4F0] text-[#1D725E] hover:bg-[#1D725E] hover:text-white text-xs font-bold flex items-center gap-1 transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="whitespace-nowrap">Thêm tùy chọn</span>
-            </button>
-          </div>
-
-          {options.length === 0 ? (
-            <div className="p-3 rounded-xl bg-[#F7F8F7] border border-dashed border-[#E9ECEA] text-center text-[11px] text-[#727B77]">
-              Món này chưa có tùy chọn thêm nào.
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {options.map((opt, idx) => (
-                <div
-                  key={opt.id || idx}
-                  className="p-2.5 rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] flex items-center gap-2"
-                >
-                  {/* Tên tùy chọn */}
-                  <div className="flex-1 min-w-0">
-                    <input
-                      type="text"
-                      disabled={isSubmitting}
-                      value={opt.name}
-                      onChange={(e) =>
-                        handleOptionChange(idx, "name", e.target.value)
-                      }
-                      placeholder="Tên tùy chọn (vd: Thêm trứng chần)"
-                      className="w-full h-8 px-2.5 rounded-lg border border-[#E9ECEA] text-xs bg-white text-[#1D2522] focus:outline-none focus:ring-1 focus:ring-[#35977D]"
-                    />
-                    {errors[`option_${idx}`] && (
-                      <p className="text-[10px] text-[#B42318] mt-0.5">
-                        {errors[`option_${idx}`]}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Giá phụ thu (priceDeltaVnd) */}
-                  <div className="w-24 relative shrink-0">
-                    <input
-                      type="text"
-                      disabled={isSubmitting}
-                      value={formatNumberInput(opt.priceDeltaVnd)}
-                      onChange={(e) =>
-                        handleOptionChange(
-                          idx,
-                          "priceDeltaVnd",
-                          parseNumberInput(e.target.value),
-                        )
-                      }
-                      placeholder="+0"
-                      className="w-full h-8 pl-2 pr-6 rounded-lg border border-[#E9ECEA] text-xs bg-white text-[#1D2522] focus:outline-none focus:ring-1 focus:ring-[#35977D]"
-                    />
-                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#727B77] pointer-events-none">
-                      đ
-                    </span>
-                  </div>
-
-                  {/* Toggle Còn / Hết hàng cho tùy chọn */}
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={() =>
-                      handleOptionChange(
-                        idx,
-                        "available",
-                        opt.available === false,
-                      )
-                    }
-                    className={`h-8 px-2 rounded-lg text-[10px] font-semibold border flex items-center gap-1 transition-colors shrink-0 ${
-                      opt.available !== false
-                        ? "bg-[#E8F4F0] border-[#35977D]/30 text-[#1D725E]"
-                        : "bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]"
-                    }`}
-                    title={
-                      opt.available !== false
-                        ? "Đang phục vụ (Bấm để tạm ngưng)"
-                        : "Đang tạm ngưng (Bấm để phục vụ)"
-                    }
-                  >
-                    <span>{opt.available !== false ? "Còn" : "Hết"}</span>
-                  </button>
-
-                  {/* Xóa tùy chọn */}
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={() => handleRemoveOption(idx)}
-                    className="w-8 h-8 rounded-lg text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] flex items-center justify-center transition-colors shrink-0"
-                    aria-label={`Xóa tùy chọn ${opt.name || idx + 1}`}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <MenuItemOptionsFields form={form} />
       </div>
 
       {/* Footer Form: Nút Lưu & Hủy - Luôn cố định ở chân dialog */}

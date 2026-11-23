@@ -41,9 +41,6 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           <h2 className="text-base sm:text-lg font-bold text-[#1D2522] leading-tight">
             Đơn hàng
           </h2>
-          <p className="text-[11px] text-[#727B77] mt-0.5">
-            Chế biến món theo thứ tự
-          </p>
         </div>
 
         {/* Nhóm huy hiệu số đếm toàn quán */}

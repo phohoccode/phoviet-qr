@@ -242,4 +242,155 @@
   border-color: #1d725e;
 }
 
+/* ==========================================================================
+   6. Unified Form Control Styles (.qr-input, .qr-select, .qr-btn, .qr-badge)
+   - Đồng bộ chiều cao chuẩn POS (h-10 = 40px, compact h-9 = 36px, hero h-12 = 48px)
+   - Đồng bộ bo góc (rounded-xl = 12px)
+   - Đồng bộ Badge phẳng không dùng dot phía trước theo quy chuẩn UI/UX Pro Max
+   ========================================================================== */
+
+/* Input chuẩn hóa h-10 (40px) */
+.qr-input {
+  height: 2.5rem; /* 40px */
+  padding: 0 0.875rem;
+  border-radius: 0.75rem; /* 12px */
+  border: 1px solid #e9ecea;
+  background-color: #f7f8f7;
+  color: #1d2522;
+  font-size: 0.875rem;
+  transition: all 150ms ease-in-out;
+  outline: none;
+  width: 100%;
+}
+.qr-input:focus {
+  background-color: #ffffff;
+  border-color: #35977d;
+  box-shadow: 0 0 0 2px rgba(53, 151, 125, 0.2);
+}
+.qr-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Select chuẩn hóa h-10 (40px) */
+.qr-select {
+  height: 2.5rem; /* 40px */
+  padding: 0 0.875rem;
+  border-radius: 0.75rem; /* 12px */
+  border: 1px solid #e9ecea;
+  background-color: #f7f8f7;
+  color: #1d2522;
+  font-size: 0.875rem;
+  transition: all 150ms ease-in-out;
+  outline: none;
+  width: 100%;
+  cursor: pointer;
+}
+.qr-select:focus {
+  background-color: #ffffff;
+  border-color: #35977d;
+  box-shadow: 0 0 0 2px rgba(53, 151, 125, 0.2);
+}
+.qr-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Button chuẩn hóa h-10 (40px) */
+.qr-btn {
+  height: 2.5rem; /* 40px */
+  padding: 0 1rem;
+  border-radius: 0.75rem; /* 12px */
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  transition: all 150ms ease-in-out;
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+}
+.qr-btn:focus-visible {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1d725e;
+}
+.qr-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.qr-btn-primary {
+  background-color: #1d725e;
+  color: #ffffff;
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+.qr-btn-primary:hover:not(:disabled) {
+  background-color: #165b4b;
+}
+.qr-btn-primary:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.qr-btn-secondary {
+  background-color: #ffffff;
+  border: 1px solid #e9ecea;
+  color: #1d2522;
+}
+.qr-btn-secondary:hover:not(:disabled) {
+  background-color: #f7f8f7;
+}
+.qr-btn-secondary:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+/* Badge chuẩn hóa (loại bỏ dot ngoài trước, border mảnh, font 11px chuẩn) */
+.qr-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem; /* 11px */
+  font-weight: 600;
+  padding: 0.125rem 0.625rem; /* py-0.5 px-2.5 */
+  border-radius: 9999px; /* rounded-full */
+  line-height: 1.25rem;
+  white-space: nowrap;
+  border-width: 1px;
+  border-style: solid;
+  letter-spacing: 0.01em;
+}
+
+.qr-badge-success {
+  background-color: #e8f4f0;
+  color: #165b4b;
+  border-color: #c6e7dc;
+}
+
+.qr-badge-info {
+  background-color: #ebf3fb;
+  color: #1d528a;
+  border-color: #d0e2f7;
+}
+
+.qr-badge-warning {
+  background-color: #fef6ee;
+  color: #8a4d00;
+  border-color: #f9dbaf;
+}
+
+.qr-badge-error {
+  background-color: #fef3f2;
+  color: #b42318;
+  border-color: #fecdca;
+}
+
+.qr-badge-neutral {
+  background-color: #f1f3f2;
+  color: #55605c;
+  border-color: #e9ecea;
+}
+
+
 

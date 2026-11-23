@@ -98,14 +98,8 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
                 : "Bấm để mở lại công tắc nhận đơn quán"
             }
           >
-            {pendingType === "master" ? (
+            {pendingType === "master" && (
               <Loader2 className="w-3 h-3 animate-spin" />
-            ) : (
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  masterGate ? "bg-[#1D725E]" : "bg-[#B42318]"
-                }`}
-              />
             )}
             <span>{masterGate ? "Đang nhận đơn" : "Tạm ngừng nhận đơn"}</span>
           </button>

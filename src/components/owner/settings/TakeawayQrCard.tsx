@@ -74,17 +74,12 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
       headerAction={
         currentQr && (
           <span
-            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full ${
+            className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
               currentQr.active
-                ? "bg-[#E8F4F0] text-[#1D725E]"
-                : "bg-[#F1F3F2] text-[#727B77]"
+                ? "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]"
+                : "bg-[#F1F3F2] text-[#727B77] border-[#E9ECEA]"
             }`}
           >
-            <span
-              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                currentQr.active ? "bg-[#1D725E] animate-pulse" : "bg-[#727B77]"
-              }`}
-            />
             <span>{currentQr.active ? "Đang hoạt động" : "Đã vô hiệu"}</span>
           </span>
         )

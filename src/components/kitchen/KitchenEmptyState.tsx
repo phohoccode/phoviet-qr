@@ -27,8 +27,7 @@ export const KitchenEmptyState: React.FC<KitchenEmptyStateProps> = ({
         Đang chờ nhân viên điều phối nhận đơn từ hàng đợi. Màn hình sẽ tự động hiển thị ngay khi có đơn mới.
       </p>
 
-      <div className="mt-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8F4F0] border border-[#C6E7DC] text-xs text-[#1D725E] font-semibold">
-        <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse" />
+      <div className="mt-6 inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#E8F4F0] border border-[#C6E7DC] text-xs text-[#1D725E] font-semibold">
         <span>Hệ thống KDS tự động cập nhật thời gian thực</span>
       </div>
     </div>

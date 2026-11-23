@@ -24,24 +24,18 @@ import {
   ShoppingBag,
   Info,
   AlertCircle,
-  AlertTriangle,
   CheckCircle2,
   Loader2,
   RefreshCw,
   ArrowRight,
   Clock,
   Lock,
-  Users,
-  KeyRound,
-  Copy,
-  Check,
 } from "lucide-react";
 import type {
   CustomerCartItem,
   CartReadiness,
   CustomerCartActions,
 } from "./types";
-import { calculateLineTotalVnd } from "./types";
 import type { OrderDetail } from "../../../../docs/contracts/types";
 import type {
   OrderAdmissionView,
@@ -54,6 +48,9 @@ import {
 import { OrderConfirmedView } from "../order/OrderConfirmedView";
 import { TakeawayPaymentView } from "../payment/TakeawayPaymentView";
 import { useTableRecoveryAssistance } from "./use-table-recovery-assistance";
+import { CheckoutStatusBanners } from "./CheckoutStatusBanners";
+import { CheckoutItems } from "./CheckoutItems";
+import { CheckoutRecoveryDialog } from "./CheckoutRecoveryDialog";
 
 interface PreCheckoutReviewProps {
   items: CustomerCartItem[];
@@ -421,282 +418,29 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
           </div>
         )}
 
-        {/* Cảnh báo tạm dừng nhận đơn theo chế độ phục vụ */}
-        {isPaused && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3.5 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2.5 text-xs text-[#8A4D00]"
-          >
-            <AlertCircle
-              className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <div className="flex-1">
-              <p className="font-bold text-[#B54708]">
-                {isTakeaway
-                  ? "Quán đang tạm dừng nhận đơn mang đi"
-                  : "Quán đang tạm dừng nhận đơn tại bàn"}
-              </p>
-              <p className="text-[11px] mt-0.5 text-[#8A4D00] leading-relaxed">
-                {admission?.message ||
-                  (submitAvailability?.state === "paused"
-                    ? submitAvailability.message
-                    : null) ||
-                  "Hiện tại quán đang tạm ngưng tiếp nhận đơn mới. Quý khách vui lòng kiểm tra lại sau hoặc liên hệ nhân viên."}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Cảnh báo quá tải / HTTP 503 / STORE_AT_CAPACITY */}
-        {isOverloaded && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-start gap-2.5 text-xs text-[#B42318]"
-          >
-            <AlertCircle
-              className="w-4 h-4 text-[#D92D20] shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <div className="flex-1">
-              <p className="font-bold text-[#D92D20]">Hệ thống đang bận</p>
-              <p className="text-[11px] mt-0.5 text-[#B42318] leading-relaxed">
-                Hệ thống đang bận. Vui lòng kiểm tra lại trạng thái đơn trước
-                khi đặt lại. Quán đang đông, thời gian chuẩn bị có thể lâu hơn.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Cảnh báo giới hạn tần suất thao tác (HTTP 429 Rate Limiting) */}
-        {isRateLimited && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3.5 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2.5 text-xs text-[#8A4D00]"
-          >
-            <Clock
-              className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <div className="flex-1">
-              <p className="font-bold text-[#B54708]">Bạn thao tác hơi nhanh</p>
-              <p className="text-[11px] mt-0.5 text-[#8A4D00] leading-relaxed">
-                Vui lòng thử lại sau
-                {countdown > 0 ? ` (${countdown} giây)` : ""}.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Cảnh báo thay đổi giá món hoặc tình trạng hết hàng (PRICE_CHANGED / ITEM_UNAVAILABLE) */}
-        {isMenuChanged && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318] space-y-2"
-          >
-            <div className="flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-[#D92D20] shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <p className="font-bold text-[#D92D20]">Thực đơn đã thay đổi</p>
-                <p className="text-[11px] mt-0.5 text-[#B42318] leading-relaxed">
-                  {checkout.error?.message ||
-                    "Giá món ăn hoặc tình trạng món đã được cập nhật. Vui lòng xem lại giỏ hàng trước khi tiếp tục."}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onBackToCart}
-              className="w-full h-9 rounded-lg bg-[#D92D20] hover:bg-[#B42318] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
-            >
-              <span>Xem lại giỏ hàng</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
-        {/* Cảnh báo Bàn đang được sử dụng (TABLE_IN_USE) */}
-        {isTableInUse && (
-          <div
-            role="alert"
-            aria-live="polite"
-            className="p-4 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] space-y-3 animate-dialog-card-in"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#FFF4E5] text-[#B54708] flex items-center justify-center shrink-0 shadow-xs">
-                <Lock className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <div className="flex-1">
-                <p className="font-bold text-sm text-[#8A4D00]">
-                  Bàn đang được sử dụng
-                </p>
-                <p className="text-xs text-[#8A4D00] mt-0.5 leading-relaxed">
-                  Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn
-                  đang ngồi tại bàn.
-                </p>
-                <p className="text-[11px] text-[#A76200] mt-1.5 leading-relaxed">
-                  Mỗi bàn chỉ cho phép một thiết bị đại diện đặt món. Nếu quý
-                  khách đi cùng nhóm, vui lòng nhờ thiết bị đã đặt món gọi thêm;
-                  hoặc liên hệ nhân viên để được hỗ trợ.
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-[#F9DBAF]/60 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onBackToCart}
-                className="flex-1 h-9 rounded-xl bg-white hover:bg-[#F7F8F7] border border-[#F9DBAF] text-xs font-bold text-[#8A4D00] transition-colors"
-              >
-                Xem lại giỏ hàng (chỉ xem)
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowAssistanceModal(true)}
-                className="flex-1 h-9 rounded-xl bg-[#B54708] hover:bg-[#93370D] text-xs font-bold text-white transition-colors shadow-xs"
-              >
-                Nhờ quán hỗ trợ
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Lỗi thông thường khác từ checkout hook */}
-        {checkout.error &&
-          !isMenuChanged &&
-          !isRateLimited &&
-          !isOverloaded &&
-          !isTableInUse && (
-            <div className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318] space-y-2">
-              <div className="flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-[#D92D20] shrink-0 mt-0.5" />
-                <div className="flex-1">
-                  <p className="font-bold">Lỗi gửi đơn đặt món</p>
-                  <p className="text-[11px] mt-0.5 text-[#B42318] leading-relaxed">
-                    {checkout.error.message}
-                  </p>
-                </div>
-              </div>
-
-              {checkout.error.isSessionError && onGoToVerifyTable && (
-                <button
-                  type="button"
-                  onClick={onGoToVerifyTable}
-                  className="text-xs font-bold text-[#D92D20] underline hover:text-[#912018] inline-flex items-center gap-1"
-                >
-                  <span>Nhập lại mã phiên bàn</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          )}
-
-        {/* Trạng thái UNCERTAIN khi mất mạng / timeout */}
-        {checkout.status === "uncertain" && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3.5 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] space-y-2"
-          >
-            <div className="flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <p className="font-bold text-[#B54708]">
-                  Đang kiểm tra kết quả đơn hàng
-                </p>
-                <p className="text-[11px] mt-0.5 text-[#8A4D00] leading-relaxed">
-                  Chưa thể xác nhận quán đã tiếp nhận đơn hay chưa do gián đoạn
-                  kết nối. Hãy bấm nút dưới đây để kiểm tra lại với đúng mã yêu
-                  cầu ban đầu (không gửi trùng đơn).
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={checkout.retryUncertainOrder}
-              className="w-full h-10 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-xs"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Kiểm tra lại trạng thái đơn</span>
-            </button>
-          </div>
-        )}
+        <CheckoutStatusBanners
+          checkout={checkout}
+          isTakeaway={isTakeaway}
+          isPaused={isPaused}
+          isOverloaded={isOverloaded}
+          isRateLimited={isRateLimited}
+          isMenuChanged={isMenuChanged}
+          isTableInUse={isTableInUse}
+          countdown={countdown}
+          submitAvailability={submitAvailability}
+          admissionMessage={admission?.message}
+          onBackToCart={onBackToCart}
+          onGoToVerifyTable={onGoToVerifyTable}
+          onShowAssistance={() => setShowAssistanceModal(true)}
+        />
 
         {/* =====================================================================
             3. Danh sách tóm tắt các món trong đơn
            ===================================================================== */}
-        <div className="bg-white rounded-2xl border border-[#E9ECEA] p-4 space-y-3">
-          <h4 className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
-            Chi tiết món ({totalQuantity} phần)
-          </h4>
-
-          <div className="divide-y divide-[#E9ECEA]/70">
-            {items.map((it) => {
-              const lineTotal =
-                it.estimatedLineTotalVnd ??
-                calculateLineTotalVnd(
-                  it.basePriceVnd,
-                  it.selectedOptions,
-                  it.quantity,
-                );
-
-              return (
-                <div
-                  key={it.lineId}
-                  className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] border border-[#E9ECEA] text-[11px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
-                        {it.quantity}×
-                      </span>
-                      <p className="text-xs font-bold text-[#1D2522] truncate">
-                        {it.name}
-                        {it.variantName && (
-                          <span className="ml-1 text-[11px] font-semibold text-[#1D725E]">
-                            — {it.variantName}
-                          </span>
-                        )}
-                      </p>
-                    </div>
-
-                    {it.selectedOptions.length > 0 && (
-                      <p className="text-[11px] text-[#727B77] mt-0.5 pl-6">
-                        {it.selectedOptions.map((o) => o.name).join(", ")}
-                      </p>
-                    )}
-
-                    {it.note && (
-                      <p className="text-[11px] text-[#55605C] italic mt-0.5 pl-6">
-                        Ghi chú: {it.note}
-                      </p>
-                    )}
-
-                    {it.proposedUnitPriceVnd !== null &&
-                      it.proposedUnitPriceVnd !== undefined && (
-                        <p className="text-[11px] text-[#B54708] font-semibold mt-0.5 pl-6">
-                          Giá mới:{" "}
-                          {new Intl.NumberFormat("vi-VN").format(
-                            it.proposedUnitPriceVnd,
-                          )}{" "}
-                          đ
-                        </p>
-                      )}
-                  </div>
-
-                  <span className="text-xs font-bold text-[#1D2522] shrink-0 pt-0.5">
-                    {new Intl.NumberFormat("vi-VN").format(lineTotal)} đ
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <CheckoutItems
+          totalQuantity={totalQuantity}
+          items={items}
+        />
 
         {/* =====================================================================
             4. Tóm tắt Tiền Tạm Tính & Chú Thích Minh Bạch
@@ -939,134 +683,17 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
       </div>
 
       {/* Modal Hướng dẫn Hỗ trợ khi bàn đang được sử dụng */}
-      {showAssistanceModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-dialog-backdrop-in"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="assistance-dialog-title"
-          onClick={() => setShowAssistanceModal(false)}
-        >
-          <div
-            className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-[#E9ECEA] space-y-4 animate-dialog-card-in"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-12 h-12 rounded-2xl bg-[#FEF6EE] text-[#B54708] flex items-center justify-center mx-auto shadow-xs">
-              <Users className="w-6 h-6" aria-hidden="true" />
-            </div>
-
-            <div className="text-center space-y-1.5">
-              <h3
-                id="assistance-dialog-title"
-                className="text-base font-bold text-[#1D2522]"
-              >
-                Hỗ trợ tại {tableLabel}
-              </h3>
-              <p className="text-xs text-[#55605C] leading-relaxed">
-                Để bảo đảm an toàn và không tạo đơn trùng lặp, mỗi bàn chỉ cho
-                phép một thiết bị đại diện đặt món.
-              </p>
-            </div>
-
-            <div className="p-3.5 bg-[#FAFBFB] border border-[#E9ECEA] rounded-2xl text-xs space-y-2.5 text-[#55605C]">
-              <div className="flex items-start gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#E8F4F0] text-[#1D725E] font-bold text-[11px] flex items-center justify-center shrink-0">
-                  1
-                </span>
-                <span>
-                  <strong>Đi cùng bạn bè:</strong> Nhờ người đã gửi đơn đầu tiên
-                  chọn <em>&quot;Gọi thêm món&quot;</em> trên máy của họ.
-                </span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#E8F4F0] text-[#1D725E] font-bold text-[11px] flex items-center justify-center shrink-0">
-                  2
-                </span>
-                <span>
-                  <strong>Đổi điện thoại / Hết pin:</strong> Lấy mã ghép đôi bên
-                  dưới và cung cấp cho nhân viên quán để được chuyển quyền sang
-                  máy này.
-                </span>
-              </div>
-
-              {/* Khối hiển thị / tạo mã ghép đôi chuyển thiết bị */}
-              <div className="pt-2 border-t border-[#E9ECEA]">
-                {recoveryChallengeData ? (
-                  <div className="p-3 rounded-xl bg-white border border-[#35977D] text-center space-y-2">
-                    <span className="text-[11px] font-bold text-[#1D725E] uppercase tracking-wider block">
-                      MÃ GHÉP ĐÔI THIẾT BỊ
-                    </span>
-                    <div className="font-mono font-bold text-xs sm:text-sm text-[#1D2522] break-all select-all p-2 bg-[#F7F8F7] rounded-lg border border-[#E9ECEA]">
-                      {recoveryChallengeData.challenge}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleCopyChallenge}
-                      className="h-8 px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 bg-[#1D725E] text-white hover:bg-[#165B4B] transition-colors"
-                    >
-                      {copiedChallenge ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Đã sao chép</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Sao chép mã</span>
-                        </>
-                      )}
-                    </button>
-                    <p className="text-[10px] text-[#727B77]">
-                      Mã có hiệu lực 5 phút. Vui lòng đọc mã này cho nhân viên
-                      quán tại bàn.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {recoveryChallengeError && (
-                      <p className="text-[11px] text-[#B42318]">
-                        {recoveryChallengeError}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      disabled={isRequestingChallenge}
-                      onClick={handleRequestChallenge}
-                      className="w-full h-9 rounded-xl border border-[#35977D] text-[#1D725E] bg-white hover:bg-[#E8F4F0] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
-                    >
-                      {isRequestingChallenge ? (
-                        <>
-                          <Loader2
-                            className="w-3.5 h-3.5 animate-spin"
-                            aria-hidden="true"
-                          />
-                          <span>Đang lấy mã ghép đôi...</span>
-                        </>
-                      ) : (
-                        <>
-                          <KeyRound
-                            className="w-3.5 h-3.5"
-                            aria-hidden="true"
-                          />
-                          <span>Lấy mã ghép đôi thiết bị</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowAssistanceModal(false)}
-              className="w-full h-11 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold transition-all shadow-xs"
-            >
-              Đã hiểu
-            </button>
-          </div>
-        </div>
-      )}
+      <CheckoutRecoveryDialog
+        showAssistanceModal={showAssistanceModal}
+        setShowAssistanceModal={setShowAssistanceModal}
+        tableLabel={tableLabel}
+        recoveryChallengeData={recoveryChallengeData}
+        handleCopyChallenge={handleCopyChallenge}
+        copiedChallenge={copiedChallenge}
+        recoveryChallengeError={recoveryChallengeError}
+        isRequestingChallenge={isRequestingChallenge}
+        handleRequestChallenge={handleRequestChallenge}
+      />
     </div>
   );
 };

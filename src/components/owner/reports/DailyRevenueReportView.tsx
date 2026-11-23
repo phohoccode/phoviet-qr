@@ -152,7 +152,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                 type="date"
                 value={selectedDate}
                 onChange={(e) => handleDateChange(e.target.value)}
-                className="px-2.5 py-1 text-xs rounded-lg border border-[#DDE2E0] bg-[#FAFAFA] text-[#1D2522] focus:outline-none focus:ring-2 focus:ring-[#35977D] font-medium"
+                className="h-8 px-2.5 text-xs rounded-lg border border-[#E9ECEA] bg-[#F7F8F7] focus:bg-white text-[#1D2522] focus:outline-none focus:ring-2 focus:ring-[#35977D]/20 focus:border-[#35977D] font-medium transition-all"
                 aria-label="Chọn ngày xem báo cáo"
               />
             </div>

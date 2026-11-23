@@ -168,7 +168,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                 placeholder="VD: Bàn 01, Bàn 02, Sân thượng 03..."
                 maxLength={80}
                 disabled={isSubmitting}
-                className={`w-full h-11 px-3.5 rounded-xl border text-sm text-[#1D2522] placeholder:text-[#A0A8A5] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 transition-all ${
+                className={`w-full h-10 px-3.5 rounded-xl border text-sm text-[#1D2522] placeholder:text-[#A0A8A5] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                   fieldError
                     ? 'border-[#FDA29B] focus:ring-[#FDA29B] bg-[#FEF3F2]/40'
                     : 'border-[#E9ECEA] focus:ring-[#35977D]'
