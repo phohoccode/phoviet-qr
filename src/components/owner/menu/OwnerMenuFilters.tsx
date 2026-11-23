@@ -27,11 +27,11 @@ export function OwnerMenuFilters({
 }: Props) {
   return (
     <div className="space-y-2.5">
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 justify-between">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         {/* Thanh tìm kiếm */}
         <div className="relative flex-1 max-w-sm">
           <Search
-            className="w-4 h-4 text-[#727B77] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[#A0A8A5] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -39,14 +39,14 @@ export function OwnerMenuFilters({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm theo tên món hoặc mô tả..."
-            className="w-full h-10 pl-9 pr-8 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl text-xs text-[#1D2522] placeholder-[#727B77] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D]/20 focus:border-[#35977D] transition-all"
+            className="w-full h-10 pl-9 pr-8 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl text-xs text-[#1D2522] placeholder:text-[#A0A8A5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-all"
             aria-label="Tìm kiếm món ăn"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="w-6 h-6 absolute right-1.5 top-1/2 -translate-y-1/2 text-[#727B77] hover:text-[#1D2522] flex items-center justify-center rounded"
+              className="w-6 h-6 absolute right-2 top-1/2 -translate-y-1/2 text-[#727B77] hover:text-[#1D2522] flex items-center justify-center rounded"
               aria-label="Xóa tìm kiếm"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -135,9 +135,11 @@ export function OwnerMenuFilters({
                 <span>{cat.name}</span>
                 {!cat.active && (
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-[#FDA29B]"
+                    className="text-[10px] text-[#FDA29B] font-medium"
                     title="Đang ẩn"
-                  />
+                  >
+                    (Ẩn)
+                  </span>
                 )}
               </button>
               <button

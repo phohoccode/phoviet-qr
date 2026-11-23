@@ -229,14 +229,8 @@ export function OwnerMenuGrid({
                       title="Bấm để đổi nhanh tình trạng còn / hết hàng"
                       aria-label={`Đổi tình trạng ${item.name}`}
                     >
-                      {isItemMutating ? (
+                      {isItemMutating && (
                         <Loader2 className="w-3 h-3 animate-spin text-[#1D725E]" />
-                      ) : (
-                        <span
-                          className={`w-2 h-2 rounded-full ${
-                            item.available ? "bg-[#1D725E]" : "bg-[#B42318]"
-                          }`}
-                        />
                       )}
                       <span>
                         {isItemMutating
