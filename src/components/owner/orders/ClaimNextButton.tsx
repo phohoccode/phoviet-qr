@@ -38,7 +38,7 @@ export const ClaimNextButton: React.FC<ClaimNextButtonProps> = ({
         type="button"
         disabled={!hasAcceptedOrders || isClaiming}
         onClick={onClaimNext}
-        className={`w-full sm:w-auto h-12 px-6 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${hasAcceptedOrders && !isClaiming
+        className={`w-full sm:w-auto h-11 px-6 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${hasAcceptedOrders && !isClaiming
             ? 'bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.98] text-white cursor-pointer'
             : 'bg-[#F1F3F2] text-[#A0A8A5] border border-[#E9ECEA] cursor-not-allowed shadow-none'
           }`}

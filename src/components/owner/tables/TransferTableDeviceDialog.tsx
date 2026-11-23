@@ -124,7 +124,7 @@ export function TransferTableDeviceDialog({
               onChange={(e) => setTransferReason(e.target.value)}
               placeholder="Ví dụ: Khách đổi điện thoại, máy cũ hết pin..."
               maxLength={500}
-              className="w-full h-10 px-3.5 rounded-xl border border-[#E9ECEA] bg-[#F7F8F7] focus:bg-white text-xs text-[#1D2522] focus:outline-none focus:ring-2 focus:ring-[#35977D]/20 focus:border-[#35977D] transition-all"
+              className="w-full h-9 px-3 rounded-lg border border-[#E9ECEA] bg-[#F7F8F7] focus:bg-white text-xs text-[#1D2522] focus:outline-none focus:ring-2 focus:ring-[#35977D]/20 focus:border-[#35977D] transition-all"
             />
           </div>
 
@@ -163,7 +163,7 @@ export function TransferTableDeviceDialog({
             type="button"
             disabled={isTransferringDevice}
             onClick={onClose}
-            className="h-10 px-4 rounded-xl text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
+            className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
           >
             Hủy
           </button>
@@ -171,7 +171,7 @@ export function TransferTableDeviceDialog({
             type="button"
             disabled={isTransferringDevice}
             onClick={handleConfirmTransferDevice}
-            className="h-10 px-4 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#1D725E] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#1D725E] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isTransferringDevice ? (
               <>

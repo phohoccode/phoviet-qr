@@ -86,7 +86,7 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           data-testid="open-kitchen-display-link"
         >
           <Tv className="w-3.5 h-3.5 text-[#35977D]" aria-hidden="true" />
-          <span className="hidden sm:inline">Màn hình bếp</span>
+          <span>Màn hình bếp</span>
         </a>
 
         <button

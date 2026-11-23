@@ -148,7 +148,7 @@ export const CloseEmptySessionDialog: React.FC<
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="h-10 px-4 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#55605C] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
+            className="h-9 px-3.5 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#55605C] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
           >
             Hủy bỏ
           </button>
@@ -157,7 +157,7 @@ export const CloseEmptySessionDialog: React.FC<
             type="button"
             onClick={() => onConfirm()}
             disabled={isSubmitting}
-            className={`h-10 px-4 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-2 transition-all shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-60 ${
+            className={`h-9 px-4 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-2 transition-all shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-60 ${
               isExpired
                 ? "bg-[#B54708] hover:bg-[#93370D] focus-visible:ring-[#B54708]"
                 : "bg-[#1D725E] hover:bg-[#165B4B] focus-visible:ring-[#1D725E]"

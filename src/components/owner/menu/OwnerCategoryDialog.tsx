@@ -143,7 +143,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
                 if (fieldError) setFieldError(null);
               }}
               placeholder="Ví dụ: Cà phê, Trà sữa, Bánh mì..."
-              className={`w-full h-10 px-3 rounded-xl border text-sm text-[#1D2522] placeholder-[#727B77] bg-[#F7F8F7] focus:bg-white focus:outline-none transition-colors ${
+              className={`w-full h-9 px-3 rounded-lg border text-sm text-[#1D2522] placeholder-[#727B77] bg-[#F7F8F7] focus:bg-white focus:outline-none transition-colors ${
                 fieldError
                   ? "border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]"
                   : "border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]"
@@ -170,7 +170,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               disabled={isSubmitting}
               value={sortOrder}
               onChange={(e) => setSortOrder(parseInt(e.target.value, 10) || 1)}
-              className="w-full h-10 px-3 rounded-xl border border-[#E9ECEA] text-sm text-[#1D2522] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors"
+              className="w-full h-9 px-3 rounded-lg border border-[#E9ECEA] text-sm text-[#1D2522] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors"
             />
             <p className="text-[10px] text-[#727B77]">
               Số nhỏ hơn sẽ hiển thị trước trên thực đơn khách.
@@ -211,14 +211,14 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="h-10 px-4 rounded-xl border border-[#E9ECEA] text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7] transition-colors"
+              className="h-9 px-3.5 rounded-lg border border-[#E9ECEA] text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7] transition-colors"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 px-5 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              className="h-9 px-4 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
             >
               {isSubmitting && (
                 <Loader2

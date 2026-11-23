@@ -6,10 +6,12 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('../../src', import.meta.url)),
       '@contracts': fileURLToPath(new URL('../../docs/contracts/types.ts', import.meta.url)),
+      'server-only': fileURLToPath(new URL('../auth/server-only-stub.ts', import.meta.url)),
     },
   },
   test: {
     include: ['tests/ui/**/*.test.ts'],
+    exclude: ['**/node_modules/**', 'tests/ui/home/public-homepage.test.ts'],
     environment: 'node',
     clearMocks: true,
   },

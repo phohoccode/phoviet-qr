@@ -279,7 +279,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                     type="button"
                     disabled={isActionPending}
                     onClick={() => onOpenCancel?.(order)}
-                    className="w-full min-h-[44px] py-2.5 px-3 rounded-xl border border-[#FECDCA] text-[#D92D20] bg-white hover:bg-[#FEF3F2] active:scale-[0.99] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20] disabled:opacity-50"
+                    className="w-full h-11 px-3 rounded-lg border border-[#FECDCA] text-[#D92D20] bg-white hover:bg-[#FEF3F2] active:scale-[0.99] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20] disabled:opacity-50"
                     aria-label={`Hủy đơn hàng ${ticketDisplay}`}
                     data-testid="order-detail-cancel-button"
                   >
@@ -296,7 +296,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   type="button"
                   disabled={isActionPending}
                   onClick={() => onMarkReady?.(order)}
-                  className="w-full h-12 bg-[#35977D] hover:bg-[#1D725E] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
+                  className="w-full h-11 bg-[#35977D] hover:bg-[#1D725E] active:scale-[0.99] text-white rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
                   aria-label="Đánh dấu món đã làm xong và sẵn sàng phục vụ"
                   data-testid="order-detail-ready-button"
                 >
@@ -320,7 +320,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                     type="button"
                     disabled={isActionPending}
                     onClick={() => onOpenCancel?.(order)}
-                    className="w-full min-h-[44px] py-2.5 px-3 rounded-xl border border-[#FECDCA] text-[#D92D20] bg-white hover:bg-[#FEF3F2] active:scale-[0.99] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20] disabled:opacity-50"
+                    className="w-full h-11 px-3 rounded-lg border border-[#FECDCA] text-[#D92D20] bg-white hover:bg-[#FEF3F2] active:scale-[0.99] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20] disabled:opacity-50"
                     aria-label={`Hủy đơn hàng ${ticketDisplay}`}
                     data-testid="order-detail-cancel-button"
                   >
@@ -337,7 +337,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   type="button"
                   disabled={isActionPending}
                   onClick={() => onComplete?.(order)}
-                  className="w-full h-12 bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
+                  className="w-full h-11 bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
                   aria-label="Xác nhận đã phục vụ món ra bàn"
                 >
                   {isActionPending && pendingActionType === "complete" && (!pendingActionOrderId || pendingActionOrderId === order.id) ? (
@@ -360,7 +360,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                     type="button"
                     disabled={isActionPending}
                     onClick={() => onOpenCancel?.(order)}
-                    className="w-full min-h-[44px] py-2.5 px-3 rounded-xl border border-[#FECDCA] text-[#D92D20] bg-white hover:bg-[#FEF3F2] active:scale-[0.99] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20] disabled:opacity-50"
+                    className="w-full h-11 px-3 rounded-lg border border-[#FECDCA] text-[#D92D20] bg-white hover:bg-[#FEF3F2] active:scale-[0.99] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20] disabled:opacity-50"
                     aria-label={`Hủy đơn hàng ${ticketDisplay}`}
                     data-testid="order-detail-cancel-button"
                   >
@@ -376,7 +376,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                 type="button"
                 disabled={isActionPending}
                 onClick={() => onVerifyTakeawayPickup?.(order)}
-                className="w-full h-12 bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
+                className="w-full h-11 bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
                 aria-label="Xác minh mã nhận món và hoàn tất giao món"
               >
                 <PackageCheck className="w-4 h-4" aria-hidden="true" />

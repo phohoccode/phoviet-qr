@@ -33,18 +33,18 @@ export const KitchenOfflineBanner: React.FC<KitchenOfflineBannerProps> = ({
       role="alert"
       aria-live="assertive"
       data-testid="kds-offline-banner"
-      className={`w-full bg-[#7F1D1D] text-[#FEE2E2] px-4 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#EF4444] shadow-md ${className}`}
+      className={`w-full bg-[#FEF3F2] text-[#912018] px-4 py-2 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#FECDCA] select-none ${className}`}
     >
       <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold min-w-0">
-        <AlertTriangle className="w-5 h-5 text-[#FCA5A5] shrink-0" aria-hidden="true" />
+        <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-[#C43D35] shrink-0" aria-hidden="true" />
         <span className="leading-snug">
           Mất kết nối — dữ liệu có thể chưa cập nhật.{' '}
           {formattedTime ? (
-            <span className="font-normal opacity-90">
+            <span className="font-normal text-[#912018]/90">
               Đang hiển thị bản chụp lúc {formattedTime}. Hệ thống đang tự động kết nối lại.
             </span>
           ) : (
-            <span className="font-normal opacity-90">
+            <span className="font-normal text-[#912018]/90">
               Đang thử kết nối lại với máy chủ...
             </span>
           )}
@@ -55,7 +55,7 @@ export const KitchenOfflineBanner: React.FC<KitchenOfflineBannerProps> = ({
         <button
           type="button"
           onClick={onRetry}
-          className="px-3 py-1.5 bg-[#991B1B] hover:bg-[#B91C1C] active:scale-95 text-white rounded-lg text-xs font-bold transition-all border border-[#FCA5A5]/40 shrink-0 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="px-3 py-1 bg-[#C43D35] hover:bg-[#912018] active:bg-[#7A1913] text-white rounded-lg text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C43D35] cursor-pointer"
           aria-label="Thử kết nối lại ngay"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />

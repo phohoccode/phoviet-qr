@@ -2,21 +2,33 @@ import React, { forwardRef } from "react";
 import { ChevronDown } from "lucide-react";
 
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  controlSize?: "sm" | "md" | "lg";
+  controlSize?: "xs" | "sm" | "md" | "lg";
   hasError?: boolean;
 }
 
-const sizeClasses = {
-  sm: "h-9 text-xs pl-3 pr-8 rounded-lg",
-  md: "h-10 text-sm pl-3.5 pr-9 rounded-xl",
-  lg: "h-12 text-sm pl-4 pr-10 rounded-xl",
+const sizeClasses: Record<"xs" | "sm" | "md" | "lg", string> = {
+  xs: "h-7 text-xs pl-2 pr-6 rounded-lg",
+  sm: "h-8 text-xs sm:text-[13px] pl-2.5 pr-7.5 rounded-lg",
+  md: "h-9 text-xs sm:text-sm pl-3 pr-8.5 rounded-xl",
+  lg: "h-11 text-sm sm:text-base pl-4 pr-10 rounded-xl",
+};
+
+const chevronSizes: Record<"xs" | "sm" | "md" | "lg", string> = {
+  xs: "w-3 h-3",
+  sm: "w-3.5 h-3.5",
+  md: "w-4 h-4",
+  lg: "w-4.5 h-4.5",
 };
 
 /**
- * Select — Hộp chọn thả xuống chuẩn hóa Phở Việt (UI/UX Pro Max).
- * - Chiều cao mặc định: h-10 (40px) đồng bộ tuyệt đối với Input và Button.
- * - Bo góc chuẩn: rounded-xl (12px).
- * - Nền xám mềm bg-[#F7F8F7], chuyển sang trắng khi focus.
+ * Select — Hộp chọn thả xuống chuẩn hóa Phở Việt (UI/UX Pro Max POS Admin Standards).
+ * - Chuẩn hóa 4 size tokens:
+ *   + xs: 28px (h-7, pl-2, 12px font)
+ *   + sm: 32px (h-8, pl-2.5, 13px font) — Đồng bộ với filter toolbar
+ *   + md: 36px (h-9, pl-3, 14px font) — Default cho Admin forms & dialogs
+ *   + lg: 44px (h-11, pl-4, 15-16px font) — Cho mobile touch
+ * - Bo góc chuẩn: rounded-lg (xs/sm) và rounded-xl (md/lg).
+ * - Chevron căn giữa hoàn hảo theo trục dọc.
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   (
@@ -46,8 +58,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         >
           {children}
         </select>
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[#727B77] pointer-events-none flex items-center justify-center">
-          <ChevronDown className="w-4 h-4" aria-hidden="true" />
+        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#727B77] pointer-events-none flex items-center justify-center shrink-0">
+          <ChevronDown className={`${chevronSizes[controlSize]}`} aria-hidden="true" />
         </div>
       </div>
     );

@@ -11,12 +11,14 @@ export interface DailyRevenueReconciliationBannerProps {
   className?: string;
 }
 
-export const DailyRevenueReconciliationBanner: React.FC<DailyRevenueReconciliationBannerProps> = ({
-  reconciliation,
-}) => {
+export const DailyRevenueReconciliationBanner: React.FC<
+  DailyRevenueReconciliationBannerProps
+> = ({ reconciliation }) => {
   const hasDifference = reconciliation.difference !== 0;
   const hasUnallocated = (reconciliation.unallocatedAdjustments ?? 0) > 0;
-  const hasWarnings = Boolean(reconciliation.warnings && reconciliation.warnings.length > 0);
+  const hasWarnings = Boolean(
+    reconciliation.warnings && reconciliation.warnings.length > 0,
+  );
   const noRefundSupport = reconciliation.refundSupport === false;
 
   // Nếu không có bất kỳ vấn đề đối soát nào thì không cần hiện banner
@@ -40,8 +42,9 @@ export const DailyRevenueReconciliationBanner: React.FC<DailyRevenueReconciliati
             Lưu ý đối soát số liệu doanh thu
           </h4>
           <p className="text-xs text-[#8A4D00]/90 mt-0.5 leading-relaxed">
-            Hệ thống phát hiện khoản chênh lệch hoặc khoản điều chỉnh chưa phân bổ vào danh mục món.
-            Số liệu báo cáo phản ánh thực tế dòng tiền, không tự ý làm tròn hay bù trừ.
+            Hệ thống phát hiện khoản chênh lệch hoặc khoản điều chỉnh chưa phân
+            bổ vào danh mục món. Số liệu báo cáo phản ánh thực tế dòng tiền,
+            không tự ý làm tròn hay bù trừ.
           </p>
         </div>
       </div>
@@ -49,7 +52,9 @@ export const DailyRevenueReconciliationBanner: React.FC<DailyRevenueReconciliati
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
         {hasDifference && (
           <div className="p-3 rounded-xl bg-white/80 border border-[#F9DBAF] text-xs">
-            <span className="font-semibold text-[#8A4D00]">Chênh lệch thực thu vs tổng món: </span>
+            <span className="font-semibold text-[#8A4D00]">
+              Chênh lệch thực thu vs tổng món:{" "}
+            </span>
             <span className="font-bold text-[#B54708]">
               {formatVnd(reconciliation.difference)}
             </span>
@@ -61,12 +66,15 @@ export const DailyRevenueReconciliationBanner: React.FC<DailyRevenueReconciliati
 
         {hasUnallocated && (
           <div className="p-3 rounded-xl bg-white/80 border border-[#F9DBAF] text-xs">
-            <span className="font-semibold text-[#8A4D00]">Khoản điều chỉnh chưa phân bổ: </span>
+            <span className="font-semibold text-[#8A4D00]">
+              Khoản điều chỉnh chưa phân bổ:{" "}
+            </span>
             <span className="font-bold text-[#B54708]">
               {formatVnd(reconciliation.unallocatedAdjustments)}
             </span>
             <p className="text-[11px] text-[#727B77] mt-0.5">
-              (Bao gồm giảm giá tổng đơn, phụ thu lễ Tết, tiền tip hoặc phí làm tròn)
+              (Bao gồm giảm giá tổng đơn, phụ thu lễ Tết, tiền tip hoặc phí làm
+              tròn)
             </p>
           </div>
         )}
@@ -91,7 +99,8 @@ export const DailyRevenueReconciliationBanner: React.FC<DailyRevenueReconciliati
         <div className="flex items-center gap-2 text-xs text-[#8A4D00]/80 pt-1 border-t border-[#F9DBAF]/50">
           <Info className="w-3.5 h-3.5 shrink-0" />
           <span>
-            Hệ thống thanh toán chưa tích hợp hoàn tiền tự động vào phân bổ danh mục. Vui lòng đối soát các khoản hoàn thủ công.
+            Hệ thống thanh toán chưa tích hợp hoàn tiền tự động vào phân bổ danh
+            mục. Vui lòng đối soát các khoản hoàn thủ công.
           </span>
         </div>
       )}

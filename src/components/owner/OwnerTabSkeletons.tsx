@@ -304,7 +304,12 @@ export const SettingsTabSkeleton: React.FC<{ className?: string }> = ({
       aria-label="Đang tải thiết lập cài đặt quán..."
     >
       <StoreAdmissionSkeleton />
-      <div className="py-7 sm:py-8 space-y-4 animate-pulse">
+      <div
+        className="py-7 sm:py-8 space-y-4 animate-pulse"
+        role="status"
+        aria-busy="true"
+        aria-label="Đang kiểm tra mã QR mang đi..."
+      >
         <div className="space-y-1">
           <div className="w-56 h-5 rounded bg-[#E9ECEA]" />
           <div className="w-72 max-w-full h-3.5 rounded bg-[#F7F8F7]" />

@@ -82,7 +82,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
 
           {/* Quick Actions: Cập nhật lúc, Làm mới & Xuất CSV */}
           <div className="flex items-center gap-2 self-start lg:self-auto flex-wrap">
-            <div className="flex items-center gap-1.5 text-xs text-[#727B77] bg-[#F7F8F7] px-3 py-1.5 rounded-xl border border-[#E9ECEA]">
+            <div className="h-8 px-2.5 rounded-lg border border-[#E9ECEA] bg-[#F7F8F7] flex items-center gap-1.5 text-xs text-[#727B77]">
               <Clock className="w-3.5 h-3.5 text-[#55605C]" aria-hidden="true" />
               <span>
                 Cập nhật lúc: <strong>{formatVietnamTimeDisplay(lastRefreshedAt)}</strong>
@@ -93,7 +93,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
               type="button"
               onClick={handleRefresh}
               disabled={isLoading}
-              className="p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-semibold bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[#1D2522] border border-[#DDE2E0] flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              className="h-8 px-3 rounded-lg text-xs font-semibold bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[#1D2522] border border-[#DDE2E0] flex items-center gap-1.5 transition-colors disabled:opacity-50"
               title="Tải lại dữ liệu báo cáo"
               aria-label="Làm mới báo cáo"
             >
@@ -107,7 +107,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
               type="button"
               onClick={handleExportCsv}
               disabled={isLoading || !reportData || isEmptyData}
-              className="p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center gap-1.5 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-8 px-3 rounded-lg text-xs font-semibold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center gap-1.5 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed"
               title="Xuất file CSV báo cáo cho Excel"
               aria-label="Xuất CSV báo cáo doanh thu"
             >
@@ -126,7 +126,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={() => handleDateChange(todayInVn)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+              className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center transition-all ${
                 isToday
                   ? "bg-[#1D725E] text-white shadow-xs"
                   : "bg-[#F1F3F2] text-[#55605C] hover:bg-[#E9ECEA]"
@@ -137,7 +137,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={() => handleDateChange(yesterdayInVn)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+              className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center transition-all ${
                 isYesterday
                   ? "bg-[#1D725E] text-white shadow-xs"
                   : "bg-[#F1F3F2] text-[#55605C] hover:bg-[#E9ECEA]"
@@ -159,12 +159,12 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           </div>
 
           {/* Bộ lọc kênh: Tất cả / Tại bàn / Mang đi */}
-          <div className="flex items-center gap-1.5 bg-[#F7F8F7] p-1 rounded-xl border border-[#E9ECEA] self-start sm:self-auto">
-            <Filter className="w-3.5 h-3.5 text-[#727B77] ml-1.5 hidden sm:inline" />
+          <div className="h-8 flex items-center gap-0.5 bg-[#F7F8F7] p-0.5 rounded-lg border border-[#E9ECEA] self-start sm:self-auto">
+            <Filter className="w-3.5 h-3.5 text-[#727B77] ml-1 mr-0.5 hidden sm:inline" />
             <button
               type="button"
               onClick={() => handleChannelChange("all")}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+              className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-all ${
                 selectedChannel === "all"
                   ? "bg-white text-[#1D725E] shadow-2xs font-bold"
                   : "text-[#727B77] hover:text-[#1D2522]"
@@ -175,7 +175,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={() => handleChannelChange("dine_in")}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+              className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-all ${
                 selectedChannel === "dine_in"
                   ? "bg-white text-[#1D725E] shadow-2xs font-bold"
                   : "text-[#727B77] hover:text-[#1D2522]"
@@ -186,7 +186,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={() => handleChannelChange("takeaway")}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+              className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-all ${
                 selectedChannel === "takeaway"
                   ? "bg-white text-[#1D725E] shadow-2xs font-bold"
                   : "text-[#727B77] hover:text-[#1D2522]"
@@ -218,7 +218,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           <button
             type="button"
             onClick={() => handleDateChange(todayInVn)}
-            className="mt-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white transition-colors"
+            className="mt-2 h-9 px-4 rounded-lg text-xs font-semibold bg-[#1D725E] hover:bg-[#165B4B] text-white transition-colors"
           >
             Xem hôm nay
           </button>
@@ -241,7 +241,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={handleRefresh}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#B54708] hover:bg-[#8A4D00] text-white transition-colors flex items-center gap-1.5 mx-auto"
+              className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#B54708] hover:bg-[#8A4D00] text-white transition-colors flex items-center gap-1.5 mx-auto"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>Thử lại</span>
@@ -267,7 +267,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={handleRefresh}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#B42318] hover:bg-[#912018] text-white transition-colors flex items-center gap-1.5 mx-auto"
+              className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#B42318] hover:bg-[#912018] text-white transition-colors flex items-center gap-1.5 mx-auto"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>Thử lại</span>

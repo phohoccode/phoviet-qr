@@ -171,7 +171,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
           <button
             type="button"
             onClick={() => setIsCategoryDialogOpen(true)}
-            className="flex-1 sm:flex-initial h-9 px-3 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-[#1D2522] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="flex-1 sm:flex-initial h-9 px-3 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-[#1D2522] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
           >
             <FolderPlus
               className="w-3.5 h-3.5 text-[#35977D]"
@@ -183,7 +183,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="flex-1 sm:flex-initial h-9 px-4 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="flex-1 sm:flex-initial h-9 px-3.5 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Thêm món</span>
@@ -348,7 +348,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setCategoryToDelete(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#1D725E] text-white hover:bg-[#165B4B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D725E]"
+                  className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#1D725E] text-white hover:bg-[#165B4B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D725E]"
                 >
                   Đã hiểu
                 </button>
@@ -358,7 +358,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                     type="button"
                     disabled={isDeletingCategory}
                     onClick={() => setCategoryToDelete(null)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
+                    className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
                   >
                     Hủy
                   </button>
@@ -366,7 +366,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                     type="button"
                     disabled={isDeletingCategory}
                     onClick={handleConfirmDeleteCategory}
-                    className="px-4 py-2 rounded-xl text-xs font-bold bg-[#B42318] hover:bg-[#912018] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#B42318] disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#B42318] hover:bg-[#912018] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#B42318] disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isDeletingCategory ? (
                       <>
@@ -456,7 +456,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                 type="button"
                 disabled={isDeletingItem}
                 onClick={() => setItemToDelete(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
+                className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
               >
                 Hủy
               </button>
@@ -464,7 +464,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                 type="button"
                 disabled={isDeletingItem}
                 onClick={handleConfirmDeleteItem}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-[#B42318] hover:bg-[#912018] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#B42318] disabled:opacity-60 disabled:cursor-not-allowed"
+                className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#B42318] hover:bg-[#912018] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#B42318] disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isDeletingItem ? (
                   <>

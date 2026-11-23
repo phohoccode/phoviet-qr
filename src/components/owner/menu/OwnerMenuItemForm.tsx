@@ -154,7 +154,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
             }}
             placeholder="Ví dụ: Phở bò tái lăn, Cà phê muối..."
-            className={`w-full h-10 px-3 rounded-xl border text-sm text-[#1D2522] placeholder-[#727B77] bg-[#F7F8F7] focus:bg-white focus:outline-none transition-colors ${
+            className={`w-full h-9 px-3 rounded-lg border text-sm text-[#1D2522] placeholder-[#727B77] bg-[#F7F8F7] focus:bg-white focus:outline-none transition-colors ${
               errors.name
                 ? "border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]"
                 : "border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]"
@@ -182,7 +182,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               if (errors.categoryId)
                 setErrors((prev) => ({ ...prev, categoryId: "" }));
             }}
-            className="w-full h-10 px-3 rounded-xl border border-[#E9ECEA] text-sm text-[#1D2522] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors"
+            className="w-full h-9 px-3 rounded-lg border border-[#E9ECEA] text-sm text-[#1D2522] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors"
           >
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>
@@ -292,7 +292,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             type="button"
             disabled={isSubmitting}
             onClick={handleAnimatedClose}
-            className="h-10 px-4 rounded-xl border border-[#E9ECEA] text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7] active:scale-95 transition-all"
+            className="h-9 px-3.5 rounded-lg border border-[#E9ECEA] text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7] active:scale-95 transition-all"
           >
             Hủy
           </button>
@@ -304,7 +304,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             uploadStatus === "uploading" ||
             uploadStatus === "validating"
           }
-          className="h-10 px-5 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-9 px-4 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <>

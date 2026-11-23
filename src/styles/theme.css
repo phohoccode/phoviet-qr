@@ -57,6 +57,25 @@
   --radius-pill: 9999px;              /* 9999px: Nav pill, Status badge */
 
   /* ==========================================================================
+     Unified Control Size Tokens (UI/UX Pro Max POS Admin Standards)
+     xs: 28px, sm: 32px, md: 36px, lg: 44px
+     ========================================================================== */
+  --control-h-xs: 1.75rem;            /* 28px */
+  --control-h-sm: 2rem;               /* 32px */
+  --control-h-md: 2.25rem;            /* 36px */
+  --control-h-lg: 2.75rem;            /* 44px */
+
+  --control-font-xs: 0.75rem;         /* 12px */
+  --control-font-sm: 0.8125rem;       /* 13px */
+  --control-font-md: 0.875rem;        /* 14px */
+  --control-font-lg: 0.9375rem;       /* 15px */
+
+  --control-px-xs: 0.5rem;            /* 8px */
+  --control-px-sm: 0.625rem;          /* 10px */
+  --control-px-md: 0.75rem;           /* 12px */
+  --control-px-lg: 1rem;              /* 16px */
+
+  /* ==========================================================================
      3. Semantic Status Palette (Tách bạch hoàn toàn khỏi màu brand)
      ========================================================================== */
   --status-waiting-bg: #f1f3f2;

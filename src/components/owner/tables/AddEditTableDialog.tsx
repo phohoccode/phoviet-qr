@@ -122,7 +122,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                   onClose();
                   onViewQr?.(table);
                 }}
-                className="flex-1 min-h-11 px-4 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
+                className="flex-1 h-9 px-4 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm"
               >
                 <QrCode className="w-4 h-4" aria-hidden="true" />
                 <span>Xem mã QR</span>
@@ -134,7 +134,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                   setLabel('');
                   onClose();
                 }}
-                className="h-11 px-4 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] transition-colors"
+                className="h-9 px-4 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] transition-colors"
               >
                 Hoàn tất
               </button>
@@ -168,7 +168,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                 placeholder="VD: Bàn 01, Bàn 02, Sân thượng 03..."
                 maxLength={80}
                 disabled={isSubmitting}
-                className={`w-full h-10 px-3.5 rounded-xl border text-sm text-[#1D2522] placeholder:text-[#A0A8A5] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 transition-all ${
+                className={`w-full h-9 px-3 rounded-lg border text-sm text-[#1D2522] placeholder:text-[#A0A8A5] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                   fieldError
                     ? 'border-[#FDA29B] focus:ring-[#FDA29B] bg-[#FEF3F2]/40'
                     : 'border-[#E9ECEA] focus:ring-[#35977D]'
@@ -191,14 +191,14 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                 type="button"
                 onClick={handleAnimatedClose}
                 disabled={isSubmitting}
-                className="h-10 px-4 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] transition-colors"
+                className="h-9 px-3.5 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] transition-colors"
               >
                 Hủy bỏ
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || !label.trim()}
-                className={`h-10 px-5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all shadow-sm ${
+                className={`h-9 px-4 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-all shadow-sm ${
                   isSubmitting || !label.trim()
                     ? 'bg-[#A0A8A5] cursor-not-allowed'
                     : 'bg-[#1D725E] hover:bg-[#165B4B] active:scale-95'

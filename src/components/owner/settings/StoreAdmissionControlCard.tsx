@@ -87,7 +87,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
             type="button"
             disabled={pendingType === "master"}
             onClick={() => handleToggleMaster(!masterGate)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50 cursor-pointer ${
+            className={`h-8 px-3 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50 cursor-pointer ${
               masterGate
                 ? "bg-[#E8F4F0] text-[#1D725E] hover:bg-[#D5ECE5]"
                 : "bg-[#FEF3F2] text-[#B42318] hover:bg-[#FEE4E2]"

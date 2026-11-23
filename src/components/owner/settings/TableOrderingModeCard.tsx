@@ -309,7 +309,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 onChange={(e) => setRiskReason(e.target.value)}
                 maxLength={500}
                 required
-                className="w-full h-10 px-3.5 rounded-xl border border-[#E9ECEA] bg-[#F7F8F7] text-xs text-[#1D2522] focus:outline-none focus:border-[#35977D] focus:bg-white focus:ring-2 focus:ring-[#35977D]/20 transition-all"
+                className="w-full h-9 px-3 rounded-lg border border-[#E9ECEA] bg-[#F7F8F7] text-xs text-[#1D2522] focus:outline-none focus:border-[#35977D] focus:bg-white focus:ring-2 focus:ring-[#35977D]/20 transition-all"
                 placeholder="Ví dụ: Giờ cao điểm phục vụ Tết, đông khách không kịp cấp mã PIN"
               />
             </div>
@@ -345,7 +345,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => setShowRiskModal(false)}
-                className="h-10 px-4 rounded-xl text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors cursor-pointer"
+                className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors cursor-pointer"
               >
                 Hủy
               </button>
@@ -356,7 +356,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                   !riskAcknowledged ||
                   riskReason.trim().length < 5
                 }
-                className="h-10 px-4 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

@@ -296,7 +296,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
               onClick={onRefresh}
               disabled={isLoading}
               aria-label="Làm mới danh sách bàn"
-              className="h-10 px-3 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+              className="h-9 px-3 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 text-[#35977D] ${isLoading ? "animate-spin" : ""}`}
@@ -309,7 +309,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}
-            className="flex-1 sm:flex-none h-10 px-4 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="flex-1 sm:flex-none h-9 px-3.5 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Thêm bàn</span>
@@ -338,13 +338,13 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         {/* Tìm kiếm */}
         <div className="relative flex-1 max-w-sm">
-          <Search className="w-4 h-4 text-[#A0A8A5] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-[#A0A8A5] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm theo tên bàn..."
-            className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-[#E9ECEA] bg-[#F7F8F7] text-xs text-[#1D2522] placeholder:text-[#A0A8A5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-all"
+            className="w-full h-8 pl-8 pr-3 rounded-lg border border-[#E9ECEA] bg-[#F7F8F7] text-xs text-[#1D2522] placeholder:text-[#A0A8A5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-all"
           />
         </div>
 

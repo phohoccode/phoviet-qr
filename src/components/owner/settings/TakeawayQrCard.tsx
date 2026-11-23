@@ -181,7 +181,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
             <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-xl bg-[#F7F8F7]">
               <QrCodeView
                 value={fullPublicUrl}
-                size={130}
+                size={140}
                 margin={3}
                 fgColor="#1D2522"
                 bgColor="#FFFFFF"

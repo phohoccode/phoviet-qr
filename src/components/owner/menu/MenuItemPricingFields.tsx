@@ -158,7 +158,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                   setErrors((prev) => ({ ...prev, price: "" }));
               }}
               placeholder="35.000"
-              className={`w-full h-10 pl-3 pr-8 rounded-xl border text-sm text-[#1D2522] placeholder-[#727B77] bg-white focus:outline-none transition-colors ${
+              className={`w-full h-9 pl-3 pr-8 rounded-lg border text-sm text-[#1D2522] placeholder-[#727B77] bg-white focus:outline-none transition-colors ${
                 errors.price
                   ? "border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]"
                   : "border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]"

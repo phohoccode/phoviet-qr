@@ -1,104 +1,141 @@
 'use client';
 
-import React from 'react';
-import { MapPin, ShoppingBag, Clock, AlertTriangle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
 import type { KitchenOrder } from './types';
-import { formatTicketNo, formatClaimedTime } from './types';
+import { formatTicketNo, formatClaimedTime, isAllergyNote } from './types';
 import { KitchenItemLine } from './KitchenItemLine';
 
 interface KitchenTicketCardProps {
   order: KitchenOrder;
+  isSingleTicket?: boolean;
   className?: string;
 }
 
+/**
+ * KitchenTicketCard — Phiếu hiển thị đơn hàng chế biến tại Bếp (Minimal Kitchen Ticket).
+ * - Bề mặt thẻ trắng phẳng #FFFFFF, viền trung tính tinh tế #E5EAE6, bo góc 14px, đệm trong 16px (p-4).
+ * - Viền đỉnh mỏng 3px và màu thời gian chờ thể hiện mức độ khẩn cấp (xanh ngọc, hổ phách, đỏ).
+ * - Số phiếu (#011) to rõ nhất (30–34px), in đậm nổi bật.
+ * - Thông tin bàn ("Bàn 04") hiển thị dạng chữ semibold đơn giản, không huy hiệu hay icon vị trí.
+ * - Giờ nhận: "Bắt đầu 22:59", không có icon đồng hồ.
+ * - Thời gian trôi qua hiển thị chữ semibold thuần túy (không badge).
+ * - Loại bỏ toàn bộ icon trang trí (clock, location, warning, note).
+ * - Loại bỏ footer thẻ chứa ngày và tổng số phần món trùng lặp.
+ */
 export const KitchenTicketCard: React.FC<KitchenTicketCardProps> = ({
   order,
+  isSingleTicket = false,
   className = '',
 }) => {
   const isDineIn = order.type === 'dine_in';
   const ticketDisplay = formatTicketNo(order.ticketNo);
-  const { timeStr, elapsedMinutes, elapsedLabel } = formatClaimedTime(order.claimedAt);
 
-  // Cảnh báo nếu đơn đã nhận trên 15 phút mà chưa làm xong
-  const isUrgent = elapsedMinutes >= 15;
+  // Cập nhật timer định kỳ (mỗi 10s) để đồng hồ trôi thời gian thực không cần reload
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTick((prev) => prev + 1);
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const { timeStr, elapsedMinutes, elapsedLabel, tier } = formatClaimedTime(order.claimedAt);
+  const isUrgent = elapsedMinutes >= 15 || tier === 'critical';
+  const isAttention = tier === 'attention';
+  const isAllergyOrder = isAllergyNote(order.note);
+
+  // Màu chữ thời gian chờ theo mức độ khẩn cấp
+  const elapsedColorClass = isUrgent
+    ? 'text-[#C43D35]'
+    : isAttention
+      ? 'text-[#B76B12]'
+      : 'text-[#68746D]';
 
   return (
     <article
       data-testid={`kds-ticket-${order.id}`}
-      className={`bg-white border-2 ${
-        isUrgent ? 'border-[#EF4444]' : 'border-[#E2E8F0]'
-      } rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-md transition-all duration-200 animate-kds-ticket-in relative overflow-hidden ${className}`}
+      className={`bg-white border border-[#E5EAE6] rounded-[14px] p-4 flex flex-col justify-start relative overflow-hidden select-none transition-shadow hover:shadow-xs ${
+        isSingleTicket ? 'w-full' : ''
+      } ${className}`}
     >
-      {/* Cảnh báo viền đỏ nhẹ nếu chờ lâu */}
-      {isUrgent && (
-        <div className="absolute top-0 right-0 left-0 bg-[#EF4444] text-white text-[11px] font-black uppercase text-center py-0.5 tracking-wider">
-          Đơn chờ lâu ({elapsedLabel})
-        </div>
-      )}
+      {/* 1. Viền đỉnh mỏng 3px thể hiện độ khẩn cấp (Thin 3px top border) */}
+      <div
+        className={`h-[3px] -mx-4 -mt-4 mb-3 shrink-0 ${
+          isUrgent
+            ? 'bg-[#C43D35]'
+            : isAttention
+              ? 'bg-[#B76B12]'
+              : 'bg-[#087F5B]'
+        }`}
+        aria-hidden="true"
+      />
 
-      {/* 1. Header của Ticket: Số phiếu lớn + Bàn/Mang đi + Thời gian nhận */}
-      <div className={`border-b border-[#E9ECEA] pb-3 mb-3 ${isUrgent ? 'pt-3' : ''}`}>
-        <div className="flex items-center justify-between gap-3">
-          {/* Số phiếu to rõ đọc từ 2-4m */}
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#1D2522] tracking-tight leading-none">
-              {ticketDisplay}
+      {/* 2. Header của Ticket: Số phiếu lớn (30-34px) + Bàn dạng chữ thuần */}
+      <div className="pb-2.5 border-b border-[#F0F2F1]">
+        <div className="flex items-baseline justify-between gap-2">
+          {/* Số phiếu to đậm rõ ràng nhất */}
+          <span
+            className={`${
+              isSingleTicket
+                ? 'text-4xl sm:text-5xl'
+                : 'text-[30px] sm:text-[34px]'
+            } font-bold text-[#17221D] tracking-tight leading-none tabular-nums`}
+          >
+            {ticketDisplay}
+          </span>
+
+          {/* Bàn / Mang đi: Chữ semibold đơn giản, không huy hiệu, không icon */}
+          {isDineIn ? (
+            <span className="text-sm font-semibold text-[#17221D]">
+              {order.tableLabel || 'Bàn phục vụ'}
+            </span>
+          ) : (
+            <span className="text-sm font-semibold text-[#55605C]">
+              MANG ĐI
+            </span>
+          )}
+        </div>
+
+        {/* Giờ bắt đầu & Thời gian trôi qua: Chữ thuần túy, không badge, không icon */}
+        <div className="flex items-center justify-between text-xs mt-1.5 font-medium gap-2">
+          <span className="text-[#68746D] shrink-0">
+            Bắt đầu {timeStr}
+          </span>
+
+          <div className="flex items-center gap-1 shrink-0 text-right">
+            <span className="text-[#68746D]">Đã chờ:</span>
+            <span className={`font-semibold tabular-nums ${elapsedColorClass}`}>
+              {elapsedLabel}
             </span>
           </div>
+        </div>
 
-          {/* Huy hiệu Bàn hoặc Mang đi */}
-          <div className="shrink-0">
-            {isDineIn ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-[#E8F4F0] text-[#1D725E] border border-[#A7D7C7] shadow-xs">
-                <MapPin className="w-4 h-4 text-[#1D725E]" aria-hidden="true" />
-                <span>{order.tableLabel || 'Tại bàn'}</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] shadow-xs">
-                <ShoppingBag className="w-4 h-4 text-[#B45309]" aria-hidden="true" />
-                <span>MANG ĐI</span>
-              </span>
-            )}
+        {/* Ghi chú chung của đơn (nếu có): Chữ tinh tế, không hộp cam lớn, không icon */}
+        {order.note && (
+          <div
+            className={`mt-2 text-xs leading-normal break-words ${
+              isAllergyOrder ? 'text-[#C43D35] font-semibold' : 'text-[#8A4D00] font-medium'
+            }`}
+          >
+            <span>Ghi chú: {order.note}</span>
           </div>
-        </div>
-
-        {/* Thời gian nhận & Thời gian trôi qua */}
-        <div className="flex items-center justify-between text-xs sm:text-sm text-[#727B77] mt-2.5 font-medium">
-          <span className="flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-[#1D725E]" aria-hidden="true" />
-            <span>Bắt đầu lúc: <strong className="text-[#1D2522]">{timeStr}</strong></span>
-          </span>
-
-          <span className={`font-bold ${isUrgent ? 'text-[#DC2626]' : 'text-[#1D725E]'}`}>
-            {elapsedLabel}
-          </span>
-        </div>
+        )}
       </div>
 
-      {/* 2. Ghi chú chung của đơn (nếu khách/nhân viên ghi) */}
-      {order.note && (
-        <div className="mb-3 p-3 bg-[#FEF3C7]/60 border-l-4 border-[#F59E0B] rounded-r-xl text-xs sm:text-sm text-[#92400E] font-semibold flex items-start gap-2 shadow-xs border border-[#FDE68A]">
-          <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="leading-snug">
-            <span className="font-extrabold uppercase text-[#78350F]">Ghi chú đơn: </span>
-            <span>{order.note}</span>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Danh sách các món ăn cần chế biến (Cuộn mượt mà nếu danh sách dài) */}
-      <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[#F1F3F2] pr-1.5 kds-scrollbar max-h-[50vh] sm:max-h-[55vh]">
+      {/* 3. Danh sách các món ăn cần chế biến */}
+      <div
+        className={`pt-2.5 flex-1 min-h-0 overflow-y-auto divide-y divide-[#F0F2F1] kds-scrollbar ${
+          isSingleTicket ? 'max-h-[60vh]' : 'max-h-[48vh] sm:max-h-[52vh]'
+        }`}
+      >
         {order.lines.map((line) => (
-          <KitchenItemLine key={line.id} line={line} />
+          <KitchenItemLine
+            key={line.id}
+            line={line}
+            isSingleTicket={isSingleTicket}
+          />
         ))}
-      </div>
-
-      {/* 4. Footer phiếu chế biến: Thông tin dịch vụ & Không có nút thao tác */}
-      <div className="border-t border-[#E9ECEA] pt-2.5 mt-3 flex items-center justify-between text-[11px] sm:text-xs text-[#727B77]">
-        <span>Ngày: {order.serviceDate}</span>
-        <span className="text-[#1D2522] font-semibold">
-          {order.lines.reduce((acc, cur) => acc + cur.quantity, 0)} phần món
-        </span>
       </div>
     </article>
   );

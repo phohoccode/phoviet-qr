@@ -192,7 +192,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                       type="button"
                       onClick={sendTestPush}
                       disabled={isTesting || isLoading}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#F7F8F7] hover:bg-[#E9ECEA] text-xs font-semibold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50 cursor-pointer"
+                      className="h-9 px-3.5 rounded-lg bg-[#F7F8F7] hover:bg-[#E9ECEA] text-xs font-semibold text-[#1D725E] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50 cursor-pointer"
                       aria-label="Gửi thông báo thử nghiệm"
                     >
                       {isTesting ? (
@@ -207,7 +207,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                       type="button"
                       onClick={disablePush}
                       disabled={isLoading || isTesting}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#FEF3F2] hover:bg-[#FEE4E2] text-xs font-semibold text-[#B42318] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318] disabled:opacity-50 cursor-pointer"
+                      className="h-9 px-3.5 rounded-lg bg-[#FEF3F2] hover:bg-[#FEE4E2] text-xs font-semibold text-[#B42318] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318] disabled:opacity-50 cursor-pointer"
                       aria-label="Tắt thông báo trên thiết bị này"
                     >
                       {isLoading ? (
@@ -321,7 +321,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                   type="button"
                   onClick={enablePush}
                   disabled={isLoading || status === "subscribing"}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] active:scale-95 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-60 disabled:cursor-not-allowed shrink-0 cursor-pointer"
+                  className="h-11 min-h-[44px] px-5 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] active:scale-95 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-60 disabled:cursor-not-allowed shrink-0 cursor-pointer"
                   aria-label="Bật thông báo trên thiết bị này"
                 >
                   {isLoading || status === "subscribing" ? (

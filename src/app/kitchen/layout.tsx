@@ -7,14 +7,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#35977D',
+  themeColor: '#1D725E',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function KitchenLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-white text-[#1D2522] antialiased">
+    <div className="min-h-screen bg-[#F5F6F5] text-[#1D2522] antialiased selection:bg-[#35977D] selection:text-white">
       {children}
     </div>
   );

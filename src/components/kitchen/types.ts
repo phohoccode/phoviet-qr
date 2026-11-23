@@ -11,23 +11,29 @@ export function formatTicketNo(ticketNo: number | null | undefined): string {
   return `#${String(ticketNo).padStart(3, '0')}`;
 }
 
-/**
- * Formats time from ISO string for kitchen display.
- * Returns both time of claim and elapsed string (e.g., "14:25 (5 phút)").
- */
-export function formatClaimedTime(isoString: string | null | undefined): {
+export type KitchenTimerTier = 'normal' | 'attention' | 'critical';
+
+export interface KitchenTimerInfo {
   timeStr: string;
   elapsedMinutes: number;
   elapsedLabel: string;
-} {
+  tier: KitchenTimerTier;
+}
+
+/**
+ * Formats time from ISO string for kitchen display.
+ * Returns time of claim, elapsed minutes, formatted label ("02 phút", "08 phút", "15 phút"),
+ * and the 3 visual tiers (normal < 10m, attention 10-14m, critical >= 15m).
+ */
+export function formatClaimedTime(isoString: string | null | undefined): KitchenTimerInfo {
   if (!isoString) {
-    return { timeStr: 'Vừa nhận', elapsedMinutes: 0, elapsedLabel: 'Vừa nhận' };
+    return { timeStr: 'Vừa nhận', elapsedMinutes: 0, elapsedLabel: '00 phút', tier: 'normal' };
   }
 
   try {
     const date = new Date(isoString);
     if (Number.isNaN(date.getTime())) {
-      return { timeStr: 'Vừa nhận', elapsedMinutes: 0, elapsedLabel: 'Vừa nhận' };
+      return { timeStr: 'Vừa nhận', elapsedMinutes: 0, elapsedLabel: '00 phút', tier: 'normal' };
     }
 
     const timeStr = date.toLocaleTimeString('vi-VN', {
@@ -38,17 +44,45 @@ export function formatClaimedTime(isoString: string | null | undefined): {
     const elapsedMs = Math.max(0, Date.now() - date.getTime());
     const elapsedMinutes = Math.floor(elapsedMs / 60000);
 
-    let elapsedLabel = `${elapsedMinutes} phút`;
-    if (elapsedMinutes < 1) {
-      elapsedLabel = 'Vừa nhận';
-    } else if (elapsedMinutes >= 60) {
-      const hours = Math.floor(elapsedMinutes / 60);
-      const mins = elapsedMinutes % 60;
-      elapsedLabel = `${hours}h ${mins}p`;
+    let tier: KitchenTimerTier = 'normal';
+    if (elapsedMinutes >= 15) {
+      tier = 'critical';
+    } else if (elapsedMinutes >= 10) {
+      tier = 'attention';
     }
 
-    return { timeStr, elapsedMinutes, elapsedLabel };
+    let elapsedLabel: string;
+    if (elapsedMinutes >= 60) {
+      const hours = String(Math.floor(elapsedMinutes / 60)).padStart(2, '0');
+      const mins = String(elapsedMinutes % 60).padStart(2, '0');
+      elapsedLabel = `${hours}h ${mins}p`;
+    } else {
+      elapsedLabel = `${String(elapsedMinutes).padStart(2, '0')} phút`;
+    }
+
+    return { timeStr, elapsedMinutes, elapsedLabel, tier };
   } catch {
-    return { timeStr: 'Vừa nhận', elapsedMinutes: 0, elapsedLabel: 'Vừa nhận' };
+    return { timeStr: 'Vừa nhận', elapsedMinutes: 0, elapsedLabel: '00 phút', tier: 'normal' };
   }
+}
+
+const ALLERGY_KEYWORDS = [
+  'dị ứng',
+  'di ung',
+  'allergy',
+  'allergic',
+  'kiêng',
+  'không ăn được',
+  'khong an duoc',
+  'sốc phản vệ',
+];
+
+/**
+ * Checks whether a note contains allergy-related information
+ * so the kitchen can highlight it with a critical accent.
+ */
+export function isAllergyNote(note: string | null | undefined): boolean {
+  if (!note) return false;
+  const lower = note.toLowerCase();
+  return ALLERGY_KEYWORDS.some((kw) => lower.includes(kw));
 }

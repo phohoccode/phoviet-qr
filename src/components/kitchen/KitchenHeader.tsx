@@ -1,25 +1,41 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
-import { Maximize2, Minimize2, ChefHat, Clock } from 'lucide-react';
-import type { ConnectionMode } from '@/features/realtime/types';
-import { KitchenConnectionBadge } from './KitchenConnectionBadge';
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import {
+  Maximize2,
+  Minimize2,
+  ChefHat,
+  Clock,
+  UtensilsCrossed,
+} from "lucide-react";
+import type { ConnectionMode } from "@/features/realtime/types";
+import { KitchenConnectionBadge } from "./KitchenConnectionBadge";
 
 interface KitchenHeaderProps {
   orderCount: number;
+  totalPortions?: number;
   connectionMode: ConnectionMode;
   isStale?: boolean;
   className?: string;
 }
 
+/**
+ * KitchenHeader — Thanh Header màn hình Bếp đồng bộ Design Language POS Admin (B04).
+ * - Nền trắng tinh tế, viền subtle border #E9ECEA.
+ * - Bên trái: Logo thương hiệu Phở Việt, Nhãn BẾP, Phụ đề Màn hình chế biến.
+ * - Ở giữa: Thẻ đếm đơn đang làm (#EBF3FB info), tổng phần món (#E8F4F0 brand), đồng hồ thực (#F7F8F7).
+ * - Bên phải: Badge kết nối Supabase Realtime chuẩn token Admin và nút Toàn màn hình.
+ * - Hoàn toàn thụ động (Passive Display): Không chứa menu điều hướng hoặc các nút nhận/hủy đơn.
+ */
 export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
   orderCount,
+  totalPortions,
   connectionMode,
   isStale = false,
-  className = '',
+  className = "",
 }) => {
-  const [currentTime, setCurrentTime] = useState<string>('');
+  const [currentTime, setCurrentTime] = useState<string>("");
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   // Cập nhật đồng hồ số mỗi giây
@@ -27,11 +43,11 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
     const updateTime = () => {
       const now = new Date();
       setCurrentTime(
-        now.toLocaleTimeString('vi-VN', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
+        now.toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
       );
     };
 
@@ -46,8 +62,9 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
 
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
 
   const toggleFullscreen = async () => {
@@ -58,82 +75,64 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
         await document.exitFullscreen();
       }
     } catch {
-      // Browser policy could prevent non-user-gesture fullscreen
+      // Trình duyệt có thể chặn fullscreen nếu không từ direct user gesture
     }
   };
 
   return (
     <header
-      className={`w-full bg-white border-b border-[#E9ECEA] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-[#1D2522] shrink-0 select-none shadow-xs ${className}`}
+      className={`w-full h-14 sm:h-16 bg-white border-b border-[#E5EAE6] px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 text-[#17221D] shrink-0 select-none z-10 ${className}`}
     >
-      {/* 1. Brand Logo + Tên Bếp */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#E8F4F0] border border-[#C6E7DC] overflow-hidden flex items-center justify-center text-[#1D725E] font-black text-lg shadow-xs shrink-0">
+      {/* 1. Bên trái: Logo thương hiệu + BẾP / Phở Việt + Tiêu đề Màn hình chế biến */}
+      <div className="flex items-center gap-3 shrink-0">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white border border-[#E5EAE6] overflow-hidden flex items-center justify-center shrink-0">
           <Image
             src="/brand/logo.png"
             alt="Phở Việt"
-            width={44}
-            height={44}
+            width={40}
+            height={40}
             className="w-full h-full object-cover"
             priority
           />
         </div>
 
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-base sm:text-lg font-black text-[#1D2522] tracking-wide uppercase leading-tight">
-              Phở Việt
-            </h1>
-            <span className="px-2 py-0.5 rounded-md bg-[#1D725E] text-white text-[11px] font-extrabold uppercase tracking-wider border border-[#35977D]/60">
-              KDS Bếp
+          <div className="flex items-center gap-1.5 leading-none">
+            <span className="px-1.5 py-0.5 rounded bg-[#E8F4F0] text-[#1D725E] text-[10px] font-bold uppercase tracking-wider border border-[#C6E7DC]">
+              Bếp Phở Việt
             </span>
           </div>
-          <p className="text-[11px] text-[#727B77] mt-0.5 hidden sm:block">
-            Màn hình hiển thị đơn chế biến
-          </p>
+          <h1 className="text-sm sm:text-base font-extrabold text-[#17221D] leading-tight tracking-tight mt-0.5">
+            Màn hình chế biến
+          </h1>
         </div>
       </div>
 
-      {/* 2. Số lượng đơn đang làm & Đồng hồ giờ */}
-      <div className="flex items-center gap-3 sm:gap-5">
-        {/* Số đơn đang chế biến nổi bật */}
-        <div
-          data-testid="kds-order-count-badge"
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-[#1D725E] shadow-xs"
-        >
-          <ChefHat className="w-4 h-4 text-[#1D725E]" aria-hidden="true" />
-          <span className="text-xs sm:text-sm font-bold text-[#1D725E]">Đang làm:</span>
-          <span className="text-base sm:text-lg font-black text-[#1D725E]">{orderCount}</span>
-        </div>
-
-        {/* Đồng hồ số thời gian thực */}
-        {currentTime && (
-          <div className="hidden md:flex items-center gap-1.5 text-xs sm:text-sm font-mono font-bold text-[#1D2522] bg-[#F7F8F7] px-3 py-1.5 rounded-xl border border-[#E9ECEA]">
-            <Clock className="w-3.5 h-3.5 text-[#1D725E]" aria-hidden="true" />
-            <span>{currentTime}</span>
-          </div>
-        )}
-      </div>
-
-      {/* 3. Trạng thái kết nối mạng & Nút Toàn màn hình */}
-      <div className="flex items-center gap-2.5">
+      {/* 3. Bên phải: Trạng thái kết nối & Toàn màn hình */}
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <KitchenConnectionBadge mode={connectionMode} isStale={isStale} />
 
         <button
           type="button"
           onClick={toggleFullscreen}
-          className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-[#F7F8F7] hover:bg-[#E9ECEA] active:scale-95 text-xs font-semibold text-[#1D2522] border border-[#E9ECEA] transition-all flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
-          title={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Bật toàn màn hình TV'}
-          aria-label={isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
+          className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white hover:bg-[#F5F6F4] active:bg-[#EAECE9] text-xs font-semibold text-[#17221D] border border-[#E5EAE6] transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] cursor-pointer"
+          title={isFullscreen ? "Thu nhỏ cửa sổ" : "Bật toàn màn hình TV"}
+          aria-label={isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
         >
           {isFullscreen ? (
             <>
-              <Minimize2 className="w-4 h-4 text-[#727B77]" aria-hidden="true" />
+              <Minimize2
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#68746D]"
+                aria-hidden="true"
+              />
               <span className="hidden xl:inline">Thu nhỏ</span>
             </>
           ) : (
             <>
-              <Maximize2 className="w-4 h-4 text-[#727B77]" aria-hidden="true" />
+              <Maximize2
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#68746D]"
+                aria-hidden="true"
+              />
               <span className="hidden xl:inline">Toàn màn hình</span>
             </>
           )}

@@ -8,6 +8,10 @@ interface KitchenDeviceLoginProps {
   className?: string;
 }
 
+/**
+ * KitchenDeviceLogin — Màn hình xác thực thiết bị Bếp (KDS B04).
+ * Đồng bộ với phong cách thiết kế của Admin Login / Dashboard.
+ */
 export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
   onSuccess,
   className = '',
@@ -61,21 +65,21 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
   return (
     <div
       data-testid="kds-device-login"
-      className={`min-h-screen w-full flex items-center justify-center p-4 bg-white text-[#1D2522] ${className}`}
+      className={`min-h-screen w-full flex items-center justify-center p-4 bg-[#F5F6F5] text-[#17221D] select-none ${className}`}
     >
-      <div className="w-full max-w-md bg-white border border-[#E9ECEA] rounded-3xl p-6 sm:p-8 shadow-card">
+      <div className="w-full max-w-md bg-white border border-[#E5EAE6] rounded-2xl p-6 sm:p-8">
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-[#E8F4F0] border border-[#C6E7DC] flex items-center justify-center text-[#1D725E] mb-3 shadow-xs">
-            <ChefHat className="w-9 h-9" aria-hidden="true" />
+          <div className="w-14 h-14 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] flex items-center justify-center text-[#1D725E] mb-3">
+            <ChefHat className="w-8 h-8" aria-hidden="true" />
           </div>
 
-          <span className="text-xs font-bold tracking-wider text-[#35977D] uppercase mb-1">
+          <span className="text-[11px] font-bold tracking-wider text-[#1D725E] uppercase mb-1">
             PHỞ VIỆT KDS
           </span>
-          <h2 className="text-2xl font-black text-[#1D2522] leading-tight">
+          <h2 className="text-xl sm:text-2xl font-black text-[#17221D] leading-tight">
             Đăng nhập Màn hình Bếp
           </h2>
-          <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 leading-relaxed max-w-xs">
+          <p className="text-xs sm:text-sm text-[#68746D] mt-1.5 leading-relaxed max-w-xs">
             Dành riêng cho thiết bị TV/Tablet nhà bếp được cấp quyền trong hệ thống.
           </p>
         </div>
@@ -83,9 +87,9 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
         {errorMessage && (
           <div
             role="alert"
-            className="mb-5 p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-[#912018] text-xs font-semibold flex items-start gap-2.5 shadow-xs"
+            className="mb-5 p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-[#912018] text-xs font-semibold flex items-start gap-2.5 shadow-2xs"
           >
-            <AlertCircle className="w-4 h-4 shrink-0 text-[#B42318] mt-0.5" aria-hidden="true" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#D92D20] mt-0.5" aria-hidden="true" />
             <span className="leading-snug">{errorMessage}</span>
           </div>
         )}
@@ -108,7 +112,7 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="kds-screen1@phoviet.vn"
                 disabled={isLoading}
-                className="w-full h-12 pl-10 pr-4 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl text-sm text-[#1D2522] placeholder-[#727B77] focus:outline-none focus:border-[#35977D] focus:ring-2 focus:ring-[#35977D]/20 focus:bg-white transition-all disabled:opacity-50"
+                className="w-full h-11 pl-10 pr-4 bg-white border border-[#E9ECEA] rounded-xl text-sm text-[#1D2522] placeholder-[#727B77]/60 focus:outline-none focus:border-[#35977D] focus:ring-2 focus:ring-[#35977D]/20 transition-all disabled:opacity-50"
               />
             </div>
           </div>
@@ -130,14 +134,14 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 disabled={isLoading}
-                className="w-full h-12 pl-10 pr-12 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl text-sm text-[#1D2522] placeholder-[#727B77] focus:outline-none focus:border-[#35977D] focus:ring-2 focus:ring-[#35977D]/20 focus:bg-white transition-all disabled:opacity-50"
+                className="w-full h-11 pl-10 pr-12 bg-white border border-[#E9ECEA] rounded-xl text-sm text-[#1D2522] placeholder-[#727B77]/60 focus:outline-none focus:border-[#35977D] focus:ring-2 focus:ring-[#35977D]/20 transition-all disabled:opacity-50"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 disabled={isLoading}
                 aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu'}
-                className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#727B77] hover:text-[#1D2522] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] cursor-pointer disabled:opacity-50"
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#727B77] hover:text-[#1D2522] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] cursor-pointer disabled:opacity-50"
                 data-testid="kds-toggle-password-visibility"
               >
                 {showPassword ? (
@@ -152,7 +156,7 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full h-12 mt-2 bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50 cursor-pointer"
+            className="w-full h-11 mt-2 bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50 cursor-pointer shadow-2xs"
           >
             {isLoading ? (
               <>

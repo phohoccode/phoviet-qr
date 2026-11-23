@@ -364,28 +364,28 @@ html {
 }
 
 /* ==========================================================================
-   KDS B01 — Passive Kitchen Display System Animations & Styles
-   - Subdued 200ms slide/fade in for newly claimed tickets
-   - High contrast dark scrollbar
+   KDS B02 — Professional Kitchen Command Center Animations & Styles
+   - Subdued 200ms slide/fade in for newly claimed tickets (180-250ms spec)
+   - High contrast dark scrollbar for Command Center theme
    ========================================================================== */
 @keyframes kdsTicketIn {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .animate-kds-ticket-in {
-  animation: kdsTicketIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: kdsTicketIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .kds-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: #D1D5DB transparent;
 }
 .kds-scrollbar::-webkit-scrollbar {
   width: 6px;
@@ -395,9 +395,9 @@ html {
   background: transparent;
 }
 .kds-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
+  background-color: #D1D5DB;
   border-radius: 9999px;
 }
 .kds-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: #94a3b8;
+  background-color: #9CA3AF;
 }

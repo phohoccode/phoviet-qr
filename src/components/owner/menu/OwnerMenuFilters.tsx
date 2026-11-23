@@ -31,7 +31,7 @@ export function OwnerMenuFilters({
         {/* Thanh tìm kiếm */}
         <div className="relative flex-1 max-w-sm">
           <Search
-            className="w-4 h-4 text-[#A0A8A5] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-3.5 h-3.5 text-[#A0A8A5] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -39,14 +39,14 @@ export function OwnerMenuFilters({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm theo tên món hoặc mô tả..."
-            className="w-full h-10 pl-9 pr-8 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl text-xs text-[#1D2522] placeholder:text-[#A0A8A5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-all"
+            className="w-full h-8 pl-8 pr-7 bg-[#F7F8F7] border border-[#E9ECEA] rounded-lg text-xs text-[#1D2522] placeholder:text-[#A0A8A5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-all"
             aria-label="Tìm kiếm món ăn"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="w-6 h-6 absolute right-2 top-1/2 -translate-y-1/2 text-[#727B77] hover:text-[#1D2522] flex items-center justify-center rounded"
+              className="w-5 h-5 absolute right-1.5 top-1/2 -translate-y-1/2 text-[#727B77] hover:text-[#1D2522] flex items-center justify-center rounded"
               aria-label="Xóa tìm kiếm"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -55,11 +55,11 @@ export function OwnerMenuFilters({
         </div>
 
         {/* Bộ lọc trạng thái món */}
-        <div className="flex items-center gap-1 bg-[#F7F8F7] p-1 rounded-xl border border-[#E9ECEA] overflow-x-auto scrollbar-none shrink-0">
+        <div className="flex items-center gap-0.5 bg-[#F7F8F7] p-1 rounded-lg border border-[#E9ECEA] overflow-x-auto scrollbar-none shrink-0">
           <button
             type="button"
             onClick={() => setStatusFilter("all")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+            className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-colors ${
               statusFilter === "all"
                 ? "bg-white text-[#1D725E] shadow-2xs"
                 : "text-[#727B77] hover:text-[#1D2522]"
@@ -70,7 +70,7 @@ export function OwnerMenuFilters({
           <button
             type="button"
             onClick={() => setStatusFilter("available")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+            className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-colors ${
               statusFilter === "available"
                 ? "bg-white text-[#1D725E] shadow-2xs"
                 : "text-[#727B77] hover:text-[#1D2522]"
@@ -81,7 +81,7 @@ export function OwnerMenuFilters({
           <button
             type="button"
             onClick={() => setStatusFilter("out_of_stock")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+            className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-colors ${
               statusFilter === "out_of_stock"
                 ? "bg-white text-[#B42318] shadow-2xs"
                 : "text-[#727B77] hover:text-[#1D2522]"
@@ -92,7 +92,7 @@ export function OwnerMenuFilters({
           <button
             type="button"
             onClick={() => setStatusFilter("hidden")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+            className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-colors ${
               statusFilter === "hidden"
                 ? "bg-white text-[#55605C] shadow-2xs"
                 : "text-[#727B77] hover:text-[#1D2522]"
