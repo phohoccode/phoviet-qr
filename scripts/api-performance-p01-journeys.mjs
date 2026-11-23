@@ -73,7 +73,7 @@ try {
     upstream.on('error', () => { res.writeHead(502); res.end(); }); req.pipe(upstream);
   }); proxy.listen(0, '127.0.0.1'); await once(proxy, 'listening'); base = 'https://127.0.0.1:' + proxy.address().port;
   const key = () => JSON.stringify({ v1: randomBytes(32).toString('base64') });
-  const env = { ...process.env, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1', OWNER_BOOTSTRAP_ENABLED: 'false', OWNER_REALTIME_ENABLED: 'false', SMART_VOICE_ENABLED: 'false', OWNER_TAKEAWAY_QUICK_PIN_ENABLED: 'false',
+  const env = { ...process.env, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1', OWNER_BOOTSTRAP_ENABLED: 'false', OWNER_REALTIME_ENABLED: 'false', OWNER_TAKEAWAY_QUICK_PIN_ENABLED: 'false',
     NEXT_PUBLIC_SUPABASE_URL: local.API_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.PUBLISHABLE_KEY || local.ANON_KEY, SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY, APP_ORIGIN: base, APP_BASE_URL: base,
     TABLE_SESSION_ENCRYPTION_KEYS: key(), TABLE_SESSION_ACTIVE_KEY_ID: 'v1', TABLE_PIN_HMAC_KEYS: key(), TABLE_PIN_ACTIVE_HMAC_KEY_ID: 'v1', PICKUP_ENCRYPTION_KEYS: key(), PICKUP_ACTIVE_ENCRYPTION_KEY_ID: 'v1', PICKUP_HMAC_KEYS: key(), PICKUP_ACTIVE_HMAC_KEY_ID: 'v1' };
   const build = spawn(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'build', '--webpack'], { cwd: directory, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); build.stdout.resume(); build.stderr.resume();

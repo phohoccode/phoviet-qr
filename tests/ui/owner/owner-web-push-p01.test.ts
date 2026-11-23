@@ -28,11 +28,6 @@ describe("OwnerWebPushCard — Web Push P01 UI & UX Tests (Codex Review & Contra
     expect(html).toContain(
       "Nhận thông báo về đơn mới và yêu cầu thu tiền ngay cả khi không mở trang quản lý"
     );
-    // Ghi chú bảo mật: Không tự phát MP3/giọng nói khi đóng app
-    expect(html).toContain("Lưu ý kỹ thuật:");
-    expect(html).toContain(
-      "Web Push không tự phát âm thanh giọng đọc tiếng Việt nếu trang web đã đóng hoàn toàn."
-    );
   });
 
   it("2. Renders DEFAULT state with 'Chưa bật' badge and 'Bật thông báo' button", () => {

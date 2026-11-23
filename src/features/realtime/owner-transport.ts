@@ -11,8 +11,6 @@ type Listener = { hint: (h: RealtimeHint) => void; state: (s: TransportState) =>
  */
 class PrivateHintTransport implements HintTransport {
   constructor(private authorizationPath: string) {}
-  private scope: { principalId: string; storeId: string; expiresAt: number; voiceEnabled: boolean } | null = null;
-  getScope() { return this.scope; }
   private listeners = new Set<Listener>();
   private generation = 0;
   private status: TransportState = 'connecting';
@@ -37,7 +35,6 @@ class PrivateHintTransport implements HintTransport {
     for (const l of this.listeners) l.state(status);
   }
   private reset() {
-    this.scope = null;
     this.generation++; this.authorization?.abort();
     clearTimeout(this.timer); clearTimeout(this.refreshTimer);
     const close = this.closeChannel; this.closeChannel = undefined;
@@ -78,8 +75,6 @@ class PrivateHintTransport implements HintTransport {
         this.emit('unauthorized'); return; // Scope change requires a fresh page baseline.
       }
       this.principal = `${auth.principalId}:${auth.storeId}`;
-      this.scope = { principalId: auth.principalId, storeId: auth.storeId, expiresAt: auth.expiresAt,
-        voiceEnabled: auth.voiceEnabled === true };
       const env = getClientEnv();
       const client = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },

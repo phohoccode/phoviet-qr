@@ -3,11 +3,6 @@
 import React from "react";
 import { RefreshCw, Tv } from "lucide-react";
 import type { ConnectionViewState } from "@/components/realtime";
-import {
-  VoiceControlPill,
-  useVoiceControlFacade,
-  type VoiceControlFacade,
-} from "@/components/voice";
 
 export interface QueueHeaderProps {
   counts: {
@@ -21,7 +16,6 @@ export interface QueueHeaderProps {
   onRefresh: () => void;
   connectionState?: ConnectionViewState;
   onRetryConnection?: () => void;
-  voiceFacade?: VoiceControlFacade;
   className?: string;
 }
 
@@ -29,18 +23,14 @@ export interface QueueHeaderProps {
  * QueueHeader — Header thanh điều khiển cho Tab Đơn hàng (P3-G02).
  * - Hiển thị tiêu đề "Đơn hàng" và quy trình FIFO
  * - Các huy hiệu số đếm trạng thái: Chờ / Đang làm / Sẵn sàng (từ counts API)
- * - Nút Làm mới, công tắc âm thanh giọng nói (VOICE — I02) và trạng thái "Cập nhật lúc ..."
+ * - Nút làm mới và liên kết màn hình bếp
  */
 export const QueueHeader: React.FC<QueueHeaderProps> = ({
   counts,
   isLoading,
   onRefresh,
-  voiceFacade,
   className = "",
 }) => {
-  const defaultVoiceFacade = useVoiceControlFacade({ audience: "owner" });
-  const activeVoiceFacade = voiceFacade || defaultVoiceFacade;
-
   return (
     <div
       className={`flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E9ECEA] ${className}`}
@@ -87,7 +77,6 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
         </div>
       </div>
 
-      {/* Khối làm mới, màn hình bếp, giọng nói & thời gian cập nhật */}
       <div className="flex items-center gap-2 sm:gap-2.5 text-xs text-[#727B77]">
         {/* Liên kết mở Màn hình Bếp KDS TV (B01) */}
         <a
@@ -102,14 +91,6 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           <Tv className="w-3.5 h-3.5 text-[#35977D]" aria-hidden="true" />
           <span className="hidden sm:inline">Màn hình bếp</span>
         </a>
-
-        {/* Nút điều khiển giọng nói tiếng Việt cho Chủ quán */}
-        <VoiceControlPill
-          facade={activeVoiceFacade}
-          audience="owner"
-          size="sm"
-          compactOnMobile={true}
-        />
 
         <button
           type="button"

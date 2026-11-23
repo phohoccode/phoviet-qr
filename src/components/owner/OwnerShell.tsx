@@ -18,10 +18,6 @@ import { TakeawayQrCard } from "./settings/TakeawayQrCard";
 import { VietQrPaymentSettingsCard } from "./settings/VietQrPaymentSettingsCard";
 import { StoreAdmissionControlCard } from "./settings/StoreAdmissionControlCard";
 import { TableOrderingModeCard } from "./settings/TableOrderingModeCard";
-import {
-  VoiceNotificationSettingsCard,
-  useVoiceControlFacade,
-} from "@/components/voice";
 import { OwnerWebPushCard } from "./settings/OwnerWebPushCard";
 import { OwnerOrdersView } from "./orders/OwnerOrdersView";
 import { DailyRevenueReportView } from "./reports/DailyRevenueReportView";
@@ -112,7 +108,6 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
     setQrCodesList,
     fetchTablesAndQRs,
   });
-  const voiceFacade = useVoiceControlFacade({ audience: "owner" });
 
   return (
     <div
@@ -236,8 +231,6 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                     }
                     onModeUpdated={setOrderingSettings}
                   />
-
-                  <VoiceNotificationSettingsCard facade={voiceFacade} />
 
                   <TakeawayQrCard
                     storeName={storeName}

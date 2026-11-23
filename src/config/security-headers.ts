@@ -38,7 +38,6 @@ export function securityHeaderRules(env: PolicyEnvironment) {
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "no-referrer" },
     { key: "X-Frame-Options", value: "SAMEORIGIN" },
-    // GPS is required by Ops Mode. Voice uses speech synthesis, not microphone.
     { key: "Permissions-Policy", value: "geolocation=(self), microphone=(), camera=(), payment=(), usb=()" },
     ...(env.SECURITY_CSP_ENFORCE === "true"
       ? [{ key: "Content-Security-Policy", value: policy }]

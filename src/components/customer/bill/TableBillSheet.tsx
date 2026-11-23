@@ -20,11 +20,6 @@ import type { TableBillView, TableBillOrder } from "./types";
 import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import type { ConnectionViewState } from "@/components/realtime";
-import {
-  VoiceControlPill,
-  useVoiceControlFacade,
-  type VoiceControlFacade,
-} from "@/components/voice";
 
 export interface TableBillSheetProps {
   isOpen: boolean;
@@ -41,8 +36,6 @@ export interface TableBillSheetProps {
   onRetryConnection?: () => void;
   tableLabel?: string;
   storeName?: string;
-  qrCode?: string;
-  voiceFacade?: VoiceControlFacade;
   className?: string;
 }
 
@@ -97,18 +90,8 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
   onOrderMore,
   tableLabel,
   storeName,
-  qrCode,
-  voiceFacade,
   className = "",
 }) => {
-  const defaultVoiceFacade = useVoiceControlFacade({
-    audience: "guest",
-    guestScope:
-      bill?.session.id && qrCode
-        ? { audience: "guest_dinein", sessionId: bill.session.id, qrCode }
-        : undefined,
-  });
-  const activeVoiceFacade = voiceFacade || defaultVoiceFacade;
   const [isClosing, setIsClosing] = useState(false);
 
   const [collapsedTickets, setCollapsedTickets] = useState<
@@ -260,12 +243,6 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <VoiceControlPill
-                facade={activeVoiceFacade}
-                audience="guest"
-                size="sm"
-                compactOnMobile={true}
-              />
               {onRefresh && (
                 <button
                   type="button"

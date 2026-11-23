@@ -11,7 +11,6 @@ import {
   AlertTriangle,
   XCircle,
   Smartphone,
-  Info,
   BellOff,
 } from "lucide-react";
 import type {
@@ -447,15 +446,6 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
           )}
         </div>
 
-        {/* LƯU Ý KỸ THUẬT RÚT GỌN TỐI GIẢN */}
-        <div className="pt-2 text-[11px] text-[#727B77] flex items-start gap-1.5 leading-relaxed">
-          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#A0A8A5]" />
-          <span>
-            <strong className="text-[#55605C]">Lưu ý kỹ thuật:</strong> Web Push
-            không tự phát âm thanh giọng đọc tiếng Việt nếu trang web đã đóng
-            hoàn toàn.
-          </span>
-        </div>
       </SettingsSection>
   );
 };

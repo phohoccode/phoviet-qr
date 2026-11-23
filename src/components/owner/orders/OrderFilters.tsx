@@ -73,7 +73,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
             ) : (
               <Layers className="w-3.5 h-3.5" />
             )}
-            <span>Hàng đợi</span>
+            <span>Đang chờ</span>
           </button>
 
           <button

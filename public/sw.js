@@ -1,4 +1,4 @@
-/* Phở Việt Web Push P01-v1. Infrastructure only; no fetch/cache/audio handler. */
+/* Phở Việt Web Push P01-v1 */
 const REVISION = "P01-v1";
 const TARGET = "/dashboard?tab=orders";
 const COPY = {
@@ -60,6 +60,7 @@ self.addEventListener("push", (event) => {
         body,
         tag,
         renotify: false,
+        silent: true,
         icon: "/icons/icon-192.png",
         badge: "/icons/icon-192.png",
         data: { eventId, url: TARGET, revision: REVISION },

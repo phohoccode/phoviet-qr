@@ -49,8 +49,6 @@ export interface PaymentStatusPanelProps {
 
 import type { ConnectionViewState } from '@/components/realtime';
 
-import type { VoiceControlFacade } from '@/components/voice';
-
 export interface TakeawayPaymentViewProps {
   order: OrderDetail;
   payment?: TakeawayPaymentViewState | TakeawayPaymentDetails;
@@ -63,7 +61,6 @@ export interface TakeawayPaymentViewProps {
   onPaymentRenewed?: (order: OrderDetail) => void;
   onBackToMenu?: () => void;
   onTrackOrder?: (orderId: string) => void;
-  voiceFacade?: VoiceControlFacade;
   className?: string;
 }
 

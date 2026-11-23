@@ -32,7 +32,6 @@ import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { PaymentQrPanel } from "./PaymentQrPanel";
 import { PaymentStatusPanel } from "./PaymentStatusPanel";
 import type { TakeawayPaymentViewProps } from "./types";
-import { VoiceControlPill, useVoiceControlFacade } from "@/components/voice";
 import { requestTakeawayCashPayment } from "@/features/orders/api-client";
 
 export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
@@ -44,14 +43,8 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   onPaymentRenewed,
   onBackToMenu,
   onTrackOrder,
-  voiceFacade,
   className = "",
 }) => {
-  const defaultVoiceFacade = useVoiceControlFacade({
-    audience: "guest",
-    guestScope: { audience: "guest_takeaway", orderId: initialOrder.id },
-  });
-  const activeVoiceFacade = voiceFacade || defaultVoiceFacade;
   const {
     currentOrder,
     activeStatus,
@@ -182,18 +175,10 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <VoiceControlPill
-              facade={activeVoiceFacade}
-              audience="guest"
-              size="sm"
-              compactOnMobile={true}
-            />
-            <span className="text-xs font-bold text-[#026AA2] bg-[#F0F9FF] px-2.5 py-1 rounded-full border border-[#B9E6FE] flex items-center gap-1">
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span className="whitespace-nowrap">Mang đi</span>
-            </span>
-          </div>
+          <span className="text-xs font-bold text-[#026AA2] bg-[#F0F9FF] px-2.5 py-1 rounded-full border border-[#B9E6FE] flex items-center gap-1">
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span className="whitespace-nowrap">Mang đi</span>
+          </span>
         </header>
 
         {/* ===================================================================

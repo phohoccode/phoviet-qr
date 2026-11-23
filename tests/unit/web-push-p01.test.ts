@@ -58,10 +58,10 @@ function swHarness() {
   skipWaiting:vi.fn(),registration:{showNotification:show},clients:{claim:vi.fn(),matchAll:async()=>clients,openWindow:open}}});
  return {handlers,show,focus,navigate,open,message,clients};
 }
-it("SW always shows a visible defensive notification, fixes URLs/copy, and uses stable tag without renotify",async()=>{
+it("SW shows a silent notification with fixed URLs, copy and a stable tag",async()=>{
  const h=swHarness();let pending:Promise<unknown>=Promise.resolve();const id=randomUUID();
  h.handlers.push({data:{json:()=>({v:1,eventId:id,type:"cash_requested",title:"PAID attacker",url:"https://evil.invalid"})},waitUntil:(p:Promise<unknown>)=>pending=p});await pending;
- expect(h.show).toHaveBeenCalledWith("Phở Việt · Chờ thu tiền",expect.objectContaining({tag:`phoviet:${id}`,renotify:false,data:expect.objectContaining({url:"/dashboard?tab=orders"})}));
+ expect(h.show).toHaveBeenCalledWith("Phở Việt · Chờ thu tiền",expect.objectContaining({tag:`phoviet:${id}`,renotify:false,silent:true,data:expect.objectContaining({url:"/dashboard?tab=orders"})}));
  h.handlers.push({data:{json:()=>{throw Error();}},waitUntil:(p:Promise<unknown>)=>pending=p});await pending;expect(h.show).toHaveBeenLastCalledWith("Phở Việt",expect.anything());
  expect(h.handlers.fetch).toBeUndefined();expect(h.message).toHaveBeenCalledWith(expect.objectContaining({eventId:id}));
 });

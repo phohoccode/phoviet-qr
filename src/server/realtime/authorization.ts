@@ -42,6 +42,5 @@ export async function getOwnerRealtimeAuthorization(
     topic: `owner:${owner.storeId}`,
     accessToken: session.access_token,
     expiresAt: session.expires_at,
-    voiceEnabled: process.env.SMART_VOICE_ENABLED === "true",
   };
 }

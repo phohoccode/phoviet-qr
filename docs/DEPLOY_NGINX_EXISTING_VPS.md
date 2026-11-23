@@ -7,7 +7,7 @@ This runbook is staged for an operator with verified access and authorization fo
 - `compose.production.yaml` keeps `127.0.0.1:${APP_PORT:-3000}:3000` and attaches `app` to the external network `${SHARED_PROXY_NETWORK:-shared-proxy}` with the alias `phoviet-app`.
 - `nginx/phoviet.conf.example` is an HTTP-only vhost fragment. It proxies to `http://phoviet-app:3000`, forwards the original host/proxy headers, clears `Connection`, disables buffering, and allows 6 MiB uploads.
 - `/api/health` is the container health endpoint. PayOS webhooks arrive at `/api/webhooks/payments/payos`.
-- Guest voice events are JSON polling. Owner Realtime connects directly to Supabase; the app vhost must not force WebSocket upgrade on every request.
+- Owner and kitchen Realtime connect directly to Supabase. The app vhost should only upgrade actual WebSocket requests.
 
 ## 1. Read-only discovery on the VPS
 
