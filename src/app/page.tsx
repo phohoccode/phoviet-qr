@@ -7,6 +7,9 @@ import { CounterSupportSection } from '@/components/home/CounterSupportSection';
 import { HomeFooter } from '@/components/home/HomeFooter';
 import { getPublicTakeawayQr } from '@/server/qr/public-takeaway';
 
+// The takeaway QR uses Supabase credentials available at runtime.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Phở Việt — Đặt món bằng QR | Ăn tại bàn & Mang đi',
   description:
