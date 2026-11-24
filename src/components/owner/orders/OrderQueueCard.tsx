@@ -92,13 +92,13 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
       : null;
 
   const selectedCls = isSelected
-    ? "border-emerald-600 bg-emerald-50/40"
-    : "border-slate-200/90 bg-white hover:border-emerald-300";
+    ? "border-[#1B6B56] bg-[#E8F5F0]/50"
+    : "border-slate-200/80 bg-white hover:border-slate-300";
 
   return (
     <article
       onClick={onSelect}
-      className={`cursor-pointer rounded-2xl border p-3.5 transition-all flex flex-col justify-between gap-2.5 select-none ${selectedCls} ${
+      className={`cursor-pointer rounded-xl border p-3 md:p-3.5 shadow-none transition-all flex flex-col justify-between gap-2.5 select-none ${selectedCls} ${
         isLoading ? "animate-pulse" : ""
       } ${className}`}
       role="button"
@@ -116,8 +116,8 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
     >
       {/* Hàng 1: Mã đơn + Vị trí + Trạng thái */}
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0 flex-wrap">
-          <span className="text-base font-extrabold text-slate-900 tracking-tight">
+        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+          <span className="text-sm md:text-base font-semibold text-slate-900 leading-snug tabular-nums tracking-tight">
             {ticketDisplay}
           </span>
 
@@ -133,23 +133,23 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
             </span>
           )}
 
-          {/* Huy hiệu loại đơn: Bàn hoặc Mang đi */}
+          {/* Huy hiệu loại đơn: Bàn hoặc Mang đi — Nhãn phụ trung tính xám nhẹ không viền */}
           {isDineIn ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-xs font-semibold">
-              <MapPin className="w-3 h-3" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0 text-[11px] font-medium leading-none">
+              <MapPin className="w-3 h-3 text-slate-400" aria-hidden="true" />
               <span className="truncate">
                 {order.table?.label || "Tại bàn"}
               </span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-semibold">
-              <ShoppingBag className="w-3 h-3" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0 text-[11px] font-medium leading-none">
+              <ShoppingBag className="w-3 h-3 text-slate-400" aria-hidden="true" />
               <span>Mang đi</span>
             </span>
           )}
 
           {"cashPaymentRequested" in order && order.cashPaymentRequested && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium leading-none bg-slate-100 text-slate-600 border-0">
               <span className="whitespace-nowrap">Tiền mặt</span>
             </span>
           )}
@@ -160,7 +160,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
           {isHeld &&
             order.status !== "payment_exception" &&
             (order.status as string) !== "exception" && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium leading-none bg-rose-50 text-rose-600 border-0">
                 <AlertTriangle
                   className="w-3 h-3 shrink-0"
                   aria-hidden="true"
@@ -180,7 +180,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
           </p>
         ) : (
           <p className="font-semibold text-slate-800">
-            Tổng số: <span>{order.itemCount} phần món</span>
+            Tổng số: <span className="tabular-nums">{order.itemCount}</span> phần món
           </p>
         )}
       </div>
@@ -196,7 +196,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
           </span>
         </span>
 
-        <span className="font-extrabold text-slate-900 text-sm">
+        <span className="font-bold text-slate-900 text-sm md:text-base tabular-nums">
           {formattedTotal}
         </span>
       </div>

@@ -32,7 +32,7 @@ export async function GET(
     start_url: startUrl,
     scope: '/',
     display: 'standalone',
-    theme_color: '#35977d',
+    theme_color: '#1B6B56',
     background_color: '#ffffff',
     icons: [
       {

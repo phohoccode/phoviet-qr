@@ -23,7 +23,7 @@ export function generateQrMatrix(text: string): QrMatrix {
 
 export interface QrSvgOptions {
   margin?: number; // Quiet zone tính theo số module (chuẩn ISO là 4)
-  fgColor?: string; // Màu module tối (mặc định: #1D2522)
+  fgColor?: string; // Màu module tối (mặc định: #0F172A)
   bgColor?: string; // Màu nền (mặc định: #FFFFFF)
   size?: number; // Kích thước hiển thị pixel (viewBox tự co giãn theo tỷ lệ)
 }
@@ -34,7 +34,7 @@ export interface QrSvgOptions {
 export function matrixToSvg(matrix: QrMatrix, options: QrSvgOptions = {}): string {
   const {
     margin = 4,
-    fgColor = '#1D2522',
+    fgColor = '#0F172A',
     bgColor = '#FFFFFF',
     size = 280,
   } = options;
@@ -115,7 +115,7 @@ export async function downloadPngFromMatrix(
   ctx.fillRect(0, 0, actualSize, actualSize);
 
   // Module tối
-  ctx.fillStyle = '#1D2522';
+  ctx.fillStyle = '#0F172A';
   for (let r = 0; r < moduleCount; r++) {
     for (let c = 0; c < moduleCount; c++) {
       if (matrix[r][c]) {

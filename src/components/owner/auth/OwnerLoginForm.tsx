@@ -31,8 +31,8 @@ interface OwnerLoginFormProps {
 /**
  * OwnerLoginForm — Form đăng nhập quản trị viên tối giản.
  * Tuân thủ hệ màu Minimal Emerald POS:
- * - Card trắng bo góc 24px trên canvas xám nhạt #F5F6F5
- * - Accent #35977D, CTA chữ trắng #1D725E (WCAG AAA)
+ * - Card trắng bo góc 24px trên canvas xám nhạt bg-slate-50
+ * - Accent #1B6B56, CTA chữ trắng #1B6B56 (WCAG AAA)
  * - Accessible: aria-describedby, aria-invalid, focus-visible
  * - Touch targets >= 44px trên toàn bộ nút và ô nhập liệu
  * - Tuyệt đối không có link đăng ký / bypass auth
@@ -116,11 +116,11 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
 
   return (
     <div
-      className={`w-full max-w-[440px] bg-white rounded-[24px] border border-[#E9ECEA] p-5 sm:p-8 shadow-card ${className}`}
+      className={`w-full max-w-[440px] bg-white rounded-[24px] border border-slate-200/80 p-5 sm:p-8 shadow-card ${className}`}
     >
       {/* 1. Brand Logo & Tiêu đề */}
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#E8F4F0] overflow-hidden text-[#1D725E] mb-3 shadow-xs">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#E8F5F0] overflow-hidden text-[#1B6B56] mb-3 shadow-xs">
           <Image
             src="/brand/logo.png"
             alt="Phở Việt Logo"
@@ -130,10 +130,10 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
             priority
           />
         </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[#1D2522] tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
           Đăng nhập quản lý
         </h1>
-        <p className="text-xs sm:text-sm text-[#727B77] mt-1">
+        <p className="text-xs sm:text-sm text-slate-500 mt-1">
           Quản lý đơn hàng và bàn của quán
         </p>
       </div>
@@ -144,10 +144,10 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
           id={serverErrorId}
           role="alert"
           aria-live="polite"
-          className="mb-5 p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs sm:text-sm text-[#912018] flex items-start gap-2.5"
+          className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-700 flex items-start gap-2.5"
         >
           <AlertCircle
-            className="w-4 h-4 shrink-0 mt-0.5 text-[#B42318]"
+            className="w-4 h-4 shrink-0 mt-0.5 text-rose-600"
             aria-hidden="true"
           />
           <div className="flex-1 font-medium leading-relaxed">
@@ -160,10 +160,10 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
       {waitingNotice && (
         <div
           role="status"
-          className="mb-5 p-3.5 rounded-xl bg-[#E8F4F0] border border-[#35977D]/20 text-xs sm:text-sm text-[#1D725E] flex items-start gap-2.5"
+          className="mb-5 p-3.5 rounded-xl bg-[#E8F5F0] border border-[#BCE3D4] text-xs sm:text-sm text-[#1B6B56] flex items-start gap-2.5"
         >
           <Info
-            className="w-4 h-4 shrink-0 mt-0.5 text-[#35977D]"
+            className="w-4 h-4 shrink-0 mt-0.5 text-[#1B6B56]"
             aria-hidden="true"
           />
           <div className="flex-1 font-medium leading-relaxed">
@@ -184,13 +184,13 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
         <div>
           <label
             htmlFor={emailInputId}
-            className="block text-xs sm:text-sm font-semibold text-[#1D2522] mb-1.5"
+            className="block text-xs sm:text-sm font-semibold text-slate-900 mb-1.5"
           >
             Email quản trị viên
           </label>
           <div className="relative">
             <Mail
-              className="w-4 h-4 text-[#727B77] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -210,10 +210,10 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
               disabled={isLoading}
               aria-invalid={!!emailError}
               aria-describedby={emailError ? emailErrorId : undefined}
-              className={`w-full h-12 pl-10 pr-4 bg-[#F7F8F7] border rounded-xl text-sm text-[#1D2522] placeholder-[#727B77] transition-all focus:outline-none focus:ring-2 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed ${
+              className={`w-full h-12 pl-10 pr-4 bg-slate-50 border rounded-xl text-sm text-slate-900 placeholder-slate-400 transition-all focus:outline-none focus:ring-2 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed ${
                 emailError
-                  ? "border-[#B42318] focus:ring-[#B42318] bg-[#FEF3F2]/30"
-                  : "border-[#E9ECEA] focus:ring-[#35977D]"
+                  ? "border-rose-300 focus:ring-rose-500 bg-rose-50/30"
+                  : "border-slate-200 focus:ring-[#1B6B56]"
               }`}
             />
           </div>
@@ -221,7 +221,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
             <p
               id={emailErrorId}
               role="alert"
-              className="text-xs text-[#B42318] mt-1.5 font-medium flex items-center gap-1"
+              className="text-xs text-rose-600 mt-1.5 font-medium flex items-center gap-1"
             >
               <span>{emailError}</span>
             </p>
@@ -232,13 +232,13 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
         <div>
           <label
             htmlFor={passwordInputId}
-            className="block text-xs sm:text-sm font-semibold text-[#1D2522] mb-1.5"
+            className="block text-xs sm:text-sm font-semibold text-slate-900 mb-1.5"
           >
             Mật khẩu
           </label>
           <div className="relative">
             <Lock
-              className="w-4 h-4 text-[#727B77] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -258,10 +258,10 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
               disabled={isLoading}
               aria-invalid={!!passwordError}
               aria-describedby={passwordError ? passwordErrorId : undefined}
-              className={`w-full h-12 pl-10 pr-12 bg-[#F7F8F7] border rounded-xl text-sm text-[#1D2522] placeholder-[#727B77] transition-all focus:outline-none focus:ring-2 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed ${
+              className={`w-full h-12 pl-10 pr-12 bg-slate-50 border rounded-xl text-sm text-slate-900 placeholder-slate-400 transition-all focus:outline-none focus:ring-2 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed ${
                 passwordError
-                  ? "border-[#B42318] focus:ring-[#B42318] bg-[#FEF3F2]/30"
-                  : "border-[#E9ECEA] focus:ring-[#35977D]"
+                  ? "border-rose-300 focus:ring-rose-500 bg-rose-50/30"
+                  : "border-slate-200 focus:ring-[#1B6B56]"
               }`}
             />
             {/* Nút ẩn/hiện mật khẩu (Touch target >= 44x44px) */}
@@ -271,7 +271,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
               tabIndex={0}
               disabled={isLoading}
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiển thị mật khẩu"}
-              className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#727B77] hover:text-[#1D2522] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
+              className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -284,7 +284,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
             <p
               id={passwordErrorId}
               role="alert"
-              className="text-xs text-[#B42318] mt-1.5 font-medium flex items-center gap-1"
+              className="text-xs text-rose-600 mt-1.5 font-medium flex items-center gap-1"
             >
               <span>{passwordError}</span>
             </p>
@@ -296,10 +296,10 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className={`w-full h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] focus-visible:ring-offset-2 ${
+            className={`w-full h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] focus-visible:ring-offset-2 cursor-pointer ${
               isLoading
-                ? "bg-[#1D725E]/70 text-white cursor-not-allowed"
-                : "bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white"
+                ? "bg-[#1B6B56]/70 text-white cursor-not-allowed"
+                : "bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white"
             }`}
           >
             {isLoading ? (
@@ -315,8 +315,8 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
       </form>
 
       {/* 4. Footer ghi chú bảo mật (Tuyệt đối không có link đăng ký) */}
-      <footer className="mt-6 pt-4 border-t border-[#E9ECEA] text-center">
-        <p className="text-[11px] text-[#727B77]">
+      <footer className="mt-6 pt-4 border-t border-slate-200/80 text-center">
+        <p className="text-[11px] text-slate-500">
           Hệ thống xác thực nội bộ dành riêng cho chủ quán.
         </p>
       </footer>

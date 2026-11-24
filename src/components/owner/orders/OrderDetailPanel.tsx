@@ -51,7 +51,7 @@ export interface OrderDetailPanelProps {
  * OrderDetailPanel — Panel chi tiết đơn hàng chuẩn Modern Desktop POS:
  * - Header: Mã đơn #004, nhãn bàn/mang đi, thời gian nhận & phương thức thanh toán, status badge
  * - Body: Danh sách món với badge số lượng 1x, giá tiền, thẻ ghi chú amber nổi bật
- * - Footer: Tổng tiền lớn xanh emerald (#166F59) + các nút CTA nghiệp vụ an toàn (CTA chính + Nút Hủy đơn phụ)
+ * - Footer: Tổng tiền lớn xanh emerald (#1B6B56) + các nút CTA nghiệp vụ an toàn (CTA chính + Nút Hủy đơn phụ)
  */
 export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   order,
@@ -128,20 +128,20 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
       className={`flex flex-col h-full min-h-0 bg-white lg:rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden ${className}`}
     >
       {/* 1. Header chi tiết phiếu đơn */}
-      <div className="p-5 border-b border-slate-100 shrink-0">
+      <div className="p-4 md:p-5 border-b border-slate-100 shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+            <h3 className="text-lg md:text-xl font-bold text-slate-900 tracking-tight tabular-nums">
               {ticketDisplay}
             </h3>
             {isDineIn ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-xs font-semibold">
-                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0 text-[11px] font-medium leading-none">
+                <MapPin className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
                 <span>{order.table?.label || "Tại bàn"}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-semibold">
-                <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0 text-[11px] font-medium leading-none">
+                <ShoppingBag className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
                 <span>Mang đi</span>
               </span>
             )}
@@ -152,7 +152,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
             {isHeld &&
               order.status !== "payment_exception" &&
               (order.status as string) !== "exception" && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium leading-none bg-rose-50 text-rose-600 border-0">
                   <AlertCircle
                     className="w-3.5 h-3.5 shrink-0"
                     aria-hidden="true"
@@ -197,7 +197,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   className="py-3 first:pt-1 last:pb-1 flex items-start justify-between gap-3"
                 >
                   <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/70 text-xs font-bold text-slate-800 shrink-0 mt-0.5">
+                    <span className="px-2 py-0.5 rounded-lg bg-slate-100 border-0 text-xs font-semibold text-slate-800 shrink-0 mt-0.5 tabular-nums">
                       {line.quantity}×
                     </span>
                     <div className="min-w-0 flex-1">
@@ -208,7 +208,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                         )}
                       </p>
                       {line.options && line.options.length > 0 && (
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-xs font-normal text-slate-500 mt-0.5">
                           {line.options.map((o) => o.name).join(", ")}
                         </p>
                       )}
@@ -224,7 +224,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                     </div>
                   </div>
 
-                  <span className="text-xs font-bold text-slate-900 shrink-0 mt-0.5">
+                  <span className="text-sm font-bold text-slate-900 shrink-0 mt-0.5 tabular-nums">
                     {formattedLineTotal}
                   </span>
                 </div>
@@ -253,12 +253,12 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
       </div>
 
       {/* 3. Tóm tắt tổng tiền & Hành động chuyển trạng thái */}
-      <div className="p-5 border-t border-slate-100 bg-slate-50/50 space-y-3 shrink-0">
+      <div className="p-4 md:p-5 border-t border-slate-100 bg-slate-50/50 space-y-3 shrink-0 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] md:pb-5">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-semibold text-slate-500">
+          <span className="text-sm font-medium text-slate-600">
             Tổng tiền:
           </span>
-          <span className="text-2xl font-extrabold text-emerald-700 tracking-tight">
+          <span className="text-2xl md:text-3xl font-bold tracking-tight text-[#1B6B56] tabular-nums">
             {formattedTotal}
           </span>
         </div>
@@ -276,7 +276,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
               <span>Đơn hàng đang bị tạm giữ để đối soát thanh toán</span>
             </div>
-            <p className="text-[11px] text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               Giao dịch của đơn này chưa khớp với thông tin ngân hàng. Vui lòng
               kiểm tra sao kê của quán trước khi tiếp tục chế biến hoặc giao món
               (Mã lỗi: PAYMENT_REVIEW_REQUIRED).
@@ -299,7 +299,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                     type="button"
                     disabled={isActionPending}
                     onClick={() => onOpenCancel?.(order)}
-                    className="w-full h-11 px-3 rounded-xl border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 active:scale-[0.99] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
+                    className="w-full h-11 px-3 rounded-xl border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 active:scale-[0.99] text-sm font-semibold flex items-center justify-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
                     aria-label={`Hủy đơn hàng ${ticketDisplay}`}
                     data-testid="order-detail-cancel-button"
                   >
@@ -316,7 +316,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   type="button"
                   disabled={isActionPending}
                   onClick={() => onMarkReady?.(order)}
-                  className="w-full h-11 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50"
+                  className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50"
                   aria-label="Đánh dấu món đã làm xong và sẵn sàng phục vụ"
                   data-testid="order-detail-ready-button"
                 >
@@ -343,7 +343,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                     type="button"
                     disabled={isActionPending}
                     onClick={() => onOpenCancel?.(order)}
-                    className="w-full h-11 px-3 rounded-xl border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 active:scale-[0.99] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
+                    className="w-full h-11 px-3 rounded-xl border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 active:scale-[0.99] text-sm font-semibold flex items-center justify-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
                     aria-label={`Hủy đơn hàng ${ticketDisplay}`}
                     data-testid="order-detail-cancel-button"
                   >
@@ -360,7 +360,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   type="button"
                   disabled={isActionPending}
                   onClick={() => onComplete?.(order)}
-                  className="w-full h-11 bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 disabled:opacity-50"
+                  className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50"
                   aria-label="Xác nhận đã phục vụ món ra bàn"
                 >
                   {isActionPending &&
@@ -386,7 +386,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                     type="button"
                     disabled={isActionPending}
                     onClick={() => onOpenCancel?.(order)}
-                    className="w-full h-11 px-3 rounded-xl border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 active:scale-[0.99] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
+                    className="w-full h-11 px-3 rounded-xl border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 active:scale-[0.99] text-sm font-semibold flex items-center justify-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
                     aria-label={`Hủy đơn hàng ${ticketDisplay}`}
                     data-testid="order-detail-cancel-button"
                   >
@@ -402,7 +402,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                 type="button"
                 disabled={isActionPending}
                 onClick={() => onVerifyTakeawayPickup?.(order)}
-                className="w-full h-11 bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 disabled:opacity-50"
+                className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50"
                 aria-label="Xác minh mã nhận món và hoàn tất giao món"
               >
                 <PackageCheck className="w-4 h-4" aria-hidden="true" />
@@ -412,8 +412,8 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
 
             {/* 4. Trạng thái COMPLETED: Read-only */}
             {order.status === "completed" && (
-              <div className="p-3.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold text-center flex items-center justify-center gap-1.5 border border-emerald-200">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+              <div className="p-3.5 rounded-xl bg-emerald-500/10 text-[#1B6B56] text-xs font-bold text-center flex items-center justify-center gap-1.5 border-0">
+                <CheckCircle2 className="w-4 h-4 text-[#1B6B56]" />
                 <span>Đơn hàng đã hoàn tất phục vụ</span>
               </div>
             )}
@@ -440,7 +440,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                       </p>
                     )}
                     {order.cancellation.record.cancelledAt && (
-                      <p className="text-[10px] text-slate-500">
+                      <p className="text-xs text-slate-500">
                         Thời gian:{" "}
                         {new Date(
                           order.cancellation.record.cancelledAt,
@@ -492,7 +492,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                       type="button"
                       disabled={isActionPending}
                       onClick={() => onOpenCashConfirm?.(order)}
-                      className="w-full mt-1.5 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-emerald-700"
+                      className="w-full mt-1.5 h-11 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
                     >
                       <Banknote className="w-4 h-4" />
                       <span>Xác nhận đã nhận tiền mặt</span>

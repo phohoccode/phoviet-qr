@@ -45,20 +45,20 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
 
   const renderSortIcon = (field: SortField) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="w-3.5 h-3.5 text-[#A0A7A4] ml-1 inline-block" />;
+      return <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 ml-1 inline-block" />;
     }
     return sortDir === "desc" ? (
-      <ArrowDown className="w-3.5 h-3.5 text-[#1D725E] ml-1 inline-block" />
+      <ArrowDown className="w-3.5 h-3.5 text-[#1B6B56] ml-1 inline-block" />
     ) : (
-      <ArrowUp className="w-3.5 h-3.5 text-[#1D725E] ml-1 inline-block" />
+      <ArrowUp className="w-3.5 h-3.5 text-[#1B6B56] ml-1 inline-block" />
     );
   };
 
   if (!categories || categories.length === 0) {
     return (
-      <div className="p-8 text-center bg-white rounded-2xl border border-[#E9ECEA]">
-        <Tag className="w-8 h-8 text-[#A0A7A4] mx-auto mb-2 opacity-50" />
-        <p className="text-sm font-semibold text-[#55605C]">
+      <div className="p-8 text-center bg-white rounded-xl border border-slate-200 shadow-none">
+        <Tag className="w-8 h-8 text-slate-400 mx-auto mb-2 opacity-50" />
+        <p className="text-sm font-semibold text-slate-600">
           Chưa có món ăn nào được thanh toán trong kỳ báo cáo này.
         </p>
       </div>
@@ -66,48 +66,48 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E9ECEA] shadow-2xs overflow-hidden">
+    <div className="bg-white rounded-xl border border-slate-200/75 shadow-none overflow-hidden">
       {/* Header card */}
-      <div className="p-4 sm:p-5 border-b border-[#E9ECEA] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm sm:text-base font-bold text-[#1D2522]">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900">
             Doanh thu theo danh mục món
           </h3>
-          <p className="text-xs text-[#727B77] mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Phân bổ thực thu theo nhóm thực đơn đã phục vụ
           </p>
         </div>
-        <div className="text-xs text-[#55605C] bg-[#F7F8F7] px-3 py-1.5 rounded-full border border-[#E9ECEA] self-start sm:self-auto font-medium">
+        <span className="text-xs text-slate-500 font-medium">
           {categories.length} danh mục có doanh số
-        </div>
+        </span>
       </div>
 
       {/* Table responsive container */}
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
-            <tr className="bg-[#F7F8F7] border-b border-[#E9ECEA] text-[#55605C] font-semibold">
+            <tr className="bg-slate-50 border-b border-slate-200/80 text-slate-600 font-semibold">
               <th scope="col" className="py-3 px-4 sm:px-5">
                 Danh mục
               </th>
               <th
                 scope="col"
                 onClick={() => handleSort("quantity")}
-                className="py-3 px-3 sm:px-4 text-right cursor-pointer select-none hover:text-[#1D2522]"
+                className="py-3 px-3 sm:px-4 text-right cursor-pointer select-none hover:text-slate-900"
               >
                 Số lượng {renderSortIcon("quantity")}
               </th>
               <th
                 scope="col"
                 onClick={() => handleSort("grossItemSales")}
-                className="py-3 px-3 sm:px-4 text-right cursor-pointer select-none hover:text-[#1D2522] hidden sm:table-cell"
+                className="py-3 px-3 sm:px-4 text-right cursor-pointer select-none hover:text-slate-900 hidden sm:table-cell"
               >
                 Doanh số món {renderSortIcon("grossItemSales")}
               </th>
               <th
                 scope="col"
                 onClick={() => handleSort("attributedNet")}
-                className="py-3 px-3 sm:px-4 text-right cursor-pointer select-none hover:text-[#1D2522]"
+                className="py-3 px-3 sm:px-4 text-right cursor-pointer select-none hover:text-slate-900"
               >
                 Thực thu phân bổ {renderSortIcon("attributedNet")}
               </th>
@@ -116,7 +116,7 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E9ECEA]">
+          <tbody className="divide-y divide-slate-200/70">
             {sortedCategories.map((cat, idx) => {
               const isUncategorized = !cat.categoryId || cat.categoryName === "Chưa phân loại";
               const share =
@@ -127,32 +127,32 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
               return (
                 <tr
                   key={cat.categoryId || `unassigned-${idx}`}
-                  className="hover:bg-[#FBFDFC] transition-colors"
+                  className="hover:bg-slate-50/70 transition-colors"
                 >
-                  <td className="py-3.5 px-4 sm:px-5 font-medium text-[#1D2522]">
+                  <td className="py-3.5 px-4 sm:px-5 font-medium text-slate-900">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold">{cat.categoryName || "Chưa phân loại"}</span>
                       {isUncategorized && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F1F3F2] text-[#55605C] border border-[#DDE2E0]">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
                           Chưa phân loại
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="py-3.5 px-3 sm:px-4 text-right text-[#55605C] font-medium">
+                  <td className="py-3.5 px-3 sm:px-4 text-right text-slate-600 font-medium">
                     {cat.quantity.toLocaleString("vi-VN")}{" "}
-                    <span className="text-[11px] text-[#727B77]">phần</span>
+                    <span className="text-[11px] text-slate-500">phần</span>
                   </td>
-                  <td className="py-3.5 px-3 sm:px-4 text-right text-[#727B77] hidden sm:table-cell">
+                  <td className="py-3.5 px-3 sm:px-4 text-right text-slate-500 hidden sm:table-cell">
                     {formatVnd(cat.grossItemSales)}
                   </td>
-                  <td className="py-3.5 px-3 sm:px-4 text-right font-bold text-[#114B3E]">
+                  <td className="py-3.5 px-3 sm:px-4 text-right font-bold text-[#1B6B56]">
                     {formatVnd(cat.attributedNet)}
                   </td>
                   <td className="py-3.5 px-4 sm:px-5 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <div
-                        className="w-16 sm:w-24 h-2 rounded-full bg-[#F1F3F2] overflow-hidden shrink-0"
+                        className="w-16 sm:w-24 h-2 rounded-full bg-slate-100 overflow-hidden shrink-0"
                         role="progressbar"
                         aria-label={`Tỷ trọng danh mục ${cat.categoryName}`}
                         aria-valuenow={share}
@@ -160,11 +160,11 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
                         aria-valuemax={100}
                       >
                         <div
-                          className="h-full bg-[#35977D] rounded-full transition-all duration-300"
+                          className="h-full bg-[#1B6B56] rounded-full transition-all duration-300"
                           style={{ width: `${Math.min(100, Math.max(0, share))}%` }}
                         />
                       </div>
-                      <span className="font-semibold text-xs text-[#1D2522] min-w-[42px] text-right">
+                      <span className="font-semibold text-xs text-slate-900 min-w-[42px] text-right">
                         {share}%
                       </span>
                     </div>
@@ -177,15 +177,15 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
       </div>
 
       {/* Footnote about denominator */}
-      <div className="p-3 sm:p-4 bg-[#F7F8F7] border-t border-[#E9ECEA] text-[11px] text-[#727B77] flex items-start gap-2 leading-relaxed">
-        <HelpCircle className="w-3.5 h-3.5 text-[#55605C] shrink-0 mt-0.5" />
+      <div className="p-3 sm:p-4 bg-slate-50 border-t border-slate-200/80 text-[11px] text-slate-500 flex items-start gap-2 leading-relaxed">
+        <HelpCircle className="w-3.5 h-3.5 text-slate-600 shrink-0 mt-0.5" />
         <div>
           <span>
             <strong>Lưu ý về tỷ trọng:</strong> Tỷ trọng (%) được tính trên tổng thực thu đã phân bổ cho các danh mục (
-            <strong className="text-[#1D2522]">{formatVnd(totalAttributed)}</strong>).
+            <strong className="text-slate-900">{formatVnd(totalAttributed)}</strong>).
             {netCollected !== undefined && totalAttributed !== netCollected && (
               <span>
-                {" "}Doanh thu toàn quán là <strong className="text-[#1D2522]">{formatVnd(netCollected)}</strong>,
+                {" "}Doanh thu toàn quán là <strong className="text-slate-900">{formatVnd(netCollected)}</strong>,
                 chênh lệch {formatVnd(Math.abs(netCollected - totalAttributed))} là các khoản điều chỉnh/phụ thu chưa phân bổ.
               </span>
             )}

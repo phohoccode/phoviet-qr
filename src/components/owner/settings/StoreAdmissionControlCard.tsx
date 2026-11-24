@@ -77,20 +77,20 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
   return (
     <SettingsSection
       id="store-admission-section"
-      title="Tiếp nhận đơn hàng"
+      title="Tiếp nhận đơn hàng quán (Admission Control)"
       description="Tạm dừng hoặc mở nhận đơn độc lập giữa khách dùng tại bàn và mua mang đi khi quán đông."
       className={className}
       headerAction={
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[#727B77]">Trạng thái quán:</span>
+          <span className="text-xs text-slate-500">Trạng thái quán:</span>
           <button
             type="button"
             disabled={pendingType === "master"}
             onClick={() => handleToggleMaster(!masterGate)}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50 cursor-pointer ${
+            className={`h-9 px-3 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50 cursor-pointer ${
               masterGate
-                ? "bg-[#E8F4F0] text-[#1D725E] hover:bg-[#D5ECE5]"
-                : "bg-[#FEF3F2] text-[#B42318] hover:bg-[#FEE4E2]"
+                ? "bg-emerald-500/10 text-[#1B6B56] hover:bg-emerald-500/20 border-0"
+                : "bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border-0"
             }`}
             title={
               masterGate
@@ -110,11 +110,11 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
       {!masterGate && (
         <div
           role="status"
-          className="mb-4 p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-start gap-2.5"
+          className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2.5"
         >
-          <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <div className="flex-1 leading-relaxed">
-            <span className="font-bold text-[#B54708]">
+            <span className="font-bold text-amber-700">
               Quán đang tạm ngừng nhận đơn.{" "}
             </span>
             <span>
@@ -130,25 +130,25 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
         <div
           role="status"
           aria-live="polite"
-          className={`mb-4 p-3 rounded-xl border text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 ${
+          className={`mb-4 p-3 rounded-xl text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 ${
             statusFeedback.type === "success"
-              ? "bg-[#E8F4F0] border-[#C6E7DC] text-[#1D725E]"
+              ? "bg-emerald-500/10 border-0 text-[#1B6B56]"
               : statusFeedback.type === "error"
-                ? "bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]"
+                ? "bg-rose-50 border-rose-200 text-rose-600"
                 : statusFeedback.type === "warning"
-                  ? "bg-[#FEF6EE] border-[#F9DBAF] text-[#8A4D00]"
-                  : "bg-[#F0F9FF] border-[#B9E6FE] text-[#026AA2]"
+                  ? "bg-amber-50 border-amber-200 text-amber-800"
+                  : "bg-sky-50 border-sky-200 text-sky-700"
           }`}
         >
           <div className="flex items-center gap-2 flex-1">
             {statusFeedback.type === "success" && (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1D725E]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1B6B56]" />
             )}
             {statusFeedback.type === "error" && (
-              <AlertCircle className="w-4 h-4 shrink-0 text-[#B42318]" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
             )}
             {statusFeedback.type === "warning" && (
-              <AlertTriangle className="w-4 h-4 shrink-0 text-[#B54708]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
             )}
             <span>{statusFeedback.text}</span>
           </div>
@@ -168,7 +168,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
                     );
                   }
                 }}
-                className="h-7 px-2.5 rounded-lg bg-[#B54708] hover:bg-[#8A4D00] text-white text-[11px] font-bold flex items-center gap-1.5 transition-colors"
+                className="h-8 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>Thử lại</span>
@@ -180,7 +180,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
                 setStatusFeedback(null);
                 setUncertainCommand(null);
               }}
-              className="text-[11px] font-bold underline px-1 py-0.5"
+              className="text-xs font-semibold underline px-1 py-0.5"
             >
               Đóng
             </button>
@@ -189,7 +189,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
       )}
 
       {/* DANH SÁCH 2 KÊNH TIẾP NHẬN ĐƠN PHẲNG */}
-      <div className="divide-y divide-[#F2F4F3]">
+      <div className="divide-y divide-slate-100">
         {/* 1. DÙNG TẠI BÀN */}
         <SettingsRow
           label="Dùng tại bàn"
@@ -200,12 +200,12 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
                 ? "Khách tại bàn có thể đặt món"
                 : !masterGate && rawDineIn
                   ? "Tạm dừng (do công tắc tổng đang tắt)"
-                  : "Khách chỉ có thể xem thực đơn"}
+                  : "Khách chỉ có thể xem menu"}
             </span>
           }
           control={
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-[#727B77] min-w-[50px] text-right">
+              <span className="text-xs font-semibold text-slate-500 min-w-[50px] text-right">
                 {isDineInOpen ? "Đang bật" : "Mở lại"}
               </span>
               <SettingsSwitch
@@ -233,12 +233,12 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
                 ? "Khách có thể tạo mã VietQR"
                 : !masterGate && rawTakeaway
                   ? "Tạm dừng (do công tắc tổng đang tắt)"
-                  : "Khách chỉ có thể xem thực đơn"}
+                  : "Khách chỉ có thể xem menu"}
             </span>
           }
           control={
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-[#727B77] min-w-[50px] text-right">
+              <span className="text-xs font-semibold text-slate-500 min-w-[50px] text-right">
                 {isTakeawayOpen ? "Đang bật" : "Mở lại"}
               </span>
               <SettingsSwitch

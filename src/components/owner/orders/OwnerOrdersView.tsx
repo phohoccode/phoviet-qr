@@ -293,19 +293,19 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           aria-live="polite"
           className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 shadow-sm animate-dialog-card-in ${
             toast.type === "success"
-              ? "bg-[#E8F4F0] text-[#165B4B] border border-[#C6E7DC]"
+              ? "bg-emerald-500/10 text-[#1B6B56] border-0"
               : toast.type === "error"
-                ? "bg-[#FEF3F2] text-[#D92D20] border border-[#FECDCA]"
-                : "bg-[#F0F9FF] text-[#026AA2] border border-[#B9E6FE]"
+                ? "bg-rose-50 text-rose-700 border border-rose-200"
+                : "bg-sky-50 text-sky-700 border border-sky-200"
           }`}
         >
           <div className="flex items-center gap-2">
             {toast.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#165B4B]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1B6B56]" />
             ) : toast.type === "error" ? (
-              <AlertTriangle className="w-4 h-4 shrink-0 text-[#D92D20]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
             ) : (
-              <Info className="w-4 h-4 shrink-0 text-[#026AA2]" />
+              <Info className="w-4 h-4 shrink-0 text-sky-600" />
             )}
             <span>{toast.message}</span>
           </div>
@@ -346,11 +346,11 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           </div>
 
           {/* Thanh tóm tắt số lượng đơn và trạng thái cập nhật (P02) */}
-          <div className="shrink-0 flex items-center justify-between text-xs text-[#727B77] px-1 pb-2 select-none">
+          <div className="shrink-0 flex items-center justify-between text-xs text-slate-500 px-1 pb-2 select-none">
             <div className="flex items-center gap-1.5 font-medium">
               <span
                 data-testid="orders-count-summary"
-                className="text-[#55605C]"
+                className="text-slate-600"
               >
                 {paginationCounts.summaryText}
               </span>
@@ -382,27 +382,27 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
             {isLoading ? (
               <OrdersQueueSkeleton />
             ) : errorMessage && orders.length === 0 ? (
-              <div className="p-8 text-center bg-white rounded-2xl border border-[#E9ECEA] space-y-3">
-                <AlertTriangle className="w-10 h-10 text-[#D92D20] mx-auto" />
-                <p className="text-sm font-bold text-[#1D2522]">
+              <div className="p-8 text-center bg-white rounded-2xl border border-slate-200/80 space-y-3">
+                <AlertTriangle className="w-10 h-10 text-rose-600 mx-auto" />
+                <p className="text-sm font-bold text-slate-900">
                   Không tải được đơn hàng
                 </p>
-                <p className="text-xs text-[#727B77]">{errorMessage}</p>
+                <p className="text-xs text-slate-500">{errorMessage}</p>
                 <button
                   type="button"
                   onClick={() => loadOrders(true)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#1D725E] text-white hover:bg-[#165B4B]"
+                  className="h-10 px-4 rounded-xl text-sm font-semibold bg-[#1B6B56] text-white hover:bg-[#145343]"
                 >
                   Thử lại
                 </button>
               </div>
             ) : orders.length === 0 ? (
-              <div className="p-12 text-center bg-[#FAFBFB] rounded-2xl border border-[#E9ECEA] space-y-2">
-                <Inbox className="w-10 h-10 text-[#A0A8A5] mx-auto" />
-                <p className="text-sm font-bold text-[#1D2522]">
+              <div className="p-12 text-center bg-white rounded-2xl border border-slate-200/80 space-y-2">
+                <Inbox className="w-10 h-10 text-slate-300 mx-auto" />
+                <p className="text-sm font-bold text-slate-900">
                   Chưa có đơn hàng nào
                 </p>
-                <p className="text-xs text-[#727B77]">
+                <p className="text-xs text-slate-500">
                   {view === "queue"
                     ? "Không có đơn nào cần xử lý trong bộ lọc hiện tại."
                     : view === "exceptions"
@@ -418,7 +418,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                     <button
                       type="button"
                       onClick={handleApplyRefreshOrScroll}
-                      className="py-1.5 px-3.5 rounded-full bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                      className="h-9 px-4 rounded-full bg-[#1B6B56] hover:bg-[#145343] text-white text-xs sm:text-sm font-semibold shadow-none flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
                       aria-label={
                         p02Props.refreshAvailable
                           ? "Có đơn mới, cập nhật danh sách"
@@ -515,7 +515,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           onClick={handleCloseMobileSheet}
         >
           <div
-            className={`bg-white w-full sm:max-w-lg rounded-t-[28px] sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-[#E9ECEA] ${
+            className={`bg-white w-full sm:max-w-lg rounded-t-[28px] sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200/80 ${
               isSheetClosing
                 ? "animate-sheet-slide-down"
                 : "animate-sheet-slide-up"
@@ -523,14 +523,14 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header Sheet mobile */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E9ECEA] bg-[#FAFBFB]">
-              <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-white">
+              <span className="text-base font-semibold text-slate-900">
                 Chi tiết phiếu đơn
               </span>
               <button
                 type="button"
                 onClick={handleCloseMobileSheet}
-                className="w-8 h-8 rounded-full bg-[#F1F3F2] hover:bg-[#E9ECEA] flex items-center justify-center text-[#55605C] transition-colors"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
                 aria-label="Đóng chi tiết"
               >
                 <X className="w-4 h-4" />

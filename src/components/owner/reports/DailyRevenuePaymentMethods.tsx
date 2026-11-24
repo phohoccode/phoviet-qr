@@ -17,12 +17,12 @@ export const DailyRevenuePaymentMethods: React.FC<DailyRevenuePaymentMethodsProp
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E9ECEA] shadow-2xs p-4 sm:p-5">
+    <div className="bg-white rounded-xl border border-slate-200/75 shadow-none p-4 sm:p-5">
       <div className="mb-4">
-        <h3 className="text-sm sm:text-base font-bold text-[#1D2522]">
+        <h3 className="text-sm sm:text-base font-bold text-slate-900">
           Phương thức thanh toán
         </h3>
-        <p className="text-xs text-[#727B77] mt-0.5">
+        <p className="text-xs text-slate-500 mt-0.5">
           Đối soát dòng tiền theo nguồn thu thực tế
         </p>
       </div>
@@ -40,30 +40,30 @@ export const DailyRevenuePaymentMethods: React.FC<DailyRevenuePaymentMethodsProp
           return (
             <div
               key={key}
-              className="p-4 rounded-xl border border-[#E9ECEA] bg-[#FBFDFC] flex items-center justify-between"
+              className="p-3.5 sm:p-4 rounded-xl bg-slate-50/70 border border-slate-100 flex items-center justify-between"
             >
               <div className="flex items-center gap-3">
                 <div
                   className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                     isCash
-                      ? "bg-[#FEF6EE] text-[#B54708]"
-                      : "bg-[#ECFDF3] text-[#027A48]"
+                      ? "bg-slate-100 text-amber-700"
+                      : "bg-slate-100 text-[#1B6B56]"
                   }`}
                 >
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-[#1D2522]">
+                  <h4 className="font-bold text-sm text-slate-900">
                     {pm.methodName || pm.methodLabel || (isCash ? "Tiền mặt" : "Chuyển khoản (payOS)")}
                   </h4>
-                  <p className="text-xs text-[#727B77]">
+                  <p className="text-xs text-slate-500">
                     {count.toLocaleString("vi-VN")} giao dịch
                   </p>
                 </div>
               </div>
 
               <div className="text-right">
-                <div className="text-base sm:text-lg font-bold text-[#114B3E]">
+                <div className="text-base sm:text-lg font-bold text-[#1B6B56]">
                   {formatVnd(pm.netCollected)}
                 </div>
               </div>

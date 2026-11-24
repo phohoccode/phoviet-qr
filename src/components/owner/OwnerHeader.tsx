@@ -29,8 +29,8 @@ function LogoutSubmitButton({ isMobile }: { isMobile?: boolean }) {
       disabled={pending}
       className={
         isMobile
-          ? "w-11 h-11 flex items-center justify-center text-[#727B77] hover:text-[#B42318] rounded-xl hover:bg-[#FEF3F2] active:scale-95 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318]"
-          : "p-2.5 text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318] disabled:opacity-50"
+          ? "w-11 h-11 flex items-center justify-center text-slate-500 hover:text-rose-600 rounded-xl hover:bg-rose-50 active:scale-95 disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+          : "p-2.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
       }
       title={pending ? "Đang đăng xuất..." : "Đăng xuất khỏi hệ thống"}
       aria-label={
@@ -39,7 +39,7 @@ function LogoutSubmitButton({ isMobile }: { isMobile?: boolean }) {
     >
       {pending ? (
         <Loader2
-          className="w-5 h-5 animate-spin text-[#727B77]"
+          className="w-5 h-5 animate-spin text-slate-500"
           aria-hidden="true"
         />
       ) : (
@@ -85,13 +85,13 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   return (
     <>
       <header
-        className={`sticky top-0 z-30 w-full bg-white border-b border-[#E9ECEA] shrink-0 ${className}`}
+        className={`sticky top-0 z-30 w-full bg-white border-b border-slate-200/80 shrink-0 ${className}`}
       >
         <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col md:flex-row items-center justify-between gap-3">
           {/* 1. Header bên trái & Controls Mobile bên phải (Khớp Image 4 & HTML reference) */}
           <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-800 overflow-hidden flex items-center justify-center text-white shadow-xs shrink-0 border border-emerald-500/30">
+              <div className="w-10 h-10 rounded-xl bg-[#1B6B56] overflow-hidden flex items-center justify-center text-white shadow-xs shrink-0 border border-emerald-600/30">
                 <Image
                   src="/brand/logo.png"
                   alt={storeName}
@@ -102,10 +102,10 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-bold tracking-wider text-[#1D725E] uppercase leading-tight block">
+                <span className="text-[10px] font-bold tracking-wider text-[#1B6B56] uppercase leading-tight block">
                   QUẢN LÝ QUÁN
                 </span>
-                <h1 className="text-sm md:text-base font-extrabold text-[#1D2522] leading-tight truncate">
+                <h1 className="text-sm md:text-base font-extrabold text-slate-900 leading-tight truncate">
                   {storeName}
                 </h1>
               </div>
@@ -121,7 +121,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 title="Màn hình bếp"
                 aria-label="Màn hình bếp"
                 data-testid="open-kitchen-display-link"
-                className="p-2 rounded-xl text-slate-600 hover:text-[#1D725E] hover:bg-[#E8F4F0] active:scale-95 transition-all"
+                className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all"
               >
                 <Tv className="w-4 h-4" aria-hidden="true" />
               </a>
@@ -133,7 +133,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 disabled={refreshing}
                 title="Làm mới dữ liệu"
                 aria-label="Làm mới dữ liệu"
-                className="p-2 rounded-xl text-slate-600 hover:text-[#1D725E] hover:bg-[#E8F4F0] active:scale-95 transition-all disabled:opacity-50"
+                className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all disabled:opacity-50"
               >
                 <RefreshCw
                   className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
@@ -160,7 +160,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                       ? "Đang đăng xuất khỏi hệ thống"
                       : "Đăng xuất khỏi hệ thống"
                   }
-                  className="p-2 rounded-xl text-slate-400 hover:text-[#B42318] hover:bg-[#FEF3F2] active:scale-95 transition-all disabled:opacity-50"
+                  className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all disabled:opacity-50"
                 >
                   {isLoggingOut ? (
                     <Loader2
@@ -183,14 +183,14 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
           {/* 3. Khu vực tài khoản chủ quán bên phải (Desktop) */}
           <div className="hidden md:flex items-center gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-[#1D725E] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[#1B6B56] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
                 {ownerName.charAt(0).toUpperCase()}
               </div>
               <div className="text-right">
-                <p className="text-xs font-bold text-[#1D2522] leading-tight">
+                <p className="text-xs font-bold text-slate-900 leading-tight">
                   {ownerName}
                 </p>
-                <p className="text-[11px] text-[#727B77]">{roleLabel}</p>
+                <p className="text-[11px] text-slate-500">{roleLabel}</p>
               </div>
             </div>
 
@@ -203,7 +203,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 type="button"
                 onClick={onLogout}
                 disabled={isLoggingOut}
-                className="p-2.5 text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318] disabled:opacity-50"
+                className="p-2.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
                 title={
                   isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất khỏi hệ thống"
                 }
@@ -215,7 +215,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
               >
                 {isLoggingOut ? (
                   <Loader2
-                    className="w-5 h-5 animate-spin text-[#727B77]"
+                    className="w-5 h-5 animate-spin text-slate-500"
                     aria-hidden="true"
                   />
                 ) : (
@@ -229,9 +229,9 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
       {logoutError && (
         <div
           role="alert"
-          className="w-full bg-[#FEF3F2] border-b border-[#FECDCA] shrink-0"
+          className="w-full bg-rose-50 border-b border-rose-200 shrink-0"
         >
-          <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-2 text-xs text-[#912018] flex items-center justify-between">
+          <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-2 text-xs text-rose-700 flex items-center justify-between">
             <span>{logoutError}</span>
           </div>
         </div>

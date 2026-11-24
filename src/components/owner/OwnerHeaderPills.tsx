@@ -51,7 +51,7 @@ export const OwnerHeaderPills: React.FC<OwnerHeaderPillsProps> = ({
 }) => {
   return (
     <nav
-      className={`inline-flex items-center p-1 bg-[#F7F8F7] border border-[#E9ECEA] rounded-full max-w-full overflow-x-auto scrollbar-none ${className}`}
+      className={`inline-flex items-center p-1 bg-slate-100 border border-slate-200/80 rounded-full max-w-full overflow-x-auto scrollbar-none ${className}`}
       aria-label="Các phân hệ quản trị của chủ quán"
     >
       {TABS.map((tab) => {
@@ -63,10 +63,10 @@ export const OwnerHeaderPills: React.FC<OwnerHeaderPillsProps> = ({
             key={tab.id}
             type="button"
             onClick={() => onTabChange(tab.id)}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-xs md:text-sm font-semibold transition-all duration-150 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-xs md:text-sm font-semibold transition-all duration-150 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
               isActive
-                ? "bg-[#35977D] text-white shadow-sm"
-                : "text-[#727B77] hover:text-[#1D2522] hover:bg-black/5"
+                ? "bg-[#1B6B56] text-white shadow-xs"
+                : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
             }`}
             aria-current={isActive ? "page" : undefined}
           >

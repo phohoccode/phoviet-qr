@@ -331,23 +331,23 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                 <div className="flex items-center gap-1.5">
                   <Layers className="w-4 h-4 text-[#1D725E]" />
                   <h3 className="text-xs font-bold text-[#1D2522] uppercase tracking-wider">
-                    Chọn cỡ <span className="text-[#B42318]">*</span>
+                    Chọn size <span className="text-[#B42318]">*</span>
                   </h3>
                 </div>
                 <span className="text-[11px] font-semibold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-md">
-                  Bắt buộc chọn 1 cỡ
+                  Bắt buộc chọn 1 size
                 </span>
               </div>
 
               {activeVariants.length === 0 ? (
                 <div className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318] text-center">
-                  Món này hiện chưa có cỡ nào đang mở bán.
+                  Món này hiện chưa có size nào đang mở bán.
                 </div>
               ) : (
                 <div
                   className="space-y-2"
                   role="radiogroup"
-                  aria-label={`Chọn cỡ cho món ${item.name}`}
+                  aria-label={`Chọn size cho món ${item.name}`}
                 >
                   {variants.map((v) => {
                     const isSelected = selectedVariantId === v.id;
@@ -368,7 +368,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                             setActionError(null);
                           }
                         }}
-                        aria-label={`${v.name}, giá ${formattedVariantPrice}${!isVarActive ? ", hết cỡ" : ""}`}
+                        aria-label={`${v.name}, giá ${formattedVariantPrice}${!isVarActive ? ", hết size" : ""}`}
                         className={`w-full p-3.5 rounded-xl border flex items-center justify-between text-left transition-all ${
                           !isVarActive
                             ? "bg-[#F7F8F7] border-[#E9ECEA] opacity-50 cursor-not-allowed"

@@ -387,7 +387,7 @@ describe('Daily Revenue — Skeleton Component', () => {
   it('renders loading skeleton matching report layout without layout shift', () => {
     const html = renderToStaticMarkup(React.createElement(DailyRevenueSkeleton));
     expect(html).toContain('animate-pulse');
-    expect(html).toContain('bg-[#E9ECEA]');
+    expect(html).toContain('bg-slate-200');
   });
 });
 

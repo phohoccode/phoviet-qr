@@ -2,12 +2,14 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
-  Plus,
   Trash2,
-  FolderPlus,
   AlertCircle,
   CheckCircle2,
   Loader2,
+  FolderOpen,
+  Plus,
+  Layers,
+  Pencil,
 } from "lucide-react";
 import type { OwnerMenuItem } from "../../../../docs/contracts/types";
 import { OwnerMenuItemForm } from "./OwnerMenuItemForm";
@@ -31,12 +33,8 @@ export interface OwnerMenuViewProps {
 }
 
 /**
- * Skeleton nạp danh sách món dạng grid
- */
-
-/**
  * OwnerMenuView — Giao diện chính tab Thực đơn trong Dashboard Chủ quán (P2-G02).
- * Hỗ trợ bố cục 65/35 trên Desktop và 1 cột trên Mobile/Tablet.
+ * Hỗ trợ bố cục 2 cột (Sidebar 250px + Main area) trên Desktop và thanh điều khiển tối ưu trên Mobile.
  */
 export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   onDeleteCategory,
@@ -58,6 +56,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [viewMode, setViewMode] = useState<"table" | "grid">("table");
 
   // Editor states
   const [selectedItemForEdit, setSelectedItemForEdit] =
@@ -79,19 +78,17 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   }, [notification]);
 
   // Bộ lọc dữ liệu món ăn
-
-  // Thao tác Bật / Tắt nhanh tình trạng còn hàng (available) — chỉ đổi switch sau khi server xác nhận thành công
-  // Mở form thêm món mới
   const filteredItems = useMemo(
     () =>
       filterOwnerMenuItems(
         items,
         selectedCategoryId,
         statusFilter,
-        searchQuery,
+        searchQuery
       ),
-    [items, selectedCategoryId, statusFilter, searchQuery],
+    [items, selectedCategoryId, statusFilter, searchQuery]
   );
+
   const {
     mutatingItemId,
     categoryToDelete,
@@ -126,15 +123,12 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
     setIsFormOpen(true);
   };
 
-  // Mở form chỉnh sửa món
   const handleOpenEdit = (item: OwnerMenuItem) => {
     setSelectedItemForEdit(item);
     setIsFormOpen(true);
   };
 
-  // Callback sau khi lưu món thành công
   const handleItemSaved = (savedItem: OwnerMenuItem) => {
-    // A replay can return an older committed response. Reopen from the latest read.
     void loadMenu();
     setSelectedItemForEdit(null);
     setIsFormOpen(false);
@@ -144,7 +138,6 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
     });
   };
 
-  // Callback sau khi thêm danh mục mới
   const handleCategoryCreated = (newCat: CategoryItem) => {
     setCategories((prev) => [...prev, newCat]);
     setSelectedCategoryId(newCat.id);
@@ -155,65 +148,27 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col gap-4">
-      {/* 1. Header Thực đơn & Nút hành động */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-[#E9ECEA]">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-base sm:text-lg font-bold text-[#1D2522]">
-              Quản lý Thực đơn
-            </h2>
-          </div>
-          <p className="text-xs text-[#727B77] mt-0.5">
-            Cập nhật món ăn, điều chỉnh giá và bật/tắt nhanh tình trạng còn
-            hàng.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => setIsCategoryDialogOpen(true)}
-            className="flex-1 sm:flex-initial h-9 px-3 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-[#1D2522] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
-          >
-            <FolderPlus
-              className="w-3.5 h-3.5 text-[#35977D]"
-              aria-hidden="true"
-            />
-            <span>Thêm danh mục</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className="flex-1 sm:flex-initial h-9 px-3.5 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Thêm món</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Thông báo thao tác nhanh */}
+    <div className="flex-1 w-full max-w-[1440px] mx-auto space-y-3.5">
+      {/* Thông báo toast nhanh */}
       {notification && (
         <div
           className={`p-3 rounded-xl text-xs flex items-center gap-2 animate-in fade-in duration-200 ${
             notification.type === "success"
-              ? "bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]"
-              : "bg-[#FEF3F2] text-[#912018] border border-[#FECDCA]"
+              ? "bg-[#E8F5F0] text-[#1B6B56] border border-[#BCE3D4]"
+              : "bg-rose-50 text-rose-800 border border-rose-200"
           }`}
           role="status"
         >
           {notification.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1B6B56]" aria-hidden="true" />
           ) : (
-            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" aria-hidden="true" />
           )}
           <span>{notification.message}</span>
         </div>
       )}
 
-      {/* 2. Thanh tìm kiếm & Bộ lọc danh mục / trạng thái */}
+      {/* THANH CÔNG CỤ (FILTERS & CONTROLS) */}
       <OwnerMenuFilters
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -224,27 +179,161 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         selectedCategoryId={selectedCategoryId}
         categories={categories}
         handleRequestDeleteCategory={handleRequestDeleteCategory}
-      />
-
-      {/* 3. Bố cục chính: Danh sách món dạng Grid đáp ứng */}
-      <OwnerMenuGrid
-        isLoading={isLoading}
-        errorMessage={errorMessage}
-        loadMenu={loadMenu}
-        filteredItems={filteredItems}
-        setSearchQuery={setSearchQuery}
-        setSelectedCategoryId={setSelectedCategoryId}
-        setStatusFilter={setStatusFilter}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
         handleOpenCreate={handleOpenCreate}
-        mutatingItemId={mutatingItemId}
-        categories={categories}
-        handleOpenEdit={handleOpenEdit}
-        handleToggleAvailable={handleToggleAvailable}
-        setDeleteItemError={setDeleteItemError}
-        setItemToDelete={setItemToDelete}
+        onOpenCategoryDialog={() => setIsCategoryDialogOpen(true)}
       />
 
-      {/* Dialog Thêm / Chỉnh sửa món ăn (Dùng chung cho toàn bộ thiết bị) */}
+      {/* KHỐI NỘI DUNG 2 CỘT: CỘT TRÁI (DANH MỤC) & CỘT PHẢI (MÓN ĂN) BẮT ĐẦU NGANG BẰNG NHAU */}
+      <div className="flex flex-col lg:flex-row items-start gap-5">
+        {/* ========================================================== */}
+        {/* 1. CỘT TRÁI: SIDEBAR DANH MỤC (250PX TRÊN DESKTOP) (>= lg)  */}
+        {/* ========================================================== */}
+        <aside className="hidden lg:block w-[250px] shrink-0 bg-white rounded-xl border border-slate-200/75 p-3.5 sticky top-0 self-start shadow-none">
+        {/* Header Sidebar */}
+        <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
+          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <FolderOpen className="w-4 h-4 text-[#1B6B56]" />
+            <span>Danh mục</span>
+          </h2>
+          <button
+            type="button"
+            onClick={() => setIsCategoryDialogOpen(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-slate-800 text-xs font-semibold transition-all border-0"
+            title="Thêm danh mục"
+            aria-label="Thêm danh mục"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Thêm</span>
+            <span className="sr-only">danh mục</span>
+          </button>
+        </div>
+
+        {/* Danh sách danh mục dọc */}
+        <ul className="space-y-1">
+          {/* Tất cả món */}
+          <li>
+            <button
+              type="button"
+              onClick={() => setSelectedCategoryId("all")}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                selectedCategoryId === "all"
+                  ? "bg-[#1B6B56] text-white shadow-xs"
+                  : "text-slate-700 hover:bg-slate-100/80"
+              }`}
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Layers
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    selectedCategoryId === "all" ? "text-emerald-200" : "text-slate-400"
+                  }`}
+                />
+                <span className="truncate">Tất cả món</span>
+                <span className="sr-only">Tất cả danh mục</span>
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+                  selectedCategoryId === "all"
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-500"
+                }`}
+              >
+                {items.length}
+              </span>
+            </button>
+          </li>
+
+          {/* Danh mục chi tiết */}
+          {categories.map((cat) => {
+            const count = items.filter((i) => i.categoryId === cat.id).length;
+            const isSelected = selectedCategoryId === cat.id;
+
+            return (
+              <li key={cat.id} className="group relative flex items-center">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategoryId(cat.id)}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                    isSelected
+                      ? "bg-[#1B6B56] text-white shadow-none"
+                      : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
+                  }`}
+                >
+                  <span className="truncate pr-12 text-left">{cat.name}</span>
+                  <span
+                    className={`group-hover:opacity-0 transition-opacity px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums shrink-0 ${
+                      isSelected
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+
+                {/* Nút Sửa / Xóa CHỈ hiện khi rê chuột (hover) */}
+                <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity absolute right-1.5 flex items-center gap-0.5 bg-white/95 rounded-lg p-0.5 shadow-xs border border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsCategoryDialogOpen(true);
+                    }}
+                    title="Chỉnh sửa danh mục"
+                    className="p-1 rounded-md text-slate-400 hover:text-[#1B6B56] hover:bg-emerald-50 transition-all"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRequestDeleteCategory(cat);
+                    }}
+                    title={`Xóa danh mục ${cat.name}`}
+                    aria-label={`Xóa danh mục ${cat.name}`}
+                    className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </aside>
+
+      {/* ========================================================== */}
+      {/* 2. CỘT PHẢI: KHU VỰC CHÍNH QUẢN LÝ MÓN ĂN                  */}
+      {/* ========================================================== */}
+      <main className="flex-1 min-w-0 w-full">
+        {/* NỘI DUNG HIỂN THỊ MÓN ĂN (TABLE / GRID / MOBILE LIST) */}
+        <OwnerMenuGrid
+          isLoading={isLoading}
+          errorMessage={errorMessage}
+          loadMenu={loadMenu}
+          filteredItems={filteredItems}
+          setSearchQuery={setSearchQuery}
+          setSelectedCategoryId={setSelectedCategoryId}
+          setStatusFilter={setStatusFilter}
+          handleOpenCreate={handleOpenCreate}
+          mutatingItemId={mutatingItemId}
+          categories={categories}
+          handleOpenEdit={handleOpenEdit}
+          handleToggleAvailable={handleToggleAvailable}
+          setDeleteItemError={setDeleteItemError}
+          setItemToDelete={setItemToDelete}
+          viewMode={viewMode}
+          totalCount={items.length}
+        />
+      </main>
+    </div>
+
+      {/* ========================================================== */}
+      {/* 3. DIALOGS & MODALS                                        */}
+      {/* ========================================================== */}
+      {/* Dialog Thêm / Chỉnh sửa món ăn */}
       {isFormOpen && (
         <OwnerMenuItemForm
           key={selectedItemForEdit ? selectedItemForEdit.id : "create-new"}
@@ -261,7 +350,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         />
       )}
 
-      {/* Dialog Thêm danh mục */}
+      {/* Dialog Quản lý danh mục */}
       <OwnerCategoryDialog
         isOpen={isCategoryDialogOpen}
         onClose={() => setIsCategoryDialogOpen(false)}
@@ -269,10 +358,10 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         existingCategoriesCount={categories.length}
       />
 
-      {/* AlertDialog: Xác nhận Xóa danh mục (Giao diện B - HF01) */}
+      {/* AlertDialog: Xác nhận Xóa danh mục */}
       {categoryToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1.5px] p-3 sm:p-4 overflow-y-auto"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-category-title"
@@ -283,37 +372,31 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
             onClick={() => !isDeletingCategory && setCategoryToDelete(null)}
             aria-hidden="true"
           />
-          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]">
-            <div className="flex items-center gap-3">
+          <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 space-y-4 my-auto">
+            <div className="flex items-start gap-3">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                   categoryToDelete.itemCount > 0
-                    ? "bg-[#FEF6EE] border border-[#F9DBAF]"
-                    : "bg-[#FEF3F2] border border-[#FECDCA]"
+                    ? "bg-amber-50 text-amber-600"
+                    : "bg-rose-50 text-rose-600"
                 }`}
               >
                 {categoryToDelete.itemCount > 0 ? (
-                  <AlertCircle
-                    className="w-5 h-5 text-[#B54708]"
-                    aria-hidden="true"
-                  />
+                  <AlertCircle className="w-5 h-5" aria-hidden="true" />
                 ) : (
-                  <Trash2
-                    className="w-5 h-5 text-[#B42318]"
-                    aria-hidden="true"
-                  />
+                  <Trash2 className="w-5 h-5" aria-hidden="true" />
                 )}
               </div>
               <div>
                 <h3
                   id="delete-category-title"
-                  className="text-base font-bold text-[#1D2522]"
+                  className="text-base font-bold text-slate-900"
                 >
                   {categoryToDelete.itemCount > 0
                     ? `Không thể xóa danh mục "${categoryToDelete.category.name}"`
                     : `Xóa danh mục "${categoryToDelete.category.name}"?`}
                 </h3>
-                <p className="text-xs text-[#727B77]">
+                <p className="text-xs text-slate-500 mt-1">
                   Quản lý cấu trúc thực đơn
                 </p>
               </div>
@@ -321,10 +404,10 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
 
             <div
               id="delete-category-desc"
-              className="space-y-2 text-xs text-[#55605C] bg-[#F7F8F7] p-3 rounded-xl border border-[#E9ECEA]"
+              className="space-y-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100"
             >
               {categoryToDelete.itemCount > 0 ? (
-                <p className="text-[#B54708] font-medium">
+                <p className="text-amber-800 font-medium">
                   Danh mục vẫn chứa {categoryToDelete.itemCount} món. Hãy chuyển
                   hoặc xóa các món trước.
                 </p>
@@ -337,21 +420,18 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
             </div>
 
             {deleteCategoryError && (
-              <div className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-start gap-2 text-xs text-[#912018]">
-                <AlertCircle
-                  className="w-4 h-4 text-[#B42318] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-2 text-xs text-rose-800">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{deleteCategoryError}</span>
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2.5 pt-1">
               {categoryToDelete.itemCount > 0 ? (
                 <button
                   type="button"
                   onClick={() => setCategoryToDelete(null)}
-                  className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#1D725E] text-white hover:bg-[#165B4B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D725E]"
+                  className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B6B56] text-white hover:bg-[#145343] transition-colors"
                 >
                   Đã hiểu
                 </button>
@@ -361,7 +441,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                     type="button"
                     disabled={isDeletingCategory}
                     onClick={() => setCategoryToDelete(null)}
-                    className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
+                    className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors"
                   >
                     Hủy
                   </button>
@@ -369,14 +449,11 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                     type="button"
                     disabled={isDeletingCategory}
                     onClick={handleConfirmDeleteCategory}
-                    className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#B42318] hover:bg-[#912018] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#B42318] disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-none flex items-center gap-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isDeletingCategory ? (
                       <>
-                        <Loader2
-                          className="w-3.5 h-3.5 animate-spin"
-                          aria-hidden="true"
-                        />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                         <span>Đang xóa...</span>
                       </>
                     ) : (
@@ -393,10 +470,10 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         </div>
       )}
 
-      {/* AlertDialog: Xác nhận Xóa món ăn (Giao diện C - HF01) */}
+      {/* AlertDialog: Xác nhận Xóa món ăn */}
       {itemToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1.5px] p-3 sm:p-4 overflow-y-auto"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-item-title"
@@ -407,19 +484,19 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
             onClick={() => !isDeletingItem && setItemToDelete(null)}
             aria-hidden="true"
           />
-          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center justify-center shrink-0">
-                <Trash2 className="w-5 h-5 text-[#B42318]" aria-hidden="true" />
+          <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 space-y-4 my-auto">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5 text-rose-600" aria-hidden="true" />
               </div>
               <div>
                 <h3
                   id="delete-item-title"
-                  className="text-base font-bold text-[#1D2522]"
+                  className="text-base font-bold text-slate-900"
                 >
                   Xóa món “{itemToDelete.name}”?
                 </h3>
-                <p className="text-xs text-[#727B77]">
+                <p className="text-xs text-slate-500 mt-1">
                   Gỡ món khỏi thực đơn của quán
                 </p>
               </div>
@@ -427,39 +504,36 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
 
             <div
               id="delete-item-desc"
-              className="space-y-2 text-xs text-[#55605C] bg-[#F7F8F7] p-3 rounded-xl border border-[#E9ECEA]"
+              className="space-y-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100"
             >
               <p>
                 Món ăn này sẽ biến mất khỏi thực đơn dành cho khách hàng. Khách
                 quét mã QR sẽ không thể nhìn thấy hoặc gọi món này nữa.
               </p>
-              <p className="text-[11px] text-[#727B77]">
+              <p className="text-[11px] text-slate-500">
                 Lịch sử các đơn hàng cũ đã đặt và báo cáo doanh thu vẫn được lưu
                 trữ nguyên vẹn để đối soát.
               </p>
-              <p className="text-[11px] text-[#1D725E] font-medium pt-1 border-t border-[#E9ECEA]">
+              <p className="text-[11px] text-[#1B6B56] font-medium pt-1 border-t border-slate-200/60">
                 Mẹo: Nếu quán chỉ tạm hết hàng hoặc muốn tạm ẩn món, bạn có thể
-                bấm &quot;Còn hàng&quot; để đổi sang &quot;Hết hàng&quot; hoặc
+                gạt công tắc để đổi sang &quot;Hết hàng&quot; hoặc
                 chọn &quot;Đã ẩn&quot; thay vì xóa món.
               </p>
             </div>
 
             {deleteItemError && (
-              <div className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-start gap-2 text-xs text-[#912018]">
-                <AlertCircle
-                  className="w-4 h-4 text-[#B42318] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-2 text-xs text-rose-800">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{deleteItemError}</span>
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2.5 pt-1">
               <button
                 type="button"
                 disabled={isDeletingItem}
                 onClick={() => setItemToDelete(null)}
-                className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
+                className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors"
               >
                 Hủy
               </button>
@@ -467,14 +541,11 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                 type="button"
                 disabled={isDeletingItem}
                 onClick={handleConfirmDeleteItem}
-                className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#B42318] hover:bg-[#912018] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#B42318] disabled:opacity-60 disabled:cursor-not-allowed"
+                className="h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-none flex items-center gap-2 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isDeletingItem ? (
                   <>
-                    <Loader2
-                      className="w-3.5 h-3.5 animate-spin"
-                      aria-hidden="true"
-                    />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                     <span>Đang xóa...</span>
                   </>
                 ) : (

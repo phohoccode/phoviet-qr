@@ -21,31 +21,31 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#1D725E] hover:bg-[#165B4B] text-white font-bold shadow-2xs border-transparent focus-visible:ring-[#1D725E]",
+    "bg-[#1B6B56] hover:bg-[#145343] text-white font-bold border-transparent focus-visible:ring-2 focus-visible:ring-[#1B6B56]/15 shadow-none",
   secondary:
-    "bg-white border border-[#E9ECEA] hover:bg-[#F7F8F7] text-[#1D2522] font-semibold shadow-2xs focus-visible:ring-[#35977D]",
+    "bg-[#E8F5F0] border border-[#BCE3D4] hover:bg-[#d9efe6] text-[#1B6B56] font-semibold focus-visible:ring-2 focus-visible:ring-[#1B6B56]/15 shadow-none",
   outline:
-    "bg-transparent border border-[#E9ECEA] hover:bg-[#F7F8F7] text-[#1D2522] font-semibold focus-visible:ring-[#35977D]",
+    "bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold focus-visible:ring-2 focus-visible:ring-[#1B6B56]/15 shadow-none",
   ghost:
-    "bg-transparent hover:bg-[#F7F8F7] text-[#55605C] hover:text-[#1D2522] font-semibold border-transparent focus-visible:ring-[#35977D]",
+    "bg-transparent hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-semibold border-transparent focus-visible:ring-2 focus-visible:ring-[#1B6B56]/15 shadow-none",
   destructive:
-    "bg-[#B42318] hover:bg-[#912018] text-white font-bold shadow-2xs border-transparent focus-visible:ring-[#B42318]",
+    "bg-rose-600 hover:bg-rose-700 text-white font-bold border-transparent focus-visible:ring-2 focus-visible:ring-rose-600/15 shadow-none",
   danger:
-    "bg-[#B42318] hover:bg-[#912018] text-white font-bold shadow-2xs border-transparent focus-visible:ring-[#B42318]",
+    "bg-rose-600 hover:bg-rose-700 text-white font-bold border-transparent focus-visible:ring-2 focus-visible:ring-rose-600/15 shadow-none",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  xs: "h-7 px-2 text-xs rounded-lg gap-1",
-  sm: "h-8 px-2.5 text-xs sm:text-[13px] rounded-lg gap-1.5",
-  md: "h-9 px-3 text-xs sm:text-sm rounded-xl gap-2",
-  lg: "h-11 px-4 text-sm sm:text-base rounded-xl gap-2.5",
+  xs: "h-7 px-2.5 text-xs rounded-xl gap-1",
+  sm: "h-9 px-3 text-xs sm:text-[13px] rounded-xl gap-1.5",
+  md: "h-10 px-4 text-sm rounded-xl gap-2",
+  lg: "h-11 px-5 text-sm sm:text-base rounded-xl gap-2.5",
 };
 
 const iconOnlySizeStyles: Record<ButtonSize, string> = {
-  xs: "w-7 h-7 p-0 rounded-lg justify-center",
-  sm: "w-8 h-8 p-0 rounded-lg justify-center",
-  md: "w-9 h-9 p-0 rounded-xl justify-center",
-  lg: "w-11 h-11 p-0 rounded-xl justify-center",
+  xs: "w-7 h-7 p-0 rounded-xl justify-center shrink-0",
+  sm: "w-9 h-9 p-0 rounded-xl justify-center shrink-0",
+  md: "w-10 h-10 p-0 rounded-xl justify-center shrink-0",
+  lg: "w-11 h-11 p-0 rounded-xl justify-center shrink-0",
 };
 
 const spinnerSizes: Record<ButtonSize, string> = {

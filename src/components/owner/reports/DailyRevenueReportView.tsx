@@ -173,16 +173,16 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
     <div className={`space-y-3 sm:space-y-4 md:space-y-5 ${className}`}>
       {/* =====================================================================
           1. HEADER ĐIỀU KHIỂN & BỘ LỌC MOBILE (< md)
-          Theo đúng thiết kế HTML: Gọn, 1 dòng ngày, Segmented control kênh 100%
+          Flat UI: Nằm trực tiếp trên nền, không bọc card ngoài, phân cách đường kẻ mảnh
          ===================================================================== */}
-      <section className="md:hidden bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs space-y-3">
+      <section className="md:hidden space-y-3 pb-3 border-b border-slate-200/70">
         {/* Hàng 1: Tiêu đề + Timestamp gọn + Nút CSV outline */}
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="text-[16px] font-extrabold text-slate-900 leading-snug">
               Báo cáo doanh thu
             </h2>
-            <p className="text-[11px] text-slate-400 font-medium mt-0.5">
+            <p className="text-[11px] text-slate-500 font-medium mt-0.5">
               Cập nhật lúc {formatVietnamTimeDisplay(lastRefreshedAt)}
             </p>
           </div>
@@ -190,7 +190,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             type="button"
             onClick={handleExportCsv}
             disabled={isLoading || !reportData || isEmptyData}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-[#166F59] hover:text-[#166F59] active:scale-95 text-slate-700 text-xs font-semibold transition-all shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-[#1B6B56] hover:text-[#1B6B56] active:scale-95 text-slate-700 text-xs font-semibold transition-all shrink-0 shadow-none disabled:opacity-40 disabled:cursor-not-allowed"
             title="Xuất file CSV"
             aria-label="Xuất CSV báo cáo"
           >
@@ -204,9 +204,9 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           <button
             type="button"
             onClick={() => handleDateChange(todayInVn)}
-            className={`flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold active:scale-[0.98] transition-all ${
+            className={`flex-1 h-9 px-2.5 rounded-xl text-xs font-semibold active:scale-[0.98] transition-all flex items-center justify-center ${
               isToday
-                ? "bg-[#166F59] text-white shadow-xs"
+                ? "bg-[#1B6B56] text-white shadow-none"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
             }`}
           >
@@ -215,9 +215,9 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           <button
             type="button"
             onClick={() => handleDateChange(yesterdayInVn)}
-            className={`flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold active:scale-[0.98] transition-all ${
+            className={`flex-1 h-9 px-2.5 rounded-xl text-xs font-semibold active:scale-[0.98] transition-all flex items-center justify-center ${
               isYesterday
-                ? "bg-[#166F59] text-white shadow-xs"
+                ? "bg-[#1B6B56] text-white shadow-none"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
             }`}
           >
@@ -228,15 +228,15 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           <div className="relative shrink-0">
             <button
               type="button"
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl text-xs font-semibold border active:scale-[0.98] transition-all ${
+              className={`h-9 flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-semibold border active:scale-[0.98] transition-all ${
                 !isToday && !isYesterday
-                  ? "border-[#166F59] bg-[#166F59] text-white shadow-xs"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-[#166F59]"
+                  ? "border-[#1B6B56] bg-[#1B6B56] text-white shadow-none"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-[#1B6B56]"
               }`}
             >
               <Calendar
                 className={`w-3.5 h-3.5 ${
-                  !isToday && !isYesterday ? "text-white" : "text-[#166F59]"
+                  !isToday && !isYesterday ? "text-white" : "text-[#1B6B56]"
                 }`}
               />
               <span>{formatPillDate(selectedDate)}</span>
@@ -252,13 +252,13 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
         </div>
 
         {/* Hàng 3: Segmented Control Kênh bán hàng dàn đều 100% */}
-        <div className="grid grid-cols-3 w-full p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+        <div className="grid grid-cols-3 w-full h-9 p-1 bg-slate-100 rounded-xl text-xs font-semibold items-center gap-1">
           <button
             type="button"
             onClick={() => handleChannelChange("all")}
-            className={`py-1.5 rounded-lg transition-all ${
+            className={`h-7 rounded-lg transition-all flex items-center justify-center ${
               selectedChannel === "all"
-                ? "bg-white text-[#166F59] shadow-sm font-bold"
+                ? "bg-white text-slate-900 shadow-none font-semibold"
                 : "text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -267,9 +267,9 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           <button
             type="button"
             onClick={() => handleChannelChange("dine_in")}
-            className={`py-1.5 rounded-lg transition-all ${
+            className={`h-7 rounded-lg transition-all flex items-center justify-center ${
               selectedChannel === "dine_in"
-                ? "bg-white text-[#166F59] shadow-sm font-bold"
+                ? "bg-white text-slate-900 shadow-none font-semibold"
                 : "text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -278,9 +278,9 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           <button
             type="button"
             onClick={() => handleChannelChange("takeaway")}
-            className={`py-1.5 rounded-lg transition-all ${
+            className={`h-7 rounded-lg transition-all flex items-center justify-center ${
               selectedChannel === "takeaway"
-                ? "bg-white text-[#166F59] shadow-sm font-bold"
+                ? "bg-white text-slate-900 shadow-none font-semibold"
                 : "text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -290,32 +290,32 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
       </section>
 
       {/* =====================================================================
-          2. HEADER ĐIỀU KHIỂN & BỘ LỌC DESKTOP (>= md): GIỮ NGUYÊN 100%
+          2. HEADER ĐIỀU KHIỂN & BỘ LỌC DESKTOP (>= md): Flat UI trực tiếp trên canvas
          ===================================================================== */}
-      <div className="hidden md:block bg-white p-4 sm:p-5 rounded-2xl border border-[#E9ECEA] shadow-2xs space-y-4">
+      <div className="hidden md:block pb-4 mb-4 border-b border-slate-200/70 space-y-3.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-[#1D2522]">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
                 Báo cáo doanh thu cuối ngày
               </h2>
             </div>
-            <p className="text-xs text-[#727B77] mt-0.5 leading-relaxed">
+            <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
               Thực thu theo giao dịch thanh toán thành công trong ngày kinh
               doanh
             </p>
           </div>
 
-          {/* Quick Actions: Cập nhật lúc, Làm mới & Xuất CSV */}
-          <div className="flex items-center gap-2 self-start lg:self-auto flex-wrap">
-            <div className="h-8 px-2.5 rounded-lg border border-[#E9ECEA] bg-[#F7F8F7] flex items-center gap-1.5 text-xs text-[#727B77]">
+          {/* Quick Actions: Cập nhật lúc (chữ thuần), Làm mới & Xuất CSV */}
+          <div className="flex items-center gap-3 self-start lg:self-auto flex-wrap">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <Clock
-                className="w-3.5 h-3.5 text-[#55605C]"
+                className="w-3.5 h-3.5 text-slate-400"
                 aria-hidden="true"
               />
               <span>
                 Cập nhật lúc:{" "}
-                <strong>{formatVietnamTimeDisplay(lastRefreshedAt)}</strong>
+                <strong className="text-slate-700">{formatVietnamTimeDisplay(lastRefreshedAt)}</strong>
               </span>
             </div>
 
@@ -323,12 +323,12 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
               type="button"
               onClick={handleRefresh}
               disabled={isLoading}
-              className="h-8 px-3 rounded-lg text-xs font-semibold bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[#1D2522] border border-[#DDE2E0] flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 flex items-center gap-2 transition-colors disabled:opacity-50 shadow-none"
               title="Tải lại dữ liệu báo cáo"
               aria-label="Làm mới báo cáo"
             >
               <RotateCw
-                className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#35977D]" : ""}`}
+                className={`w-4 h-4 ${isLoading ? "animate-spin text-[#1B6B56]" : ""}`}
               />
               <span>Làm mới</span>
             </button>
@@ -337,28 +337,28 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
               type="button"
               onClick={handleExportCsv}
               disabled={isLoading || !reportData || isEmptyData}
-              className="h-8 px-3 rounded-lg text-xs font-semibold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center gap-1.5 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B6B56] hover:bg-[#145343] text-white flex items-center gap-2 transition-colors shadow-none disabled:opacity-40 disabled:cursor-not-allowed"
               title="Xuất file CSV báo cáo cho Excel"
               aria-label="Xuất CSV báo cáo doanh thu"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-4 h-4" />
               <span>Xuất CSV</span>
             </button>
           </div>
         </div>
 
         {/* Bộ chọn ngày & Quick Chips + Kênh */}
-        <div className="pt-2 border-t border-[#E9ECEA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Chọn ngày */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-[#55605C]">Ngày:</span>
+            <span className="text-xs font-semibold text-slate-600">Ngày:</span>
             <button
               type="button"
               onClick={() => handleDateChange(todayInVn)}
-              className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center transition-all ${
+              className={`h-10 px-4 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center justify-center transition-all ${
                 isToday
-                  ? "bg-[#1D725E] text-white shadow-xs"
-                  : "bg-[#F1F3F2] text-[#55605C] hover:bg-[#E9ECEA]"
+                  ? "bg-[#1B6B56] text-white shadow-none"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
               Hôm nay
@@ -366,10 +366,10 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={() => handleDateChange(yesterdayInVn)}
-              className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center transition-all ${
+              className={`h-10 px-4 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center justify-center transition-all ${
                 isYesterday
-                  ? "bg-[#1D725E] text-white shadow-xs"
-                  : "bg-[#F1F3F2] text-[#55605C] hover:bg-[#E9ECEA]"
+                  ? "bg-[#1B6B56] text-white shadow-none"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
               Hôm qua
@@ -381,22 +381,22 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                 type="date"
                 value={selectedDate}
                 onChange={(e) => handleDateChange(e.target.value)}
-                className="h-8 px-2.5 text-xs rounded-lg border border-[#E9ECEA] bg-[#F7F8F7] focus:bg-white text-[#1D2522] focus:outline-none focus:ring-2 focus:ring-[#35977D]/20 focus:border-[#35977D] font-medium transition-all"
+                className="h-10 px-3.5 text-base md:text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B6B56]/15 focus:border-[#1B6B56] font-normal transition-all"
                 aria-label="Chọn ngày xem báo cáo"
               />
             </div>
           </div>
 
           {/* Bộ lọc kênh: Tất cả / Tại bàn / Mang đi */}
-          <div className="h-8 flex items-center gap-0.5 bg-[#F7F8F7] p-0.5 rounded-lg border border-[#E9ECEA] self-start sm:self-auto">
-            <Filter className="w-3.5 h-3.5 text-[#727B77] ml-1 mr-0.5 hidden sm:inline" />
+          <div className="h-10 flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto border border-slate-200/60">
+            <Filter className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-0.5 hidden sm:inline" />
             <button
               type="button"
               onClick={() => handleChannelChange("all")}
-              className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-all ${
+              className={`h-8 px-3.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                 selectedChannel === "all"
-                  ? "bg-white text-[#1D725E] shadow-2xs font-bold"
-                  : "text-[#727B77] hover:text-[#1D2522]"
+                  ? "bg-white text-slate-900 shadow-none font-semibold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Tất cả
@@ -404,10 +404,10 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={() => handleChannelChange("dine_in")}
-              className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-all ${
+              className={`h-8 px-3.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                 selectedChannel === "dine_in"
-                  ? "bg-white text-[#1D725E] shadow-2xs font-bold"
-                  : "text-[#727B77] hover:text-[#1D2522]"
+                  ? "bg-white text-slate-900 shadow-none font-semibold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Tại bàn
@@ -415,10 +415,10 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={() => handleChannelChange("takeaway")}
-              className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-all ${
+              className={`h-8 px-3.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                 selectedChannel === "takeaway"
-                  ? "bg-white text-[#1D725E] shadow-2xs font-bold"
-                  : "text-[#727B77] hover:text-[#1D2522]"
+                  ? "bg-white text-slate-900 shadow-none font-semibold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Mang đi
@@ -436,12 +436,12 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
 
       {/* B. Ngày tương lai */}
       {!isLoading && isFuture && (
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E9ECEA] text-center shadow-2xs space-y-3">
-          <Calendar className="w-10 h-10 text-[#A0A7A4] mx-auto opacity-70" />
-          <h3 className="text-base font-bold text-[#1D2522]">
+        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 text-center shadow-2xs space-y-3">
+          <Calendar className="w-10 h-10 text-slate-400 mx-auto opacity-70" />
+          <h3 className="text-base font-bold text-slate-900">
             Ngày {formatVietnamDateDisplay(selectedDate)} ở tương lai
           </h3>
-          <p className="text-xs text-[#727B77] max-w-md mx-auto leading-relaxed">
+          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
             Hệ thống chỉ thống kê doanh thu cho các ngày kinh doanh đã diễn ra.
             Vui lòng chọn ngày hôm nay ({formatVietnamDateDisplay(todayInVn)})
             hoặc các ngày trước đó để xem báo cáo.
@@ -449,7 +449,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           <button
             type="button"
             onClick={() => handleDateChange(todayInVn)}
-            className="mt-2 h-9 px-4 rounded-lg text-xs font-semibold bg-[#1D725E] hover:bg-[#165B4B] text-white transition-colors"
+            className="mt-2 h-9 px-4 rounded-xl text-xs font-bold bg-[#1B6B56] hover:bg-[#145343] text-white shadow-xs transition-colors"
           >
             Xem hôm nay
           </button>
@@ -497,7 +497,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={handleRefresh}
-              className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#B42318] hover:bg-[#912018] text-white transition-colors flex items-center gap-1.5 mx-auto"
+              className="h-9 px-4 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-colors flex items-center gap-1.5 mx-auto"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>Thử lại</span>
@@ -512,13 +512,13 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
         !isNoSource &&
         !errorMessage &&
         isEmptyData && (
-          <div className="bg-white p-6 sm:p-10 rounded-2xl border border-[#E9ECEA] text-center shadow-2xs space-y-3">
-            <Calendar className="w-10 h-10 text-[#A0A7A4] mx-auto opacity-60" />
-            <h3 className="text-base font-bold text-[#1D2522]">
+          <div className="bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 text-center shadow-2xs space-y-3">
+            <Calendar className="w-10 h-10 text-slate-400 mx-auto opacity-60" />
+            <h3 className="text-base font-bold text-slate-900">
               Chưa có khoản thanh toán thành công trong ngày{" "}
               {formatVietnamDateDisplay(selectedDate)}
             </h3>
-            <p className="text-xs text-[#727B77] max-w-md mx-auto leading-relaxed">
+            <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
               Không có giao dịch nào được ghi nhận hoàn tất cho ngày kinh doanh
               này. Các đơn hàng chưa thanh toán hoặc đã hủy không được tính vào
               thực thu.
@@ -541,27 +541,27 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                ------------------------------------------------------------- */}
             <div className="md:hidden space-y-3">
               {/* 1. Merged Hero KPI Card: Tổng thực thu + Doanh số món + Giảm giá */}
-              <section className="bg-[#EBF7F3] rounded-2xl border border-[#B7E4D5] p-4 shadow-[0_2px_10px_-3px_rgba(22,111,89,0.08)]">
+              <section className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-none">
                 {/* Phần trên: Tổng thực thu */}
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#166F59]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       TỔNG THỰC THU
                     </p>
                     <p className="text-[28px] font-extrabold text-slate-900 tracking-tight leading-tight mt-1">
                       {formatVnd(reportData.totals.netCollected)}
                     </p>
-                    <p className="text-[11px] text-[#166F59]/80 font-medium mt-0.5">
+                    <p className="text-[11px] text-slate-500 font-normal mt-0.5">
                       Tiền thực tế đã thanh toán thành công
                     </p>
                   </div>
-                  <div className="w-10 h-10 rounded-full bg-[#166F59] text-white flex items-center justify-center shadow-sm shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-slate-100 text-[#1B6B56] flex items-center justify-center shrink-0">
                     <CircleDollarSign className="w-5 h-5" />
                   </div>
                 </div>
 
                 {/* Đường kẻ ngăn cách mờ */}
-                <div className="h-px bg-[#B7E4D5]/80 my-3" />
+                <div className="h-px bg-slate-100 my-3" />
 
                 {/* Phần dưới: 2 cột Doanh số món & Giảm giá / Điều chỉnh */}
                 <div className="grid grid-cols-2 gap-3">
@@ -573,7 +573,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                       {formatVnd(reportData.totals.grossItemSales)}
                     </p>
                   </div>
-                  <div className="border-l border-[#B7E4D5]/80 pl-3">
+                  <div className="border-l border-slate-100 pl-3">
                     <p className="text-[11px] text-slate-500 font-medium">
                       Giảm giá / Điều chỉnh
                     </p>
@@ -582,7 +582,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                         discountAmount < 0
                           ? "text-rose-600"
                           : discountAmount > 0
-                            ? "text-emerald-700"
+                            ? "text-[#1B6B56]"
                             : "text-slate-700"
                       }`}
                     >
@@ -599,12 +599,12 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
               {/* 2. Secondary KPI Row: 2 Cột (Đơn đã thanh toán & Số món đã bán) */}
               <section className="grid grid-cols-2 gap-3">
                 {/* Thẻ trái: Đơn đã thanh toán */}
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs">
+                <div className="bg-white rounded-xl border border-slate-200/75 p-3.5 shadow-none">
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-[11.5px] font-semibold text-slate-500 leading-tight">
                       Đơn đã thanh toán
                     </span>
-                    <span className="w-6 h-6 rounded-full bg-[#EBF7F3] text-[#166F59] flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-full bg-slate-100 text-[#1B6B56] flex items-center justify-center shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -617,7 +617,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                 </div>
 
                 {/* Thẻ phải: Số món đã bán */}
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs">
+                <div className="bg-white rounded-xl border border-slate-200/75 p-3.5 shadow-none">
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-[11.5px] font-semibold text-slate-500 leading-tight">
                       Số món đã bán
@@ -637,10 +637,10 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
 
               {/* 4. Insight Card: Phương thức thanh toán (Horizontal Stacked Bar) */}
               {paymentBreakdown && (
-                <section className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
+                <section className="bg-white rounded-xl border border-slate-200/75 p-4 shadow-none space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-[13px] font-bold text-slate-900 flex items-center gap-1.5">
-                      <Wallet className="w-4 h-4 text-[#166F59]" />
+                      <Wallet className="w-4 h-4 text-[#1B6B56]" />
                       <span>Phương thức thanh toán</span>
                     </h3>
                     <span className="text-[11px] font-semibold text-slate-400">
@@ -653,7 +653,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                   {/* Thanh ngang xếp chồng */}
                   <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex gap-0.5">
                     <div
-                      className="h-full bg-[#166F59] rounded-l-full transition-all duration-500"
+                      className="h-full bg-[#1B6B56] rounded-l-full transition-all duration-500"
                       style={{ width: `${paymentBreakdown.qrPct}%` }}
                     />
                     <div
@@ -667,10 +667,10 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                     <div className="bg-slate-50/90 rounded-xl p-2.5 border border-slate-100">
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-                          <span className="w-2 h-2 rounded-full bg-[#166F59]" />
+                          <span className="w-2 h-2 rounded-full bg-[#1B6B56]" />
                           Chuyển khoản QR
                         </span>
-                        <span className="text-[11px] font-bold text-[#166F59]">
+                        <span className="text-[11px] font-bold text-[#1B6B56]">
                           {paymentBreakdown.qrPct}%
                         </span>
                       </div>
@@ -699,7 +699,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
 
               {/* 5. Insight Card: Doanh thu theo danh mục món */}
               {sortedCategories.length > 0 && (
-                <section className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
+                <section className="bg-white rounded-xl border border-slate-200/75 p-4 shadow-none space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-[13px] font-bold text-slate-900 flex items-center gap-1.5">
                       <Flame className="w-4 h-4 text-amber-500" />
@@ -719,10 +719,8 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                       );
                       const rankBadge =
                         idx === 0
-                          ? "bg-[#166F59] text-white"
-                          : idx === 1
-                            ? "bg-[#EBF7F3] text-[#166F59] border border-[#B7E4D5]"
-                            : "bg-slate-100 text-slate-500";
+                          ? "bg-[#1B6B56] text-white"
+                          : "bg-slate-100 text-slate-600";
 
                       return (
                         <div
@@ -751,7 +749,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                           </div>
                           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-[#166F59]/80 rounded-full transition-all duration-300"
+                              className="h-full bg-[#1B6B56]/80 rounded-full transition-all duration-300"
                               style={{ width: `${widthPct}%` }}
                             />
                           </div>
@@ -769,7 +767,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                   <section className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
                     <div className="flex items-center justify-between">
                       <h3 className="text-[13px] font-bold text-slate-900 flex items-center gap-1.5">
-                        <Utensils className="w-4 h-4 text-[#166F59]" />
+                        <Utensils className="w-4 h-4 text-[#1B6B56]" />
                         <span>Kênh bán hàng</span>
                       </h3>
                       <span className="text-[11px] font-medium text-slate-400">
@@ -795,7 +793,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                             <div className="flex items-center justify-between">
                               <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
                                 {isDine ? (
-                                  <Utensils className="w-3.5 h-3.5 text-[#166F59]" />
+                                  <Utensils className="w-3.5 h-3.5 text-[#1B6B56]" />
                                 ) : (
                                   <ShoppingBag className="w-3.5 h-3.5 text-blue-600" />
                                 )}

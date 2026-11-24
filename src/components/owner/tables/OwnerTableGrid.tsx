@@ -40,7 +40,7 @@ export function OwnerTableGrid({
   onOpenSession,
 }: OwnerTableGridProps) {
   return (
-    <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 pt-1">
+    <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4 pt-1">
       {tables.map((t) => {
         const isOccupied = t.session !== null;
         const isInactive = !t.active;
@@ -63,7 +63,15 @@ export function OwnerTableGrid({
             <div>
               <div className="flex items-start justify-between gap-1.5 mb-2">
                 <div className="min-w-0">
-                  <span className="text-sm font-bold text-[#1D2522] truncate block">
+                  <span
+                    className={`text-sm truncate block leading-snug ${
+                      isInactive
+                        ? "text-slate-400 font-semibold"
+                        : authStatus === "active_occupied"
+                          ? "text-[#1D2522] font-bold"
+                          : "text-slate-900 font-semibold"
+                    }`}
+                  >
                     {t.label}
                   </span>
                 </div>
@@ -75,7 +83,7 @@ export function OwnerTableGrid({
                     onClick={() =>
                       onMenuChange(isMenuOpen ? null : t.id)
                     }
-                    className="w-7 h-7 rounded-lg hover:bg-[#F1F3F2] text-[#727B77] hover:text-[#1D2522] flex items-center justify-center transition-colors"
+                    className="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors"
                     aria-label={`Tùy chọn cho ${t.label}`}
                   >
                     <MoreVertical className="w-4 h-4" aria-hidden="true" />
@@ -83,7 +91,7 @@ export function OwnerTableGrid({
 
                   {isMenuOpen && (
                     <div
-                      className="absolute right-0 top-8 z-20 w-44 bg-white rounded-xl border border-[#E9ECEA] shadow-lg py-1 animate-in fade-in zoom-in-95 duration-150 text-xs"
+                      className="absolute right-0 top-8 z-20 w-44 bg-white rounded-xl border border-slate-200 shadow-lg py-1 animate-in fade-in zoom-in-95 duration-150 text-xs"
                       role="menu"
                     >
                       <button
@@ -92,11 +100,11 @@ export function OwnerTableGrid({
                           onMenuChange(null);
                           onEdit(t);
                         }}
-                        className="w-full px-3 py-2 text-left hover:bg-[#F7F8F7] text-[#1D2522] flex items-center gap-2"
+                        className="w-full px-3 py-2 text-left hover:bg-slate-50 text-slate-900 flex items-center gap-2"
                         role="menuitem"
                       >
                         <Edit2
-                          className="w-3.5 h-3.5 text-[#727B77]"
+                          className="w-3.5 h-3.5 text-slate-500"
                           aria-hidden="true"
                         />
                         <span>Đổi tên bàn</span>
@@ -108,17 +116,17 @@ export function OwnerTableGrid({
                           onMenuChange(null);
                           onViewQr(t);
                         }}
-                        className="w-full px-3 py-2 text-left hover:bg-[#F7F8F7] text-[#1D2522] flex items-center gap-2"
+                        className="w-full px-3 py-2 text-left hover:bg-slate-50 text-slate-900 flex items-center gap-2"
                         role="menuitem"
                       >
                         <QrCode
-                          className="w-3.5 h-3.5 text-[#35977D]"
+                          className="w-3.5 h-3.5 text-[#1B6B56]"
                           aria-hidden="true"
                         />
                         <span>Mã QR bàn</span>
                       </button>
 
-                      <div className="my-1 border-t border-[#E9ECEA]" />
+                      <div className="my-1 border-t border-slate-200" />
 
                       <button
                         type="button"
@@ -129,10 +137,10 @@ export function OwnerTableGrid({
                         disabled={isToggling || isOccupied}
                         className={`w-full px-3 py-2 text-left flex items-center gap-2 ${
                           isOccupied
-                            ? "text-[#A0A8A5] cursor-not-allowed"
+                            ? "text-slate-400 cursor-not-allowed"
                             : t.active
-                              ? "text-[#B42318] hover:bg-[#FEF3F2]"
-                              : "text-[#1D725E] hover:bg-[#E8F4F0]"
+                              ? "text-rose-600 hover:bg-rose-50"
+                              : "text-[#1B6B56] hover:bg-[#E8F5F0]"
                         }`}
                         role="menuitem"
                       >
@@ -154,7 +162,7 @@ export function OwnerTableGrid({
                             onMenuChange(null);
                             onTransfer(t);
                           }}
-                          className="w-full px-3 py-2 text-left text-xs text-[#1D725E] hover:bg-[#E8F4F0] flex items-center gap-2"
+                          className="w-full px-3 py-2 text-left text-xs text-[#1B6B56] hover:bg-[#E8F5F0] flex items-center gap-2"
                           role="menuitem"
                         >
                           <RefreshCw
@@ -173,11 +181,11 @@ export function OwnerTableGrid({
                             onMenuChange(null);
                             onEndEmptySession(t);
                           }}
-                          className="w-full px-3 py-2 text-left text-xs text-[#B54708] hover:bg-[#FFF4ED] flex items-center gap-2"
+                          className="w-full px-3 py-2 text-left text-xs text-amber-700 hover:bg-amber-50 flex items-center gap-2"
                           role="menuitem"
                         >
                           <Clock
-                            className="w-3.5 h-3.5 text-[#B54708]"
+                            className="w-3.5 h-3.5 text-amber-700"
                             aria-hidden="true"
                           />
                           <span>
@@ -188,7 +196,7 @@ export function OwnerTableGrid({
                         </button>
                       )}
 
-                      <div className="my-1 border-t border-[#E9ECEA]" />
+                      <div className="my-1 border-t border-slate-200" />
 
                       {/* Xóa bàn trống (HF01) */}
                       {(() => {
@@ -210,8 +218,8 @@ export function OwnerTableGrid({
                             }
                             className={`w-full px-3 py-2 text-left flex items-center gap-2 ${
                               !canDeleteTable
-                                ? "text-[#A0A8A5] cursor-not-allowed"
-                                : "text-[#B42318] hover:bg-[#FEF3F2]"
+                                ? "text-slate-400 cursor-not-allowed"
+                                : "text-rose-600 hover:bg-rose-50"
                             }`}
                             role="menuitem"
                           >
@@ -228,39 +236,43 @@ export function OwnerTableGrid({
                 </div>
               </div>
 
-              {/* Badges trạng thái bàn: Chữ + Icon + Màu (Authoritative Status) */}
+              {/* Badges trạng thái bàn: Chữ + Icon + Màu (Đồng bộ 100% dạng pill rounded-full) */}
               <div className="flex flex-wrap items-center gap-1.5 mb-3">
                 <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border flex items-center gap-1 ${badgeConfig.badgeClass} ${badgeConfig.borderClass}`}
+                  className={`text-[10px] sm:text-[11px] font-medium leading-none px-2 py-0.5 rounded-full border flex items-center gap-1 shrink-0 ${badgeConfig.badgeClass}`}
                 >
                   {badgeConfig.iconName === "Power" && (
-                    <Power className="w-2.5 h-2.5" />
+                    <Power className="w-2.5 h-2.5 shrink-0" />
                   )}
                   {badgeConfig.iconName === "UtensilsCrossed" && (
-                    <UtensilsCrossed className="w-2.5 h-2.5" />
+                    <UtensilsCrossed className="w-2.5 h-2.5 shrink-0" />
                   )}
                   {badgeConfig.iconName === "Clock" && (
-                    <Clock className="w-2.5 h-2.5" />
+                    <Clock className="w-2.5 h-2.5 shrink-0" />
                   )}
                   {badgeConfig.iconName === "CheckCircle2" && (
-                    <CheckCircle2 className="w-2.5 h-2.5" />
+                    <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />
                   )}
                   {badgeConfig.iconName === "AlertTriangle" && (
-                    <AlertTriangle className="w-2.5 h-2.5" />
+                    <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
                   )}
                   {badgeConfig.iconName === "AlertCircle" && (
-                    <AlertCircle className="w-2.5 h-2.5" />
+                    <AlertCircle className="w-2.5 h-2.5 shrink-0" />
                   )}
-                  <span>{badgeConfig.label}</span>
+                  <span>
+                    {authStatus === "active_empty"
+                      ? "Có khách (0 món)"
+                      : badgeConfig.label}
+                  </span>
                 </span>
 
-                {/* QR badge */}
+                {/* QR badge đồng bộ dạng pill */}
                 {matchedQr ? (
-                  <span className="text-[10px] font-semibold text-[#165B4B] bg-[#E8F4F0] border border-[#C6E7DC] px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] sm:text-[11px] font-medium leading-none text-[#165B4B] bg-[#E8F4F0] border border-[#C6E7DC] px-2 py-0.5 rounded-full shrink-0">
                     QR active
                   </span>
                 ) : (
-                  <span className="text-[10px] font-semibold text-[#B42318] bg-[#FEF3F2] border border-[#FECDCA] px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] sm:text-[11px] font-medium leading-none text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full shrink-0">
                     Chưa có QR
                   </span>
                 )}
@@ -268,27 +280,51 @@ export function OwnerTableGrid({
             </div>
 
             {/* Phần dưới: Nút CTA hành động nhanh */}
-            <div className="pt-2 border-t border-[#E9ECEA]/60 space-y-2">
+            <div
+              className={`pt-2 border-t ${
+                authStatus === "active_occupied"
+                  ? "border-[#E9ECEA]/60"
+                  : "border-slate-100"
+              } space-y-2`}
+            >
               {/* Nếu bàn có khách: Hiển thị tổng tiền tạm tính */}
               {isOccupied && (
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#727B77]">Tạm tính:</span>
-                  <span className="font-bold text-[#1D2522]">
+                  <span
+                    className={
+                      authStatus === "active_occupied"
+                        ? "text-[#727B77]"
+                        : "text-slate-500"
+                    }
+                  >
+                    Tạm tính:
+                  </span>
+                  <span
+                    className={`tabular-nums ${
+                      authStatus === "active_occupied"
+                        ? "font-bold text-[#1D2522]"
+                        : (t.session?.totalVnd ?? 0) > 0
+                          ? "font-bold text-slate-900 text-sm"
+                          : "font-semibold text-slate-400 text-xs"
+                    }`}
+                  >
                     {(t.session?.totalVnd ?? 0).toLocaleString("vi-VN")} đ
                   </span>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-1.5">
-                {/* Nút Xem QR */}
+                {/* Nút Xem QR: Nền trắng viền mảnh thanh lịch, icon xanh ngọc khi có khách */}
                 <button
                   type="button"
                   onClick={() => onViewQr(t)}
-                  className="h-9 sm:h-10 min-h-[36px] px-2.5 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
+                  className="h-9 sm:h-10 min-h-[36px] px-2.5 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
                   title="Xem mã QR dán bàn"
                 >
                   <QrCode
-                    className="w-3.5 h-3.5 text-[#35977D]"
+                    className={`w-3.5 h-3.5 ${
+                      isOccupied ? "text-[#1B6B56]" : "text-slate-600"
+                    }`}
                     aria-hidden="true"
                   />
                   <span>Xem QR</span>
@@ -308,12 +344,12 @@ export function OwnerTableGrid({
                     type="button"
                     onClick={() => onOpenSession(t)}
                     disabled={isOpening || isInactive}
-                    className={`h-9 sm:h-10 min-h-[36px] px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                    className={`h-9 sm:h-10 min-h-[36px] px-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all border-0 ${
                       isInactive
-                        ? "bg-[#E9ECEA] text-[#A0A8A5] cursor-not-allowed"
+                        ? "bg-slate-100 text-slate-400 cursor-not-allowed"
                         : isOpening
-                          ? "bg-[#1D725E]/70 text-white cursor-wait"
-                          : "bg-[#1D725E] hover:bg-[#165B4B] text-white shadow-2xs"
+                          ? "bg-[#1B6B56]/70 text-white cursor-wait"
+                          : "bg-[#1B6B56] hover:bg-[#145343] text-white shadow-none"
                     }`}
                     title="Mở phiên bàn mới và nhận mã phiên 6 số"
                   >

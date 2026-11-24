@@ -73,119 +73,119 @@ export const VietQrPaymentSettingsCard: React.FC<
       id="vietqr-payment-section"
       className={className}
       title={
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm sm:text-base font-bold text-[#1D2522]">
-              3. Cổng thanh toán VietQR (Tự động chuyển khoản)
-            </span>
-            <span className="inline-flex items-center text-[11px] whitespace-nowrap font-bold px-2.5 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
-              Đang hoạt động
-            </span>
-          </div>
-        }
-        description="Hệ thống tự động sinh mã VietQR động NAPAS 247 cho từng đơn hàng và kiểm tra tiền về an toàn."
-        headerAction={
-          <button
-            type="button"
-            onClick={handleCheckConnection}
-            disabled={isCheckingConnection}
-            aria-label="Kiểm tra kết nối thanh toán"
-            className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[#1D2522] border border-[#E9ECEA] transition-colors disabled:opacity-70 cursor-pointer"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 text-[#1D725E] ${
-                isCheckingConnection ? "animate-spin" : ""
-              }`}
-            />
-            <span>
-              {isCheckingConnection ? "Đang kiểm tra..." : "Kiểm tra kết nối"}
-            </span>
-          </button>
-        }
-      >
-        <div className="divide-y divide-[#F2F4F3]">
-          {/* HÀNG 1: THÔNG TIN CỔNG */}
-          <SettingsRow
-            label="Nhà cung cấp cổng"
-            description="VietQR · PayOS · Chuẩn NAPAS 247 · Liên kết hơn 50 ngân hàng Việt Nam và ví điện tử"
-            control={
-              <span className="text-xs font-semibold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded">
-                VietQR · PayOS
-              </span>
-            }
-          />
-
-          {/* HÀNG 2: BẢO MẬT WEBHOOK */}
-          <SettingsRow
-            label="Bảo mật thanh toán"
-            description={`Tự động bảo vệ và kiểm tra giao dịch 24/7 (Kiểm tra: ${lastCheckTime})`}
-            control={
-              <span className="text-xs font-semibold text-[#1D2522]">
-                Đang bật bảo mật giao dịch
-              </span>
-            }
-          />
-
-          {/* HÀNG 3: WEBHOOK ENDPOINT URL */}
-          <div className="py-3.5 space-y-2">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-xs sm:text-sm font-semibold text-[#1D2522]">
-                Địa chỉ nhận thông báo chuyển khoản tự động
-              </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#E8F4F0] text-[#1D725E]">
-                Địa chỉ kết nối thanh toán
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="flex-1 bg-[#F7F8F7] rounded-lg px-3 py-2 text-xs font-mono text-[#1D2522] truncate select-all border border-[#E9ECEA]">
-                {fullWebhookUrl}
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyWebhook}
-                aria-label="Sao chép địa chỉ kết nối thanh toán"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#1D725E] hover:bg-[#165B4B] text-white transition-colors h-9 shrink-0 cursor-pointer"
-              >
-                {isCopiedWebhook ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Đã chép</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Chép URL</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-base font-semibold text-slate-900">
+            3. Cổng thanh toán VietQR (Tự động chuyển khoản)
+          </span>
+          <span className="inline-flex items-center text-xs font-medium leading-none px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#1B6B56] border-0">
+            Đang hoạt động
+          </span>
         </div>
+      }
+      description="Hệ thống tự động sinh mã VietQR động NAPAS 247 cho từng đơn hàng và kiểm tra tiền về an toàn."
+      headerAction={
+        <button
+          type="button"
+          onClick={handleCheckConnection}
+          disabled={isCheckingConnection}
+          aria-label="Kiểm tra kết nối thanh toán"
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-colors disabled:opacity-70 cursor-pointer shadow-none"
+        >
+          <RefreshCw
+            className={`w-3.5 h-3.5 text-[#1B6B56] ${
+              isCheckingConnection ? "animate-spin" : ""
+            }`}
+          />
+          <span>
+            {isCheckingConnection ? "Đang kiểm tra..." : "Kiểm tra kết nối"}
+          </span>
+        </button>
+      }
+    >
+      <div className="divide-y divide-slate-100">
+        {/* HÀNG 1: THÔNG TIN CỔNG */}
+        <SettingsRow
+          label="Nhà cung cấp cổng"
+          description="VietQR · PayOS Gateway · Chuẩn NAPAS 247 · Liên kết 50+ ngân hàng Việt Nam và ví điện tử"
+          control={
+            <span className="text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border-0">
+              VietQR · PayOS Gateway
+            </span>
+          }
+        />
 
-        {/* HƯỚNG DẪN QUY TRÌNH & ĐỐI SOÁT NGOẠI LỆ */}
-        <div className="pt-2 text-[11px] text-[#727B77] space-y-1.5 leading-relaxed">
+        {/* HÀNG 2: BẢO MẬT WEBHOOK */}
+        <SettingsRow
+          label="Bảo mật thanh toán"
+          description={`Xác thực chữ ký HMAC-SHA256 tự động 24/7 (Kiểm tra: ${lastCheckTime})`}
+          control={
+            <span className="text-xs font-semibold text-slate-900">
+              Đang bật bảo mật giao dịch
+            </span>
+          }
+        />
+
+        {/* HÀNG 3: WEBHOOK ENDPOINT URL */}
+        <div className="py-3.5 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="flex items-center gap-1 font-semibold text-[#55605C]">
-              <Info className="w-3.5 h-3.5 text-[#A0A8A5]" />
-              Thời hạn mã VietQR: 15 phút
+            <span className="text-xs sm:text-sm font-semibold text-slate-900">
+              Địa chỉ Webhook nhận thông báo chuyển khoản tự động
             </span>
-            {onNavigateToOrders && (
-              <button
-                type="button"
-                onClick={onNavigateToOrders}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D725E] hover:underline cursor-pointer"
-              >
-                <span>Xem đơn hàng</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
+            <span className="text-xs font-mono font-medium leading-none px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0">
+              POST Webhook Endpoint
+            </span>
           </div>
-          <p>
-            Trường hợp khách chuyển khoản trễ hạn hoặc sai số tiền, đơn hàng sẽ
-            được chuyển về trạng thái <strong>Cần đối soát</strong> trong tab Đơn
-            hàng để chủ quán kiểm tra.
-          </p>
+
+          <div className="flex items-center gap-2">
+            <div className="flex-1 bg-slate-50 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 truncate select-all border border-slate-200">
+              {fullWebhookUrl}
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyWebhook}
+              aria-label="Sao chép địa chỉ kết nối thanh toán"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#1B6B56] hover:bg-[#145343] text-white transition-colors h-9 shrink-0 cursor-pointer shadow-none"
+            >
+              {isCopiedWebhook ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Đã chép</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Chép URL</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
+      </div>
+
+      {/* HƯỚNG DẪN QUY TRÌNH & ĐỐI SOÁT NGOẠI LỆ */}
+      <div className="pt-2 text-xs font-normal text-slate-500 space-y-1.5 leading-relaxed">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="flex items-center gap-1 font-semibold text-slate-700">
+            <Info className="w-3.5 h-3.5 text-slate-400" />
+            Thời hạn mã VietQR: 15 phút
+          </span>
+          {onNavigateToOrders && (
+            <button
+              type="button"
+              onClick={onNavigateToOrders}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B6B56] hover:underline cursor-pointer"
+            >
+              <span>Xem đơn hàng</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+        <p>
+          Trường hợp khách chuyển khoản trễ hạn hoặc sai số tiền, đơn hàng sẽ
+          được chuyển về trạng thái <strong>Cần đối soát</strong> trong tab Đơn
+          hàng để chủ quán kiểm tra.
+        </p>
+      </div>
       </SettingsSection>
   );
 };

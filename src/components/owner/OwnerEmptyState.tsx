@@ -26,14 +26,14 @@ export const OwnerEmptyState: React.FC<OwnerEmptyStateProps> = ({
 }) => {
   return (
     <div
-      className={`flex flex-col items-center justify-center p-8 text-center text-[#727B77] bg-white rounded-2xl border border-[#E9ECEA] ${className}`}
+      className={`flex flex-col items-center justify-center p-8 text-center text-slate-500 bg-white rounded-2xl border border-slate-200/80 ${className}`}
     >
-      <div className="w-12 h-12 rounded-2xl bg-[#F7F8F7] flex items-center justify-center text-[#35977D] mb-3">
+      <div className="w-12 h-12 rounded-2xl bg-[#E8F5F0] flex items-center justify-center text-[#1B6B56] mb-3">
         <Icon className="w-6 h-6" aria-hidden="true" />
       </div>
-      <h4 className="text-sm font-bold text-[#1D2522]">{title}</h4>
+      <h4 className="text-sm font-bold text-slate-900">{title}</h4>
       {description && (
-        <p className="text-xs text-[#727B77] mt-1 max-w-sm leading-relaxed">
+        <p className="text-xs text-slate-500 mt-1 max-w-sm leading-relaxed">
           {description}
         </p>
       )}
@@ -41,7 +41,7 @@ export const OwnerEmptyState: React.FC<OwnerEmptyStateProps> = ({
         <button
           type="button"
           onClick={action.onClick}
-          className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1D725E] text-white hover:bg-[#165B4B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+          className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1B6B56] text-white hover:bg-[#145343] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] shadow-xs cursor-pointer"
         >
           {action.label}
         </button>

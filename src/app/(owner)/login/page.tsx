@@ -17,7 +17,7 @@ interface OwnerLoginPageProps {
  * Trang Đăng nhập Quản lý (Owner Login) — /login
  *
  * Triển khai theo tiêu chuẩn Minimal Emerald POS (P1-G02 / P1-C02):
- * - Bố cục căn giữa màn hình trên nền canvas xám nhạt #F5F6F5.
+ * - Bố cục căn giữa màn hình trên nền canvas xám nhạt bg-slate-50.
  * - Form gói trong card trắng bo góc lớn (24px) với khoảng trắng thoáng đãng.
  * - Nối chính thức với Server Action signInOwnerAction từ Codex P1-C02.
  * - Xử lý thông báo reason an toàn từ guard (access_denied / service_unavailable).
@@ -49,7 +49,7 @@ export default async function OwnerLoginPage({ searchParams }: OwnerLoginPagePro
   if (destination) redirect(destination);
 
   return (
-    <main className="min-h-screen w-full bg-[#F5F6F5] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+    <main className="min-h-screen w-full bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
       {/* Container đảm bảo căn giữa và giới hạn kích thước tối đa 440px theo chuẩn SaaS */}
       <div className="w-full max-w-[440px] flex flex-col items-center">
         <OwnerLoginSection systemMessage={systemMessage} />

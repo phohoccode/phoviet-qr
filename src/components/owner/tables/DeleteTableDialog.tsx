@@ -32,19 +32,19 @@ export function DeleteTableDialog({
         onClick={() => !isDeletingTable && onClose()}
         aria-hidden="true"
       />
-      <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center justify-center shrink-0">
-            <Trash2 className="w-5 h-5 text-[#B42318]" aria-hidden="true" />
+          <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+            <Trash2 className="w-5 h-5 text-rose-600" aria-hidden="true" />
           </div>
           <div>
             <h3
               id="delete-table-title"
-              className="text-base font-bold text-[#1D2522]"
+              className="text-base font-bold text-slate-900"
             >
               Bạn muốn xóa {table.label}?
             </h3>
-            <p className="text-xs text-[#727B77]">
+            <p className="text-xs text-slate-500">
               Hành động này sẽ xóa bàn khỏi hệ thống
             </p>
           </div>
@@ -52,23 +52,23 @@ export function DeleteTableDialog({
 
         <div
           id="delete-table-desc"
-          className="space-y-2 text-xs text-[#55605C] bg-[#F7F8F7] p-3 rounded-xl border border-[#E9ECEA]"
+          className="space-y-2 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200"
         >
           <p>
             Mã QR của <strong>{table.label}</strong> sẽ ngừng hoạt
             động. Khách hàng sẽ không thể quét mã để xem thực đơn hoặc đặt món
             nữa.
           </p>
-          <p className="text-[11px] text-[#727B77]">
+          <p className="text-[11px] text-slate-500">
             Lịch sử các đơn hàng cũ và hóa đơn liên quan đến bàn này vẫn
             được lưu trữ nguyên vẹn để đối soát.
           </p>
         </div>
 
         {deleteTableError && (
-          <div className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-start gap-2 text-xs text-[#912018]">
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-2 text-xs text-rose-600">
             <AlertCircle
-              className="w-4 h-4 text-[#B42318] shrink-0 mt-0.5"
+              className="w-4 h-4 text-rose-600 shrink-0 mt-0.5"
               aria-hidden="true"
             />
             <span>{deleteTableError}</span>
@@ -80,7 +80,7 @@ export function DeleteTableDialog({
             type="button"
             disabled={isDeletingTable}
             onClick={onClose}
-            className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
+            className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1B6B56]"
           >
             Hủy
           </button>
@@ -88,7 +88,7 @@ export function DeleteTableDialog({
             type="button"
             disabled={isDeletingTable}
             onClick={handleConfirmDeleteTable}
-            className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#B42318] hover:bg-[#912018] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#B42318] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="h-9 px-4 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-rose-600 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isDeletingTable ? (
               <>

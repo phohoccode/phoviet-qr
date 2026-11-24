@@ -116,25 +116,25 @@ export const TableSessionOpenedDialog: React.FC<
       onClick={handleAnimatedClose}
     >
       <div
-        className={`w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] my-auto ${
+        className={`w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] my-auto ${
           isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header thành công */}
-        <div className="p-4 sm:p-5 bg-[#E8F4F0] border-b border-[#C6E7DC] flex items-start justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-5 bg-white border-b border-slate-100 flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#1D725E] text-white flex items-center justify-center shadow-xs">
-              <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-2xl bg-[#1B6B56]/10 text-[#1B6B56] flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h3
                 id="opened-dialog-title"
-                className="text-base sm:text-lg font-bold text-[#165B4B]"
+                className="text-base sm:text-lg font-bold text-slate-900"
               >
                 Mở phiên {openedView.table.label}
               </h3>
-              <p className="text-xs text-[#1D725E]/80">
+              <p className="text-xs text-slate-500">
                 Bàn đã sẵn sàng nhận đơn
               </p>
             </div>
@@ -142,7 +142,7 @@ export const TableSessionOpenedDialog: React.FC<
           <button
             type="button"
             onClick={handleAnimatedClose}
-            className="p-1.5 rounded-xl text-[#1D725E] hover:bg-[#C6E7DC]/50 transition-colors"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
             aria-label="Đóng hộp thoại"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -152,14 +152,14 @@ export const TableSessionOpenedDialog: React.FC<
         {/* Nội dung thông báo mã PIN 6 số */}
         <div className="p-4 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain">
           {/* Hộp PIN xác nhận bàn nổi bật chuẩn thiết kế P2-HF01 */}
-          <div className="p-5 rounded-2xl bg-[#F7F8F7] border-2 border-dashed border-[#35977D] text-center">
-            <span className="text-[11px] font-bold text-[#1D725E] uppercase tracking-wider block mb-1">
+          <div className="p-5 rounded-2xl bg-slate-50 border-2 border-dashed border-[#1B6B56] text-center">
+            <span className="text-[11px] font-bold text-[#1B6B56] uppercase tracking-wider block mb-1">
               MÃ XÁC NHẬN BÀN
             </span>
-            <div className="text-4xl sm:text-5xl font-mono font-bold text-[#1D2522] tracking-widest my-2 select-all tabular-nums">
+            <div className="text-4xl sm:text-5xl font-mono font-bold text-slate-900 tracking-widest my-2 select-all tabular-nums">
               {displayPin}
             </div>
-            <p className="text-xs text-[#727B77] mb-3.5">
+            <p className="text-xs text-slate-500 mb-3.5">
               Đọc mã này cho khách để gọi món
             </p>
             <button
@@ -167,8 +167,8 @@ export const TableSessionOpenedDialog: React.FC<
               onClick={handleCopyCode}
               className={`h-10 px-5 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-all shadow-xs ${
                 copiedCode
-                  ? "bg-[#1D725E] text-white"
-                  : "bg-white border border-[#E9ECEA] hover:border-[#35977D] text-[#1D2522] hover:bg-[#F7F8F7]"
+                  ? "bg-[#1B6B56] text-white"
+                  : "bg-white border border-slate-200 hover:border-[#1B6B56] text-slate-900 hover:bg-slate-50"
               }`}
             >
               {copiedCode ? (
@@ -178,7 +178,7 @@ export const TableSessionOpenedDialog: React.FC<
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4 text-[#727B77]" aria-hidden="true" />
+                  <Copy className="w-4 h-4 text-slate-500" aria-hidden="true" />
                   <span>Sao chép PIN</span>
                 </>
               )}
@@ -187,14 +187,14 @@ export const TableSessionOpenedDialog: React.FC<
 
           {/* Đường dẫn mã QR tương ứng */}
           {qrCode && (
-            <div className="p-3 bg-[#FAFBFB] rounded-xl border border-[#E9ECEA] flex items-center justify-between gap-3 text-xs">
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 min-w-0">
                 <QrCode
-                  className="w-4 h-4 text-[#1D725E] shrink-0"
+                  className="w-4 h-4 text-[#1B6B56] shrink-0"
                   aria-hidden="true"
                 />
-                <span className="text-[#727B77]">QR bàn:</span>
-                <span className="font-mono text-[#1D2522] truncate">
+                <span className="text-slate-500">QR bàn:</span>
+                <span className="font-mono text-slate-900 truncate">
                   {qrCode.path}
                 </span>
               </div>
@@ -202,16 +202,16 @@ export const TableSessionOpenedDialog: React.FC<
                 <button
                   type="button"
                   onClick={handleCopyQrLink}
-                  className="px-2.5 py-1 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-[11px] font-semibold text-[#1D2522] flex items-center gap-1 transition-colors"
+                  className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-900 flex items-center gap-1 transition-colors"
                 >
                   {copiedQrLink ? (
                     <>
-                      <Check className="w-3 h-3 text-[#1D725E]" aria-hidden="true" />
+                      <Check className="w-3 h-3 text-[#1B6B56]" aria-hidden="true" />
                       <span>Đã chép link</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3 h-3 text-[#55605C]" aria-hidden="true" />
+                      <Copy className="w-3 h-3 text-slate-600" aria-hidden="true" />
                       <span>Chép link QR</span>
                     </>
                   )}
@@ -220,7 +220,7 @@ export const TableSessionOpenedDialog: React.FC<
                   href={qrCode.path}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-[11px] font-semibold text-[#1D2522] flex items-center gap-1 transition-colors"
+                  className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-900 flex items-center gap-1 transition-colors"
                   aria-label="Mở trang đặt món của bàn"
                 >
                   <span className="whitespace-nowrap">Xem QR</span>
@@ -231,26 +231,26 @@ export const TableSessionOpenedDialog: React.FC<
           )}
 
           {/* Thời gian hiệu lực */}
-          <div className="flex items-center justify-between text-xs text-[#727B77] px-1">
+          <div className="flex items-center justify-between text-xs text-slate-500 px-1">
             <span className="flex items-center gap-1.5">
               <Clock
-                className="w-3.5 h-3.5 text-[#35977D]"
+                className="w-3.5 h-3.5 text-[#1B6B56]"
                 aria-hidden="true"
               />
               <span>Hiệu lực đến:</span>
             </span>
-            <span className="font-medium text-[#1D2522]">
+            <span className="font-medium text-slate-900">
               {formattedExpiresAt}
             </span>
           </div>
 
           {/* Ghi chú trung tính bảo mật theo P2-HF01 */}
           <div
-            className="p-3 rounded-2xl bg-[#F7F8F7] border border-[#E9ECEA] text-xs text-[#727B77] flex items-center gap-2.5"
+            className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 flex items-center gap-2.5"
             role="note"
           >
             <ShieldCheck
-              className="w-4 h-4 text-[#35977D] shrink-0"
+              className="w-4 h-4 text-[#1B6B56] shrink-0"
               aria-hidden="true"
             />
             <p className="leading-relaxed">
@@ -260,11 +260,11 @@ export const TableSessionOpenedDialog: React.FC<
         </div>
 
         {/* Nút Đóng */}
-        <div className="p-4 bg-[#F7F8F7] border-t border-[#E9ECEA] flex justify-end">
+        <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
           <button
             type="button"
             onClick={handleAnimatedClose}
-            className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs sm:text-sm font-bold shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-xs sm:text-sm font-bold shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
           >
             Đóng
           </button>
@@ -367,17 +367,17 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
         onClick={handleAnimatedClose}
       >
         <div
-          className={`w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] my-auto ${
+          className={`w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] my-auto ${
             isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
           }`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between shrink-0">
+          <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
             <div>
               <h3
                 id="table-detail-title"
-                className="text-base font-bold text-[#1D2522]"
+                className="text-base font-bold text-slate-900"
               >
                 Chi tiết {table.label}
               </h3>
@@ -385,7 +385,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
             <button
               type="button"
               onClick={handleAnimatedClose}
-              className="p-1.5 rounded-xl text-[#727B77] hover:bg-[#F7F8F7] transition-colors"
+              className="p-1.5 rounded-xl text-slate-500 hover:bg-slate-50 transition-colors cursor-pointer"
               aria-label="Đóng"
             >
               <X className="w-5 h-5" aria-hidden="true" />
@@ -397,36 +397,41 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
             {isOccupied ? (
               <>
                 {/* Thẻ trạng thái phiên */}
-                <div className="p-4 bg-[#E8F4F0]/60 rounded-2xl border border-[#C6E7DC] space-y-3">
+                <div className="p-4 bg-white rounded-2xl border border-slate-200/80 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#1D725E]">
+                    <span className="text-xs font-semibold text-slate-700">
                       Trạng thái phiên
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border-0 ${
                         isCheckoutPending
-                          ? "bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]"
-                          : "bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]"
+                          ? "bg-rose-500/10 text-rose-600"
+                          : "bg-[#1B6B56]/10 text-[#1B6B56]"
                       }`}
                     >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                          isCheckoutPending ? "bg-rose-500" : "bg-[#1B6B56]"
+                        }`}
+                      />
                       {isCheckoutPending ? "Chờ thanh toán" : "Đang phục vụ"}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-1 border-t border-[#C6E7DC]/60">
+                  <div className="grid grid-cols-2 gap-3 pt-1 border-t border-slate-100">
                     <div>
-                      <span className="text-[11px] text-[#727B77] block">
+                      <span className="text-[11px] text-slate-500 block">
                         Số đơn gọi
                       </span>
-                      <span className="text-sm font-bold text-[#1D2522]">
+                      <span className="text-sm font-bold text-slate-900">
                         {session.orderCount} đơn
                       </span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#727B77] block">
+                      <span className="text-[11px] text-slate-500 block">
                         Tổng tiền tạm tính
                       </span>
-                      <span className="text-sm font-bold text-[#1D725E]">
+                      <span className="text-sm font-bold text-[#1B6B56]">
                         {new Intl.NumberFormat("vi-VN").format(
                           session.totalVnd,
                         )}{" "}
@@ -435,9 +440,9 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                     </div>
                   </div>
 
-                  <div className="text-xs text-[#727B77] pt-1">
+                  <div className="text-xs text-slate-500 pt-1">
                     <span>Mở lúc: </span>
-                    <span className="font-medium text-[#1D2522]">
+                    <span className="font-medium text-slate-900">
                       {formattedOpenedAt}
                     </span>
                   </div>
@@ -445,9 +450,9 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
 
                 {/* Quản lý PIN Bàn (Chỉ cho phép khi phiên đang mở, chặn khi checkout_pending) */}
                 {isCheckoutPending ? (
-                  <div className="p-3.5 bg-[#FAFBFB] rounded-2xl border border-[#E9ECEA] text-xs text-[#727B77] flex items-start gap-2.5">
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500 flex items-start gap-2.5">
                     <ShieldCheck
-                      className="w-4 h-4 text-[#727B77] shrink-0 mt-0.5"
+                      className="w-4 h-4 text-slate-400 shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <p className="leading-relaxed">
@@ -457,17 +462,17 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                   </div>
                 ) : isLegacySession ? (
                   /* CTA Chuyển sang PIN 6 số cho phiên legacy */
-                  <div className="p-4 bg-[#FEF6EE] rounded-2xl border border-[#F9DBAF] space-y-3">
+                  <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 space-y-3">
                     <div className="flex items-start gap-2.5">
                       <KeyRound
-                        className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5"
+                        className="w-4 h-4 text-amber-800 shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                       <div>
-                        <h4 className="text-xs font-bold text-[#B54708]">
+                        <h4 className="text-xs font-bold text-amber-800">
                           Phiên bàn đang dùng mã phiên cũ
                         </h4>
-                        <p className="text-[11px] text-[#B54708]/90 mt-0.5 leading-relaxed">
+                        <p className="text-[11px] text-amber-800/90 mt-0.5 leading-relaxed">
                           Chuyển sang mã PIN 6 số để khách dễ dàng nhập khi quét
                           QR. Hệ thống không khôi phục mã cũ nhưng vẫn giữ
                           nguyên toàn bộ đơn gọi và phiên hiện tại.
@@ -476,7 +481,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                     </div>
 
                     {migrateError && (
-                      <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-[11px] text-[#912018] flex items-center gap-1.5">
+                      <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-700 flex items-center gap-1.5">
                         <AlertCircle
                           className="w-3.5 h-3.5 shrink-0"
                           aria-hidden="true"
@@ -489,7 +494,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                       type="button"
                       onClick={handleMigrateLegacy}
                       disabled={isMigrating}
-                      className="w-full h-10 px-4 rounded-xl bg-[#B54708] hover:bg-[#93370D] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                      className="w-full h-10 px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
                     >
                       {isMigrating ? (
                         <>
@@ -512,20 +517,20 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                   </div>
                 ) : (
                   /* Vùng hiển thị & quản lý PIN 6 số */
-                  <div className="p-4 bg-[#F7F8F7] rounded-2xl border border-[#E9ECEA] space-y-3">
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#1D2522]">
+                      <span className="text-xs font-bold text-slate-900">
                         Mã xác nhận bàn (PIN)
                       </span>
                       {revealedPin && (
-                        <span className="text-[11px] font-semibold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-md">
+                        <span className="text-xs font-medium text-[#1B6B56] bg-[#1B6B56]/10 px-2.5 py-1 rounded-lg border-0">
                           Đang hiển thị
                         </span>
                       )}
                     </div>
 
                     {revealError && (
-                      <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#912018] flex items-center gap-2">
+                      <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
                         <AlertCircle
                           className="w-4 h-4 shrink-0"
                           aria-hidden="true"
@@ -537,14 +542,14 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                     {revealedPin === null ? (
                       /* Khi chưa bấm Hiện PIN */
                       <div className="text-center py-2 space-y-2">
-                        <p className="text-xs text-[#727B77]">
+                        <p className="text-xs text-slate-500">
                           Chỉ hiển thị khi chủ quán chủ động bấm xem lại.
                         </p>
                         <button
                           type="button"
                           onClick={handleRevealPin}
                           disabled={isRevealing}
-                          className="h-10 px-4 rounded-xl bg-white border border-[#E9ECEA] hover:border-[#35977D] text-xs font-bold text-[#1D725E] inline-flex items-center gap-2 shadow-2xs transition-all disabled:opacity-60"
+                          className="h-10 px-4 rounded-xl bg-white border border-slate-200 hover:border-[#1B6B56] text-xs font-bold text-[#1B6B56] inline-flex items-center gap-2 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
                         >
                           {isRevealing ? (
                             <>
@@ -565,11 +570,11 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                     ) : (
                       /* Khi đã Hiện PIN thành công từ server */
                       <div className="space-y-3 text-center pt-1">
-                        <div className="p-3 bg-white rounded-xl border-2 border-dashed border-[#35977D]">
-                          <div className="text-3xl sm:text-4xl font-mono font-bold text-[#1D2522] tracking-widest tabular-nums select-all">
+                        <div className="p-3 bg-white rounded-xl border-2 border-dashed border-[#1B6B56]">
+                          <div className="text-3xl sm:text-4xl font-mono font-bold text-slate-900 tracking-widest tabular-nums select-all">
                             {formatTablePin(revealedPin)}
                           </div>
-                          <p className="text-[11px] text-[#727B77] mt-1">
+                          <p className="text-[11px] text-slate-500 mt-1">
                             PIN dùng cho phiên bàn hiện tại. Không đăng công
                             khai mã.
                           </p>
@@ -580,22 +585,22 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                           <button
                             type="button"
                             onClick={handleCopyPin}
-                            className="h-9 px-3.5 rounded-xl bg-white border border-[#E9ECEA] hover:border-[#35977D] text-xs font-semibold text-[#1D2522] flex items-center gap-1.5 transition-colors shadow-2xs"
+                            className="h-9 px-3.5 rounded-xl bg-white border border-slate-200 hover:border-[#1B6B56] text-xs font-semibold text-slate-900 flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                           >
                             {copiedPin ? (
                               <>
                                 <Check
-                                  className="w-3.5 h-3.5 text-[#1D725E]"
+                                  className="w-3.5 h-3.5 text-[#1B6B56]"
                                   aria-hidden="true"
                                 />
-                                <span className="text-[#1D725E] font-bold">
+                                <span className="text-[#1B6B56] font-bold">
                                   Đã chép!
                                 </span>
                               </>
                             ) : (
                               <>
                                 <Copy
-                                  className="w-3.5 h-3.5 text-[#727B77]"
+                                  className="w-3.5 h-3.5 text-slate-500"
                                   aria-hidden="true"
                                 />
                                 <span>Sao chép PIN</span>
@@ -606,7 +611,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                           <button
                             type="button"
                             onClick={handleHidePin}
-                            className="h-9 px-3.5 rounded-xl bg-white border border-[#E9ECEA] hover:bg-[#F7F8F7] text-xs font-semibold text-[#727B77] flex items-center gap-1.5 transition-colors"
+                            className="h-9 px-3.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <EyeOff
                               className="w-3.5 h-3.5"
@@ -618,7 +623,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                           <button
                             type="button"
                             onClick={() => setShowRotateConfirm(true)}
-                            className="h-9 px-3.5 rounded-xl bg-white border border-[#FECDCA] hover:bg-[#FEF3F2] text-xs font-semibold text-[#B42318] flex items-center gap-1.5 transition-colors"
+                            className="h-9 px-3.5 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-xs font-semibold text-rose-600 flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                           >
                             <RotateCcw
                               className="w-3.5 h-3.5"
@@ -633,20 +638,20 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                 )}
               </>
             ) : (
-              <div className="p-6 text-center text-xs text-[#727B77] bg-[#F7F8F7] rounded-2xl">
+              <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-2xl">
                 Bàn hiện đang trống và chưa có phiên phục vụ.
               </div>
             )}
 
             {/* Đường dẫn mã QR của bàn */}
             {qrCode && (
-              <div className="p-3 bg-white rounded-xl border border-[#E9ECEA] flex items-center justify-between gap-3 text-xs">
+              <div className="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2 min-w-0">
                   <QrCode
-                    className="w-4 h-4 text-[#1D725E] shrink-0"
+                    className="w-4 h-4 text-[#1B6B56] shrink-0"
                     aria-hidden="true"
                   />
-                  <span className="font-mono text-[#1D2522] truncate">
+                  <span className="font-mono text-slate-900 truncate">
                     {qrCode.path}
                   </span>
                 </div>
@@ -654,7 +659,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                   href={qrCode.path}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 rounded-lg bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[11px] font-semibold text-[#1D2522] flex items-center gap-1 transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-900 flex items-center gap-1 transition-colors border border-slate-200"
                 >
                   <span className="whitespace-nowrap">Xem QR</span>
                   <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -664,11 +669,11 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="p-4 bg-[#F7F8F7] border-t border-[#E9ECEA] flex justify-end">
+          <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
             <button
               type="button"
               onClick={handleAnimatedClose}
-              className="h-10 px-5 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] transition-colors"
+              className="h-10 px-5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors shadow-xs cursor-pointer"
             >
               Đóng
             </button>
@@ -692,23 +697,23 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
           }}
         >
           <div
-            className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
+            className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-10 rounded-2xl bg-[#FEF3F2] text-[#B42318] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
               <RotateCcw className="w-5 h-5" aria-hidden="true" />
             </div>
 
             <div>
               <h4
                 id="rotate-dialog-title"
-                className="text-base font-bold text-[#1D2522]"
+                className="text-base font-bold text-slate-900"
               >
                 Tạo PIN mới cho {table.label}?
               </h4>
               <p
                 id="rotate-dialog-desc"
-                className="text-xs text-[#727B77] mt-1.5 leading-relaxed"
+                className="text-xs text-slate-500 mt-1.5 leading-relaxed"
               >
                 PIN cũ sẽ ngừng hiệu lực ngay lập tức. Những thiết bị của khách
                 đã xác minh trước đó vẫn có thể tiếp tục gọi món. Thiết bị mới
@@ -717,7 +722,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
             </div>
 
             {rotateError && (
-              <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#912018] flex items-center gap-2">
+              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{rotateError}</span>
               </div>
@@ -731,7 +736,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                   setRotateError(null);
                 }}
                 disabled={isRotating}
-                className="h-10 px-4 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] transition-colors disabled:opacity-60"
+                className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
               >
                 Hủy
               </button>
@@ -739,7 +744,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                 type="button"
                 onClick={handleConfirmRotatePin}
                 disabled={isRotating}
-                className="h-10 px-4 rounded-xl bg-[#B42318] hover:bg-[#912018] text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-60 shadow-xs"
+                className="h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-60 shadow-xs cursor-pointer"
               >
                 {isRotating ? (
                   <>

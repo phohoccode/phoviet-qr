@@ -40,7 +40,7 @@ export default async function Home() {
   const takeawayQr = await getPublicTakeawayQr();
 
   return (
-    <div className="min-h-screen bg-[#F5F6F5] text-[#1D2522] flex flex-col font-sans selection:bg-[#E8F4F0] selection:text-[#1D725E]">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-[#E8F5F0] selection:text-[#1B6B56]">
       <HomeHeader />
       <main className="flex-1">
         {/* 1. Split-Screen Hero: Title & Selection bên trái, QR Mang đi thật & CTA bên phải */}

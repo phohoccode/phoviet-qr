@@ -22,10 +22,10 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
   bill && bill.orders.length > 0 ? (
     <div className="space-y-3">
       <div className="flex items-center justify-between px-1">
-        <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
+        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
           Danh sách lần đặt ({bill.orders.length} lượt)
         </span>
-        <span className="text-xs font-semibold text-[#727B77]">
+        <span className="text-xs font-semibold text-slate-500">
           Mã phiên: {bill.session.id.slice(0, 8)}
         </span>
       </div>
@@ -56,46 +56,46 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
           return (
             <div
               key={order.id}
-              className={`bg-white rounded-2xl border overflow-hidden shadow-2xs ${
+              className={`bg-white rounded-xl border overflow-hidden shadow-none ${
                 isCancelled
-                  ? "border-[#FECDCA] opacity-75"
+                  ? "border-rose-200 opacity-75"
                   : isReady
-                    ? "border-[#B2DDFF]"
-                    : "border-[#E9ECEA]"
+                    ? "border-emerald-200"
+                    : "border-slate-200/75"
               }`}
             >
               <button
                 type="button"
                 onClick={() => toggleTicketCollapse(order.id)}
-                className="w-full p-3.5 flex items-center justify-between text-left hover:bg-[#FAFBFB] transition-colors"
+                className="w-full p-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
                 aria-expanded={!isCollapsed}
               >
                 <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#F7F8F7] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-[#1B6B56] flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#1D2522]">
+                      <span className="text-sm font-semibold text-slate-900 tabular-nums">
                         Lượt gọi {ticketText}
                       </span>
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                        className={`text-[11px] font-medium leading-none px-2 py-0.5 rounded-full border ${
                           isCancelled
-                            ? "bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]"
+                            ? "bg-rose-50 text-rose-600 border-rose-200"
                             : isCompleted
-                              ? "bg-[#ECFDF3] text-[#027A48] border-[#ABEFC6]"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                               : isReady
-                                ? "bg-[#EFF8FF] text-[#175CD3] border-[#B2DDFF]"
-                                : "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-sky-50 text-sky-700 border-sky-200"
                         }`}
                       >
                         {statusLabel}
                       </span>
                     </div>
                     {formattedTime && (
-                      <span className="text-[11px] text-[#727B77] block mt-0.5">
-                        {formattedTime} · {order.itemCount} phần
+                      <span className="text-xs font-normal text-slate-500 block mt-0.5">
+                        <span className="tabular-nums">{formattedTime}</span> · <span className="tabular-nums">{order.itemCount}</span> phần
                         món
                       </span>
                     )}
@@ -103,22 +103,22 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#1D2522]">
+                  <span className="text-sm font-bold text-slate-900 tabular-nums">
                     {new Intl.NumberFormat("vi-VN").format(
                       order.totalVnd,
                     )}{" "}
                     đ
                   </span>
                   {isCollapsed ? (
-                    <ChevronDown className="w-4 h-4 text-[#727B77]" />
+                    <ChevronDown className="w-4 h-4 text-slate-500" />
                   ) : (
-                    <ChevronUp className="w-4 h-4 text-[#727B77]" />
+                    <ChevronUp className="w-4 h-4 text-slate-500" />
                   )}
                 </div>
               </button>
 
               {!isCollapsed && (
-                <div className="px-3.5 pb-3.5 pt-1 border-t border-[#E9ECEA]/60 divide-y divide-[#E9ECEA]/60">
+                <div className="px-3.5 pb-3.5 pt-1 border-t border-slate-200/60 divide-y divide-slate-200/60">
                   {order.lines.map((line) => (
                     <div
                       key={line.id}
@@ -126,10 +126,10 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="w-4 h-4 rounded bg-[#F7F8F7] border border-[#E9ECEA] text-[10px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
+                          <span className="w-4 h-4 rounded bg-slate-50 border border-slate-200 text-[11px] font-semibold text-[#1B6B56] flex items-center justify-center shrink-0 tabular-nums">
                             {line.quantity}×
                           </span>
-                          <span className="font-semibold text-[#1D2522] truncate">
+                          <span className="font-semibold text-slate-900 truncate">
                             {formatOrderLineVariantLabel(
                               line.name,
                               line.variantName,
@@ -138,19 +138,19 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
                         </div>
                         {line.options &&
                           line.options.length > 0 && (
-                            <p className="text-[11px] text-[#727B77] mt-0.5 pl-5.5">
+                            <p className="text-xs font-normal text-slate-500 mt-0.5 pl-5.5">
                               {line.options
                                 .map((o) => o.name)
                                 .join(", ")}
                             </p>
                           )}
                         {line.note && (
-                          <p className="text-[11px] text-[#55605C] italic mt-0.5 pl-5.5">
+                          <p className="text-xs font-normal text-slate-700 italic mt-0.5 pl-5.5">
                             Ghi chú: {line.note}
                           </p>
                         )}
                       </div>
-                      <span className="font-semibold text-[#1D2522] shrink-0">
+                      <span className="font-bold text-slate-900 shrink-0 tabular-nums text-xs sm:text-sm">
                         {new Intl.NumberFormat("vi-VN").format(
                           line.lineTotalVnd,
                         )}{" "}
@@ -166,20 +166,20 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
       )}
     </div>
   ) : !isOccupied ? (
-    <div className="p-8 bg-white rounded-2xl border border-[#E9ECEA] text-center space-y-2">
-      <p className="text-sm font-bold text-[#1D2522]">
+    <div className="p-8 bg-white rounded-2xl border border-slate-200 text-center space-y-2">
+      <p className="text-sm font-bold text-slate-900">
         Bàn hiện đang trống
       </p>
-      <p className="text-xs text-[#727B77]">
+      <p className="text-xs text-slate-500">
         Mở phiên bàn để nhận khách và cấp mã PIN.
       </p>
     </div>
   ) : (
-    <div className="p-8 bg-white rounded-2xl border border-[#E9ECEA] text-center space-y-2">
-      <p className="text-sm font-bold text-[#1D2522]">
+    <div className="p-8 bg-white rounded-2xl border border-slate-200 text-center space-y-2">
+      <p className="text-sm font-bold text-slate-900">
         Bàn chưa có đơn hàng
       </p>
-      <p className="text-xs text-[#727B77]">
+      <p className="text-xs text-slate-500">
         Khách chưa gửi đơn nào trong phiên này.
       </p>
     </div>

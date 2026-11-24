@@ -4,9 +4,9 @@ import React, { forwardRef, useId } from "react";
 
 /* ==========================================================================
    RADIO DESIGN TOKENS & UTILITIES (Phở Việt Minimal Emerald POS)
-   - Checked: Emerald primary #1D725E, inner white dot
-   - Unchecked: White background, 1.5px border #CBD5E1, hover border #35977D
-   - Focus: Ring 2px #35977D with 2px white offset
+   - Checked: Emerald primary #1B6B56, inner white dot
+   - Unchecked: White background, 1.5px border #CBD5E1, hover border #1B6B56
+   - Focus: Ring 2px #1B6B56 with 2px white offset
    - Radius: 9999px (rounded-full)
    ========================================================================== */
 
@@ -48,10 +48,10 @@ export const RadioIndicator: React.FC<RadioIndicatorProps> = ({
       data-disabled={disabled ? "true" : undefined}
       className={`flex items-center justify-center shrink-0 transition-all duration-150 select-none rounded-full ${sizeClasses} ${
         disabled
-          ? "bg-[#F7F8F7] border border-[#E9ECEA] opacity-50 cursor-not-allowed"
+          ? "bg-[#F1F5F9] border border-slate-200 opacity-50 cursor-not-allowed"
           : checked
-            ? "bg-[#1D725E] border border-[#1D725E] shadow-2xs"
-            : "bg-white border-[1.5px] border-[#CBD5E1] hover:border-[#35977D]"
+            ? "bg-[#1B6B56] border border-[#1B6B56] shadow-2xs"
+            : "bg-white border-[1.5px] border-[#CBD5E1] hover:border-[#1B6B56]"
       } ${className}`}
     >
       {checked && (
@@ -139,7 +139,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
           checked={isChecked}
           disabled={disabled}
           size={size}
-          className={`peer-focus-visible:ring-2 peer-focus-visible:ring-[#35977D] peer-focus-visible:ring-offset-2 peer-focus-visible:outline-none ${boxClassName}`}
+          className={`peer-focus-visible:ring-2 peer-focus-visible:ring-[#1B6B56] peer-focus-visible:ring-offset-2 peer-focus-visible:outline-none ${boxClassName}`}
         />
       </div>
     );
@@ -168,12 +168,12 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
           <div className="pt-0.5">{radioElement}</div>
           <div className="space-y-0.5 min-w-0">
             {label && (
-              <span className="text-xs sm:text-sm font-medium text-[#1D2522] block leading-tight">
+              <span className="text-xs sm:text-sm font-medium text-slate-900 block leading-tight">
                 {label}
               </span>
             )}
             {description && (
-              <span className="text-[11px] sm:text-xs text-[#727B77] block leading-relaxed">
+              <span className="text-[11px] sm:text-xs text-slate-500 block leading-relaxed">
                 {description}
               </span>
             )}
@@ -226,12 +226,12 @@ export const RadioCard: React.FC<RadioCardProps> = ({
       disabled={disabled}
       onClick={onSelect}
       aria-label={ariaLabel}
-      className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
+      className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
         disabled
-          ? "bg-[#F7F8F7] border-[#E9ECEA] opacity-50 cursor-not-allowed"
+          ? "bg-[#F1F5F9] border-slate-200 opacity-50 cursor-not-allowed"
           : checked
-            ? "bg-[#E8F4F0]/60 border-[#1D725E] text-[#1D2522] shadow-2xs"
-            : "bg-white border-[#E9ECEA] hover:border-[#C6E7DC] hover:bg-[#FAFBFB] text-[#55605C]"
+            ? "bg-[#E8F5F0] border-[#1B6B56] text-slate-900 shadow-2xs"
+            : "bg-white border-slate-200 hover:border-[#BCE3D4] hover:bg-slate-50 text-slate-700"
       } ${className}`}
     >
       <div className="flex items-center gap-2.5 min-w-0">
@@ -242,11 +242,11 @@ export const RadioCard: React.FC<RadioCardProps> = ({
           className={boxClassName}
         />
         <div className="min-w-0">
-          <span className="text-xs sm:text-sm font-medium text-[#1D2522] block truncate">
+          <span className="text-xs sm:text-sm font-medium text-slate-900 block truncate">
             {label}
           </span>
           {description && (
-            <span className="text-[11px] text-[#727B77] block mt-0.5 truncate">
+            <span className="text-[11px] text-slate-500 block mt-0.5 truncate">
               {description}
             </span>
           )}

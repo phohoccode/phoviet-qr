@@ -17,19 +17,19 @@ export const OrdersQueueSkeleton: React.FC = () => {
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={i}
-          className="p-4 rounded-2xl border border-[#E9ECEA] bg-white space-y-3"
+          className="p-4 rounded-2xl border border-slate-200/80 bg-white space-y-3"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-16 h-5 rounded bg-[#E9ECEA]" />
-              <div className="w-14 h-4 rounded bg-[#E8F4F0]" />
+              <div className="w-16 h-5 rounded bg-slate-200" />
+              <div className="w-14 h-4 rounded bg-slate-200" />
             </div>
-            <div className="w-20 h-5 rounded-full bg-[#E9ECEA]" />
+            <div className="w-20 h-5 rounded-full bg-slate-200" />
           </div>
-          <div className="w-3/4 h-3.5 rounded bg-[#F7F8F7]" />
-          <div className="pt-2 border-t border-[#E9ECEA] flex items-center justify-between">
-            <div className="w-16 h-3 rounded bg-[#F7F8F7]" />
-            <div className="w-20 h-4 rounded bg-[#E9ECEA]" />
+          <div className="w-3/4 h-3.5 rounded bg-slate-100" />
+          <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between">
+            <div className="w-16 h-3 rounded bg-slate-100" />
+            <div className="w-20 h-4 rounded bg-slate-200" />
           </div>
         </div>
       ))}
@@ -46,18 +46,18 @@ export const OrderDetailSkeleton: React.FC<{ className?: string }> = ({
 }) => {
   return (
     <div
-      className={`flex flex-col h-full bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden animate-pulse ${className}`}
+      className={`flex flex-col h-full bg-white rounded-2xl border border-slate-200/80 overflow-hidden animate-pulse ${className}`}
       role="status"
       aria-busy="true"
       aria-label="Đang tải chi tiết đơn hàng..."
     >
       {/* 1. Header chi tiết */}
-      <div className="p-4 border-b border-[#E9ECEA] bg-[#FAFBFB] flex items-center justify-between shrink-0">
+      <div className="p-4 border-b border-slate-200/80 bg-slate-50 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <div className="w-20 h-6 bg-[#E9ECEA] rounded-lg" />
-          <div className="w-16 h-5 bg-[#E8F4F0] rounded" />
+          <div className="w-20 h-6 bg-slate-200 rounded-lg" />
+          <div className="w-16 h-5 bg-slate-200 rounded" />
         </div>
-        <div className="w-22 h-6 bg-[#E9ECEA] rounded-full" />
+        <div className="w-22 h-6 bg-slate-200 rounded-full" />
       </div>
 
       {/* 2. Danh sách món đang làm */}
@@ -65,27 +65,27 @@ export const OrderDetailSkeleton: React.FC<{ className?: string }> = ({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="flex items-start justify-between gap-3 pb-3 border-b border-[#F7F8F7]"
+            className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100"
           >
             <div className="space-y-1.5 flex-1">
               <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded bg-[#E8F4F0]" />
-                <div className="w-32 h-4 rounded bg-[#E9ECEA]" />
+                <div className="w-5 h-5 rounded bg-slate-200" />
+                <div className="w-32 h-4 rounded bg-slate-200" />
               </div>
-              <div className="w-24 h-3 rounded bg-[#F7F8F7] ml-7" />
+              <div className="w-24 h-3 rounded bg-slate-100 ml-7" />
             </div>
-            <div className="w-16 h-4 rounded bg-[#E9ECEA]" />
+            <div className="w-16 h-4 rounded bg-slate-200" />
           </div>
         ))}
       </div>
 
       {/* 3. Tạm tính & Nút hành động */}
-      <div className="p-4 bg-[#FAFBFB] border-t border-[#E9ECEA] space-y-3 shrink-0">
+      <div className="p-4 bg-slate-50 border-t border-slate-200/80 space-y-3 shrink-0">
         <div className="flex items-center justify-between">
-          <div className="w-16 h-4 bg-[#E9ECEA] rounded" />
-          <div className="w-24 h-5 bg-[#E8F4F0] rounded" />
+          <div className="w-16 h-4 bg-slate-200 rounded" />
+          <div className="w-24 h-5 bg-slate-200 rounded" />
         </div>
-        <div className="w-full h-11 bg-[#E8F4F0] rounded-xl" />
+        <div className="w-full h-11 bg-slate-200 rounded-xl" />
       </div>
     </div>
   );
@@ -106,26 +106,26 @@ export const TablesGridSkeleton: React.FC = () => {
       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
         <div
           key={i}
-          className="p-3.5 rounded-2xl border border-[#E9ECEA] bg-white flex flex-col justify-between text-left space-y-3 min-h-[148px]"
+          className="p-3.5 rounded-2xl border border-slate-200/80 bg-white flex flex-col justify-between text-left space-y-3 min-h-[148px]"
         >
           {/* Hàng trên: Nhãn bàn + nút menu 3 chấm */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <div className="w-16 h-4.5 rounded bg-[#E9ECEA]" />
-              <div className="w-6 h-6 rounded-lg bg-[#F7F8F7]" />
+              <div className="w-16 h-4.5 rounded bg-slate-200" />
+              <div className="w-6 h-6 rounded-lg bg-slate-100" />
             </div>
 
             {/* Badges trạng thái bàn & QR */}
             <div className="flex items-center gap-1.5 mb-2">
-              <div className="w-16 h-4 rounded-full bg-[#E9ECEA]" />
-              <div className="w-14 h-4 rounded-full bg-[#F7F8F7]" />
+              <div className="w-16 h-4 rounded-full bg-slate-200" />
+              <div className="w-14 h-4 rounded-full bg-slate-100" />
             </div>
           </div>
 
           {/* Hàng dưới: 2 nút Xem QR + Mở phiên */}
-          <div className="pt-2 border-t border-[#E9ECEA]/60 grid grid-cols-2 gap-1.5">
-            <div className="h-8 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]" />
-            <div className="h-8 rounded-xl bg-[#E8F4F0]" />
+          <div className="pt-2 border-t border-slate-200/60 grid grid-cols-2 gap-1.5">
+            <div className="h-8 rounded-xl bg-slate-100 border border-slate-200" />
+            <div className="h-8 rounded-xl bg-slate-200" />
           </div>
         </div>
       ))}
@@ -148,18 +148,18 @@ export const MenuGridSkeleton: React.FC = () => {
       {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
         <div
           key={i}
-          className="bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden flex flex-col min-h-[260px]"
+          className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col min-h-[260px]"
         >
-          <div className="h-36 sm:h-40 bg-[#F7F8F7] w-full" />
+          <div className="h-36 sm:h-40 bg-slate-100 w-full" />
           <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
             <div className="space-y-2">
-              <div className="w-2/3 h-4 bg-[#E9ECEA] rounded" />
-              <div className="w-full h-3 bg-[#F7F8F7] rounded" />
-              <div className="w-1/3 h-5 bg-[#E8F4F0] rounded mt-2" />
+              <div className="w-2/3 h-4 bg-slate-200 rounded" />
+              <div className="w-full h-3 bg-slate-100 rounded" />
+              <div className="w-1/3 h-5 bg-slate-200 rounded mt-2" />
             </div>
-            <div className="pt-2.5 border-t border-[#F2F4F2] flex items-center justify-between">
-              <div className="w-20 h-7 bg-[#F7F8F7] rounded-xl" />
-              <div className="w-16 h-7 bg-[#F7F8F7] rounded-xl" />
+            <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+              <div className="w-20 h-7 bg-slate-100 rounded-xl" />
+              <div className="w-16 h-7 bg-slate-100 rounded-xl" />
             </div>
           </div>
         </div>
@@ -182,24 +182,24 @@ export const TakeawayQrSkeleton: React.FC<{ className?: string }> = ({
       aria-busy="true"
       aria-label="Đang kiểm tra mã QR mang đi..."
     >
-      <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-[#F7F8F7] rounded-2xl border border-[#E9ECEA]">
+      <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200/80">
         {/* QR preview box */}
-        <div className="w-[140px] h-[140px] rounded-xl bg-[#E9ECEA] shrink-0" />
+        <div className="w-[140px] h-[140px] rounded-xl bg-slate-200 shrink-0" />
         {/* Detail info */}
         <div className="flex-1 space-y-2.5 w-full">
-          <div className="w-24 h-5 rounded-full bg-[#E8F4F0]" />
-          <div className="w-3/4 h-5 rounded bg-[#E9ECEA]" />
-          <div className="w-1/2 h-3.5 rounded bg-[#F7F8F7]" />
+          <div className="w-24 h-5 rounded-full bg-slate-200" />
+          <div className="w-3/4 h-5 rounded bg-slate-200" />
+          <div className="w-1/2 h-3.5 rounded bg-slate-100" />
           <div className="pt-2 flex items-center gap-2">
-            <div className="w-28 h-8 rounded-xl bg-[#E9ECEA]" />
+            <div className="w-28 h-8 rounded-xl bg-slate-200" />
           </div>
         </div>
       </div>
       {/* Action buttons */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <div className="h-10 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]" />
-        <div className="h-10 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]" />
-        <div className="h-10 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]" />
+        <div className="h-10 rounded-xl bg-slate-50 border border-slate-200" />
+        <div className="h-10 rounded-xl bg-slate-50 border border-slate-200" />
+        <div className="h-10 rounded-xl bg-slate-50 border border-slate-200" />
       </div>
     </div>
   );
@@ -222,24 +222,24 @@ export const StoreAdmissionSkeleton: React.FC<{ className?: string }> = ({
       {/* Header & Master Gate Pill */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="space-y-1.5">
-          <div className="w-64 h-5 rounded-lg bg-[#E9ECEA]" />
-          <div className="w-80 max-w-full h-3.5 rounded bg-[#F7F8F7]" />
+          <div className="w-64 h-5 rounded-lg bg-slate-200" />
+          <div className="w-80 max-w-full h-3.5 rounded bg-slate-100" />
         </div>
-        <div className="w-24 h-6 rounded-lg bg-[#E8F4F0]" />
+        <div className="w-24 h-6 rounded-lg bg-slate-200" />
       </div>
 
       {/* 2 Kênh tiếp nhận độc lập phẳng */}
-      <div className="divide-y divide-[#F2F4F3] pt-1">
+      <div className="divide-y divide-slate-100 pt-1">
         {[1, 2].map((i) => (
           <div
             key={i}
             className="py-3.5 flex items-center justify-between gap-3"
           >
             <div className="space-y-1">
-              <div className="w-28 h-4 rounded bg-[#E9ECEA]" />
-              <div className="w-48 h-3 rounded bg-[#F7F8F7]" />
+              <div className="w-28 h-4 rounded bg-slate-200" />
+              <div className="w-48 h-3 rounded bg-slate-100" />
             </div>
-            <div className="w-11 h-6 rounded-full bg-[#E9ECEA]" />
+            <div className="w-11 h-6 rounded-full bg-slate-200" />
           </div>
         ))}
       </div>
@@ -265,23 +265,23 @@ export const VietQrPaymentSkeleton: React.FC<{ className?: string }> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <div className="w-64 h-5 rounded bg-[#E9ECEA]" />
-            <div className="w-20 h-4 rounded-full bg-[#E8F4F0]" />
+            <div className="w-64 h-5 rounded bg-slate-200" />
+            <div className="w-20 h-4 rounded-full bg-slate-200" />
           </div>
-          <div className="w-80 max-w-full h-3 rounded bg-[#F7F8F7]" />
+          <div className="w-80 max-w-full h-3 rounded bg-slate-100" />
         </div>
-        <div className="w-28 h-8 rounded-lg bg-[#F7F8F7]" />
+        <div className="w-28 h-8 rounded-lg bg-slate-100" />
       </div>
 
       {/* 2. Grid thông tin phẳng */}
-      <div className="divide-y divide-[#F2F4F3]">
+      <div className="divide-y divide-slate-100">
         {[1, 2].map((i) => (
           <div key={i} className="py-3 flex items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="w-32 h-3.5 rounded bg-[#E9ECEA]" />
-              <div className="w-56 h-3 rounded bg-[#F7F8F7]" />
+              <div className="w-32 h-3.5 rounded bg-slate-200" />
+              <div className="w-56 h-3 rounded bg-slate-100" />
             </div>
-            <div className="w-36 h-4 rounded bg-[#E8F4F0]" />
+            <div className="w-36 h-4 rounded bg-slate-200" />
           </div>
         ))}
       </div>
@@ -298,7 +298,7 @@ export const SettingsTabSkeleton: React.FC<{ className?: string }> = ({
 }) => {
   return (
     <div
-      className={`divide-y divide-[#E9ECEA] ${className}`}
+      className={`divide-y divide-slate-200/80 ${className}`}
       role="status"
       aria-busy="true"
       aria-label="Đang tải thiết lập cài đặt quán..."
@@ -311,10 +311,10 @@ export const SettingsTabSkeleton: React.FC<{ className?: string }> = ({
         aria-label="Đang kiểm tra mã QR mang đi..."
       >
         <div className="space-y-1">
-          <div className="w-56 h-5 rounded bg-[#E9ECEA]" />
-          <div className="w-72 max-w-full h-3.5 rounded bg-[#F7F8F7]" />
+          <div className="w-56 h-5 rounded bg-slate-200" />
+          <div className="w-72 max-w-full h-3.5 rounded bg-slate-100" />
         </div>
-        <div className="w-48 h-9 rounded-lg bg-[#E9ECEA]" />
+        <div className="w-48 h-9 rounded-lg bg-slate-200" />
       </div>
       <VietQrPaymentSkeleton />
     </div>

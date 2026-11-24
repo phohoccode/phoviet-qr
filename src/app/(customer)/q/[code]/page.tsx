@@ -32,7 +32,7 @@ export default async function CustomerQREntryPage({
   const { code } = await params;
 
   return (
-    <main className="min-h-screen bg-[#F5F6F5]">
+    <main className="min-h-screen bg-slate-50">
       <CustomerQRContainer
         qrCode={code}
         categories={[]}

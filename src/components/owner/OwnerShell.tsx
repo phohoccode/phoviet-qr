@@ -1,7 +1,13 @@
 "use client";
 
 import React from "react";
-import { ClipboardList, LayoutGrid, BookOpen, BarChart2, Settings } from "lucide-react";
+import {
+  ClipboardList,
+  LayoutGrid,
+  BookOpen,
+  BarChart2,
+  Settings,
+} from "lucide-react";
 import { useOwnerDashboardData } from "./use-owner-dashboard-data";
 import { useOwnerDashboardCommands } from "./use-owner-dashboard-commands";
 import type {
@@ -23,6 +29,7 @@ import { OwnerWebPushCard } from "./settings/OwnerWebPushCard";
 import { OwnerOrdersView } from "./orders/OwnerOrdersView";
 import { DailyRevenueReportView } from "./reports/DailyRevenueReportView";
 import { SettingsTabSkeleton } from "./OwnerTabSkeletons";
+import { MagicDotBackground } from "@/components/ui/MagicDotBackground";
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
 
@@ -54,7 +61,7 @@ export interface OwnerShellProps {
 /**
  * OwnerShell — Khung giao diện toàn diện cho Dashboard Chủ quán (Desktop & Responsive).
  * Phong cách: Minimal Emerald POS (khớp assets/ui-reference.png)
- * - Vỏ trang xám nhạt #F5F6F5
+ * - Vỏ trang xám nhạt bg-slate-50
  * - Khung nổi nền trắng bo góc lớn 24px-28px (rounded-[24px] md:rounded-[28px])
  * - Phân chia 70/30 trên desktop, tự co về 1 cột trên tablet/mobile
  * - Chi tiết đơn hàng trên mobile hiển thị dạng Sheet/Dialog
@@ -112,7 +119,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
 
   return (
     <div
-      className={`h-screen h-[100dvh] max-h-[100dvh] w-full bg-white text-[#1D2522] flex flex-col overflow-hidden ${className}`}
+      className={`h-screen h-[100dvh] max-h-[100dvh] w-full text-slate-900 flex flex-col overflow-hidden relative ${className}`}
     >
       {/* 1. Header chuẩn ảnh tham chiếu */}
       <OwnerHeader
@@ -129,127 +136,123 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
 
       {/* 2. Nội dung các Tab */}
       <main
-        className={`flex-1 w-full max-w-[1440px] mx-auto p-3 pb-24 sm:p-4 sm:pb-24 md:p-6 md:pb-6 bg-white min-h-0 flex flex-col ${
+        className={`flex-1 w-full max-w-[1440px] mx-auto px-4 pt-3 pb-24 md:px-6 md:py-5 min-h-0 flex flex-col ${
           activeTab === "orders" ? "overflow-hidden" : "overflow-y-auto"
         }`}
       >
-          {/* =================================================================
+        {/* =================================================================
               TAB 1: ĐƠN HÀNG (Bố cục 70/30 Desktop, 1 cột Mobile/Tablet FIFO P3-G02)
              ================================================================= */}
-          {activeTab === "orders" && (
-            <OwnerOrdersView
-              initialOrders={orders}
-              storeName={storeName}
-              connectionState={connectionState}
-              onRetryConnection={onRetryConnection}
-            />
-          )}
+        {activeTab === "orders" && (
+          <OwnerOrdersView
+            initialOrders={orders}
+            storeName={storeName}
+            connectionState={connectionState}
+            onRetryConnection={onRetryConnection}
+          />
+        )}
 
-          {/* =================================================================
+        {/* =================================================================
               TAB 2: BÀN (Toàn diện: Danh sách, Thêm/Sửa, QR Preview/Tải/In, R12)
              ================================================================= */}
-          {activeTab === "tables" && (
-            <TableManagementView
-              tables={tablesList}
-              qrCodes={qrCodesList}
-              storeName={storeName}
-              isLoading={
-                isTablesLoading ||
-                isFetchingTables ||
-                currentTablesState === "loading"
-              }
-              errorMessage={tablesErrorMessage}
-              onRefresh={fetchTablesAndQRs}
-              onTableCreated={handleTableCreated}
-              onTableUpdated={handleTableUpdated}
-              onTransferDevice={handleTransferDevice}
-              onEndEmptySession={handleEndEmptySession}
-              onNavigateToOrders={() => handleTabChange("orders")}
-            />
-          )}
+        {activeTab === "tables" && (
+          <TableManagementView
+            tables={tablesList}
+            qrCodes={qrCodesList}
+            storeName={storeName}
+            isLoading={
+              isTablesLoading ||
+              isFetchingTables ||
+              currentTablesState === "loading"
+            }
+            errorMessage={tablesErrorMessage}
+            onRefresh={fetchTablesAndQRs}
+            onTableCreated={handleTableCreated}
+            onTableUpdated={handleTableUpdated}
+            onTransferDevice={handleTransferDevice}
+            onEndEmptySession={handleEndEmptySession}
+            onNavigateToOrders={() => handleTabChange("orders")}
+          />
+        )}
 
-          {/* =================================================================
+        {/* =================================================================
               TAB 3: MENU (Quản lý món ăn P2-G02)
              ================================================================= */}
-          {activeTab === "menu" && <OwnerMenuView />}
+        {activeTab === "menu" && <OwnerMenuView />}
 
-          {/* =================================================================
+        {/* =================================================================
               TAB 4: BÁO CÁO (Doanh thu cuối ngày R01, phân bổ danh mục, kênh, đối soát)
              ================================================================= */}
-          {activeTab === "reports" && (
-            <div className="flex-1 w-full py-2 sm:py-4 space-y-4">
-              <DailyRevenueReportView />
-            </div>
-          )}
+        {activeTab === "reports" && (
+          <div className="flex-1 w-full py-2 sm:py-4 space-y-4">
+            <DailyRevenueReportView />
+          </div>
+        )}
 
-          {/* =================================================================
+        {/* =================================================================
               TAB 5: CÀI ĐẶT (Thiết lập quán & QR Mua mang đi tại quầy)
              ================================================================= */}
-          {activeTab === "settings" && (
-            <div className="flex-1 max-w-4xl mx-auto w-full py-4 sm:py-6 px-4 sm:px-6 divide-y divide-[#E9ECEA]">
-              {isSettingsLoading ? (
-                <SettingsTabSkeleton />
-              ) : (
-                <>
-                  <StoreAdmissionControlCard
-                    ordering={orderingSettings}
-                    onSettingsUpdated={setOrderingSettings}
-                    masterAccepting={
-                      orderingSettings
-                        ? orderingSettings.acceptingOrders
-                        : acceptingOrders !== false
-                    }
-                    dineInAccepting={
-                      orderingSettings
-                        ? orderingSettings.acceptDineIn
-                        : acceptingOrders !== false
-                    }
-                    takeawayAccepting={
-                      orderingSettings
-                        ? orderingSettings.acceptTakeaway
-                        : acceptingOrders !== false
-                    }
-                    initialVersion={orderingSettings?.version ?? 1}
-                  />
+        {activeTab === "settings" && (
+          <div className="flex-1 max-w-4xl mx-auto w-full py-4 sm:py-6 sm:px-6 divide-y divide-slate-200/80">
+            {isSettingsLoading ? (
+              <SettingsTabSkeleton />
+            ) : (
+              <>
+                <StoreAdmissionControlCard
+                  ordering={orderingSettings}
+                  onSettingsUpdated={setOrderingSettings}
+                  masterAccepting={
+                    orderingSettings
+                      ? orderingSettings.acceptingOrders
+                      : acceptingOrders !== false
+                  }
+                  dineInAccepting={
+                    orderingSettings
+                      ? orderingSettings.acceptDineIn
+                      : acceptingOrders !== false
+                  }
+                  takeawayAccepting={
+                    orderingSettings
+                      ? orderingSettings.acceptTakeaway
+                      : acceptingOrders !== false
+                  }
+                  initialVersion={orderingSettings?.version ?? 1}
+                />
 
-                  <OwnerWebPushCard />
+                <OwnerWebPushCard />
 
-                  <TableOrderingModeCard
-                    ordering={orderingSettings}
-                    initialMode={
-                      orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"
-                    }
-                    initialVersion={orderingSettings?.version ?? 1}
-                    locationPolicy={orderingSettings?.locationPolicy ?? null}
-                    isDineInAccepting={
-                      orderingSettings
-                        ? orderingSettings.acceptDineIn
-                        : acceptingOrders !== false
-                    }
-                    onModeUpdated={setOrderingSettings}
-                  />
+                <TableOrderingModeCard
+                  ordering={orderingSettings}
+                  initialMode={
+                    orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"
+                  }
+                  initialVersion={orderingSettings?.version ?? 1}
+                  locationPolicy={orderingSettings?.locationPolicy ?? null}
+                  isDineInAccepting={
+                    orderingSettings
+                      ? orderingSettings.acceptDineIn
+                      : acceptingOrders !== false
+                  }
+                  onModeUpdated={setOrderingSettings}
+                />
 
-                  <TakeawayQrCard
-                    storeName={storeName}
-                    qrCode={takeawayQr}
-                    loadState={qrLoadState}
-                    onReloadQr={reloadTakeawayQr}
-                    onQrUpdated={handleQrUpdated}
-                  />
-
-                  <VietQrPaymentSettingsCard
-                    onNavigateToOrders={() => handleTabChange("orders")}
-                  />
-                </>
-              )}
-            </div>
-          )}
-        </main>
+                <TakeawayQrCard
+                  storeName={storeName}
+                  qrCode={takeawayQr}
+                  loadState={qrLoadState}
+                  onReloadQr={reloadTakeawayQr}
+                  onQrUpdated={handleQrUpdated}
+                />
+              </>
+            )}
+          </div>
+        )}
+      </main>
 
       {/* 3. Bottom Navigation Bar chuẩn Mobile UX (5 Tab: Đơn hàng, Bàn, Thực đơn, Báo cáo, Cài đặt) */}
       <nav
         aria-label="Thanh điều hướng chính trên di động"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200/80 px-1 pt-2 pb-5 grid grid-cols-5 shrink-0 shadow-lg"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200/80 px-1 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] grid grid-cols-5 shrink-0 shadow-lg"
       >
         <button
           type="button"
@@ -257,20 +260,20 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Đơn hàng"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "orders"
-              ? "text-[#1D725E] font-bold"
+              ? "text-[#1B6B56] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
-            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
-              activeTab === "orders"
-                ? "bg-[#1D725E] text-white shadow-xs"
-                : ""
+            className={`px-3.5 py-1 rounded-full transition-all ${
+              activeTab === "orders" ? "bg-[#1B6B56] text-white shadow-xs" : ""
             }`}
           >
             <ClipboardList className="w-4 h-4" />
           </div>
-          <span className="text-[10px] sm:text-[11px] truncate">Đơn hàng</span>
+          <span className="text-[11px] font-medium leading-none truncate">
+            Đơn hàng
+          </span>
         </button>
 
         <button
@@ -279,20 +282,20 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Bàn"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "tables"
-              ? "text-[#1D725E] font-bold"
+              ? "text-[#1B6B56] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
-            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
-              activeTab === "tables"
-                ? "bg-[#1D725E] text-white shadow-xs"
-                : ""
+            className={`px-3.5 py-1 rounded-full transition-all ${
+              activeTab === "tables" ? "bg-[#1B6B56] text-white shadow-xs" : ""
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
           </div>
-          <span className="text-[10px] sm:text-[11px] truncate">Bàn</span>
+          <span className="text-[11px] font-medium leading-none truncate">
+            Bàn
+          </span>
         </button>
 
         <button
@@ -301,20 +304,20 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Thực đơn"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "menu"
-              ? "text-[#1D725E] font-bold"
+              ? "text-[#1B6B56] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
-            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
-              activeTab === "menu"
-                ? "bg-[#1D725E] text-white shadow-xs"
-                : ""
+            className={`px-3.5 py-1 rounded-full transition-all ${
+              activeTab === "menu" ? "bg-[#1B6B56] text-white shadow-xs" : ""
             }`}
           >
             <BookOpen className="w-4 h-4" />
           </div>
-          <span className="text-[10px] sm:text-[11px] truncate">Thực đơn</span>
+          <span className="text-[11px] font-medium leading-none truncate">
+            Thực đơn
+          </span>
         </button>
 
         <button
@@ -323,20 +326,20 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Báo cáo"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "reports"
-              ? "text-[#1D725E] font-bold"
+              ? "text-[#1B6B56] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
-            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
-              activeTab === "reports"
-                ? "bg-[#1D725E] text-white shadow-xs"
-                : ""
+            className={`px-3.5 py-1 rounded-full transition-all ${
+              activeTab === "reports" ? "bg-[#1B6B56] text-white shadow-xs" : ""
             }`}
           >
             <BarChart2 className="w-4 h-4" />
           </div>
-          <span className="text-[10px] sm:text-[11px] truncate">Báo cáo</span>
+          <span className="text-[11px] font-medium leading-none truncate">
+            Báo cáo
+          </span>
         </button>
 
         <button
@@ -345,20 +348,22 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Cài đặt"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "settings"
-              ? "text-[#1D725E] font-bold"
+              ? "text-[#1B6B56] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
-            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
+            className={`px-3.5 py-1 rounded-full transition-all ${
               activeTab === "settings"
-                ? "bg-[#1D725E] text-white shadow-xs"
+                ? "bg-[#1B6B56] text-white shadow-xs"
                 : ""
             }`}
           >
             <Settings className="w-4 h-4" />
           </div>
-          <span className="text-[10px] sm:text-[11px] truncate">Cài đặt</span>
+          <span className="text-[11px] font-medium leading-none truncate">
+            Cài đặt
+          </span>
         </button>
       </nav>
     </div>

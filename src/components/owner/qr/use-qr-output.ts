@@ -41,7 +41,7 @@ export function useQrOutput(publicUrl: string, filenameBase: string) {
     try {
       const matrix = generateQrMatrix(publicUrl);
       const svg = matrixToSvg(matrix, {
-        margin: 4, size: 512, fgColor: '#1D2522', bgColor: '#FFFFFF',
+        margin: 4, size: 512, fgColor: '#0F172A', bgColor: '#FFFFFF',
       });
       downloadSvgString(svg, filenameBase);
     } catch {

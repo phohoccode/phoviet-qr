@@ -43,7 +43,7 @@ export function MenuItemImageFields({ form }: { form: Props }) {
     <div className="space-y-1.5">
       <label
         htmlFor="item-image-file-input"
-        className="text-xs font-semibold text-[#1D2522] block"
+        className="text-xs font-semibold text-slate-900 block"
       >
         Hình ảnh món ăn
       </label>
@@ -80,29 +80,29 @@ export function MenuItemImageFields({ form }: { form: Props }) {
           }}
           className={`w-full p-5 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
             isDragging
-              ? "border-[#35977D] bg-[#E8F4F0]"
-              : "border-[#D0D5DD] bg-[#F7F8F7] hover:border-[#35977D] hover:bg-[#F2F8F5]"
+              ? "border-[#1B6B56] bg-[#E8F5F0]"
+              : "border-slate-300 bg-slate-50 hover:border-[#1B6B56] hover:bg-emerald-50/40"
           }`}
         >
-          <div className="w-10 h-10 rounded-full bg-white border border-[#E9ECEA] flex items-center justify-center mb-2 shadow-2xs">
-            <Upload className="w-5 h-5 text-[#35977D]" aria-hidden="true" />
+          <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center mb-2 shadow-2xs">
+            <Upload className="w-5 h-5 text-[#1B6B56]" aria-hidden="true" />
           </div>
-          <span className="text-xs font-bold text-[#1D2522]">
+          <span className="text-xs font-bold text-slate-900">
             Chọn ảnh từ thiết bị
           </span>
-          <span className="text-[11px] text-[#727B77] mt-0.5">
+          <span className="text-[11px] text-slate-500 mt-0.5">
             Kéo thả hoặc bấm để duyệt file
           </span>
-          <span className="text-[10px] text-[#A0A8A5] mt-1.5 font-medium">
+          <span className="text-[10px] text-slate-400 mt-1.5 font-medium">
             JPG, PNG, WebP · Tối đa 5 MB
           </span>
         </div>
       ) : (
         /* Khung xem trước ảnh & Trạng thái tải lên */
-        <div className="p-3 rounded-2xl border border-[#E9ECEA] bg-[#FAFBFB] space-y-2">
+        <div className="p-3 rounded-2xl border border-slate-200 bg-white space-y-2">
           <div className="flex items-center gap-3">
             {/* Ảnh preview 1:1 tỉ lệ vuông bo góc */}
-            <div className="w-16 h-16 rounded-xl bg-white border border-[#E9ECEA] overflow-hidden shrink-0 relative">
+            <div className="w-16 h-16 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 relative">
               <Image
                 src={previewUrl}
                 alt={
@@ -121,10 +121,10 @@ export function MenuItemImageFields({ form }: { form: Props }) {
 
             {/* Thông tin ảnh & Các nút hành động */}
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-[#1D2522] truncate">
+              <p className="text-xs font-semibold text-slate-900 truncate">
                 {selectedFile ? selectedFile.name : "Ảnh món hiện tại"}
               </p>
-              <p className="text-[11px] text-[#727B77]">
+              <p className="text-[11px] text-slate-500">
                 {selectedFile
                   ? formatFileSize(selectedFile.size)
                   : "Đã lưu trên hệ thống"}
@@ -135,16 +135,16 @@ export function MenuItemImageFields({ form }: { form: Props }) {
                   type="button"
                   disabled={isSubmitting || uploadStatus === "uploading"}
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-xs font-semibold text-[#1D725E] hover:text-[#165B4B] disabled:opacity-50 transition-colors"
+                  className="text-xs font-semibold text-[#1B6B56] hover:text-[#145343] disabled:opacity-50 transition-colors"
                 >
                   Thay ảnh
                 </button>
-                <span className="text-[#D0D5DD] text-xs">·</span>
+                <span className="text-slate-300 text-xs">·</span>
                 <button
                   type="button"
                   disabled={isSubmitting || uploadStatus === "uploading"}
                   onClick={handleRemoveImage}
-                  className="text-xs font-semibold text-[#B42318] hover:text-[#912018] disabled:opacity-50 transition-colors"
+                  className="text-xs font-semibold text-rose-600 hover:text-rose-700 disabled:opacity-50 transition-colors"
                 >
                   Bỏ ảnh
                 </button>
@@ -154,13 +154,13 @@ export function MenuItemImageFields({ form }: { form: Props }) {
             {/* Status badge */}
             <div className="shrink-0">
               {uploadStatus === "uploading" && (
-                <span className="text-[11px] text-[#1D725E] font-medium flex items-center gap-1 bg-[#E8F4F0] px-2 py-0.5 rounded-full border border-[#C6E7DC]">
+                <span className="text-xs text-[#1B6B56] font-medium flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
                   <Loader2 className="w-3 h-3 animate-spin" />
                   <span>Đang tải...</span>
                 </span>
               )}
               {uploadStatus === "uploaded" && (
-                <span className="text-[11px] text-[#1D725E] font-medium flex items-center gap-1 bg-[#E8F4F0] px-2 py-0.5 rounded-full border border-[#C6E7DC]">
+                <span className="text-xs text-[#1B6B56] font-medium flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
                   <CheckCircle2 className="w-3 h-3" />
                   <span>Đã tải lên</span>
                 </span>
@@ -169,7 +169,7 @@ export function MenuItemImageFields({ form }: { form: Props }) {
                 <button
                   type="button"
                   onClick={handleRetryUpload}
-                  className="text-[11px] text-[#B42318] font-medium flex items-center gap-1 bg-[#FEF3F2] px-2 py-0.5 rounded-full border border-[#FECDCA] hover:bg-[#FEE4E2] transition-colors"
+                  className="text-[11px] text-rose-600 font-medium flex items-center gap-1 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200 hover:bg-rose-100 transition-colors"
                   title="Bấm để thử lại"
                 >
                   <RotateCcw className="w-3 h-3" />

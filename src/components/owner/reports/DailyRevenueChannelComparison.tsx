@@ -19,12 +19,12 @@ export const DailyRevenueChannelComparison: React.FC<DailyRevenueChannelComparis
   const totalCollected = channels.reduce((sum, ch) => sum + (ch.netCollected || 0), 0);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E9ECEA] shadow-2xs p-4 sm:p-5">
+    <div className="bg-white rounded-xl border border-slate-200/75 shadow-none p-4 sm:p-5">
       <div className="mb-4">
-        <h3 className="text-sm sm:text-base font-bold text-[#1D2522]">
+        <h3 className="text-sm sm:text-base font-bold text-slate-900">
           Kênh bán hàng (Tại bàn vs Mang đi)
         </h3>
-        <p className="text-xs text-[#727B77] mt-0.5">
+        <p className="text-xs text-slate-500 mt-0.5">
           Tỷ lệ đóng góp doanh thu giữa khách ăn tại quán và mang về
         </p>
       </div>
@@ -41,55 +41,51 @@ export const DailyRevenueChannelComparison: React.FC<DailyRevenueChannelComparis
           return (
             <div
               key={ch.channel}
-              className={`p-4 rounded-xl border flex flex-col justify-between transition-all ${
-                isDineIn
-                  ? "bg-[#FBFDFC] border-[#E9ECEA]"
-                  : "bg-[#FAFAFA] border-[#E9ECEA]"
-              }`}
+              className="p-4 rounded-xl bg-slate-50/70 border border-slate-100 flex flex-col justify-between transition-all"
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                       isDineIn
-                        ? "bg-[#E8F4F0] text-[#1D725E]"
-                        : "bg-[#F0F9FF] text-[#026AA2]"
+                        ? "bg-slate-100 text-[#1B6B56]"
+                        : "bg-slate-100 text-sky-700"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
-                  <span className="font-bold text-sm text-[#1D2522] whitespace-nowrap">
+                  <span className="font-bold text-sm text-slate-900 whitespace-nowrap">
                     {ch.channelName || ch.channelLabel || (isDineIn ? "Tại bàn" : "Mang đi")}
                   </span>
                 </div>
-                <span className="text-xs font-bold text-[#55605C] bg-[#F1F3F2] px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
                   {share}%
                 </span>
               </div>
 
               <div className="space-y-1 mt-1">
-                <div className="text-xl font-extrabold text-[#114B3E]">
+                <div className="text-xl font-extrabold text-[#1B6B56]">
                   {formatVnd(ch.netCollected)}
                 </div>
-                <div className="flex items-center justify-between text-xs text-[#727B77] pt-1">
+                <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
                   <span>Số đơn hoàn tất:</span>
-                  <span className="font-semibold text-[#1D2522]">
+                  <span className="font-semibold text-slate-900">
                     {(ch.paidOrderCount ?? ch.orderCount ?? 0).toLocaleString("vi-VN")} đơn
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-[#727B77]">
+                <div className="flex items-center justify-between text-xs text-slate-500">
                   <span>Doanh số món:</span>
-                  <span className="font-medium text-[#55605C]">
+                  <span className="font-medium text-slate-600">
                     {formatVnd(ch.grossItemSales)}
                   </span>
                 </div>
               </div>
 
               {/* Progress bar */}
-              <div className="w-full h-1.5 rounded-full bg-[#E9ECEA] overflow-hidden mt-3">
+              <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mt-3">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
-                    isDineIn ? "bg-[#35977D]" : "bg-[#0284C7]"
+                    isDineIn ? "bg-[#1B6B56]" : "bg-sky-600"
                   }`}
                   style={{ width: `${Math.min(100, Math.max(0, share))}%` }}
                 />

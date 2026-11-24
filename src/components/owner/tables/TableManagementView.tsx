@@ -273,17 +273,17 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   return (
     <div className="flex-1 flex flex-col gap-4">
       {/* 1. Header chính: Tiêu đề + Thống kê + CTA Thêm bàn */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-[#E9ECEA]">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base sm:text-lg font-bold text-[#1D2522]">
+            <h3 className="text-lg md:text-xl font-bold tracking-tight text-slate-900">
               Quản lý bàn
             </h3>
-            <span className="text-xs font-bold px-2.5 py-0.5 bg-[#E8F4F0] text-[#1D725E] rounded-full">
+            <span className="text-[11px] font-medium px-2.5 py-0.5 bg-slate-100 text-slate-600 rounded-full tabular-nums border-0">
               {tables.length} bàn
             </span>
           </div>
-          <p className="text-xs text-[#727B77] mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Quản lý nhãn bàn, xem và tải mã QR công khai, mở phiên phục vụ
             khách.
           </p>
@@ -296,10 +296,10 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
               onClick={onRefresh}
               disabled={isLoading}
               aria-label="Làm mới danh sách bàn"
-              className="h-9 px-3 rounded-lg border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#1D2522] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+              className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 flex items-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 text-[#35977D] ${isLoading ? "animate-spin" : ""}`}
+                className={`w-4 h-4 text-[#1B6B56] ${isLoading ? "animate-spin" : ""}`}
                 aria-hidden="true"
               />
               <span>Làm mới</span>
@@ -309,7 +309,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}
-            className="flex-1 sm:flex-none h-9 px-3.5 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="flex-1 sm:flex-none h-10 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-none active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Thêm bàn</span>
@@ -321,13 +321,13 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       {actionError && (
         <div
           role="alert"
-          className="p-3 bg-[#FEF3F2] border border-[#FECDCA] rounded-xl text-xs text-[#912018] flex items-center justify-between gap-2 animate-in fade-in"
+          className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2 animate-in fade-in"
         >
           <span>{actionError}</span>
           <button
             type="button"
             onClick={() => setActionError(null)}
-            className="text-[#912018] hover:underline font-semibold shrink-0"
+            className="text-rose-700 hover:underline font-semibold shrink-0"
           >
             Đóng
           </button>
@@ -337,14 +337,14 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       {/* 2. Thanh công cụ tìm kiếm và lọc trạng thái bàn */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         {/* Tìm kiếm */}
-        <div className="relative flex-1 max-w-sm">
-          <Search className="w-3.5 h-3.5 text-[#A0A8A5] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative flex-1 max-w-sm h-10">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm theo tên bàn..."
-            className="w-full h-8 pl-8 pr-3 rounded-lg border border-[#E9ECEA] bg-[#F7F8F7] text-xs text-[#1D2522] placeholder:text-[#A0A8A5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-all"
+            className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-base md:text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15 transition-all shadow-none"
           />
         </div>
 
@@ -353,10 +353,10 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setFilterMode("all")}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "all"
-                ? "bg-[#1D725E] text-white"
-                : "bg-white border border-[#E9ECEA] text-[#55605C] hover:bg-[#F7F8F7]"
+                ? "bg-[#1B6B56] text-white shadow-none"
+                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
             }`}
           >
             Tất cả ({tables.length})
@@ -364,10 +364,10 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setFilterMode("occupied")}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "occupied"
-                ? "bg-[#1D725E] text-white"
-                : "bg-white border border-[#E9ECEA] text-[#55605C] hover:bg-[#F7F8F7]"
+                ? "bg-[#1B6B56] text-white shadow-none"
+                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
             }`}
           >
             Có khách ({occupiedCount})
@@ -375,10 +375,10 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setFilterMode("empty")}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "empty"
-                ? "bg-[#1D725E] text-white"
-                : "bg-white border border-[#E9ECEA] text-[#55605C] hover:bg-[#F7F8F7]"
+                ? "bg-[#1B6B56] text-white shadow-none"
+                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
             }`}
           >
             Đang trống ({emptyCount})
@@ -386,10 +386,10 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setFilterMode("inactive")}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "inactive"
-                ? "bg-[#1D725E] text-white"
-                : "bg-white border border-[#E9ECEA] text-[#55605C] hover:bg-[#F7F8F7]"
+                ? "bg-[#1B6B56] text-white shadow-none"
+                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
             }`}
           >
             Ngưng dùng ({inactiveCount})
@@ -401,13 +401,13 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       {openSessionError && (
         <div
           role="alert"
-          className="p-3 bg-[#FEF3F2] border border-[#FECDCA] rounded-xl text-xs text-[#912018] flex items-center justify-between gap-2 animate-in fade-in"
+          className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2 animate-in fade-in"
         >
           <span>{openSessionError.message}</span>
           <button
             type="button"
             onClick={() => setOpenSessionError(null)}
-            className="text-[#912018] hover:underline font-semibold shrink-0"
+            className="text-rose-700 hover:underline font-semibold shrink-0"
           >
             Đóng
           </button>
@@ -436,11 +436,11 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         !errorMessage &&
         tables.length > 0 &&
         filteredTables.length === 0 && (
-          <div className="p-8 text-center bg-[#F7F8F7] rounded-2xl border border-dashed border-[#E9ECEA] space-y-2">
-            <p className="text-xs font-semibold text-[#1D2522]">
+          <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2">
+            <p className="text-xs font-semibold text-slate-900">
               Không có bàn nào phù hợp
             </p>
-            <p className="text-xs text-[#727B77]">
+            <p className="text-xs text-slate-500">
               Thử thay đổi từ khóa tìm kiếm hoặc bỏ chọn bộ lọc.
             </p>
             <button
@@ -449,7 +449,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                 setSearchQuery("");
                 setFilterMode("all");
               }}
-              className="mt-2 h-8 px-3 rounded-lg bg-white border border-[#E9ECEA] text-xs font-semibold text-[#1D2522] hover:bg-[#F7F8F7]"
+              className="mt-2 h-8 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               Đặt lại bộ lọc
             </button>
@@ -616,15 +616,15 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           aria-live="polite"
           className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold tracking-wide border animate-in slide-in-from-bottom-2 duration-200 ${
             toast.type === "success"
-              ? "bg-[#1D2522] text-white border-[#35977D]/40"
+              ? "bg-slate-900 text-white border-emerald-500/40"
               : toast.type === "error"
-                ? "bg-[#B42318] text-white border-[#FECDCA]/40"
-                : "bg-[#1D2522] text-white border-[#E9ECEA]"
+                ? "bg-rose-600 text-white border-rose-400/40"
+                : "bg-slate-900 text-white border-slate-700"
           }`}
         >
           {toast.type === "success" ? (
             <CheckCircle2
-              className="w-4 h-4 text-[#35977D] shrink-0"
+              className="w-4 h-4 text-emerald-400 shrink-0"
               aria-hidden="true"
             />
           ) : (

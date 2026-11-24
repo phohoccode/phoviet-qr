@@ -179,7 +179,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
          ================================================================= */}
       <div className="md:hidden space-y-2.5">
         {/* Tầng 1: Segmented Control 3 tab (Hàng đợi / Lịch sử / Thanh toán) */}
-        <div className="grid grid-cols-3 p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+        <div className="grid grid-cols-3 p-1 bg-slate-100 rounded-xl text-xs font-semibold h-9 items-center gap-1">
           <button
             type="button"
             disabled={isLoading && view === "queue"}
@@ -188,14 +188,14 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
               onViewChange("queue");
               onStatusChange("all");
             }}
-            className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition-all ${
+            className={`flex items-center justify-center gap-1.5 h-7 rounded-lg transition-all ${
               view === "queue"
-                ? "bg-white text-emerald-800 shadow-sm font-bold"
+                ? "bg-white text-slate-900 shadow-none font-semibold"
                 : "text-slate-500 hover:text-slate-800 font-medium"
             }`}
           >
             {isLoading && view === "queue" ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1D725E]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1B6B56]" />
             ) : (
               <Layers className="w-3.5 h-3.5" />
             )}
@@ -210,14 +210,14 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
               onViewChange("history");
               onStatusChange("all");
             }}
-            className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition-all ${
+            className={`flex items-center justify-center gap-1.5 h-7 rounded-lg transition-all ${
               view === "history"
-                ? "bg-white text-emerald-800 shadow-sm font-bold"
+                ? "bg-white text-slate-900 shadow-none font-semibold"
                 : "text-slate-500 hover:text-slate-800 font-medium"
             }`}
           >
             {isLoading && view === "history" ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1D725E]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1B6B56]" />
             ) : (
               <History className="w-3.5 h-3.5" />
             )}
@@ -232,20 +232,20 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
               onViewChange("exceptions");
               onStatusChange("all");
             }}
-            className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition-all ${
+            className={`flex items-center justify-center gap-1.5 h-7 rounded-lg transition-all ${
               view === "exceptions"
-                ? "bg-white text-rose-700 shadow-sm font-bold"
+                ? "bg-white text-rose-700 shadow-none font-semibold"
                 : "text-slate-500 hover:text-slate-800 font-medium"
             }`}
           >
             {isLoading && view === "exceptions" ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D92D20]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-600" />
             ) : (
               <Wallet className="w-3.5 h-3.5" />
             )}
             <span>Thanh toán</span>
             {exceptionCount > 0 && !(isLoading && view === "exceptions") && (
-              <span className="px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[10px] font-extrabold border border-rose-200">
+              <span className="px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[11px] font-bold leading-none tabular-nums border border-rose-200">
                 {exceptionCount}
               </span>
             )}
@@ -264,9 +264,9 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                   type="button"
                   disabled={isChipLoading}
                   onClick={() => onStatusChange(chip.key as OrderStatusFilter)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                  className={`shrink-0 h-9 px-3 rounded-xl border text-xs font-medium transition-all flex items-center gap-1.5 ${
                     isActive
-                      ? "bg-[#1D725E] text-white border-[#1D725E] shadow-xs"
+                      ? "bg-[#1B6B56] text-white border-[#1B6B56] shadow-none"
                       : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
                   }`}
                 >
@@ -287,17 +287,17 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
               onClick={() => setIsChannelDropdownOpen((prev) => !prev)}
               aria-label="Lọc hình thức phục vụ"
               aria-expanded={isChannelDropdownOpen}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-[#1D725E] text-xs font-medium shadow-2xs transition-all"
+              className="h-9 flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-[#1B6B56] text-xs font-medium shadow-none transition-all"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#1D725E]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#1B6B56]" />
               {typeFilter !== "all" && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1D725E]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1B6B56]" />
               )}
             </button>
 
             {isChannelDropdownOpen && (
               <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl shadow-xl border border-slate-100 p-1.5 z-30 text-xs animate-in fade-in zoom-in-95 duration-100">
-                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Hình thức phục vụ
                 </div>
                 <button
@@ -308,7 +308,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors ${
                     typeFilter === "all"
-                      ? "bg-[#E8F4F0] text-[#1D725E] font-semibold"
+                      ? "bg-slate-100 text-slate-900 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 font-medium"
                   }`}
                 >
@@ -323,7 +323,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors mt-0.5 ${
                     typeFilter === "dine_in"
-                      ? "bg-[#E8F4F0] text-[#1D725E] font-semibold"
+                      ? "bg-slate-100 text-slate-900 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 font-medium"
                   }`}
                 >
@@ -341,7 +341,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors mt-0.5 ${
                     typeFilter === "takeaway"
-                      ? "bg-[#E8F4F0] text-[#1D725E] font-semibold"
+                      ? "bg-slate-100 text-slate-900 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 font-medium"
                   }`}
                 >
@@ -368,7 +368,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
               const active = statusFilter === p.key;
               const isChipLoading = isLoading && statusFilter === p.key;
               const cls = active
-                ? "bg-emerald-700 text-white border-emerald-700 shadow-xs"
+                ? "bg-[#1B6B56] text-white border-[#1B6B56] shadow-none"
                 : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50";
 
               return (
@@ -377,7 +377,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                   type="button"
                   disabled={isChipLoading}
                   onClick={() => onStatusChange(p.key as OrderStatusFilter)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all ${cls}`}
+                  className={`h-9 flex items-center gap-1.5 px-3 rounded-xl border text-xs font-medium transition-all ${cls}`}
                 >
                   {isChipLoading ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-current" />
@@ -389,7 +389,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                   <span>{p.label}</span>
                   {p.count !== null && p.count !== undefined && (
                     <span
-                      className={`${active ? "text-emerald-100" : "text-slate-400"} font-bold`}
+                      className={`${active ? "text-emerald-100" : "text-slate-400"} font-bold tabular-nums`}
                     >
                       ({p.count})
                     </span>
@@ -401,13 +401,13 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
 
           {/* Filter kênh bán + Nút chuyển đổi Grid / List */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 text-xs font-semibold">
+            <div className="h-9 flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 text-xs font-medium gap-1">
               <button
                 type="button"
                 onClick={() => onTypeChange("all")}
-                className={`px-2.5 py-1 rounded-lg transition-all ${
+                className={`h-7 px-3 rounded-lg transition-all flex items-center justify-center ${
                   typeFilter === "all"
-                    ? "bg-white text-slate-900 shadow-2xs font-bold"
+                    ? "bg-white text-slate-900 shadow-none font-semibold"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -416,25 +416,25 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
               <button
                 type="button"
                 onClick={() => onTypeChange("dine_in")}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all ${
+                className={`h-7 flex items-center gap-1.5 px-3 rounded-lg transition-all ${
                   typeFilter === "dine_in"
-                    ? "bg-white text-slate-900 shadow-2xs font-bold"
+                    ? "bg-white text-slate-900 shadow-none font-semibold"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <MapPin className="w-3 h-3" />
+                <MapPin className="w-3.5 h-3.5" />
                 <span>Tại bàn</span>
               </button>
               <button
                 type="button"
                 onClick={() => onTypeChange("takeaway")}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all ${
+                className={`h-7 flex items-center gap-1.5 px-3 rounded-lg transition-all ${
                   typeFilter === "takeaway"
-                    ? "bg-white text-slate-900 shadow-2xs font-bold"
+                    ? "bg-white text-slate-900 shadow-none font-semibold"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <ShoppingBag className="w-3 h-3" />
+                <ShoppingBag className="w-3.5 h-3.5" />
                 <span>Mang đi</span>
               </button>
             </div>
@@ -442,15 +442,15 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
             {/* Chuyển đổi chế độ xem 2 cột / 1 cột */}
             {onViewModeChange && (
               <div
-                className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70"
+                className="h-9 flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 gap-1"
                 title="Chuyển đổi bố cục hiển thị"
               >
                 <button
                   type="button"
                   onClick={() => onViewModeChange("grid")}
-                  className={`p-1.5 rounded-lg transition-all ${
+                  className={`h-7 w-7 flex items-center justify-center rounded-lg transition-all ${
                     viewMode === "grid"
-                      ? "bg-white text-emerald-700 shadow-2xs"
+                      ? "bg-white text-[#1B6B56] shadow-none"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
                   title="Lưới 2 cột (Giờ cao điểm)"
@@ -460,9 +460,9 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                 <button
                   type="button"
                   onClick={() => onViewModeChange("list")}
-                  className={`p-1.5 rounded-lg transition-all ${
+                  className={`h-7 w-7 flex items-center justify-center rounded-lg transition-all ${
                     viewMode === "list"
-                      ? "bg-white text-emerald-700 shadow-2xs"
+                      ? "bg-white text-[#1B6B56] shadow-none"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
                   title="Danh sách 1 cột"
@@ -476,9 +476,9 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
       </div>
 
       {/* Thanh tiến trình loading khi call API */}
-      <div className="h-0.5 w-full bg-[#E9ECEA]/60 rounded-full overflow-hidden">
+      <div className="h-0.5 w-full bg-slate-200/60 rounded-full overflow-hidden">
         {isLoading && (
-          <div className="h-full w-2/5 bg-[#1D725E] rounded-full animate-indeterminate-bar" />
+          <div className="h-full w-2/5 bg-[#1B6B56] rounded-full animate-indeterminate-bar" />
         )}
       </div>
     </div>

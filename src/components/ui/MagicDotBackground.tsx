@@ -7,7 +7,7 @@ export interface MagicDotBackgroundProps {
   spacing?: number;
   /** Bán kính chấm cơ bản (px), mặc định 1.2 */
   dotSize?: number;
-  /** Màu của chấm (hex hoặc rgb), mặc định '#35977D' (màu xanh thương hiệu Phở Việt) */
+  /** Màu của chấm (hex hoặc rgb), mặc định '#1B6B56' (màu xanh thương hiệu Phở Việt) */
   color?: string;
   /** Độ mờ tĩnh ban đầu của chấm (0.1 - 0.4), mặc định 0.2 */
   baseOpacity?: number;
@@ -27,7 +27,7 @@ export interface MagicDotBackgroundProps {
   className?: string;
 }
 
-/** Chuyển đổi mã màu hex (#35977D) sang RGB tuple để tối ưu hiệu năng vẽ canvas */
+/** Chuyển đổi mã màu hex (#1B6B56) sang RGB tuple để tối ưu hiệu năng vẽ canvas */
 function parseColorToRgb(colorStr: string): { r: number; g: number; b: number } {
   if (colorStr.startsWith('#')) {
     const hex = colorStr.replace('#', '');
@@ -56,8 +56,8 @@ function parseColorToRgb(colorStr: string): { r: number; g: number; b: number } 
     };
   }
 
-  // Fallback: Phở Việt brand emerald (#35977D)
-  return { r: 53, g: 151, b: 125 };
+  // Fallback: Phở Việt brand emerald (#1B6B56)
+  return { r: 27, g: 107, b: 86 };
 }
 
 /**
@@ -75,7 +75,7 @@ function parseColorToRgb(colorStr: string): { r: number; g: number; b: number } 
 export const MagicDotBackground: React.FC<MagicDotBackgroundProps> = ({
   spacing = 22,
   dotSize = 1.2,
-  color = '#35977D',
+  color = '#1B6B56',
   baseOpacity = 0.2,
   activeOpacity = 0.75,
   activeDotSize = 2.0,

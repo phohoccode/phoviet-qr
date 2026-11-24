@@ -103,7 +103,7 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
       onClick={handleAnimatedClose}
     >
       <div
-        className={`w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-2xl border border-[#E9ECEA] shadow-2xl flex flex-col overflow-hidden max-h-[92vh] sm:max-h-[85vh] ${
+        className={`w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden max-h-[92vh] sm:max-h-[85vh] ${
           isClosing
             ? "animate-sheet-slide-down sm:animate-dialog-card-out"
             : "animate-sheet-slide-up sm:animate-dialog-card-in"
@@ -113,19 +113,19 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
         {/* ===================================================================
             1. Header Dialog
            =================================================================== */}
-        <div className="px-5 py-4 border-b border-[#E9ECEA] bg-[#FAFBFB] flex items-center justify-between shrink-0">
+        <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#1B6B56] flex items-center justify-center shrink-0">
               <PackageCheck className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h2
                 id="pickup-dialog-title"
-                className="text-sm sm:text-base font-bold text-[#1D2522] leading-tight"
+                className="text-base font-semibold text-slate-900 leading-tight"
               >
                 Xác nhận giao món mang đi
               </h2>
-              <p className="text-[11px] text-[#727B77] mt-0.5">
+              <p className="text-xs font-normal text-slate-500 mt-0.5">
                 {order.payment.kind === "owner_cash"
                   ? "Đơn đặt hộ đã thu tiền mặt · chủ quán xác nhận bàn giao"
                   : "Nhập mã 6 chữ số do khách hàng cung cấp"}
@@ -137,7 +137,7 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
             type="button"
             disabled={isSubmitting}
             onClick={handleAnimatedClose}
-            className="w-8 h-8 rounded-full bg-[#F1F3F2] hover:bg-[#E9ECEA] text-[#55605C] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
+            className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50"
             aria-label="Đóng hộp thoại"
           >
             <X className="w-4 h-4" />
@@ -147,21 +147,21 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
         {/* ===================================================================
             2. Thân Dialog: Tóm tắt đơn & Form nhập mã
            =================================================================== */}
-        <div className="p-5 space-y-4 overflow-y-auto flex-1">
+        <div className="p-4 md:p-5 space-y-4 overflow-y-auto flex-1">
           {/* Tóm tắt đơn hàng */}
-          <div className="p-4 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] space-y-2.5">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-base font-extrabold text-[#1D2522]">
+                <span className="text-sm md:text-base font-semibold text-slate-900 tabular-nums">
                   {ticketDisplay}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-[#F1F3F2] text-[#55605C] border border-[#E9ECEA]">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-slate-100 text-slate-600 border-0">
                   <ShoppingBag className="w-3 h-3" />
                   <span className="whitespace-nowrap">Mang đi</span>
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 text-[11px] font-bold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded border border-[#C6E7DC]">
+              <div className="flex items-center gap-1.5 text-xs font-medium leading-none text-[#1B6B56] bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
                 <CheckCircle2 className="w-3 h-3" />
                 <span>Đã thanh toán · Sẵn sàng</span>
               </div>
@@ -169,16 +169,16 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
 
             {/* Danh sách món tóm tắt */}
             {order.lines && order.lines.length > 0 && (
-              <div className="text-xs text-[#55605C] space-y-1 pt-1 border-t border-[#E9ECEA]/80 max-h-24 overflow-y-auto">
+              <div className="text-xs text-slate-700 space-y-1 pt-1 border-t border-slate-200/60 max-h-24 overflow-y-auto">
                 {order.lines.map((line) => (
                   <div key={line.id} className="flex justify-between gap-2">
                     <span className="truncate">
-                      <strong className="text-[#1D2522]">
+                      <strong className="text-slate-900 font-semibold tabular-nums">
                         {line.quantity}×
                       </strong>{" "}
                       {line.name}
                     </span>
-                    <span className="text-[#727B77] shrink-0 font-medium">
+                    <span className="text-slate-500 shrink-0 font-medium tabular-nums">
                       {new Intl.NumberFormat("vi-VN").format(line.lineTotalVnd)}{" "}
                       đ
                     </span>
@@ -188,9 +188,9 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
             )}
 
             {/* Tổng tiền */}
-            <div className="pt-2 border-t border-[#E9ECEA]/80 flex items-center justify-between text-xs">
-              <span className="text-[#727B77]">Tổng thanh toán:</span>
-              <span className="font-extrabold text-[#1D725E] text-sm">
+            <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs">
+              <span className="text-slate-500">Tổng thanh toán:</span>
+              <span className="font-bold text-[#1B6B56] text-sm md:text-base tabular-nums">
                 {formattedTotal}
               </span>
             </div>
@@ -199,10 +199,10 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
           {/* Form nhập mã nhận món */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {order.payment.kind !== "owner_cash" && (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <label
                   htmlFor="pickup-code-input"
-                  className="block text-xs font-bold text-[#1D2522] uppercase tracking-wider"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
                 >
                   Mã nhận món của khách (6 chữ số)
                 </label>
@@ -220,14 +220,14 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
                     value={pickupCode}
                     onChange={handleInputChange}
                     placeholder="000 000"
-                    className="w-full h-14 rounded-2xl border-2 border-[#E9ECEA] focus:border-[#1D725E] focus:outline-none focus:ring-4 focus:ring-[#1D725E]/15 text-center font-mono text-2xl sm:text-3xl font-extrabold tracking-widest text-[#1D2522] bg-white transition-all placeholder:text-[#C5CBC8] placeholder:font-normal placeholder:tracking-normal disabled:bg-[#FAFBFB] disabled:text-[#A0A8A5]"
+                    className="w-full h-14 rounded-xl border border-slate-200 focus:border-[#1B6B56] focus:outline-none focus:ring-2 focus:ring-[#1B6B56]/15 text-center font-mono text-2xl sm:text-3xl font-bold tracking-widest text-slate-900 bg-white transition-all placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-normal disabled:bg-slate-50 disabled:text-slate-400"
                     aria-describedby={
                       errorMessage ? "pickup-error-msg" : undefined
                     }
                   />
                 </div>
 
-                <p className="text-[11px] text-[#727B77] text-center">
+                <p className="text-xs font-normal text-slate-500 text-center">
                   Khách hàng xuất trình mã này trên màn hình theo dõi đơn
                 </p>
               </div>
@@ -240,26 +240,26 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
                 role="alert"
                 className={`p-3.5 rounded-xl border text-xs flex items-start gap-2.5 animate-dialog-card-in ${
                   isConflict
-                    ? "bg-[#FEF6EE] border-[#F9DBAF] text-[#8A4D00]"
+                    ? "bg-amber-50 border-amber-200 text-amber-700"
                     : retryAfterSeconds
-                      ? "bg-[#FEF6EE] border-[#F9DBAF] text-[#8A4D00]"
-                      : "bg-[#FEF3F2] border-[#FECDCA] text-[#D92D20]"
+                      ? "bg-amber-50 border-amber-200 text-amber-700"
+                      : "bg-rose-50 border-rose-200 text-rose-600"
                 }`}
               >
                 {isConflict ? (
-                  <RotateCcw className="w-4 h-4 shrink-0 mt-0.5 text-[#B54708]" />
+                  <RotateCcw className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
                 ) : retryAfterSeconds ? (
-                  <Clock className="w-4 h-4 shrink-0 mt-0.5 text-[#B54708]" />
+                  <Clock className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#D92D20]" />
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
                 )}
-                <div className="flex-1 leading-relaxed text-[11px]">
-                  <p className="font-bold">{errorMessage}</p>
+                <div className="flex-1 leading-relaxed text-xs">
+                  <p className="font-semibold">{errorMessage}</p>
                   {isConflict && onRefreshOrders && (
                     <button
                       type="button"
                       onClick={() => onRefreshOrders()}
-                      className="mt-1.5 text-xs font-bold text-[#1D725E] underline flex items-center gap-1"
+                      className="mt-1.5 text-xs font-semibold text-[#1B6B56] underline flex items-center gap-1"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Làm mới danh sách đơn ngay</span>
@@ -270,12 +270,12 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
             )}
 
             {/* Nút thao tác dưới form */}
-            <div className="pt-2 flex items-center gap-3">
+            <div className="pt-2 flex items-center gap-2.5 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] sm:pb-0">
               <button
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleAnimatedClose}
-                className="flex-1 h-12 rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] hover:bg-[#E9ECEA] text-xs font-bold text-[#55605C] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-50"
+                className="flex-1 h-11 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50"
               >
                 Hủy bỏ
               </button>
@@ -283,7 +283,7 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="flex-1 h-12 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 h-11 rounded-xl bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label="Xác nhận mã và hoàn tất giao món"
               >
                 {isSubmitting ? (

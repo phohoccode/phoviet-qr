@@ -62,7 +62,7 @@ describe("Owner Dashboard Mobile UI Optimization (< md)", () => {
       expect(html).toContain("Cài đặt");
 
       // Active tab (orders) has green pill styling
-      expect(html).toContain("bg-[#1D725E] text-white shadow-xs");
+      expect(html).toContain("bg-[#1B6B56] text-white shadow-xs");
     });
   });
 

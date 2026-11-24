@@ -36,7 +36,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         <div className="space-y-1 max-w-2xl">
           <div className="flex items-center gap-2.5 flex-wrap">
             {typeof title === 'string' ? (
-              <h3 className="text-sm sm:text-base font-bold text-[#1D2522] tracking-tight">
+              <h3 className="text-base font-semibold text-slate-900 tracking-tight">
                 {title}
               </h3>
             ) : (
@@ -44,7 +44,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             )}
           </div>
           {description && (
-            <p className="text-xs text-[#727B77] leading-relaxed">
+            <p className="text-xs font-normal text-slate-500 leading-relaxed">
               {description}
             </p>
           )}
@@ -81,17 +81,17 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
 }) => {
   return (
     <div
-      className={`py-3.5 first:pt-0 border-b border-[#F2F4F3] last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${className}`}
+      className={`py-3.5 first:pt-0 border-b border-slate-100 last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${className}`}
     >
       <div className="space-y-0.5 min-w-0 flex-1 pr-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs sm:text-sm font-semibold text-[#1D2522]">
+          <span className="text-xs sm:text-sm font-semibold text-slate-900">
             {label}
           </span>
           {badge}
         </div>
         {description && (
-          <p className="text-xs text-[#727B77] leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             {description}
           </p>
         )}
@@ -133,9 +133,9 @@ export const SettingsSwitch: React.FC<SettingsSwitchProps> = ({
       onClick={onToggle}
       className={`
         relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent
-        transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]
+        transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]
         disabled:opacity-50 disabled:cursor-not-allowed select-none
-        ${checked ? 'bg-[#1D725E]' : 'bg-[#D1D5DB]'}
+        ${checked ? 'bg-[#1B6B56]' : 'bg-slate-300'}
         ${className}
       `}
     >

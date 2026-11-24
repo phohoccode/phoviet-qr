@@ -30,7 +30,7 @@ export default async function OrderTrackingPage({
   const qrCode = query?.qrCode;
 
   return (
-    <main className="min-h-screen bg-[#F5F6F5]">
+    <main className="min-h-screen bg-slate-50">
       <OrderTrackingView
         orderId={id}
         qrCode={qrCode}

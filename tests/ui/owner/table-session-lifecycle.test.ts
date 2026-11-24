@@ -305,7 +305,7 @@ describe("TABLE SESSION LIFECYCLE VIEW MODEL & UI TESTS", () => {
       );
 
       expect(html).toContain("Kết thúc phiên hết hạn · Bàn 01");
-      expect(html).toContain("Mã phiên: <span class=\"font-mono font-medium text-[#1D2522]\">sess-exp...</span>");
+      expect(html).toContain("Mã phiên: <span class=\"font-mono font-medium text-slate-900\">sess-exp...</span>");
       expect(html).toContain("Mã PIN và quyền truy cập QR Quick của khách tại phiên này sẽ");
       expect(html).toContain("hết hiệu lực ngay lập tức");
       expect(html).toContain("Bàn trống");

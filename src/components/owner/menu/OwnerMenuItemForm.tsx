@@ -7,6 +7,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Sparkles,
+  ChevronDown,
 } from "lucide-react";
 import type {
   OwnerMenuItem,
@@ -88,13 +89,18 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       onSubmit={handleSubmit}
       className="flex flex-col flex-1 min-h-0 overflow-hidden"
     >
+      {/* Grab handle trên mobile */}
+      <div className="lg:hidden pt-2.5 pb-1 flex justify-center shrink-0 bg-white">
+        <div className="w-10 h-1 rounded-full bg-slate-300" />
+      </div>
+
       {/* Header khu vực soạn thảo */}
-      <div className="px-5 py-3.5 border-b border-[#E9ECEA] flex items-center justify-between bg-white shrink-0 z-10">
+      <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 z-10">
         <div>
-          <h3 className="text-sm font-bold text-[#1D2522]">
+          <h3 className="text-base font-semibold text-slate-900">
             {isEditing ? `Sửa món: ${item?.name}` : "Thêm món mới vào thực đơn"}
           </h3>
-          <p className="text-[11px] text-[#727B77]">
+          <p className="text-xs text-slate-500 mt-0.5">
             {isEditing
               ? "Cập nhật thông tin, giá và tình trạng"
               : "Điền chi tiết để tạo món mới"}
@@ -106,7 +112,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             type="button"
             onClick={handleAnimatedClose}
             disabled={isSubmitting}
-            className="w-8 h-8 rounded-lg hover:bg-[#F7F8F7] active:scale-95 text-[#727B77] flex items-center justify-center transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all focus:outline-none"
             aria-label="Đóng bảng chỉnh sửa"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -115,10 +121,10 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       </div>
 
       {/* Nội dung Form cuộn được độc lập */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 overscroll-contain scrollbar-thin">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-5 space-y-3.5 overscroll-contain scrollbar-thin">
         {serverError && (
           <div
-            className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#912018] flex items-start gap-2"
+            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-start gap-2"
             role="alert"
           >
             <AlertCircle
@@ -131,7 +137,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
         {successMessage && (
           <div
-            className="p-3 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-xs text-[#1D725E] flex items-center gap-2"
+            className="p-3 rounded-xl bg-emerald-500/10 text-[#1B6B56] border-0 text-xs flex items-center gap-2"
             role="status"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -140,12 +146,12 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
         )}
 
         {/* 1. Tên món ăn */}
-        <div className="space-y-1">
+        <div>
           <label
             htmlFor="item-name"
-            className="text-xs font-semibold text-[#1D2522]"
+            className="text-xs font-semibold text-slate-900 block mb-1.5"
           >
-            Tên món ăn <span className="text-[#B42318]">*</span>
+            Tên món ăn <span className="text-rose-600">*</span>
           </label>
           <input
             id="item-name"
@@ -157,44 +163,49 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
             }}
             placeholder="Ví dụ: Phở bò tái lăn, Cà phê muối..."
-            className={`w-full h-9 px-3 rounded-lg border text-sm text-[#1D2522] placeholder-[#727B77] bg-[#F7F8F7] focus:bg-white focus:outline-none transition-colors ${
+            className={`w-full h-10 px-3.5 rounded-xl border text-base md:text-sm font-normal text-slate-900 placeholder:text-slate-400 bg-white focus:outline-none transition-colors ${
               errors.name
-                ? "border-[#FDA29B] focus:ring-2 focus:ring-[#FDA29B]"
-                : "border-[#E9ECEA] focus:ring-2 focus:ring-[#35977D]"
+                ? "border-rose-300 focus:ring-2 focus:ring-rose-200"
+                : "border-slate-200 focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15"
             }`}
           />
           {errors.name && (
-            <p className="text-[11px] text-[#B42318]">{errors.name}</p>
+            <p className="text-[11px] text-rose-600 mt-1">{errors.name}</p>
           )}
         </div>
 
         {/* 2. Danh mục món ăn */}
-        <div className="space-y-1">
+        <div>
           <label
             htmlFor="item-category"
-            className="text-xs font-semibold text-[#1D2522]"
+            className="text-xs font-semibold text-slate-900 block mb-1.5"
           >
-            Danh mục <span className="text-[#B42318]">*</span>
+            Danh mục <span className="text-rose-600">*</span>
           </label>
-          <select
-            id="item-category"
-            disabled={isSubmitting}
-            value={categoryId}
-            onChange={(e) => {
-              setCategoryId(e.target.value);
-              if (errors.categoryId)
-                setErrors((prev) => ({ ...prev, categoryId: "" }));
-            }}
-            className="w-full h-9 px-3 rounded-lg border border-[#E9ECEA] text-sm text-[#1D2522] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors"
-          >
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name} {!cat.active ? "(Đã ẩn)" : ""}
-              </option>
-            ))}
-          </select>
+          <div className="relative w-full">
+            <select
+              id="item-category"
+              disabled={isSubmitting}
+              value={categoryId}
+              onChange={(e) => {
+                setCategoryId(e.target.value);
+                if (errors.categoryId)
+                  setErrors((prev) => ({ ...prev, categoryId: "" }));
+              }}
+              className="w-full h-10 pl-3.5 pr-9 appearance-none rounded-xl border border-slate-200 text-base md:text-sm font-normal text-slate-900 bg-white focus:outline-none focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15 transition-colors cursor-pointer"
+            >
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name} {!cat.active ? "(Đã ẩn)" : ""}
+                </option>
+              ))}
+            </select>
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none flex items-center justify-center shrink-0">
+              <ChevronDown className="w-4 h-4" aria-hidden="true" />
+            </div>
+          </div>
           {errors.categoryId && (
-            <p className="text-[11px] text-[#B42318]">{errors.categoryId}</p>
+            <p className="text-[11px] text-rose-600 mt-1">{errors.categoryId}</p>
           )}
         </div>
 
@@ -202,10 +213,10 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
         <MenuItemPricingFields form={form} />
 
         {/* 4. Mô tả món */}
-        <div className="space-y-1">
+        <div>
           <label
             htmlFor="item-desc"
-            className="text-xs font-semibold text-[#1D2522]"
+            className="text-xs font-semibold text-slate-900 block mb-1.5"
           >
             Mô tả món ăn
           </label>
@@ -216,24 +227,35 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Mô tả nguyên liệu, hương vị đặc trưng..."
-            className="w-full p-3 rounded-xl border border-[#E9ECEA] text-xs text-[#1D2522] placeholder-[#727B77] bg-[#F7F8F7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#35977D] transition-colors resize-none"
+            className="w-full p-3 rounded-xl border border-slate-200 text-base md:text-sm font-normal text-slate-900 placeholder:text-slate-400 bg-white focus:outline-none focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15 transition-colors resize-none"
           />
         </div>
 
         {/* 5. Hình ảnh món ăn: Khung tải ảnh trực tiếp từ thiết bị (HF01) */}
         <MenuItemImageFields form={form} />
 
-        {/* 6. Công tắc Còn hàng & Hiển thị trên thực đơn */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E9ECEA]">
+        {/* 6. Công tắc Còn hàng & Hiển thị trên thực đơn (Gọn gàng dạng Grouped List) */}
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 divide-y divide-slate-200/60 overflow-hidden">
           {/* Tình trạng còn hàng (available) */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]">
-            <div>
-              <span className="text-xs font-semibold text-[#1D2522] block">
-                Tình trạng món
-              </span>
-              <span className="text-[11px] text-[#727B77]">
-                {isAvailable ? "Còn phục vụ" : "Tạm hết món"}
-              </span>
+          <div className="flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-50 transition-colors">
+            <div className="min-w-0 pr-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-slate-800">
+                  Tình trạng món
+                </span>
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-medium border-0 ${
+                    isAvailable
+                      ? "bg-emerald-500/10 text-[#1B6B56]"
+                      : "bg-amber-500/10 text-amber-700"
+                  }`}
+                >
+                  {isAvailable ? "Còn phục vụ" : "Tạm hết món"}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Gạt tắt khi quán tạm hết nguyên liệu chế biến
+              </p>
             </div>
             <button
               type="button"
@@ -241,29 +263,38 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               aria-checked={isAvailable}
               disabled={isSubmitting}
               onClick={() => setIsAvailable(!isAvailable)}
-              className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
-                isAvailable ? "bg-[#1D725E]" : "bg-[#E9ECEA]"
+              className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
+                isAvailable ? "bg-[#1B6B56]" : "bg-slate-300"
               }`}
             >
               <span
-                className={`block w-4 h-4 rounded-full bg-white shadow-xs transform transition-transform ${
-                  isAvailable ? "translate-x-6" : "translate-x-1"
-                } top-1 absolute`}
+                className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-xs ring-0 transition-transform ${
+                  isAvailable ? "translate-x-4" : "translate-x-0"
+                }`}
               />
             </button>
           </div>
 
           {/* Hiển thị trên thực đơn (active) */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]">
-            <div>
-              <span className="text-xs font-semibold text-[#1D2522] block">
-                Hiển thị trong thực đơn
-              </span>
-              <span className="text-[11px] text-[#727B77]">
-                {isActive
-                  ? "Đang hiển thị cho khách quét QR"
-                  : "Đã ẩn (khách không nhìn thấy)"}
-              </span>
+          <div className="flex items-center justify-between px-3.5 py-2.5 hover:bg-slate-50 transition-colors">
+            <div className="min-w-0 pr-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-slate-800">
+                  Hiển thị trong thực đơn
+                </span>
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-medium border-0 ${
+                    isActive
+                      ? "bg-emerald-500/10 text-[#1B6B56]"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {isActive ? "Đang hiển thị" : "Đã ẩn"}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Hiển thị món ăn cho khách khi quét mã QR
+              </p>
             </div>
             <button
               type="button"
@@ -271,14 +302,14 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               aria-checked={isActive}
               disabled={isSubmitting}
               onClick={() => setIsActive(!isActive)}
-              className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
-                isActive ? "bg-[#1D725E]" : "bg-[#E9ECEA]"
+              className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
+                isActive ? "bg-[#1B6B56]" : "bg-slate-300"
               }`}
             >
               <span
-                className={`block w-4 h-4 rounded-full bg-white shadow-xs transform transition-transform ${
-                  isActive ? "translate-x-6" : "translate-x-1"
-                } top-1 absolute`}
+                className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-xs ring-0 transition-transform ${
+                  isActive ? "translate-x-4" : "translate-x-0"
+                }`}
               />
             </button>
           </div>
@@ -289,13 +320,13 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       </div>
 
       {/* Footer Form: Nút Lưu & Hủy - Luôn cố định ở chân dialog */}
-      <div className="p-4 bg-white border-t border-[#E9ECEA] flex items-center justify-end gap-2 shrink-0 z-10">
+      <div className="px-4 py-3.5 md:px-5 md:py-4 bg-white border-t border-slate-200 flex items-center justify-end gap-2.5 shrink-0 z-10 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] md:pb-4">
         {onClose && (
           <button
             type="button"
             disabled={isSubmitting}
             onClick={handleAnimatedClose}
-            className="h-9 px-3.5 rounded-lg border border-[#E9ECEA] text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7] active:scale-95 transition-all"
+            className="h-11 px-4 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 active:scale-95 transition-all"
           >
             Hủy
           </button>
@@ -307,7 +338,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             uploadStatus === "uploading" ||
             uploadStatus === "validating"
           }
-          className="h-9 px-4 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-11 px-5 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-sm font-semibold flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-none"
         >
           {isSubmitting ? (
             <>
@@ -327,7 +358,6 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             </>
           ) : (
             <>
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isEditing ? "Lưu thay đổi" : "Thêm vào thực đơn"}</span>
             </>
           )}
@@ -344,16 +374,16 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           onClick={() => setShowModeSwitchConfirm(false)}
         >
           <div
-            className="w-full max-w-sm bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 space-y-3 animate-dialog-card-in"
+            className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-5 space-y-3 animate-dialog-card-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2.5 text-[#B54708]">
+            <div className="flex items-center gap-2.5 text-amber-600">
               <AlertCircle className="w-5 h-5 shrink-0" />
-              <h4 id="mode-switch-title" className="text-sm font-bold text-[#1D2522]">
+              <h4 id="mode-switch-title" className="text-sm font-bold text-slate-900">
                 Chuyển sang một giá cố định?
               </h4>
             </div>
-            <p className="text-xs text-[#55605C] leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               Bạn đang chuyển từ <strong>Nhiều cỡ</strong> sang{" "}
               <strong>Một giá cố định</strong>. Các thông tin cỡ đã nhập sẽ
               không xuất hiện trên thực đơn. Thay đổi chỉ được lưu khi bạn bấm
@@ -363,14 +393,14 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               <button
                 type="button"
                 onClick={() => setShowModeSwitchConfirm(false)}
-                className="h-9 px-3 rounded-xl border border-[#E9ECEA] text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7]"
+                className="h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Giữ nhiều cỡ
               </button>
               <button
                 type="button"
                 onClick={handleConfirmSwitchToSingle}
-                className="h-9 px-3 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold"
+                className="h-9 px-3 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-xs font-bold shadow-xs"
               >
                 Chuyển sang Một giá
               </button>
@@ -385,17 +415,17 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   if (isSidePanel) {
     return (
       <div
-        className={`h-full bg-white rounded-2xl border border-[#E9ECEA] shadow-xs overflow-hidden flex flex-col ${className}`}
+        className={`h-full bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col ${className}`}
       >
         {formContent}
       </div>
     );
   }
 
-  // Nếu là Dialog/Modal nổi (trên mobile/tablet/desktop)
+  // Nếu là Dialog/Drawer nổi (Slide-over drawer từ phải qua trên Desktop, Bottom sheet từ dưới lên trên Mobile)
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto ${
+      className={`fixed inset-0 z-50 flex flex-col justify-end lg:justify-start lg:items-end bg-slate-900/40 backdrop-blur-[1.5px] ${
         isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
       }`}
       role="dialog"
@@ -408,8 +438,10 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       />
 
       <div
-        className={`w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] my-auto bg-white rounded-2xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col ${
-          isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
+        className={`w-full max-h-[88dvh] rounded-t-[28px] border-t border-slate-200 lg:rounded-none lg:border-t-0 lg:border-l lg:border-slate-200 lg:max-w-[490px] lg:h-full lg:max-h-full bg-white shadow-2xl overflow-hidden flex flex-col ${
+          isClosing
+            ? "animate-responsive-drawer-out animate-sheet-slide-down lg:animate-drawer-out"
+            : "animate-responsive-drawer-in animate-sheet-slide-up lg:animate-drawer-in"
         } ${className}`}
       >
         {formContent}

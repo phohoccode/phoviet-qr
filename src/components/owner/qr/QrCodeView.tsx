@@ -22,7 +22,7 @@ export const QrCodeView: React.FC<QrCodeViewProps> = ({
   size = 200,
   margin = 4,
   className = '',
-  fgColor = '#1D2522',
+  fgColor = '#0F172A',
   bgColor = '#FFFFFF',
   alt = 'Mã QR quét đặt món',
 }) => {
@@ -39,7 +39,7 @@ export const QrCodeView: React.FC<QrCodeViewProps> = ({
   if (!svgMarkup || !matrix) {
     return (
       <div
-        className={`flex items-center justify-center bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-500 p-4 text-center ${className}`}
+        className={`flex items-center justify-center bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500 p-4 text-center ${className}`}
         style={{ width: size, height: size }}
         role="img"
         aria-label={alt}
@@ -54,7 +54,7 @@ export const QrCodeView: React.FC<QrCodeViewProps> = ({
 
   return (
     <div
-      className={`inline-flex items-center justify-center p-2 bg-white rounded-2xl border border-[#E9ECEA] shadow-xs select-none ${className}`}
+      className={`inline-flex items-center justify-center p-2 bg-white rounded-2xl border border-slate-200 shadow-xs select-none ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

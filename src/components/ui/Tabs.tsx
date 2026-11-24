@@ -21,14 +21,14 @@ export interface SegmentedControlProps<T extends string = string> {
 
 const containerSizeStyles: Record<TabSize, string> = {
   xs: 'h-7 p-0.5 rounded-lg text-xs gap-0.5',
-  sm: 'h-8 p-1 rounded-xl text-xs sm:text-[13px] gap-1',
-  md: 'h-9 p-1 rounded-xl text-xs sm:text-sm gap-1',
+  sm: 'h-9 p-1 rounded-xl text-xs gap-1',
+  md: 'h-10 p-1 rounded-xl text-sm gap-1',
 };
 
 const itemSizeStyles: Record<TabSize, string> = {
   xs: 'h-6 px-2 text-xs rounded-md gap-1',
-  sm: 'h-6.5 sm:h-7 px-2.5 text-xs sm:text-[13px] rounded-lg gap-1.5',
-  md: 'h-7.5 px-3 text-xs sm:text-sm rounded-lg gap-1.5',
+  sm: 'h-7 px-3 text-xs rounded-lg gap-1.5',
+  md: 'h-8 px-3.5 text-sm rounded-lg gap-1.5',
 };
 
 /**
@@ -47,7 +47,7 @@ export function SegmentedControl<T extends string = string>({
 }: SegmentedControlProps<T>) {
   return (
     <div
-      className={`inline-flex items-center bg-[#F1F3F2] border border-[#E9ECEA] select-none ${containerSizeStyles[size]} ${className}`}
+      className={`inline-flex items-center bg-slate-100 border border-slate-200 select-none ${containerSizeStyles[size]} ${className}`}
       role="tablist"
     >
       {options.map((opt) => {
@@ -62,12 +62,12 @@ export function SegmentedControl<T extends string = string>({
             aria-selected={isActive}
             disabled={isDisabled}
             onClick={() => !isDisabled && onChange(opt.id)}
-            className={`flex items-center justify-center font-semibold transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`flex items-center justify-center font-medium transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               itemSizeStyles[size]
             } ${
               isActive
-                ? 'bg-white text-[#1D725E] shadow-2xs font-bold'
-                : 'text-[#727B77] hover:text-[#1D2522] hover:bg-black/5'
+                ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
             }`}
           >
             {opt.icon && <span className="shrink-0 flex items-center">{opt.icon}</span>}
@@ -76,8 +76,8 @@ export function SegmentedControl<T extends string = string>({
               <span
                 className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold leading-tight ${
                   isActive
-                    ? 'bg-[#E8F4F0] text-[#1D725E]'
-                    : 'bg-[#E9ECEA] text-[#55605C]'
+                    ? 'bg-[#E8F5F0] text-[#1B6B56]'
+                    : 'bg-slate-200 text-slate-600'
                 }`}
               >
                 {opt.badge}

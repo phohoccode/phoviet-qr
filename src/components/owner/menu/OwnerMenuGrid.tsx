@@ -1,36 +1,62 @@
-import { AlertCircle, Coffee, Edit2, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
-import Image from "next/image";
+"use client";
+
+import React from "react";
+import {
+  AlertCircle,
+  Coffee,
+  Edit2,
+  Loader2,
+  Plus,
+  RefreshCw,
+  SearchX,
+  Trash2,
+} from "lucide-react";
 import { getMenuItemPriceDisplay } from "../../../types/contracts/menu-variants";
-import type React from "react";
 import type { OwnerMenuItem } from "../../../../docs/contracts/types";
 import type { CategoryItem, StatusFilter } from "./owner-menu-view-model";
 
 const OwnerMenuSkeleton: React.FC = () => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 animate-pulse">
-    {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-      <div
-        key={i}
-        className="bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden flex flex-col"
-      >
-        <div className="h-36 sm:h-40 bg-[#F7F8F7] w-full" />
-        <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="w-2/3 h-4 bg-[#E9ECEA] rounded" />
-            <div className="w-full h-3 bg-[#F7F8F7] rounded" />
-            <div className="w-1/2 h-3 bg-[#F7F8F7] rounded" />
-            <div className="w-1/3 h-5 bg-[#E9ECEA] rounded mt-2" />
+  <div className="space-y-4 animate-pulse">
+    {/* Skeleton Mobile List */}
+    <div className="lg:hidden space-y-2">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <div
+          key={i}
+          className="rounded-2xl border border-slate-200/80 p-2.5 flex items-center gap-3 bg-white"
+        >
+          <div className="w-16 h-16 rounded-xl bg-slate-100 shrink-0" />
+          <div className="flex-1 space-y-2">
+            <div className="w-2/3 h-4 bg-slate-100 rounded" />
+            <div className="w-1/3 h-3 bg-slate-100 rounded" />
+            <div className="w-1/4 h-4 bg-slate-100 rounded" />
           </div>
-          <div className="pt-2.5 border-t border-[#F2F4F2] flex items-center justify-between">
-            <div className="w-20 h-8 bg-[#F7F8F7] rounded-xl" />
-            <div className="w-16 h-8 bg-[#F7F8F7] rounded-xl" />
-          </div>
+          <div className="w-10 h-6 bg-slate-100 rounded-full shrink-0" />
         </div>
-      </div>
-    ))}
+      ))}
+    </div>
+
+    {/* Skeleton Desktop Table */}
+    <div className="hidden lg:block bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
+      {[1, 2, 3, 4, 5, 6].map((i) => (
+        <div key={i} className="flex items-center justify-between py-2.5 border-b border-slate-100">
+          <div className="flex items-center gap-3 w-1/3">
+            <div className="w-11 h-11 rounded-xl bg-slate-100 shrink-0" />
+            <div className="space-y-1.5 flex-1">
+              <div className="w-3/4 h-4 bg-slate-100 rounded" />
+              <div className="w-1/2 h-3 bg-slate-100 rounded" />
+            </div>
+          </div>
+          <div className="w-20 h-6 bg-slate-100 rounded-full" />
+          <div className="w-24 h-5 bg-slate-100 rounded" />
+          <div className="w-28 h-6 bg-slate-100 rounded-full" />
+          <div className="w-20 h-8 bg-slate-100 rounded-lg" />
+        </div>
+      ))}
+    </div>
   </div>
 );
 
-interface Props {
+export interface OwnerMenuGridProps {
   isLoading: boolean;
   errorMessage: string | null;
   loadMenu: () => Promise<void>;
@@ -45,6 +71,8 @@ interface Props {
   handleToggleAvailable: (item: OwnerMenuItem, event: React.MouseEvent<HTMLButtonElement>) => Promise<void>;
   setDeleteItemError: (error: string | null) => void;
   setItemToDelete: (item: OwnerMenuItem) => void;
+  viewMode?: "table" | "grid";
+  totalCount?: number;
 }
 
 export function OwnerMenuGrid({
@@ -62,221 +90,464 @@ export function OwnerMenuGrid({
   handleToggleAvailable,
   setDeleteItemError,
   setItemToDelete,
-}: Props) {
-  return (
-    <div className="flex-1 flex flex-col gap-4">
-      {isLoading && <OwnerMenuSkeleton />}
+  viewMode = "table",
+  totalCount,
+}: OwnerMenuGridProps) {
+  if (isLoading) {
+    return <OwnerMenuSkeleton />;
+  }
 
-      {errorMessage && (
-        <div className="p-8 text-center bg-[#FEF3F2] rounded-2xl border border-[#FECDCA]">
-          <AlertCircle
-            className="w-8 h-8 text-[#B42318] mx-auto mb-2"
-            aria-hidden="true"
-          />
-          <p className="text-sm font-bold text-[#912018]">{errorMessage}</p>
+  if (errorMessage) {
+    return (
+      <div className="p-8 text-center bg-rose-50 rounded-2xl border border-rose-200">
+        <AlertCircle
+          className="w-8 h-8 text-rose-600 mx-auto mb-2"
+          aria-hidden="true"
+        />
+        <p className="text-sm font-bold text-rose-900">{errorMessage}</p>
+        <button
+          type="button"
+          onClick={loadMenu}
+          className="mt-3 h-10 px-4 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 inline-flex items-center gap-2 transition-all shadow-none"
+        >
+          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Thử tải lại</span>
+        </button>
+      </div>
+    );
+  }
+
+  // Trạng thái trống: không tìm thấy món ăn nào
+  if (filteredItems.length === 0) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-10 sm:p-14 text-center shadow-none">
+        <div className="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3.5">
+          <SearchX className="w-7 h-7" aria-hidden="true" />
+        </div>
+        <h3 className="text-sm font-bold text-slate-800">
+          Không tìm thấy món ăn nào
+        </h3>
+        <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+          Thử thay đổi từ khóa tìm kiếm, chọn danh mục khác hoặc thêm món mới vào thực đơn.
+        </p>
+        <div className="mt-4 flex items-center justify-center gap-2.5">
           <button
             type="button"
-            onClick={loadMenu}
-            className="mt-3 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#B42318] text-white hover:bg-[#912018] inline-flex items-center gap-1.5"
+            onClick={() => {
+              setSearchQuery("");
+              setSelectedCategoryId("all");
+              setStatusFilter("all");
+            }}
+            className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Thử tải lại</span>
+            Xóa tất cả bộ lọc
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="h-10 inline-flex items-center gap-1.5 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-xs font-semibold shadow-none transition-all"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+            <span>Thêm món mới</span>
           </button>
         </div>
-      )}
+      </div>
+    );
+  }
 
-      {!isLoading && !errorMessage && filteredItems.length === 0 && (
-        <div className="p-10 text-center bg-white rounded-2xl border border-[#E9ECEA]">
-          <Coffee
-            className="w-8 h-8 text-[#A0A8A5] mx-auto mb-2"
-            aria-hidden="true"
-          />
-          <p className="text-sm font-bold text-[#1D2522]">
-            Không tìm thấy món ăn phù hợp
-          </p>
-          <p className="text-xs text-[#727B77] mt-1 max-w-sm mx-auto">
-            Không có món nào khớp với danh mục hoặc từ khóa lọc hiện tại.
-          </p>
-          <div className="mt-4 flex items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setSelectedCategoryId("all");
-                setStatusFilter("all");
-              }}
-              className="px-3 py-1.5 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] text-xs font-semibold text-[#55605C] transition-colors"
+  return (
+    <div className="w-full">
+      {/* ========================================================== */}
+      {/* 1. MOBILE COMPACT HORIZONTAL LIST VIEW (< lg)              */}
+      {/* ========================================================== */}
+      <div className="lg:hidden space-y-2">
+        {filteredItems.map((item) => {
+          const isItemMutating = mutatingItemId === item.id;
+          const categoryName =
+            categories.find((c) => c.id === item.categoryId)?.name || "Chưa phân loại";
+          const priceInfo = getMenuItemPriceDisplay(item);
+          const isActive = item.active && item.available;
+          const isOut = item.active && !item.available;
+          const isHidden = !item.active;
+
+          const rowOpacity = isHidden ? "opacity-65 bg-slate-50/70" : "bg-white";
+          const switchTrack = isActive ? "bg-[#1B6B56]" : "bg-slate-300";
+          const switchThumb = isActive ? "translate-x-4" : "translate-x-0";
+          const switchLabel = isActive ? "Còn" : isHidden ? "Ẩn" : "Hết";
+          const switchLabelColor = isActive
+            ? "text-[#1B6B56]"
+            : isOut
+            ? "text-rose-600"
+            : "text-slate-400";
+
+          return (
+            <div
+              key={item.id}
+              onClick={() => handleOpenEdit(item)}
+              className={`cursor-pointer rounded-xl border border-slate-200/80 p-2.5 flex items-center gap-3 shadow-none hover:border-slate-300 active:scale-[0.995] transition-all ${rowOpacity}`}
             >
-              Xóa tất cả bộ lọc
-            </button>
-            <button
-              type="button"
-              onClick={handleOpenCreate}
-              className="px-3.5 py-1.5 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs"
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Thêm món mới</span>
-            </button>
-          </div>
-        </div>
-      )}
+              {/* Trái: Ảnh thumbnail 64x64px bo góc */}
+              <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 flex items-center justify-center">
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center justify-center text-slate-400 bg-slate-50 w-full h-full">
+                    <Coffee className="w-6 h-6 text-[#1B6B56]/50" />
+                  </div>
+                )}
 
-      {!isLoading && !errorMessage && filteredItems.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-          {filteredItems.map((item) => {
-            const isItemMutating = mutatingItemId === item.id;
-            const categoryName =
-              categories.find((c) => c.id === item.categoryId)?.name ||
-              "Chung";
-
-            return (
-              <div
-                key={item.id}
-                onClick={() => handleOpenEdit(item)}
-                className="group bg-white rounded-2xl border border-[#E9ECEA] hover:border-[#35977D] hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col cursor-pointer relative"
-              >
-                {/* Ảnh món ăn & Badges */}
-                <div className="relative w-full h-36 sm:h-40 bg-[#F7F8F7] overflow-hidden flex items-center justify-center shrink-0">
-                  {item.imageUrl ? (
-                    <Image
-                      src={item.imageUrl}
-                      alt={item.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center text-[#A0A8A5] gap-1">
-                      <Coffee
-                        className="w-8 h-8 text-[#35977D]/60"
-                        aria-hidden="true"
-                      />
-                      <span className="text-[10px] font-medium text-[#727B77]">
-                        Chưa có ảnh
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Huy hiệu danh mục & Trạng thái ẩn/hiện */}
-                  <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/95 backdrop-blur-xs text-[#55605C] border border-[#E9ECEA] shadow-2xs">
-                      {categoryName}
+                {/* Badge đè nếu hết hoặc ẩn */}
+                {isOut && (
+                  <div className="absolute inset-0 bg-slate-900/55 flex items-center justify-center">
+                    <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[11px] font-medium leading-none tracking-wide">
+                      Hết
                     </span>
-                    {!item.active && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1D2522]/85 text-white shadow-2xs">
+                  </div>
+                )}
+                {isHidden && (
+                  <div className="absolute inset-0 bg-slate-900/55 flex items-center justify-center">
+                    <span className="px-1.5 py-0.5 rounded bg-slate-700 text-white text-[11px] font-medium leading-none tracking-wide">
+                      Ẩn
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Giữa: Tên món + Danh mục + Giá bán */}
+              <div className="flex-1 min-w-0 py-0.5">
+                <h3 className="text-sm font-semibold text-slate-900 leading-snug truncate">
+                  {item.name}
+                </h3>
+                <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-medium leading-none">
+                  {categoryName}
+                </span>
+                <p className="text-sm font-bold text-[#1B6B56] tabular-nums leading-tight mt-1">
+                  {priceInfo.displayPrice}
+                </p>
+              </div>
+
+              {/* Phải: Công tắc gạt 1 chạm bật/tắt còn hàng */}
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="flex flex-col items-center justify-center pl-1.5 pr-0.5 shrink-0"
+                title="Chạm để bật/tắt trạng thái còn hàng"
+              >
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isActive}
+                  disabled={isItemMutating}
+                  onClick={(e) => handleToggleAvailable(item, e)}
+                  className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none ${switchTrack}`}
+                  aria-label={`Đổi tình trạng ${item.name}`}
+                >
+                  {isItemMutating ? (
+                    <Loader2 className="w-3 h-3 animate-spin mx-auto text-white" />
+                  ) : (
+                    <span
+                      className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform ${switchThumb}`}
+                    />
+                  )}
+                </button>
+                <span className={`text-[11px] font-medium mt-1 leading-none ${switchLabelColor}`}>
+                  {switchLabel}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ========================================================== */}
+      {/* 2. DESKTOP VIEW (DATA TABLE HOẶC GRID) (>= lg)            */}
+      {/* ========================================================== */}
+      <div className="hidden lg:block">
+        {viewMode === "table" ? (
+          /* DATA TABLE VIEW (Flat UI: 1 lớp bề mặt, không đổ bóng) */
+          <div className="bg-white rounded-xl border border-slate-200/75 shadow-none overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="py-3 pl-5 pr-3">Món ăn</th>
+                    <th className="py-3 px-3">Danh mục</th>
+                    <th className="py-3 px-3 text-right">Giá bán</th>
+                    <th className="py-3 px-4">Trạng thái</th>
+                    <th className="py-3 pl-3 pr-5 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredItems.map((item) => {
+                    const isItemMutating = mutatingItemId === item.id;
+                    const categoryName =
+                      categories.find((c) => c.id === item.categoryId)?.name ||
+                      "Chưa phân loại";
+                    const priceInfo = getMenuItemPriceDisplay(item);
+                    const isActive = item.active && item.available;
+                    const isHidden = !item.active;
+                    const hasDesc = Boolean(item.description && item.description.trim().length > 0);
+
+                    const switchTrack = isActive ? "bg-[#1B6B56]" : "bg-slate-300";
+                    const switchThumb = isActive ? "translate-x-4" : "translate-x-0";
+
+                    const statusLabelHtml = isActive ? (
+                      <span className="text-xs font-semibold text-[#1B6B56]">Còn hàng</span>
+                    ) : isHidden ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
                         Đã ẩn
                       </span>
-                    )}
-                  </div>
-                </div>
+                    ) : (
+                      <span className="text-xs font-semibold text-amber-700">Hết hàng</span>
+                    );
 
-                {/* Thông tin món ăn */}
-                <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between gap-3">
-                  <div>
-                    <h4
-                      className="text-sm sm:text-base font-bold text-[#1D2522] group-hover:text-[#1D725E] transition-colors line-clamp-1"
-                      title={item.name}
-                    >
-                      {item.name}
-                    </h4>
+                    return (
+                      <tr
+                        key={item.id}
+                        className={`group hover:bg-slate-50/90 transition-colors ${
+                          isHidden ? "bg-slate-50/40" : ""
+                        }`}
+                      >
+                        {/* 1. Món ăn */}
+                        <td className="py-3 pl-5 pr-3">
+                          <div className="flex items-center gap-3.5 min-w-[220px]">
+                            <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 shrink-0 flex items-center justify-center">
+                              {item.imageUrl ? (
+                                <img
+                                  src={item.imageUrl}
+                                  alt={item.name}
+                                  className={`w-full h-full object-cover ${
+                                    isHidden ? "opacity-60 grayscale-[40%]" : ""
+                                  }`}
+                                />
+                              ) : (
+                                <Coffee className="w-5 h-5 text-emerald-600/40" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p
+                                className={`text-sm font-bold text-slate-900 leading-snug truncate ${
+                                  isHidden ? "text-slate-500" : ""
+                                }`}
+                              >
+                                {item.name}
+                              </p>
+                              {hasDesc && (
+                                <p className="text-xs text-slate-400 truncate max-w-[340px] mt-0.5">
+                                  {item.description}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </td>
 
-                    <p className="text-xs text-[#727B77] line-clamp-2 mt-1 min-h-[32px]">
-                      {item.description || "Chưa có mô tả cho món này."}
-                    </p>
+                        {/* 2. Danh mục */}
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium">
+                            {categoryName}
+                          </span>
+                        </td>
 
-                    {(() => {
-                      const priceInfo = getMenuItemPriceDisplay(item);
-                      return (
-                        <div className="flex items-center flex-wrap gap-2 mt-2">
-                          <span
-                            className={`text-sm sm:text-base font-bold ${
-                              priceInfo.hasActiveVariants
-                                ? "text-[#1D725E]"
-                                : "text-[#B42318]"
-                            }`}
-                          >
+                        {/* 3. Giá bán */}
+                        <td className="py-3 px-3 text-right whitespace-nowrap">
+                          <span className="text-sm font-bold text-slate-900 tabular-nums">
                             {priceInfo.displayPrice}
                           </span>
-                          {priceInfo.isVariants &&
-                            priceInfo.hasActiveVariants && (
-                              <span className="text-[10px] font-semibold text-[#1D725E] bg-[#E8F4F0] border border-[#C6E7DC] px-1.5 py-0.5 rounded">
-                                {priceInfo.countActiveVariants} cỡ
-                              </span>
-                            )}
-                          {item.options && item.options.length > 0 && (
-                            <span className="text-[10px] text-[#727B77] bg-[#F7F8F7] px-1.5 py-0.5 rounded border border-[#E9ECEA]">
-                              +{item.options.length} tùy chọn
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })()}
+                        </td>
+
+                        {/* 4. Trạng thái (Toggle Switch) */}
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={isActive}
+                              disabled={isItemMutating}
+                              onClick={(e) => handleToggleAvailable(item, e)}
+                              title={
+                                isActive ? "Bấm để báo hết hàng" : "Bấm để mở bán lại"
+                              }
+                              aria-label={`Đổi tình trạng ${item.name}`}
+                              className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none ${switchTrack}`}
+                            >
+                              {isItemMutating ? (
+                                <Loader2 className="w-3 h-3 animate-spin mx-auto text-white" />
+                              ) : (
+                                <span
+                                  className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform ${switchThumb}`}
+                                />
+                              )}
+                            </button>
+                            {statusLabelHtml}
+                          </div>
+                        </td>
+
+                        {/* 5. Thao tác */}
+                        <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEdit(item)}
+                              className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/70 border-0 text-slate-800 text-xs font-medium transition-all"
+                              aria-label={`Chỉnh sửa ${item.name}`}
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                              <span>Sửa</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDeleteItemError(null);
+                                setItemToDelete(item);
+                              }}
+                              title={`Xóa món ${item.name}`}
+                              aria-label={`Xóa món ${item.name}`}
+                              className="w-8 h-8 inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Chân bảng */}
+            <div className="px-5 py-3 bg-slate-50/60 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>
+                Đang hiển thị{" "}
+                <strong className="text-slate-800">{filteredItems.length}</strong>
+                {totalCount !== undefined ? ` / ${totalCount}` : ""} món ăn
+              </span>
+              <span className="hidden sm:inline text-[11px] text-slate-400">
+                Mẹo: Gạt công tắc để bật/tắt trạng thái còn hàng tức thì
+              </span>
+            </div>
+          </div>
+        ) : (
+          /* GRID VIEW */
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredItems.map((item) => {
+              const isItemMutating = mutatingItemId === item.id;
+              const categoryName =
+                categories.find((c) => c.id === item.categoryId)?.name ||
+                "Chưa phân loại";
+              const priceInfo = getMenuItemPriceDisplay(item);
+              const isActive = item.active && item.available;
+              const isHidden = !item.active;
+              const hasDesc = Boolean(item.description && item.description.trim().length > 0);
+
+              const switchTrack = isActive ? "bg-[#1B6B56]" : "bg-slate-300";
+              const switchThumb = isActive ? "translate-x-4" : "translate-x-0";
+
+              const badgeHtml = isActive ? (
+                <span className="text-[11px] font-semibold text-[#1B6B56]">Còn hàng</span>
+              ) : isHidden ? (
+                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                  Đã ẩn
+                </span>
+              ) : (
+                <span className="text-[11px] font-semibold text-amber-700">Hết hàng</span>
+              );
+
+              return (
+                <div
+                  key={item.id}
+                  className={`bg-white rounded-2xl border border-slate-200/80 p-4 shadow-none hover:border-slate-300 transition-all flex flex-col justify-between gap-3.5 ${
+                    isHidden ? "opacity-75" : ""
+                  }`}
+                >
+                  {/* Phần trên: Ảnh + Tên + Giá */}
+                  <div className="flex items-start gap-3">
+                    <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 shrink-0 relative flex items-center justify-center">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Coffee className="w-6 h-6 text-[#1B6B56]/50" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-semibold text-slate-900 leading-snug truncate">
+                        {item.name}
+                      </h3>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium leading-none">
+                        {categoryName}
+                      </span>
+                      <p className="text-sm font-bold text-[#1B6B56] tabular-nums mt-1">
+                        {priceInfo.displayPrice}
+                      </p>
+                    </div>
                   </div>
 
-                  {/* Bộ điều khiển nhanh: Toggle còn hàng & Nút chỉnh sửa */}
-                  <div className="pt-2.5 border-t border-[#F2F4F2] flex items-center justify-between gap-2">
-                    {/* Nút toggle tình trạng còn hàng */}
-                    <button
-                      type="button"
-                      disabled={isItemMutating}
-                      onClick={(e) => handleToggleAvailable(item, e)}
-                      className={`h-8 px-2.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
-                        item.available
-                          ? "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC] hover:bg-[#D5EFE7]"
-                          : "bg-[#FEF3F2] text-[#912018] border-[#FECDCA] hover:bg-[#FEE4E2]"
-                      }`}
-                      title="Bấm để đổi nhanh tình trạng còn / hết hàng"
-                      aria-label={`Đổi tình trạng ${item.name}`}
-                    >
-                      {isItemMutating && (
-                        <Loader2 className="w-3 h-3 animate-spin text-[#1D725E]" />
-                      )}
-                      <span>
-                        {isItemMutating
-                          ? "Đang lưu..."
-                          : item.available
-                            ? "Còn hàng"
-                            : "Hết hàng"}
-                      </span>
-                    </button>
+                  {hasDesc && (
+                    <p className="text-xs text-slate-500 line-clamp-1">
+                      {item.description}
+                    </p>
+                  )}
 
-                    {/* Nhóm thao tác Sửa / Xóa */}
+                  {/* Phần dưới: Toggle Switch + Nút Sửa / Xóa */}
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={isActive}
+                        disabled={isItemMutating}
+                        onClick={(e) => handleToggleAvailable(item, e)}
+                        className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none ${switchTrack}`}
+                        aria-label={`Đổi tình trạng ${item.name}`}
+                      >
+                        {isItemMutating ? (
+                          <Loader2 className="w-3 h-3 animate-spin mx-auto text-white" />
+                        ) : (
+                          <span
+                            className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform ${switchThumb}`}
+                          />
+                        )}
+                      </button>
+                      {badgeHtml}
+                    </div>
+
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleOpenEdit(item);
-                        }}
-                        className="h-8 px-2.5 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] hover:text-[#1D725E] text-[#55605C] border border-[#E9ECEA] hover:border-[#C6E7DC] flex items-center gap-1 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                        onClick={() => handleOpenEdit(item)}
+                        className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-[#1B6B56] hover:text-[#1B6B56] text-slate-700 text-xs font-medium transition-all"
                         aria-label={`Chỉnh sửa ${item.name}`}
                       >
-                        <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Edit2 className="w-3.5 h-3.5" />
                         <span>Sửa</span>
                       </button>
-
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
+                        onClick={() => {
                           setDeleteItemError(null);
                           setItemToDelete(item);
                         }}
-                        className="h-8 w-8 rounded-xl bg-[#F7F8F7] hover:bg-[#FEF3F2] text-[#727B77] hover:text-[#B42318] border border-[#E9ECEA] hover:border-[#FECDCA] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318]"
                         title={`Xóa món ${item.name}`}
                         aria-label={`Xóa món ${item.name}`}
+                        className="w-8 h-8 inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all"
                       >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

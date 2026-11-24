@@ -62,10 +62,10 @@ export const OrdersPaginationFooter: React.FC<OrdersPaginationFooterProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="py-3 flex items-center justify-center gap-2 text-xs font-semibold text-[#1D725E] bg-[#E8F4F0]/40 rounded-xl border border-[#C6E7DC]/60 animate-fadeIn"
+          className="py-3 flex items-center justify-center gap-2 text-xs font-medium text-slate-600 bg-slate-100 rounded-xl border-0 animate-fadeIn"
           data-testid="orders-loading-more-indicator"
         >
-          <Loader2 className="w-4 h-4 animate-spin text-[#1D725E]" />
+          <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
           <span>Đang tải thêm đơn...</span>
         </div>
       )}
@@ -74,17 +74,17 @@ export const OrdersPaginationFooter: React.FC<OrdersPaginationFooterProps> = ({
       {errorMessage && !isLoadingMore && (
         <div
           role="alert"
-          className="p-3 bg-[#FEF3F2] rounded-xl border border-[#FECDCA] text-xs text-[#D92D20] flex items-center justify-between gap-2 shadow-2xs"
+          className="p-3 bg-rose-50 rounded-xl border border-rose-200 text-xs text-rose-600 flex items-center justify-between gap-2 shadow-2xs"
           data-testid="orders-load-more-error"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 shrink-0 text-[#D92D20]" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
             <span className="truncate">{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={onRetry || onLoadMore}
-            className="px-3 py-1.5 rounded-lg bg-[#D92D20] text-white font-bold text-[11px] shrink-0 hover:bg-[#B42318] active:scale-95 transition-all flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D92D20]"
+            className="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-semibold text-xs shrink-0 hover:bg-rose-700 active:scale-95 transition-all flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
           >
             <RefreshCw className="w-3 h-3" />
             <span>Thử lại</span>
@@ -98,7 +98,7 @@ export const OrdersPaginationFooter: React.FC<OrdersPaginationFooterProps> = ({
           <button
             type="button"
             onClick={onLoadMore}
-            className="w-full py-2.5 px-4 rounded-xl border border-[#E9ECEA] bg-white hover:bg-[#F7F8F7] active:scale-[0.99] text-xs font-semibold text-[#1D725E] transition-all flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] shadow-2xs"
+            className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] text-sm font-semibold text-[#1B6B56] transition-all flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] shadow-none"
             aria-label={loadMoreLabel}
             data-testid="orders-load-more-fallback-button"
           >
@@ -110,11 +110,11 @@ export const OrdersPaginationFooter: React.FC<OrdersPaginationFooterProps> = ({
       {/* 5. Kết thúc danh sách khi đã duyệt hết toàn bộ đơn hàng */}
       {!hasMore && loadedCount > 0 && !errorMessage && (
         <div
-          className="py-3 text-center text-[11px] text-[#727B77] flex items-center justify-center gap-1.5 border-t border-[#E9ECEA]/60 mt-2 select-none"
+          className="py-3 text-center text-xs font-normal text-slate-500 flex items-center justify-center gap-1.5 border-t border-slate-100 mt-2 select-none"
           data-testid="orders-end-of-list"
         >
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#1D725E]" />
-          <span>
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#1B6B56]" />
+          <span className="tabular-nums">
             {totalCount !== null
               ? `Đã hiển thị toàn bộ ${totalCount} đơn hàng`
               : `Đã hiển thị tất cả ${loadedCount} đơn hàng`}

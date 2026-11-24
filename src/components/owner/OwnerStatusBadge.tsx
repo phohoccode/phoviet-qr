@@ -38,7 +38,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'pending':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEF6EE] text-[#8A4D00] border border-[#F9DBAF] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-700 border-0 ${className}`}
         >
           <Clock className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Chờ thanh toán</span>
@@ -48,7 +48,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'accepted':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F1F3F2] text-[#55605C] border border-[#DDE2E0] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border-0 ${className}`}
         >
           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Chờ làm</span>
@@ -58,7 +58,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'preparing':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EBF3FB] text-[#1D528A] border border-[#CFE2F5] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-500/10 text-sky-700 border-0 ${className}`}
         >
           <ChefHat className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Đang làm</span>
@@ -68,7 +68,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'ready':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E8F4F0] text-[#165B4B] border border-[#C6E7DC] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-700 border-0 ${className}`}
         >
           <Bell className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Sẵn sàng</span>
@@ -78,7 +78,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'completed':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF5EA] text-[#1E561E] border border-[#C3E4C3] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1B6B56]/10 text-[#1B6B56] border-0 ${className}`}
         >
           <PackageCheck className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Đã giao</span>
@@ -88,7 +88,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'cancelled':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3F2] text-[#912018] border border-[#FECDCA] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/10 text-rose-600 border-0 ${className}`}
         >
           <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Đã hủy</span>
@@ -99,7 +99,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'exception':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFF4E5] text-[#B25E00] border border-[#FFD699] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-700 border-0 ${className}`}
         >
           <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Cần đối soát</span>
@@ -109,7 +109,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'paid':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E8F4F0] text-[#165B4B] border border-[#C6E7DC] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1B6B56]/10 text-[#1B6B56] border-0 ${className}`}
         >
           <Check className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Đã trả tiền</span>
@@ -119,7 +119,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'unpaid':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F7F8F7] text-[#727B77] border border-[#E9ECEA] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border-0 ${className}`}
         >
           <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Chưa thanh toán</span>
@@ -129,7 +129,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     default:
       return (
         <span
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 ${className}`}
+          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border-0 ${className}`}
         >
           <span className='whitespace-nowrap'>{String(status)}</span>
         </span>

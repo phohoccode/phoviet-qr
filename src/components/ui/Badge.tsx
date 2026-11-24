@@ -6,17 +6,18 @@ export type BadgeSize = "sm" | "md";
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
   size?: BadgeSize;
+  rounded?: "lg" | "full";
   icon?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  success: "bg-[#E8F4F0] text-[#165B4B] border-[#C6E7DC]",
-  info: "bg-[#EBF3FB] text-[#1D528A] border-[#D0E2F7]",
-  warning: "bg-[#FEF6EE] text-[#8A4D00] border-[#F9DBAF]",
-  error: "bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]",
-  neutral: "bg-[#F1F3F2] text-[#55605C] border-[#E9ECEA]",
+  success: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  info: "bg-sky-50 text-sky-700 border-sky-200",
+  warning: "bg-amber-50 text-amber-700 border-amber-200",
+  error: "bg-rose-50 text-rose-600 border-rose-200",
+  neutral: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
 const sizeStyles: Record<BadgeSize, string> = {
@@ -28,11 +29,12 @@ const sizeStyles: Record<BadgeSize, string> = {
  * Badge — Nhãn trạng thái chuẩn hóa Phở Việt (UI/UX Pro Max).
  * - Phong cách Flat & Minimal.
  * - Loại bỏ hoàn toàn dot tròn phía trước theo tiêu chuẩn thiết kế.
- * - Bo góc tròn mềm (rounded-full), viền 1px tinh tế.
+ * - Bo góc chuẩn: rounded-lg (8px) cho badge trạng thái tĩnh.
  */
 export const Badge: React.FC<BadgeProps> = ({
   variant = "neutral",
   size = "md",
+  rounded = "lg",
   icon,
   children,
   className = "",
@@ -40,7 +42,9 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   return (
     <span
-      className={`inline-flex items-center justify-center gap-1 font-semibold rounded-full border whitespace-nowrap leading-normal transition-colors ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1 font-semibold ${
+        rounded === "full" ? "rounded-full" : "rounded-lg"
+      } border whitespace-nowrap leading-normal transition-colors ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       {...props}
     >
       {icon && <span className="shrink-0 flex items-center justify-center">{icon}</span>}

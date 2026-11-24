@@ -25,13 +25,13 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
   } = form;
 
   return (
-    <div className="pt-2 border-t border-[#E9ECEA] space-y-2.5">
+    <div className="pt-2 border-t border-slate-200 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h4 className="text-xs font-bold text-[#1D2522] uppercase tracking-wider">
+          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
             Tùy chọn kèm theo ({options.length})
           </h4>
-          <p className="text-[10px] text-[#727B77]">
+          <p className="text-[10px] text-slate-500">
             Món thêm và phụ phí (ví dụ: Thêm trứng chần, Ít đá, Trân châu...).
             Tách biệt với chọn cỡ.
           </p>
@@ -40,7 +40,7 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
           type="button"
           disabled={isSubmitting}
           onClick={handleAddOption}
-          className="px-2.5 py-1 rounded-lg bg-[#E8F4F0] text-[#1D725E] hover:bg-[#1D725E] hover:text-white text-xs font-bold flex items-center gap-1 transition-colors"
+          className="h-8 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-800 border-0 text-xs font-semibold flex items-center gap-1 transition-colors"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="whitespace-nowrap">Thêm tùy chọn</span>
@@ -48,7 +48,7 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
       </div>
 
       {options.length === 0 ? (
-        <div className="p-3 rounded-xl bg-[#F7F8F7] border border-dashed border-[#E9ECEA] text-center text-[11px] text-[#727B77]">
+        <div className="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-[11px] text-slate-500">
           Món này chưa có tùy chọn thêm nào.
         </div>
       ) : (
@@ -56,7 +56,7 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
           {options.map((opt, idx) => (
             <div
               key={opt.id || idx}
-              className="p-2.5 rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] flex items-center gap-2"
+              className="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center gap-2"
             >
               {/* Tên tùy chọn */}
               <div className="flex-1 min-w-0">
@@ -68,10 +68,10 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
                     handleOptionChange(idx, "name", e.target.value)
                   }
                   placeholder="Tên tùy chọn (vd: Thêm trứng chần)"
-                  className="w-full h-8 px-2.5 rounded-lg border border-[#E9ECEA] text-xs bg-white text-[#1D2522] focus:outline-none focus:ring-1 focus:ring-[#35977D]"
+                  className="w-full h-9 px-3 rounded-xl border border-slate-200 text-base md:text-xs font-normal bg-white text-slate-900 focus:outline-none focus:border-[#1B6B56] focus:ring-1 focus:ring-[#1B6B56]"
                 />
                 {errors[`option_${idx}`] && (
-                  <p className="text-[10px] text-[#B42318] mt-0.5">
+                  <p className="text-[11px] text-rose-600 mt-1">
                     {errors[`option_${idx}`]}
                   </p>
                 )}
@@ -91,9 +91,9 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
                     )
                   }
                   placeholder="+0"
-                  className="w-full h-8 pl-2 pr-6 rounded-lg border border-[#E9ECEA] text-xs bg-white text-[#1D2522] focus:outline-none focus:ring-1 focus:ring-[#35977D]"
+                  className="w-full h-9 pl-3 pr-6 rounded-xl border border-slate-200 text-base md:text-xs font-bold bg-white text-slate-900 tabular-nums focus:outline-none focus:border-[#1B6B56] focus:ring-1 focus:ring-[#1B6B56]"
                 />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#727B77] pointer-events-none">
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">
                   đ
                 </span>
               </div>
@@ -109,10 +109,10 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
                     opt.available === false,
                   )
                 }
-                className={`h-8 px-2 rounded-lg text-[10px] font-semibold border flex items-center gap-1 transition-colors shrink-0 ${
+                className={`h-9 px-2.5 rounded-xl text-xs font-medium border-0 flex items-center gap-1 transition-colors shrink-0 ${
                   opt.available !== false
-                    ? "bg-[#E8F4F0] border-[#35977D]/30 text-[#1D725E]"
-                    : "bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]"
+                    ? "bg-emerald-500/10 text-[#1B6B56]"
+                    : "bg-rose-500/10 text-rose-600"
                 }`}
                 title={
                   opt.available !== false
@@ -128,10 +128,10 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => handleRemoveOption(idx)}
-                className="w-8 h-8 rounded-lg text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] flex items-center justify-center transition-colors shrink-0"
+                className="w-9 h-9 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors shrink-0"
                 aria-label={`Xóa tùy chọn ${opt.name || idx + 1}`}
               >
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           ))}
