@@ -177,7 +177,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
               TAB 4: BÁO CÁO (Doanh thu cuối ngày R01, phân bổ danh mục, kênh, đối soát)
              ================================================================= */}
           {activeTab === "reports" && (
-            <div className="flex-1 max-w-5xl mx-auto w-full py-2 sm:py-4 space-y-4">
+            <div className="flex-1 w-full py-2 sm:py-4 space-y-4">
               <DailyRevenueReportView />
             </div>
           )}

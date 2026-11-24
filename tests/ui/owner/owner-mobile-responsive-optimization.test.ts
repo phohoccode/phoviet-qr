@@ -5,6 +5,7 @@ import { OwnerHeader } from "@/components/owner/OwnerHeader";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { QueueHeader } from "@/components/owner/orders/QueueHeader";
 import { OrderFilters } from "@/components/owner/orders/OrderFilters";
+import { DailyRevenueReportView } from "@/components/owner/reports/DailyRevenueReportView";
 
 describe("Owner Dashboard Mobile UI Optimization (< md)", () => {
   describe("1. OwnerHeader Mobile Layout", () => {
@@ -116,6 +117,32 @@ describe("Owner Dashboard Mobile UI Optimization (< md)", () => {
       // Desktop layout is preserved
       expect(html).toContain("hidden md:block");
       expect(html).toContain("Tất cả trạng thái");
+    });
+  });
+
+  describe("5. DailyRevenueReportView Mobile Optimization", () => {
+    it("renders compact mobile header and preserves desktop layout", () => {
+      const html = renderToStaticMarkup(
+        React.createElement(DailyRevenueReportView, {
+          initialDate: "2026-10-26",
+        })
+      );
+
+      // Mobile compact card
+      expect(html).toContain("md:hidden");
+      expect(html).toContain("Báo cáo doanh thu");
+      expect(html).toContain("CSV");
+      expect(html).toContain("Hôm nay");
+      expect(html).toContain("Hôm qua");
+      expect(html).toContain("26/10");
+      expect(html).toContain("Tất cả");
+      expect(html).toContain("Tại bàn");
+      expect(html).toContain("Mang đi");
+
+      // Desktop layout is preserved
+      expect(html).toContain("hidden md:block");
+      expect(html).toContain("Báo cáo doanh thu cuối ngày");
+      expect(html).toContain("Ngày:");
     });
   });
 });

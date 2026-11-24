@@ -59,6 +59,19 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           Đơn hàng
         </h2>
 
+        {/* Badge thống kê nhanh trạng thái */}
+        <div className="flex items-center gap-1.5 text-xs">
+          <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium">
+            Chờ: <strong className="font-bold text-slate-900">{counts.accepted}</strong>
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-medium">
+            Đang làm: <strong className="font-bold text-blue-900">{counts.preparing}</strong>
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-medium">
+            Sẵn sàng: <strong className="font-bold text-emerald-900">{counts.ready}</strong>
+          </span>
+        </div>
+
         {onViewChange && (
           <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60 text-xs font-semibold">
             <button

@@ -121,6 +121,18 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
             {ticketDisplay}
           </span>
 
+          {isLoading && (
+            <span
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700"
+              title="Đang tải dữ liệu..."
+            >
+              <Loader2
+                className="w-3.5 h-3.5 animate-spin"
+                aria-hidden="true"
+              />
+            </span>
+          )}
+
           {/* Huy hiệu loại đơn: Bàn hoặc Mang đi */}
           {isDineIn ? (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-xs font-semibold">

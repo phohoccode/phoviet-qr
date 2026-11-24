@@ -77,6 +77,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
     } else if (typeof window !== "undefined") {
       setInternalRefreshing(true);
       window.dispatchEvent(new CustomEvent("owner:refresh-orders"));
+      window.dispatchEvent(new CustomEvent("owner:refresh-reports"));
       setTimeout(() => setInternalRefreshing(false), 800);
     }
   }, [onRefresh]);
