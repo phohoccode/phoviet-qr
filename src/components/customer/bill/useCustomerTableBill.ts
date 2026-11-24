@@ -4,8 +4,6 @@ import type { TableBillView } from './types';
 import { fetchPublicSessionBill, MenuApiError } from '@/features/customer/api-client';
 import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
 import type { ConnectionViewState } from '@/features/realtime/types';
-import { soundManager } from '@/lib/audio/sound-manager';
-import { soundDeduplicator } from '@/lib/audio/sound-deduplicator';
 
 export interface UseCustomerTableBillOptions {
   qrCode: string;
@@ -39,11 +37,6 @@ export function useCustomerTableBill({ qrCode, sessionId, initialBill = null, en
   // silently resolve the QR's newly opened S2 session instead.
   const pinnedSessionId = sessionId ?? (snapshot.key === key ? snapshot.pinnedSessionId : initialBill?.session.id);
 
-  // Baseline seeding cho hóa đơn đã thanh toán trước đó
-  if (initialBill?.session.paymentStatus === 'paid' && initialBill.session.id) {
-    soundDeduplicator.seedBaseline([`payment-success:table:${initialBill.session.id}`]);
-  }
-
   const sync = useAuthorizedSnapshot({
     scope: 'guest-bill:' + key, audience: 'guest', enabled: enabled && Boolean(qrCode),
     pollMs: Math.max(6000, refetchIntervalMs),
@@ -59,12 +52,6 @@ export function useCustomerTableBill({ qrCode, sessionId, initialBill = null, en
         }
         return { key, bill: data, pinnedSessionId: data.session.id };
       });
-      // Phát âm thanh khi hóa đơn bàn được xác nhận thanh toán thành công
-      if (data.session.paymentStatus === 'paid') {
-        if (soundDeduplicator.checkAndMark(`payment-success:table:${data.session.id}`)) {
-          void soundManager.playPaymentSuccess('customer');
-        }
-      }
       setFault(null);
     },
     onError: err => {

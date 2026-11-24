@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { soundManager, type SoundRole } from '@/lib/audio/sound-manager';
+import { soundManager } from '@/lib/audio/sound-manager';
+
+const SOUND_CHANGE_EVENT = 'pho_viet_sound_change';
 
 export function useSound() {
   const [isEnabled, setIsEnabled] = useState<boolean>(() => soundManager.isEnabled());
@@ -9,9 +11,14 @@ export function useSound() {
   const [isUnlocked, setIsUnlocked] = useState<boolean>(() => soundManager.isUnlocked());
 
   useEffect(() => {
-    setIsEnabled(soundManager.isEnabled());
-    setVolumeState(soundManager.getVolume());
-    setIsUnlocked(soundManager.isUnlocked());
+    const handleSoundChange = () => {
+      setIsEnabled(soundManager.isEnabled());
+      setVolumeState(soundManager.getVolume());
+      setIsUnlocked(soundManager.isUnlocked());
+    };
+    handleSoundChange();
+    window.addEventListener(SOUND_CHANGE_EVENT, handleSoundChange);
+    return () => window.removeEventListener(SOUND_CHANGE_EVENT, handleSoundChange);
   }, []);
 
   const toggleSound = useCallback(() => {
@@ -24,6 +31,9 @@ export function useSound() {
       void soundManager.unlock().then((unlocked) => {
         setIsUnlocked(unlocked);
       });
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(SOUND_CHANGE_EVENT));
     }
   }, []);
 

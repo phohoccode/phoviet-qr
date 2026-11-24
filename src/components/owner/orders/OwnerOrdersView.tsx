@@ -27,9 +27,6 @@ import { OrdersQueueSkeleton, OrderDetailSkeleton } from "../OwnerTabSkeletons";
 import type { ConnectionViewState } from "@/components/realtime";
 import { useOwnerOrdersQuery } from "./use-owner-orders-query";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
-import { soundManager } from "@/lib/audio/sound-manager";
-import { soundDeduplicator } from "@/lib/audio/sound-deduplicator";
-import { useSound } from "@/hooks/use-sound";
 
 export interface OwnerOrdersViewProps {
   initialOrders?: OrderDetail[];
@@ -61,9 +58,6 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
   onRetryConnection,
   className = "",
 }) => {
-  // Sound Manager Hook cho Admin POS
-  const { isEnabled: isSoundEnabled, toggleSound } = useSound();
-
   // 6. Thông báo Toast nổi
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
@@ -146,49 +140,6 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     }
   }, [orders]);
 
-  // Baseline initialization & Realtime Sound Triggers cho Admin POS
-  const hasInitializedOrdersBaselineRef = useRef(false);
-
-  useEffect(() => {
-    if (!hasInitializedOrdersBaselineRef.current) {
-      const initialPool = orders.length > 0 ? orders : initialOrders;
-      if (initialPool.length > 0) {
-        const baselineKeys = initialPool.flatMap((o) => [
-          `new-order:${o.id}`,
-          ...(o.status === "ready" || o.status === "completed" ? [`order-ready:${o.id}`] : []),
-          ...(o.paymentStatus === "paid" ? [`payment-success:order:${o.id}`, `payment-success:takeaway:${o.id}`] : []),
-        ]);
-        soundDeduplicator.seedBaseline(baselineKeys);
-      }
-      hasInitializedOrdersBaselineRef.current = true;
-      return;
-    }
-
-    // Xử lý các sự kiện đơn hàng mới hoặc chuyển trạng thái
-    for (const order of orders) {
-      // 1. Khách gửi đơn mới / Đơn mới vào hàng đợi chờ xử lý (accepted)
-      if (order.status === "accepted") {
-        if (soundDeduplicator.checkAndMark(`new-order:${order.id}`)) {
-          void soundManager.playNewOrder("admin");
-        }
-      }
-
-      // 2. Đơn hoàn thành chế biến (ready)
-      if (order.status === "ready") {
-        if (soundDeduplicator.checkAndMark(`order-ready:${order.id}`)) {
-          void soundManager.playOrderReady("admin");
-        }
-      }
-
-      // 3. Thanh toán VietQR / nhân viên xác nhận thành công (paid)
-      if (order.paymentStatus === "paid") {
-        if (soundDeduplicator.checkAndMark(`payment-success:order:${order.id}`)) {
-          void soundManager.playPaymentSuccess("admin");
-        }
-      }
-    }
-  }, [orders, initialOrders]);
-
   // Thu nhận các trường mở rộng theo P02 contract (docs/handoffs/OWNER_ORDERS_P02_API_CONTRACT.md)
   const p02Props = queryResult as unknown as {
     total?: number | null;
@@ -237,6 +188,15 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     }, 180);
     timers.current.add(timer);
   }, []);
+
+  // Lắng nghe sự kiện làm mới từ Header mobile
+  useEffect(() => {
+    const handleRemoteRefresh = () => {
+      void loadOrders(true);
+    };
+    window.addEventListener("owner:refresh-orders", handleRemoteRefresh);
+    return () => window.removeEventListener("owner:refresh-orders", handleRemoteRefresh);
+  }, [loadOrders]);
 
   const onFiltersViewChange = useCallback(
     (newView: Parameters<typeof handleViewChange>[0]) => {
@@ -302,15 +262,13 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     <div
       className={`flex flex-col h-full min-h-0 overflow-hidden space-y-3 sm:space-y-4 ${className}`}
     >
-      {/* 1. Header Đơn Hàng & Counts */}
-      <div className="shrink-0">
+      {/* 1. Header Đơn Hàng & Counts (Chỉ hiển thị trên Desktop >= md) */}
+      <div className="hidden md:block shrink-0">
         <QueueHeader
           counts={counts}
           lastUpdated={lastUpdated}
           isLoading={isRefreshing}
           onRefresh={() => loadOrders(true)}
-          isSoundEnabled={isSoundEnabled}
-          onToggleSound={toggleSound}
           connectionState={activeConnectionState}
           onRetryConnection={onRetryConnection || (() => loadOrders(true))}
         />
@@ -367,6 +325,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
               statusFilter={statusFilter}
               onStatusChange={onFiltersStatusChange}
               totalOrders={paginationCounts.chipTotal}
+              counts={counts}
               exceptionCount={counts.paymentException}
               isLoading={isLoading}
             />
@@ -401,7 +360,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           {/* Danh sách đơn cuộn mượt mà có scrollbar thanh lịch */}
           <div
             ref={listContainerRef}
-            className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1.5 focus:outline-none custom-scrollbar max-h-[calc(100dvh-280px)] lg:max-h-none"
+            className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1.5 focus:outline-none custom-scrollbar"
           >
             {isLoading ? (
               <OrdersQueueSkeleton />

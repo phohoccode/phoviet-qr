@@ -4,8 +4,6 @@ import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapsh
 import { paymentUiFromOrder } from '@/features/realtime/payment-snapshot';
 import { getCustomerPayment, getCustomerOrderTracking, renewCustomerPayment, OrderApiError } from '@/features/orders/api-client';
 import type { PaymentUiStatus, TakeawayPaymentDetails, TakeawayPaymentViewProps } from './types';
-import { soundManager } from '@/lib/audio/sound-manager';
-import { soundDeduplicator } from '@/lib/audio/sound-deduplicator';
 
 type Input = Pick<TakeawayPaymentViewProps, 'order' | 'payment' | 'uiStatus' | 'onCheckStatus' | 'onRetryNewPayment' | 'onPaymentRenewed'>;
 const paymentScope = (payment: TakeawayPaymentViewState | TakeawayPaymentDetails | null, orderId: string) =>
@@ -70,22 +68,6 @@ export function useTakeawayPayment({
   const [renewalError, setRenewalError] = useState<string | null>(null);
   const [renewalReviewRequired, setRenewalReviewRequired] = useState(false);
 
-  // Baseline seeding cho đơn đã thanh toán trước đó
-  const initialStatus = paymentUiFromOrder(initialOrder);
-  useEffect(() => {
-    if (initialStatus === 'paid' || initialPayment?.status === 'paid') {
-      soundDeduplicator.seedBaseline([`payment-success:takeaway:${initialOrder.id}`]);
-    }
-  }, [initialOrder.id, initialStatus, initialPayment?.status]);
-
-  // Phát âm thanh khi trạng thái thanh toán chuyển sang PAID thực sự từ backend
-  useEffect(() => {
-    if (activeStatus === 'paid') {
-      if (soundDeduplicator.checkAndMark(`payment-success:takeaway:${currentOrder.id}`)) {
-        void soundManager.playPaymentSuccess('customer');
-      }
-    }
-  }, [activeStatus, currentOrder.id]);
 
   const amountVnd = currentPayment?.amountVnd ?? currentOrder.totalVnd;
   // Theo handoff Codex P4-C01: intentId và order.id không phải là nội dung chuyển khoản, không dùng làm reference

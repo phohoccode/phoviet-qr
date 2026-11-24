@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState, useCallback } from "react";
 import Image from "next/image";
 import { useFormStatus } from "react-dom";
-import { LogOut, Loader2 } from "lucide-react";
+import { LogOut, Loader2, Tv, RefreshCw } from "lucide-react";
 import { OwnerHeaderPills, type OwnerTabType } from "./OwnerHeaderPills";
 
 interface OwnerHeaderProps {
@@ -16,6 +16,8 @@ interface OwnerHeaderProps {
   logoutError?: string | null;
   onLogout?: () => void;
   logoutAction?: () => void | Promise<void>;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
   className?: string;
 }
 
@@ -62,18 +64,33 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   logoutError = null,
   onLogout,
   logoutAction,
+  onRefresh,
+  isRefreshing,
   className = "",
 }) => {
+  const [internalRefreshing, setInternalRefreshing] = useState(false);
+  const refreshing = isRefreshing ?? internalRefreshing;
+
+  const handleRefresh = useCallback(() => {
+    if (onRefresh) {
+      onRefresh();
+    } else if (typeof window !== "undefined") {
+      setInternalRefreshing(true);
+      window.dispatchEvent(new CustomEvent("owner:refresh-orders"));
+      setTimeout(() => setInternalRefreshing(false), 800);
+    }
+  }, [onRefresh]);
+
   return (
     <>
       <header
-        className={`w-full bg-white border-b border-[#E9ECEA] shrink-0 ${className}`}
+        className={`sticky top-0 z-30 w-full bg-white border-b border-[#E9ECEA] shrink-0 ${className}`}
       >
-        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
-          {/* 1. Logo & Tên quán bên trái */}
+        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+          {/* 1. Header bên trái & Controls Mobile bên phải (Khớp Image 4 & HTML reference) */}
           <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-md bg-[#E8F4F0] overflow-hidden flex items-center justify-center text-[#1D725E] font-bold text-lg shadow-xs shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-800 overflow-hidden flex items-center justify-center text-white shadow-xs shrink-0 border border-emerald-500/30">
                 <Image
                   src="/brand/logo.png"
                   alt={storeName}
@@ -84,46 +101,81 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 />
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] font-semibold text-[#35977D] uppercase tracking-wider block">
+                <span className="text-[10px] font-bold tracking-wider text-[#1D725E] uppercase leading-tight block">
                   QUẢN LÝ QUÁN
                 </span>
-                <h1 className="text-sm md:text-base font-bold text-[#1D2522] leading-tight truncate">
+                <h1 className="text-sm md:text-base font-extrabold text-[#1D2522] leading-tight truncate">
                   {storeName}
                 </h1>
               </div>
             </div>
 
-            {/* Nút đăng xuất nhỏ trên mobile (Touch target 44x44px) */}
-            {logoutAction ? (
-              <form action={logoutAction} className="md:hidden shrink-0">
-                <LogoutSubmitButton isMobile />
-              </form>
-            ) : (
+            {/* Cụm icon thao tác nhanh trên Mobile */}
+            <div className="flex md:hidden items-center gap-1 shrink-0">
+              {/* Liên kết mở Màn hình bếp KDS */}
+              <a
+                href="/kitchen/display"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Màn hình bếp"
+                aria-label="Màn hình bếp"
+                data-testid="open-kitchen-display-link"
+                className="p-2 rounded-xl text-slate-600 hover:text-[#1D725E] hover:bg-[#E8F4F0] active:scale-95 transition-all"
+              >
+                <Tv className="w-4 h-4" aria-hidden="true" />
+              </a>
+
+              {/* Nút làm mới dữ liệu */}
               <button
                 type="button"
-                onClick={onLogout}
-                disabled={isLoggingOut}
-                className="md:hidden w-11 h-11 flex items-center justify-center text-[#727B77] hover:text-[#B42318] rounded-xl hover:bg-[#FEF3F2] disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318]"
-                aria-label={
-                  isLoggingOut
-                    ? "Đang đăng xuất khỏi hệ thống"
-                    : "Đăng xuất khỏi hệ thống"
-                }
+                onClick={handleRefresh}
+                disabled={refreshing}
+                title="Làm mới dữ liệu"
+                aria-label="Làm mới dữ liệu"
+                className="p-2 rounded-xl text-slate-600 hover:text-[#1D725E] hover:bg-[#E8F4F0] active:scale-95 transition-all disabled:opacity-50"
               >
-                {isLoggingOut ? (
-                  <Loader2
-                    className="w-5 h-5 animate-spin text-[#727B77]"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <LogOut className="w-5 h-5" aria-hidden="true" />
-                )}
+                <RefreshCw
+                  className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
               </button>
-            )}
+
+              {/* Đường kẻ phân cách */}
+              <div className="w-[1px] h-4 bg-slate-200 mx-0.5" />
+
+              {/* Nút đăng xuất nhỏ trên mobile */}
+              {logoutAction ? (
+                <form action={logoutAction} className="inline-flex">
+                  <LogoutSubmitButton isMobile />
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  disabled={isLoggingOut}
+                  title="Đăng xuất"
+                  aria-label={
+                    isLoggingOut
+                      ? "Đang đăng xuất khỏi hệ thống"
+                      : "Đăng xuất khỏi hệ thống"
+                  }
+                  className="p-2 rounded-xl text-slate-400 hover:text-[#B42318] hover:bg-[#FEF3F2] active:scale-95 transition-all disabled:opacity-50"
+                >
+                  {isLoggingOut ? (
+                    <Loader2
+                      className="w-4 h-4 animate-spin text-slate-400"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* 2. Thanh 4 Tab viên thuốc căn giữa */}
-          <div className="flex-1 flex justify-center w-full md:w-auto overflow-x-auto py-1 scrollbar-none">
+          {/* 2. Thanh 4 Tab viên thuốc căn giữa (Chỉ hiển thị trên Desktop >= md) */}
+          <div className="hidden md:flex flex-1 justify-center w-auto overflow-x-auto py-1 scrollbar-none">
             <OwnerHeaderPills activeTab={activeTab} onTabChange={onTabChange} />
           </div>
 

@@ -2,8 +2,6 @@ import { useCallback, useState, type Dispatch, type RefObject, type SetStateActi
 import type { OrderDetail } from '../../../../docs/contracts/types';
 import { completeOrder, confirmOwnerCashPayment, MenuApiError } from '@/features/owner/api-client';
 import { cancelOwnerOrder, type CancelOwnerOrderInput } from './order-cancellation-types';
-import { soundManager } from '@/lib/audio/sound-manager';
-import { soundDeduplicator } from '@/lib/audio/sound-deduplicator';
 
 interface OwnerOrderDialogActionInput {
   selectedOrderIdRef: RefObject<string | null>;
@@ -68,9 +66,6 @@ export function useOwnerOrderDialogActions({
 
         if (selectedOrderIdRef.current === order.id) {
           setSelectedOrder(updatedOrder);
-        }
-        if (soundDeduplicator.checkAndMark(`payment-success:takeaway:${order.id}`)) {
-          void soundManager.playPaymentSuccess('admin');
         }
         const ticketStr = updatedOrder.ticketNo
           ? `#${String(updatedOrder.ticketNo).padStart(3, '0')}`

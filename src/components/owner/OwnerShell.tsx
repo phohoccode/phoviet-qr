@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ClipboardList, LayoutGrid, BookOpen, BarChart2, Settings } from "lucide-react";
 import { useOwnerDashboardData } from "./use-owner-dashboard-data";
 import { useOwnerDashboardCommands } from "./use-owner-dashboard-commands";
 import type {
@@ -111,7 +112,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
 
   return (
     <div
-      className={`min-h-screen lg:h-screen lg:max-h-screen w-full bg-white text-[#1D2522] flex flex-col overflow-hidden ${className}`}
+      className={`h-screen h-[100dvh] max-h-[100dvh] w-full bg-white text-[#1D2522] flex flex-col overflow-hidden ${className}`}
     >
       {/* 1. Header chuẩn ảnh tham chiếu */}
       <OwnerHeader
@@ -126,9 +127,9 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
         logoutAction={logoutAction}
       />
 
-      {/* 2. Nội dung 4 Tab */}
+      {/* 2. Nội dung các Tab */}
       <main
-        className={`flex-1 w-full max-w-[1440px] mx-auto p-3 sm:p-4 md:p-6 bg-white min-h-0 flex flex-col ${
+        className={`flex-1 w-full max-w-[1440px] mx-auto p-3 pb-24 sm:p-4 sm:pb-24 md:p-6 md:pb-6 bg-white min-h-0 flex flex-col ${
           activeTab === "orders" ? "overflow-hidden" : "overflow-y-auto"
         }`}
       >
@@ -244,6 +245,122 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
             </div>
           )}
         </main>
+
+      {/* 3. Bottom Navigation Bar chuẩn Mobile UX (5 Tab: Đơn hàng, Bàn, Thực đơn, Báo cáo, Cài đặt) */}
+      <nav
+        aria-label="Thanh điều hướng chính trên di động"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200/80 px-1 pt-2 pb-5 grid grid-cols-5 shrink-0 shadow-lg"
+      >
+        <button
+          type="button"
+          onClick={() => handleTabChange("orders")}
+          aria-label="Đơn hàng"
+          className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
+            activeTab === "orders"
+              ? "text-[#1D725E] font-bold"
+              : "text-slate-500 hover:text-slate-800 font-medium"
+          }`}
+        >
+          <div
+            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
+              activeTab === "orders"
+                ? "bg-[#1D725E] text-white shadow-xs"
+                : ""
+            }`}
+          >
+            <ClipboardList className="w-4 h-4" />
+          </div>
+          <span className="text-[10px] sm:text-[11px] truncate">Đơn hàng</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleTabChange("tables")}
+          aria-label="Bàn"
+          className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
+            activeTab === "tables"
+              ? "text-[#1D725E] font-bold"
+              : "text-slate-500 hover:text-slate-800 font-medium"
+          }`}
+        >
+          <div
+            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
+              activeTab === "tables"
+                ? "bg-[#1D725E] text-white shadow-xs"
+                : ""
+            }`}
+          >
+            <LayoutGrid className="w-4 h-4" />
+          </div>
+          <span className="text-[10px] sm:text-[11px] truncate">Bàn</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleTabChange("menu")}
+          aria-label="Thực đơn"
+          className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
+            activeTab === "menu"
+              ? "text-[#1D725E] font-bold"
+              : "text-slate-500 hover:text-slate-800 font-medium"
+          }`}
+        >
+          <div
+            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
+              activeTab === "menu"
+                ? "bg-[#1D725E] text-white shadow-xs"
+                : ""
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+          </div>
+          <span className="text-[10px] sm:text-[11px] truncate">Thực đơn</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleTabChange("reports")}
+          aria-label="Báo cáo"
+          className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
+            activeTab === "reports"
+              ? "text-[#1D725E] font-bold"
+              : "text-slate-500 hover:text-slate-800 font-medium"
+          }`}
+        >
+          <div
+            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
+              activeTab === "reports"
+                ? "bg-[#1D725E] text-white shadow-xs"
+                : ""
+            }`}
+          >
+            <BarChart2 className="w-4 h-4" />
+          </div>
+          <span className="text-[10px] sm:text-[11px] truncate">Báo cáo</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleTabChange("settings")}
+          aria-label="Cài đặt"
+          className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
+            activeTab === "settings"
+              ? "text-[#1D725E] font-bold"
+              : "text-slate-500 hover:text-slate-800 font-medium"
+          }`}
+        >
+          <div
+            className={`px-3 sm:px-4 py-1 rounded-full transition-all ${
+              activeTab === "settings"
+                ? "bg-[#1D725E] text-white shadow-xs"
+                : ""
+            }`}
+          >
+            <Settings className="w-4 h-4" />
+          </div>
+          <span className="text-[10px] sm:text-[11px] truncate">Cài đặt</span>
+        </button>
+      </nav>
     </div>
   );
 };

@@ -125,12 +125,17 @@ export class SoundManager {
       this.preload();
       const testAudio = this.getOrCreateAudio('new-order');
       if (testAudio) {
-        const prevVol = testAudio.volume;
+        // Keep the user-gesture unlock, but make the probe unconditionally
+        // silent so clicking a dashboard tab can never produce a sound.
+        const previousMuted = testAudio.muted;
+        const previousVolume = testAudio.volume;
+        testAudio.muted = true;
         testAudio.volume = 0;
         await testAudio.play();
         testAudio.pause();
         testAudio.currentTime = 0;
-        testAudio.volume = prevVol;
+        testAudio.muted = previousMuted;
+        testAudio.volume = previousVolume;
       }
       this.unlocked = true;
       return true;
