@@ -63,6 +63,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
 
   // 7. Sheet chi tiết trên mobile
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   useScrollLock(isMobileSheetOpen);
   const [isSheetClosing, setIsSheetClosing] = useState<boolean>(false);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -86,7 +87,11 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     [],
   );
 
-  const queryResult = useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showToast });
+  const queryResult = useOwnerOrdersQuery({
+    initialOrders,
+    setIsMobileSheetOpen,
+    showToast,
+  });
   const {
     view,
     typeFilter,
@@ -118,7 +123,8 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
   const listContainerRef = useRef<HTMLDivElement>(null);
 
   // Nhận diện đơn mới xuất hiện trong thời gian thực khi đang cuộn xem các trang cũ
-  const [hasNewOrdersPending, setHasNewOrdersPending] = useState<boolean>(false);
+  const [hasNewOrdersPending, setHasNewOrdersPending] =
+    useState<boolean>(false);
   const previousFirstOrderIdRef = useRef<string | null>(orders[0]?.id ?? null);
 
   useEffect(() => {
@@ -148,7 +154,9 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     applyRefresh?: () => Promise<void>;
   };
   const explicitTotal = p02Props.total;
-  const isRefreshAvailable = Boolean(p02Props.refreshAvailable || hasNewOrdersPending);
+  const isRefreshAvailable = Boolean(
+    p02Props.refreshAvailable || hasNewOrdersPending,
+  );
 
   const {
     isClaiming,
@@ -195,7 +203,8 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       void loadOrders(true);
     };
     window.addEventListener("owner:refresh-orders", handleRemoteRefresh);
-    return () => window.removeEventListener("owner:refresh-orders", handleRemoteRefresh);
+    return () =>
+      window.removeEventListener("owner:refresh-orders", handleRemoteRefresh);
   }, [loadOrders]);
 
   const onFiltersViewChange = useCallback(
@@ -265,7 +274,10 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       {/* 1. Header Đơn Hàng & Counts (Chỉ hiển thị trên Desktop >= md) */}
       <div className="hidden md:block shrink-0">
         <QueueHeader
+          view={view}
+          onViewChange={onFiltersViewChange}
           counts={counts}
+          historyCount={view === "history" ? orders.length : undefined}
           lastUpdated={lastUpdated}
           isLoading={isRefreshing}
           onRefresh={() => loadOrders(true)}
@@ -309,12 +321,12 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
         </div>
       )}
 
-      {/* 3. Bố cục 2 cột Desktop (70/30) / 1 cột Mobile */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-5 min-h-0 overflow-hidden">
+      {/* 3. Bố cục 2 cột Desktop Master-Detail (64% / 36%) / 1 cột Mobile */}
+      <div className="flex-1 flex flex-col lg:flex-row gap-5 min-h-0 overflow-hidden max-w-[1600px] w-full mx-auto">
         {/* ===================================================================
-            CỘT TRÁI (~68% trên Desktop): Danh sách hàng đợi & nút FIFO
+            CỘT TRÁI (~64% trên Desktop): Danh sách hàng đợi & nút FIFO
            =================================================================== */}
-        <section className="flex-1 lg:w-[65%] xl:w-[68%] flex flex-col min-h-0 overflow-hidden">
+        <section className="w-full lg:w-[64%] flex flex-col min-h-0 overflow-hidden h-full">
           {/* Bộ lọc Hàng đợi / Lịch sử / Loại đơn / Trạng thái */}
           <div className="shrink-0 mb-2">
             <OrderFilters
@@ -328,21 +340,20 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
               counts={counts}
               exceptionCount={counts.paymentException}
               isLoading={isLoading}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
             />
           </div>
 
           {/* Thanh tóm tắt số lượng đơn và trạng thái cập nhật (P02) */}
           <div className="shrink-0 flex items-center justify-between text-xs text-[#727B77] px-1 pb-2 select-none">
             <div className="flex items-center gap-1.5 font-medium">
-              <span data-testid="orders-count-summary" className="text-[#55605C]">
+              <span
+                data-testid="orders-count-summary"
+                className="text-[#55605C]"
+              >
                 {paginationCounts.summaryText}
               </span>
-              {isRefreshing && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-full border border-[#C6E7DC]/60">
-                  <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                  <span>Đang cập nhật…</span>
-                </span>
-              )}
             </div>
           </div>
 
@@ -353,6 +364,12 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                 hasAcceptedOrders={counts.accepted > 0}
                 isClaiming={isClaiming}
                 onClaimNext={handleClaimNext}
+                waitingCount={counts.accepted}
+                nextTicket={
+                  orders.find((o) => o.status === "accepted")?.ticketNo
+                    ? `#${String(orders.find((o) => o.status === "accepted")!.ticketNo).padStart(3, "0")}`
+                    : undefined
+                }
               />
             </div>
           )}
@@ -419,16 +436,26 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                   </div>
                 )}
 
-                {orders.map((order) => (
-                  <OrderQueueCard
-                    key={order.id}
-                    order={order}
-                    isSelected={selectedOrderId === order.id}
-                    isLoading={isLoadingDetail && selectedOrderId === order.id}
-                    onSelect={() => handleSelectOrder(order.id)}
-                    showFullReceivedAt={view === "history"}
-                  />
-                ))}
+                <div
+                  className={
+                    viewMode === "grid"
+                      ? "grid grid-cols-1 md:grid-cols-2 gap-3"
+                      : "grid grid-cols-1 gap-2.5"
+                  }
+                >
+                  {orders.map((order) => (
+                    <OrderQueueCard
+                      key={order.id}
+                      order={order}
+                      isSelected={selectedOrderId === order.id}
+                      isLoading={
+                        isLoadingDetail && selectedOrderId === order.id
+                      }
+                      onSelect={() => handleSelectOrder(order.id)}
+                      showFullReceivedAt={view === "history"}
+                    />
+                  ))}
+                </div>
 
                 {/* Điều khiển phân trang P02: Tự động tải với Sentinel + Fallback button */}
                 <OrdersPaginationFooter
@@ -450,9 +477,9 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
         </section>
 
         {/* ===================================================================
-            CỘT PHẢI (~32% trên Desktop): Chi tiết phiếu đơn & Action
+            CỘT PHẢI (~36% trên Desktop): Chi tiết phiếu đơn & Action
            =================================================================== */}
-        <aside className="hidden lg:flex lg:w-[35%] xl:w-[32%] flex-col min-h-0 h-full overflow-hidden">
+        <aside className="hidden lg:flex w-full lg:w-[36%] flex-col min-h-0 h-full overflow-hidden">
           {isLoading ? (
             <OrderDetailSkeleton />
           ) : (

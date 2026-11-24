@@ -52,12 +52,11 @@ function formatTimeAgo(isoString?: string | null): string {
 }
 
 /**
- * OrderQueueCard — Thẻ đơn hàng trong hàng đợi FIFO của Chủ quán (P3-G02).
- * - Hiển thị số Ticket lớn từ API (#028)
- * - Tên bàn hoặc Mang đi có chữ và icon
- * - Huy hiệu trạng thái chính thức từ API
- * - Số lượng món, tổng tiền VND snapshot
- * - Tuyệt đối KHÔNG có nút per-card "Bắt đầu làm" trên thẻ accepted để bảo vệ nghiêm ngặt thứ tự FIFO.
+ * OrderQueueCard — Thẻ đơn hàng trong hàng đợi POS của Chủ quán theo chuẩn thiết kế mới:
+ * - Hàng trên: Mã đơn ticket lớn, huy hiệu Bàn/Mang đi, huy hiệu trạng thái chính thức.
+ * - Hộp tóm tắt món ăn (nền xám nhẹ): Cho phép nhân viên quét nhanh danh sách món không cần click xem chi tiết.
+ * - Hàng dưới: Thời gian tiếp nhận và tổng tiền VNĐ nổi bật.
+ * - Tuyệt đối tuân thủ FIFO: Không có nút claim riêng lẻ trên thẻ.
  */
 export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
   order,
@@ -79,20 +78,29 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
       : `#${order.id.slice(0, 6).toUpperCase()}`;
 
   const receivedAt = order.acceptedAt || order.createdAt;
-  const timeLabel = showFullReceivedAt ? formatReceivedAt(receivedAt) : formatTimeAgo(receivedAt);
+  const timeLabel = showFullReceivedAt
+    ? formatReceivedAt(receivedAt)
+    : formatTimeAgo(receivedAt);
 
   // Nếu là OrderDetail thì có lines, OrderSummary thì chỉ có itemCount
   const lines =
     "lines" in order && Array.isArray(order.lines) ? order.lines : null;
 
+  const itemSummary =
+    lines && lines.length > 0
+      ? lines.map((l) => `${l.quantity}× ${l.name}`).join(", ")
+      : null;
+
+  const selectedCls = isSelected
+    ? "border-emerald-600 bg-emerald-50/40"
+    : "border-slate-200/90 bg-white hover:border-emerald-300";
+
   return (
     <article
       onClick={onSelect}
-      className={`p-3.5 sm:p-4 rounded-2xl border transition-all duration-150 cursor-pointer select-none ${
-        isSelected
-          ? "bg-[#E8F4F0]/60 border-[#1D725E] shadow-sm"
-          : "bg-white border-[#E9ECEA] hover:border-[#C6E7DC] hover:bg-[#FAFBFB]"
-      } ${isLoading ? "animate-pulse" : ""} ${className}`}
+      className={`cursor-pointer rounded-2xl border p-3.5 transition-all flex flex-col justify-between gap-2.5 select-none ${selectedCls} ${
+        isLoading ? "animate-pulse" : ""
+      } ${className}`}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -106,86 +114,77 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
       }, trạng thái ${order.statusLabel}`}
       aria-pressed={isSelected}
     >
-      {/* Hàng 1: Số Ticket lớn & Trạng thái */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
-          <span className="text-base sm:text-lg font-extrabold text-[#1D2522]">
+      {/* Hàng 1: Mã đơn + Vị trí + Trạng thái */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
+          <span className="text-base font-extrabold text-slate-900 tracking-tight">
             {ticketDisplay}
           </span>
-          {isLoading && (
-            <span
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D725E]"
-              title="Đang tải dữ liệu..."
-            >
-              <Loader2
-                className="w-3.5 h-3.5 animate-spin"
-                aria-hidden="true"
-              />
-            </span>
-          )}
 
           {/* Huy hiệu loại đơn: Bàn hoặc Mang đi */}
           {isDineIn ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-xs font-semibold">
               <MapPin className="w-3 h-3" aria-hidden="true" />
-              <span>{order.table?.label || "Tại bàn"}</span>
+              <span className="truncate">
+                {order.table?.label || "Tại bàn"}
+              </span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-[#F1F3F2] text-[#55605C] border border-[#E9ECEA]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 text-xs font-semibold">
               <ShoppingBag className="w-3 h-3" aria-hidden="true" />
               <span>Mang đi</span>
             </span>
           )}
+
           {"cashPaymentRequested" in order && order.cashPaymentRequested && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
               <span className="whitespace-nowrap">Tiền mặt</span>
             </span>
           )}
         </div>
 
-        {/* Trạng thái đơn từ API hoặc cảnh báo cần đối soát nếu held (tránh lặp khi status đã là payment_exception hoặc exception) */}
+        {/* Trạng thái đơn từ API hoặc cảnh báo cần đối soát */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {isHeld && order.status !== "payment_exception" && (order.status as string) !== "exception" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3F2] text-[#D92D20] border border-[#FECDCA]">
-              <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
-              <span>Cần đối soát</span>
-            </span>
-          )}
+          {isHeld &&
+            order.status !== "payment_exception" &&
+            (order.status as string) !== "exception" && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
+                <AlertTriangle
+                  className="w-3 h-3 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Cần đối soát</span>
+              </span>
+            )}
           <OwnerStatusBadge status={order.status} />
         </div>
       </div>
 
-      {/* Hàng 2: Tóm tắt món ăn (nếu có lines) hoặc số lượng món */}
-      <div className="mt-2 text-xs text-[#55605C]">
-        {lines && lines.length > 0 ? (
-          <div className="space-y-0.5 line-clamp-2">
-            {lines.map((l) => (
-              <p key={l.id} className="truncate">
-                <span className="font-bold text-[#1D2522]">{l.quantity}×</span>{" "}
-                {l.name}
-                {l.note && (
-                  <span className="italic text-[#8A4D00] ml-1.5 font-normal">
-                    ({l.note})
-                  </span>
-                )}
-              </p>
-            ))}
-          </div>
+      {/* Hộp tóm tắt món ăn (Nền nhẹ để nhân viên quét nhanh không cần click) */}
+      <div className="text-xs text-slate-700">
+        {itemSummary ? (
+          <p className="line-clamp-2 leading-relaxed font-medium">
+            {itemSummary}
+          </p>
         ) : (
-          <p className="font-semibold text-[#1D2522]">
+          <p className="font-semibold text-slate-800">
             Tổng số: <span>{order.itemCount} phần món</span>
           </p>
         )}
       </div>
 
       {/* Hàng 3: Thời gian & Tổng tiền */}
-      <div className="mt-3 pt-2.5 border-t border-[#E9ECEA]/80 flex items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-1 text-[#727B77]">
-          <Clock className="w-3.5 h-3.5 shrink-0 text-[#A0A8A5]" aria-hidden="true" />
-          <span>{showFullReceivedAt && (order.acceptedAt ? "Tiếp nhận: " : "Tạo lúc: ")}{timeLabel}</span>
-        </div>
+      <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+        <span className="inline-flex items-center gap-1 text-slate-400">
+          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>
+            {showFullReceivedAt &&
+              (order.acceptedAt ? "Tiếp nhận: " : "Tạo lúc: ")}
+            {timeLabel}
+          </span>
+        </span>
 
-        <span className="font-extrabold text-[#1D2522] text-sm">
+        <span className="font-extrabold text-slate-900 text-sm">
           {formattedTotal}
         </span>
       </div>
