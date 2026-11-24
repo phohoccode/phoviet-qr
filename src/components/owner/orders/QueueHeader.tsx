@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { RefreshCw, Tv } from "lucide-react";
+import { RefreshCw, Tv, Volume2, VolumeX } from "lucide-react";
 import type { ConnectionViewState } from "@/components/realtime";
 
 export interface QueueHeaderProps {
@@ -16,6 +16,8 @@ export interface QueueHeaderProps {
   onRefresh: () => void;
   connectionState?: ConnectionViewState;
   onRetryConnection?: () => void;
+  isSoundEnabled?: boolean;
+  onToggleSound?: () => void;
   className?: string;
 }
 
@@ -23,12 +25,14 @@ export interface QueueHeaderProps {
  * QueueHeader — Header thanh điều khiển cho Tab Đơn hàng (P3-G02).
  * - Hiển thị tiêu đề "Đơn hàng" và quy trình FIFO
  * - Các huy hiệu số đếm trạng thái: Chờ / Đang làm / Sẵn sàng (từ counts API)
- * - Nút làm mới và liên kết màn hình bếp
+ * - Nút làm mới, bật/tắt âm thanh thông báo và liên kết màn hình bếp
  */
 export const QueueHeader: React.FC<QueueHeaderProps> = ({
   counts,
   isLoading,
   onRefresh,
+  isSoundEnabled = true,
+  onToggleSound,
   className = "",
 }) => {
   return (
@@ -88,6 +92,30 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           <Tv className="w-3.5 h-3.5 text-[#35977D]" aria-hidden="true" />
           <span>Màn hình bếp</span>
         </a>
+
+        {/* Nút bật/tắt âm thanh thông báo */}
+        {onToggleSound && (
+          <button
+            type="button"
+            onClick={onToggleSound}
+            className={`h-9 px-2.5 rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] flex items-center gap-1.5 border active:scale-95 text-xs font-semibold ${
+              isSoundEnabled
+                ? "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC] hover:bg-[#D5EFE7]"
+                : "bg-[#F7F8F7] text-[#727B77] border-[#E9ECEA] hover:bg-[#E9ECEA]"
+            }`}
+            aria-label={isSoundEnabled ? "Tắt âm thanh thông báo" : "Bật âm thanh thông báo"}
+            title={isSoundEnabled ? "Tắt âm thanh thông báo" : "Bật âm thanh thông báo"}
+          >
+            {isSoundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5 text-[#1D725E]" aria-hidden="true" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 text-[#88928E]" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">
+              {isSoundEnabled ? "Âm thanh" : "Tắt âm"}
+            </span>
+          </button>
+        )}
 
         <button
           type="button"

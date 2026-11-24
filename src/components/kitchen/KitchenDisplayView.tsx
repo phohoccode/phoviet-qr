@@ -8,6 +8,7 @@ import {
   Clock,
   RotateCcw,
   ChevronDown,
+  Volume2,
 } from 'lucide-react';
 import { useKitchenSnapshot } from '@/features/kitchen/use-kitchen-snapshot';
 import type { KitchenSnapshot } from '@/features/kitchen/schemas';
@@ -18,6 +19,8 @@ import { KitchenEmptyState } from './KitchenEmptyState';
 import { KitchenOfflineBanner } from './KitchenOfflineBanner';
 import { KitchenDeviceLogin } from './KitchenDeviceLogin';
 import type { KitchenOrder } from './types';
+import { soundManager } from '@/lib/audio/sound-manager';
+import { soundDeduplicator } from '@/lib/audio/sound-deduplicator';
 
 export interface KitchenDisplayViewProps {
   overrideSnapshot?: KitchenSnapshot | null;
@@ -122,6 +125,26 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
     () => orders.reduce((acc, order) => acc + order.lines.reduce((lineAcc, line) => lineAcc + line.quantity, 0), 0),
     [orders]
   );
+
+  // Baseline initialization & Event-driven Sound cho Kitchen Display
+  const hasInitializedKitchenBaselineRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasInitializedKitchenBaselineRef.current) {
+      if (orders.length > 0) {
+        soundDeduplicator.seedBaseline(orders.map((o) => `kitchen-new-order:${o.id}`));
+      }
+      hasInitializedKitchenBaselineRef.current = true;
+      return;
+    }
+
+    // Khi có phiếu chế biến mới xuất hiện trên màn hình bếp
+    for (const order of orders) {
+      if (soundDeduplicator.checkAndMark(`kitchen-new-order:${order.id}`)) {
+        void soundManager.playNewOrder('kitchen');
+      }
+    }
+  }, [orders]);
 
   // Request Wake Lock để giữ màn hình TV luôn sáng
   useEffect(() => {
@@ -241,7 +264,7 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
       data-testid="kds-root-view"
       className={`min-h-screen w-full bg-[#F5F6F5] text-slate-900 flex flex-col font-sans antialiased select-none overflow-hidden ${className}`}
     >
-      {/* 1. TOP HEADER (52px, tinh gọn, đúng theo yêu cầu) */}
+      {/* 1. TOP HEADER (56–58px, Minimal Modern Flat UI) */}
       <KitchenHeader
         orderCount={orders.length}
         totalPortions={totalPortions}
@@ -249,42 +272,31 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
         isStale={state.isStale}
       />
 
-      {/* 2. SUB-HEADER: TỔNG HỢP CHẾ BIẾN (ALL-DAY SUMMARY) */}
-      <section className="bg-white/80 border-b border-slate-200 px-4 lg:px-6 py-2.5 flex items-center justify-between gap-4 shrink-0">
-        <div className="flex items-center gap-3 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 shrink-0">
-            <ListChecks className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-            <span>Tổng hợp chế biến</span>
-          </div>
-
-          <div id="summary-chips" className="flex items-center gap-2">
-            {summaryChips.length === 0 ? (
-              <span className="text-xs text-slate-400">Không có món chờ chế biến</span>
-            ) : (
-              summaryChips.map(([name, totalQty]) => (
-                <div
-                  key={name}
-                  className="inline-flex items-center gap-2 bg-white border border-slate-200 pl-1.5 pr-3 py-1 rounded-lg shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
-                >
-                  <span className="bg-slate-900 text-white font-mono tabular-nums font-bold text-xs px-2 py-0.5 rounded">
-                    {totalQty}
-                  </span>
-                  <span className="text-xs sm:text-[13px] font-semibold text-slate-800 whitespace-nowrap">
-                    {name}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
+      {/* 2. HÀNG TỔNG HỢP MÓN (ALL-DAY SUMMARY) */}
+      <section className="bg-white border-b border-slate-200 px-4 sm:px-6 py-2 min-h-[44px] flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 shrink-0">
+          <ListChecks className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+          <span>TỔNG HỢP MÓN</span>
         </div>
 
-        <div className="shrink-0 flex items-center gap-2">
-          <span
-            id="total-tickets-badge"
-            className="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200 tabular-nums"
-          >
-            {orders.length} phiếu đang chờ
-          </span>
+        <div id="summary-chips" className="flex flex-wrap items-center gap-2">
+          {summaryChips.length === 0 ? (
+            <span className="text-xs text-slate-400">Không có món chờ chế biến</span>
+          ) : (
+            summaryChips.map(([name, totalQty]) => (
+              <div
+                key={name}
+                className="inline-flex items-center gap-1.5 bg-[#F8F9FA] border border-slate-200/80 pl-1.5 pr-2.5 py-0.5 rounded-lg shrink-0"
+              >
+                <span className="bg-slate-900 text-white font-mono tabular-nums font-bold text-xs px-1.5 py-0.5 rounded">
+                  {totalQty}
+                </span>
+                <span className="text-xs sm:text-[13px] font-semibold text-slate-800 whitespace-nowrap">
+                  {name}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </section>
 
@@ -377,6 +389,20 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
             >
               <Clock className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
               <span>+2 phút SLA</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                void soundManager.playNewOrder('kitchen');
+                showToast('Đang phát thử chuông báo bếp (100% âm lượng)...');
+              }}
+              title="Kiểm tra âm thanh"
+              aria-label="Kiểm tra âm thanh"
+              className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-medium text-xs sm:text-[13px] flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Volume2 className="w-3.5 h-3.5 text-slate-700" aria-hidden="true" />
+              <span>Thử chuông</span>
             </button>
 
             <button

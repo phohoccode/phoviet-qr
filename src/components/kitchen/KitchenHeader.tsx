@@ -1,9 +1,11 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { Maximize2, Minimize2, ArrowRight } from 'lucide-react';
-import type { ConnectionMode } from '@/features/realtime/types';
-import { KitchenConnectionBadge } from './KitchenConnectionBadge';
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import { Maximize2, Minimize2, Volume2, VolumeX } from "lucide-react";
+import type { ConnectionMode } from "@/features/realtime/types";
+import { KitchenConnectionBadge } from "./KitchenConnectionBadge";
+import { useSound } from "@/hooks/use-sound";
 
 export interface KitchenHeaderProps {
   orderCount: number;
@@ -11,36 +13,46 @@ export interface KitchenHeaderProps {
   connectionMode: ConnectionMode;
   isStale?: boolean;
   storeName?: string;
+  isSoundEnabled?: boolean;
+  onToggleSound?: () => void;
   className?: string;
 }
 
 /**
- * KitchenHeader — Thanh Header KDS tối giản, tinh gọn (khớp 100% ảnh giao diện người dùng).
- * - Trái: Icon thương hiệu, nhãn BẾP PHỞ VIỆT, phân hệ Quầy Pha Chế & Bếp, trạng thái Trực tuyến.
- * - Phải: Thứ tự ưu tiên Trái sang phải, số lượng Đang làm, Tổng phần món, Đồng hồ thời gian thực và Nút Toàn màn hình.
- * - Đơn giản, không tích hợp nút âm thanh hay các nút thừa thãi.
+ * KitchenHeader — Thanh Header KDS Minimal Modern Flat UI.
+ * - Header cao 56–58px, phẳng, không shadow, không card bao quanh.
+ * - Trái: Logo bếp + "BẾP PHỞ VIỆT" + status dot trạng thái kết nối.
+ * - Phải: "x phiếu" + "y phần món" + đồng hồ (không nền, không viền) + icon âm thanh + icon toàn màn hình.
  */
 export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
   orderCount,
   totalPortions = 0,
   connectionMode,
   isStale = false,
-  storeName = 'Bếp Phở Việt',
-  className = '',
+  storeName = "Bếp Phở Việt",
+  isSoundEnabled: propSoundEnabled,
+  onToggleSound,
+  className = "",
 }) => {
-  const [currentTime, setCurrentTime] = useState<string>('00:00:00');
+  const [currentTime, setCurrentTime] = useState<string>("00:00:00");
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  // Tích hợp Sound Manager
+  const sound = useSound();
+  const isSoundActive =
+    propSoundEnabled !== undefined ? propSoundEnabled : sound.isEnabled;
+  const handleToggleSound = onToggleSound ?? sound.toggleSound;
 
   // Cập nhật đồng hồ thời gian thực mỗi giây
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
       setCurrentTime(
-        now.toLocaleTimeString('vi-VN', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
+        now.toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
       );
     };
 
@@ -55,9 +67,9 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
 
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
     return () =>
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
 
   const toggleFullscreen = async () => {
@@ -74,37 +86,28 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
 
   return (
     <header
-      className={`bg-white border-b border-slate-200 px-4 lg:px-6 h-[52px] flex items-center justify-between shrink-0 z-20 select-none ${className}`}
+      className={`bg-white border-b border-slate-200 px-4 py-2 sm:px-6 min-h-14 flex-wrap flex items-center justify-between shrink-0 z-20 select-none ${className}`}
     >
-      {/* 1. Trái: Nhận diện thương hiệu tối giản + Trạng thái kết nối */}
-      <div className="flex items-center gap-3 shrink-0">
-        <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white shrink-0 shadow-xs">
-          <svg
-            className="w-4 h-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 11h16a1 1 0 0 1 1 1v.5a7.5 7.5 0 0 1-7.5 7.5h-3A7.5 7.5 0 0 1 3 12.5V12a1 1 0 0 1 1-1Z" />
-            <path d="M8 7V4" />
-            <path d="M12 7V3" />
-            <path d="M16 7V4" />
-          </svg>
+      {/* 1. Trái: Logo bếp + BẾP PHỞ VIỆT + Trạng thái kết nối */}
+      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 mr-6">
+        <div className="w-8 h-8 rounded-lg overflow-hidden bg-white flex items-center justify-center shrink-0">
+          <Image
+            src="/icons/kitchen-192.png"
+            alt="Logo Bếp Phở Việt"
+            width={32}
+            height={32}
+            className="w-full h-full object-cover"
+            priority
+          />
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <span className="text-sm sm:text-[15px] font-bold tracking-tight text-slate-900 uppercase">
-            BẾP · {storeName}
+            BẾP PHỞ VIỆT
           </span>
-          <span className="hidden">Phở Việt</span>
-
-          <span className="hidden md:inline-block h-4 w-[1px] bg-slate-200" />
-
-          <span className="hidden md:inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md bg-slate-100 text-slate-600 border border-slate-200/80">
+          <span className="sr-only">BẾP</span>
+          <span className="sr-only">Phở Việt</span>
+          <span className="sr-only">
             Quầy Pha Chế &amp; Bếp · Màn hình chế biến
           </span>
 
@@ -112,55 +115,76 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
         </div>
       </div>
 
-      {/* 2. Phải: Thứ tự ưu tiên + Thống kê + Đồng hồ thời gian thực + Nút Toàn màn hình */}
-      <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 shrink-0">
-        {/* Chỉ dẫn thứ tự ưu tiên FIFO */}
-        <div className="hidden xl:flex items-center gap-1.5 text-xs font-medium text-slate-500">
-          <span>Thứ tự ưu tiên: Trái sang phải</span>
-          <ArrowRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-        </div>
-
-        {/* Badges thống kê */}
-        <div className="hidden sm:flex items-center gap-1.5">
+      {/* 2. Phải: Số phiếu + Tổng phần món + Đồng hồ + Icon âm thanh + Icon toàn màn hình */}
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0 justify-between flex-1">
+        {/* Soft Badge số phiếu đang làm (không dot, không border) */}
+        <div className="flex items-center gap-2">
           <span
             data-testid="kds-order-count-badge"
-            className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-[#EBF3FB] text-[#1D528A] border border-[#cfe2f5] tabular-nums"
+            className="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md bg-[#EBF3FB] text-[#1D528A] tabular-nums"
           >
-            Đang làm: {orderCount}
+            <span className="sr-only">Đang làm: </span>
+            {orderCount} phiếu
           </span>
+
+          {/* Soft Badge tổng phần món (không dot, không border) */}
           <span
             data-testid="kds-total-portions-badge"
-            className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-[#E8F4F0] text-[#1D725E] border border-[#c6e7dc] tabular-nums"
+            className="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md bg-[#E8F4F0] text-[#1D725E] tabular-nums"
           >
-            Tổng phần món: {totalPortions}
+            <span className="sr-only">Tổng phần món: </span>
+            {totalPortions} phần món
           </span>
         </div>
 
-        <span className="hidden sm:inline-block h-4 w-[1px] bg-slate-200" />
-
-        {/* Đồng hồ số trực tiếp */}
+        {/* Đồng hồ thời gian thực (giữ nguyên số nhưng bỏ background và border) */}
         <div
           id="live-clock"
-          className="font-mono tabular-nums text-sm font-semibold text-slate-800 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/90"
+          className="font-mono tabular-nums text-sm font-semibold text-slate-700 select-none px-1"
         >
           {currentTime}
         </div>
 
-        {/* Nút Toàn màn hình */}
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          title={isFullscreen ? 'Thu nhỏ cửa sổ' : 'Toàn màn hình'}
-          aria-label={isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
-          className="h-8 px-2.5 sm:px-3 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 flex items-center gap-1.5 text-xs font-medium"
-        >
-          {isFullscreen ? (
-            <Minimize2 className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
-          ) : (
-            <Maximize2 className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
-          )}
-          <span>Toàn màn hình</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Icon bật/tắt âm thanh (Icon-only, có tooltip) */}
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            title={isSoundActive ? "Tắt âm thanh" : "Bật âm thanh"}
+            aria-label={isSoundActive ? "Tắt âm thanh" : "Bật âm thanh"}
+            className="w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            {isSoundActive ? (
+              <Volume2
+                className="w-4 h-4 text-emerald-600"
+                aria-hidden="true"
+              />
+            ) : (
+              <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
+            )}
+          </button>
+
+          {/* Nút Toàn màn hình (Icon-only, có tooltip) */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            title={isFullscreen ? "Thu nhỏ cửa sổ" : "Toàn màn hình"}
+            aria-label={isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
+            className="w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            {isFullscreen ? (
+              <Minimize2
+                className="w-4 h-4 text-slate-600"
+                aria-hidden="true"
+              />
+            ) : (
+              <Maximize2
+                className="w-4 h-4 text-slate-600"
+                aria-hidden="true"
+              />
+            )}
+          </button>
+        </div>
       </div>
     </header>
   );

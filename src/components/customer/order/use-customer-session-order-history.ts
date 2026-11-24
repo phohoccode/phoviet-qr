@@ -5,6 +5,8 @@ import type { CustomerSessionOrderHistory } from '@contracts';
 import { fetchPublicSessionOrderHistory, MenuApiError } from '@/features/customer/api-client';
 import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
 import type { ConnectionViewState } from '@/features/realtime/types';
+import { soundManager } from '@/lib/audio/sound-manager';
+import { soundDeduplicator } from '@/lib/audio/sound-deduplicator';
 
 export interface CustomerSessionOrderHistoryState {
   history: CustomerSessionOrderHistory | null;
@@ -42,6 +44,17 @@ export function useCustomerSessionOrderHistory({
     onSnapshot: next => {
       setHistoryState(previous => {
         const current = previous.key === key ? previous.value : null;
+        if (!current && next.orders.length > 0) {
+          soundDeduplicator.seedBaseline(next.orders.map(o => `order-ready:${o.id}`));
+        } else if (current) {
+          for (const order of next.orders) {
+            if (order.status === 'ready') {
+              if (soundDeduplicator.checkAndMark(`order-ready:${order.id}`)) {
+                void soundManager.playOrderReady('customer');
+              }
+            }
+          }
+        }
         const unchanged = current?.sessionId === next.sessionId && current.orders.length === next.orders.length &&
           current.orders.every((order, index) => order.id === next.orders[index]?.id && order.updatedAt === next.orders[index]?.updatedAt);
         return { key, value: unchanged ? current : next };

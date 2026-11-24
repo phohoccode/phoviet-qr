@@ -50,6 +50,10 @@ export function useSound() {
     return soundManager.playPaymentSuccess(role);
   }, []);
 
+  const playTestSound = useCallback((type?: Parameters<typeof soundManager.playTestSound>[0]) => {
+    return soundManager.playTestSound(type);
+  }, []);
+
   return {
     isEnabled,
     volume,
@@ -60,5 +64,6 @@ export function useSound() {
     playNewOrder,
     playOrderReady,
     playPaymentSuccess,
+    playTestSound,
   };
 }

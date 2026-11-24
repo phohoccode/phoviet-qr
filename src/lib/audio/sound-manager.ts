@@ -219,6 +219,13 @@ export class SoundManager {
     return this.enqueue('payment-success', baseVolume);
   }
 
+  /**
+   * Phát âm thanh kiểm tra (Test Sound)
+   */
+  async playTestSound(type: SoundType = 'new-order'): Promise<boolean> {
+    return this.enqueue(type, 0.7);
+  }
+
   /** Đưa âm thanh vào hàng đợi để phát tuần tự, không phát đè */
   private enqueue(type: SoundType, baseVolume: number): Promise<boolean> {
     if (!this.enabled || typeof window === 'undefined') {

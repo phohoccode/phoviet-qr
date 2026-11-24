@@ -27,6 +27,9 @@ import { OrdersQueueSkeleton, OrderDetailSkeleton } from "../OwnerTabSkeletons";
 import type { ConnectionViewState } from "@/components/realtime";
 import { useOwnerOrdersQuery } from "./use-owner-orders-query";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { soundManager } from "@/lib/audio/sound-manager";
+import { soundDeduplicator } from "@/lib/audio/sound-deduplicator";
+import { useSound } from "@/hooks/use-sound";
 
 export interface OwnerOrdersViewProps {
   initialOrders?: OrderDetail[];
@@ -58,6 +61,9 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
   onRetryConnection,
   className = "",
 }) => {
+  // Sound Manager Hook cho Admin POS
+  const { isEnabled: isSoundEnabled, toggleSound } = useSound();
+
   // 6. Thông báo Toast nổi
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
@@ -139,6 +145,49 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       return () => clearTimeout(timer);
     }
   }, [orders]);
+
+  // Baseline initialization & Realtime Sound Triggers cho Admin POS
+  const hasInitializedOrdersBaselineRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasInitializedOrdersBaselineRef.current) {
+      const initialPool = orders.length > 0 ? orders : initialOrders;
+      if (initialPool.length > 0) {
+        const baselineKeys = initialPool.flatMap((o) => [
+          `new-order:${o.id}`,
+          ...(o.status === "ready" || o.status === "completed" ? [`order-ready:${o.id}`] : []),
+          ...(o.paymentStatus === "paid" ? [`payment-success:order:${o.id}`, `payment-success:takeaway:${o.id}`] : []),
+        ]);
+        soundDeduplicator.seedBaseline(baselineKeys);
+      }
+      hasInitializedOrdersBaselineRef.current = true;
+      return;
+    }
+
+    // Xử lý các sự kiện đơn hàng mới hoặc chuyển trạng thái
+    for (const order of orders) {
+      // 1. Khách gửi đơn mới / Đơn mới vào hàng đợi chờ xử lý (accepted)
+      if (order.status === "accepted") {
+        if (soundDeduplicator.checkAndMark(`new-order:${order.id}`)) {
+          void soundManager.playNewOrder("admin");
+        }
+      }
+
+      // 2. Đơn hoàn thành chế biến (ready)
+      if (order.status === "ready") {
+        if (soundDeduplicator.checkAndMark(`order-ready:${order.id}`)) {
+          void soundManager.playOrderReady("admin");
+        }
+      }
+
+      // 3. Thanh toán VietQR / nhân viên xác nhận thành công (paid)
+      if (order.paymentStatus === "paid") {
+        if (soundDeduplicator.checkAndMark(`payment-success:order:${order.id}`)) {
+          void soundManager.playPaymentSuccess("admin");
+        }
+      }
+    }
+  }, [orders, initialOrders]);
 
   // Thu nhận các trường mở rộng theo P02 contract (docs/handoffs/OWNER_ORDERS_P02_API_CONTRACT.md)
   const p02Props = queryResult as unknown as {
@@ -260,6 +309,8 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           lastUpdated={lastUpdated}
           isLoading={isRefreshing}
           onRefresh={() => loadOrders(true)}
+          isSoundEnabled={isSoundEnabled}
+          onToggleSound={toggleSound}
           connectionState={activeConnectionState}
           onRetryConnection={onRetryConnection || (() => loadOrders(true))}
         />

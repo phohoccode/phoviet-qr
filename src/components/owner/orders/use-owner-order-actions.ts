@@ -2,6 +2,8 @@ import { useCallback, useRef, useState, type Dispatch, type SetStateAction, type
 import type { OrderDetail } from '../../../../docs/contracts/types';
 import { claimNextOrder, markOrderReady, completeOrder, MenuApiError } from '@/features/owner/api-client';
 import { useOwnerOrderDialogActions } from './use-owner-order-dialog-actions';
+import { soundManager } from '@/lib/audio/sound-manager';
+import { soundDeduplicator } from '@/lib/audio/sound-deduplicator';
 
 interface Input {
   selectedOrderId: string | null;
@@ -138,6 +140,9 @@ export function useOwnerOrderActions({
 
         pendingTransitionRef.current = null;
         setSelectedOrder(updatedOrder);
+        if (soundDeduplicator.checkAndMark(`order-ready:${updatedOrder.id}`)) {
+          void soundManager.playOrderReady('admin');
+        }
         showToast('success', `Đơn #${updatedOrder.ticketNo || ''} đã sẵn sàng phục vụ.`);
         await loadOrders(false);
       } catch (err: unknown) {

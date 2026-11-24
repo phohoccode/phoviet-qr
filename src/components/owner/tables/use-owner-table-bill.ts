@@ -4,6 +4,8 @@ import type { TableBillView } from '../../customer/bill/types';
 import type { OwnerTableBillSettlementProps } from './billing-types';
 import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
 import { closeEmptyOwnerSession, fetchOwnerSessionBill, settleOwnerSession } from '@/features/owner/api-client';
+import { soundManager } from '@/lib/audio/sound-manager';
+import { soundDeduplicator } from '@/lib/audio/sound-deduplicator';
 
 interface Input {
   tables: OwnerTable[];
@@ -27,6 +29,16 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
     return () => { readGeneration.current += 1; };
   }, [billSession]);
 
+  // Seed baseline cho các bàn đã thanh toán sẵn để không phát âm thanh lúc load lại trang
+  useEffect(() => {
+    const paidSessions = tables
+      .filter((t) => t.session?.paymentStatus === 'paid' && t.session?.id)
+      .map((t) => `payment-success:table:${t.session!.id}`);
+    if (paidSessions.length > 0) {
+      soundDeduplicator.seedBaseline(paidSessions);
+    }
+  }, [tables]);
+
   const { retry: retryBill } = useAuthorizedSnapshot({
     scope: 'owner-bill:' + (billSession ?? ''),
     audience: 'owner',
@@ -38,6 +50,12 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
       setTableBill((old) => old?.session.id === data.session.id && old.session.version > data.session.version ? old : data);
       setTableBillError(null);
       setIsLoadingTableBill(false);
+      // Phát âm thanh khi bàn được khách/hệ thống thanh toán thành công qua Realtime
+      if (data.session.paymentStatus === 'paid') {
+        if (soundDeduplicator.checkAndMark(`payment-success:table:${data.session.id}`)) {
+          void soundManager.playPaymentSuccess('admin');
+        }
+      }
     },
     onError: (error) => {
       setTableBillError(error instanceof Error ? error.message : manualRefresh.current ? 'Lỗi tải lại hóa đơn.' : 'Không thể tải hóa đơn.');
@@ -106,6 +124,9 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
       paymentMethod, receivedConfirmed: true,
     });
     projectSession(sessionId, result.bill);
+    if (soundDeduplicator.checkAndMark(`payment-success:table:${sessionId}`)) {
+      void soundManager.playPaymentSuccess('admin');
+    }
     await onRefresh?.();
     return result.bill;
   };

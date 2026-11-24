@@ -16,7 +16,7 @@
  * - Hỗ trợ đầy đủ màn hình tải, lỗi 403/404/410/mất mạng.
  */
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useOrderTrackingSnapshot } from "@/features/realtime/use-order-tracking-snapshot";
 import { useRouter } from "next/navigation";
 import {
@@ -41,6 +41,8 @@ import { OrderTrackingStatusPanel } from "./OrderTrackingStatusPanel";
 import type { ConnectionViewState } from "@/components/realtime";
 import { OrderTrackingDetails } from "./OrderTrackingDetails";
 import { TakeawayPickupCard } from "./TakeawayPickupCard";
+import { soundManager } from "@/lib/audio/sound-manager";
+import { soundDeduplicator } from "@/lib/audio/sound-deduplicator";
 
 export interface OrderTrackingViewProps {
   orderId: string;
@@ -186,6 +188,28 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
       saveActiveOrderSummary(summary, qrCode);
     }
   }, [order, qrCode]);
+
+  // Baseline initialization & Realtime Sound Triggers cho Customer (Đơn hàng sẵn sàng phục vụ)
+  const hasInitializedOrderReadyRef = useRef(false);
+
+  useEffect(() => {
+    if (!order) return;
+
+    if (!hasInitializedOrderReadyRef.current) {
+      if (order.status === "ready" || order.status === "completed") {
+        soundDeduplicator.seedBaseline([`order-ready:${order.id}`]);
+      }
+      hasInitializedOrderReadyRef.current = true;
+      return;
+    }
+
+    // Khi đơn của chính khách chuyển sang sẵn sàng (ready)
+    if (order.status === "ready") {
+      if (soundDeduplicator.checkAndMark(`order-ready:${order.id}`)) {
+        void soundManager.playOrderReady("customer");
+      }
+    }
+  }, [order]);
 
   const handleManualRefresh = () => {
     loadOrder(true);
