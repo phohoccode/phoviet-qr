@@ -23,6 +23,9 @@ COPY docs/contracts ./docs/contracts
 
 RUN npm run build
 
+FROM dependencies AS runtime-dependencies
+RUN npm prune --omit=dev
+
 FROM node:22.13.1-bookworm-slim AS runner
 WORKDIR /app
 
@@ -37,6 +40,10 @@ RUN groupadd --system --gid 1001 nextjs \
 COPY --from=builder --chown=nextjs:nextjs /app/public ./public
 COPY --from=builder --chown=nextjs:nextjs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nextjs /app/.next/static ./.next/static
+COPY --from=runtime-dependencies --chown=nextjs:nextjs /app/node_modules ./node_modules
+COPY --chown=nextjs:nextjs scripts/bootstrap-startup.mjs ./scripts/bootstrap-startup.mjs
+COPY --chown=nextjs:nextjs scripts/entrypoint.mjs ./scripts/entrypoint.mjs
+COPY --chown=nextjs:nextjs scripts/lib ./scripts/lib
 COPY --chown=nextjs:nextjs scripts/push-dispatch-worker.mjs ./scripts/push-dispatch-worker.mjs
 
 USER nextjs
@@ -45,7 +52,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-# Run the standalone server directly. This intentionally bypasses the
-# development/owner bootstrap prestart hook and keeps production startup
-# free of database mutations.
-CMD ["node", "server.js"]
+# Run bootstrap before the standalone server. Admin and KDS failures are
+# reported independently, and a failed bootstrap prevents a false healthy start.
+CMD ["node", "scripts/entrypoint.mjs"]

@@ -44,9 +44,9 @@ KDS_BOOTSTRAP_TTL_DAYS=30
 ```
 
 - Dùng email riêng và mật khẩu đáp ứng chính sách Supabase. Script yêu cầu ít nhất 12 ký tự và dùng cùng project và service-role key với owner. Store ID trống lấy `OWNER_BOOTSTRAP_STORE_ID`. Cửa hàng phải tồn tại.
-- Lần đầu script tạo Auth user đã xác nhận và cấp quyền đọc KDS cho cửa hàng. Nếu email thuộc user đã xác nhận, script dùng tài khoản đó và giữ mật khẩu hiện có.
+- Lần đầu script tạo Auth user đã xác nhận và cấp quyền đọc KDS cho cửa hàng. User KDS cũ có grant hợp lệ được giữ nguyên và không đổi mật khẩu. Email trùng với tài khoản không thuộc KDS bị từ chối.
 - Khởi động lại giữ nguyên grant và ngày hết hạn. Cấu hình TTL từ 1 đến 365 ngày áp dụng cho grant mới. Grant hết hạn, bị thu hồi hoặc thuộc quán khác cần xử lý riêng. Có thể tắt bootstrap sau lần tạo thành công.
-- Các entrypoint gọi Next trực tiếp, bao gồm Docker standalone hiện tại, chạy bootstrap riêng trước nếu cần cấp thiết bị.
+- Docker standalone chạy `scripts/bootstrap-startup.mjs` trước Next. Admin và KDS được xử lý độc lập, vì vậy Admin đã tồn tại không bỏ qua KDS.
 
 ## Xác minh 23/10/2026
 

@@ -8,10 +8,10 @@
     "npm": ">=10.9.2 <11"
   },
   "scripts": {
-    "predev": "node scripts/bootstrap-owner.mjs && node scripts/bootstrap-kds.mjs",
+    "predev": "node scripts/bootstrap-startup.mjs",
     "dev": "node scripts/dev-local.mjs",
     "build": "next build",
-    "prestart": "node scripts/bootstrap-owner.mjs && node scripts/bootstrap-kds.mjs",
+    "prestart": "node scripts/bootstrap-startup.mjs",
     "start": "next start",
     "bootstrap:owner": "node scripts/bootstrap-owner.mjs",
     "bootstrap:kds": "node scripts/bootstrap-kds.mjs",
