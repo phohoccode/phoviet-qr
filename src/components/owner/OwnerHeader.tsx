@@ -73,7 +73,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
           {/* 1. Logo & Tên quán bên trái */}
           <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-[#E8F4F0] overflow-hidden flex items-center justify-center text-[#1D725E] font-bold text-lg shadow-xs shrink-0">
+              <div className="w-10 h-10 rounded-md bg-[#E8F4F0] overflow-hidden flex items-center justify-center text-[#1D725E] font-bold text-lg shadow-xs shrink-0">
                 <Image
                   src="/brand/logo.png"
                   alt={storeName}

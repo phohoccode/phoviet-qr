@@ -5,10 +5,18 @@ interface CustomerQREntryPageProps {
   params: Promise<{ code: string }>;
 }
 
-export const metadata: Metadata = {
-  title: 'Đặt món QR | Phở Việt QR',
-  description: 'Trang chào và thực đơn gọi món tối giản bằng mã QR cho khách tại bàn hoặc mang đi.',
-};
+export async function generateMetadata({
+  params,
+}: CustomerQREntryPageProps): Promise<Metadata> {
+  const { code } = await params;
+
+  return {
+    title: 'Đặt món QR | Phở Việt QR',
+    description:
+      'Trang chào và thực đơn gọi món tối giản bằng mã QR cho khách tại bàn hoặc mang đi.',
+    manifest: `/api/pwa/q/${encodeURIComponent(code)}`,
+  };
+}
 
 /**
  * Trang Đặt món bằng mã QR (Customer QR Entry) — /q/[code]

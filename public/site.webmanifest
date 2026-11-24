@@ -2,7 +2,7 @@
     "name": "Phở Việt",
     "short_name": "Phở Việt",
     "id": "/",
-    "start_url": "/dashboard",
+    "start_url": "/",
     "scope": "/",
     "shortcuts": [
         {

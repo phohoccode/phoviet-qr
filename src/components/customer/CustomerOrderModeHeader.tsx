@@ -84,7 +84,7 @@ export const CustomerOrderModeHeader: React.FC<
     >
       {/* 1. Logo quán & Tên quán & Badge loại đơn */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-10 h-10 rounded-2xl bg-[#E8F4F0] overflow-hidden flex items-center justify-center shrink-0 text-[#1D725E] shadow-xs">
+        <div className="w-10 h-10 rounded-md bg-[#E8F4F0] overflow-hidden flex items-center justify-center shrink-0 text-[#1D725E] shadow-xs">
           <Image
             src="/brand/logo.png"
             alt={store.name}
