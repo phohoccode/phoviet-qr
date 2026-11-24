@@ -45,7 +45,7 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
         if (res.status === 401) {
           setErrorMessage('Tài khoản hoặc mật khẩu thiết bị không chính xác.');
         } else if (res.status === 403) {
-          setErrorMessage('Thiết bị chưa được cấp quyền (kds_devices) hoặc quyền đã hết hạn.');
+          setErrorMessage('Thiết bị chưa được quán cấp quyền hoặc quyền đã hết hạn.');
         } else if (res.status === 429) {
           setErrorMessage('Thiết bị đang bị giới hạn tốc độ đăng nhập. Vui lòng thử lại sau.');
         } else {
@@ -56,7 +56,7 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
 
       await onSuccess();
     } catch {
-      setErrorMessage('Lỗi mạng khi kết nối đến máy chủ. Vui lòng kiểm tra lại đường truyền.');
+      setErrorMessage('Không thể kết nối với hệ thống. Vui lòng kiểm tra mạng và thử lại.');
     } finally {
       setIsLoading(false);
     }
@@ -74,13 +74,13 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
           </div>
 
           <span className="text-[11px] font-bold tracking-wider text-[#1D725E] uppercase mb-1">
-            PHỞ VIỆT KDS
+            PHỞ VIỆT · BẾP
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-[#17221D] leading-tight">
             Đăng nhập Màn hình Bếp
           </h2>
           <p className="text-xs sm:text-sm text-[#68746D] mt-1.5 leading-relaxed max-w-xs">
-            Dành riêng cho thiết bị TV/Tablet nhà bếp được cấp quyền trong hệ thống.
+            Dành riêng cho màn hình bếp của quán.
           </p>
         </div>
 

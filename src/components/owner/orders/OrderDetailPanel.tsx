@@ -258,10 +258,8 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
               <span>Đơn hàng đang bị tạm giữ để đối soát thanh toán</span>
             </div>
             <p className="text-[11px] text-[#55605C] leading-relaxed">
-              Đơn hàng này phát sinh bất thường đối soát từ cổng thanh toán
-              (paymentReviewRequired). Máy chủ chặn toàn bộ thao tác chế biến và
-              giao món (PAYMENT_REVIEW_REQUIRED). Vui lòng kiểm tra sao kê ngân
-              hàng của quán trước khi tiếp tục.
+              Giao dịch của đơn này chưa khớp với thông tin ngân hàng. Vui lòng
+              kiểm tra sao kê của quán trước khi tiếp tục chế biến hoặc giao món.
             </p>
           </div>
         ) : (
@@ -433,10 +431,9 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   <span>Giao dịch cần đối soát thanh toán</span>
                 </div>
                 <p className="text-[11px] text-[#55605C] leading-relaxed">
-                  Thanh toán của đơn này chưa khớp hoặc phát sinh ngoại lệ từ
-                  cổng thanh toán. Vui lòng đối soát tài khoản ngân hàng của
-                  quán trước khi tiếp tục. Không có quyền cưỡng chế hoàn thành
-                  (No Force Paid).
+                  Thanh toán của đơn này chưa khớp với thông tin ngân hàng. Vui
+                  lòng kiểm tra tài khoản của quán trước khi tiếp tục. Hãy xử lý
+                  theo kết quả thực tế, không xác nhận hoàn tất khi chưa nhận đủ tiền.
                 </p>
               </div>
             )}

@@ -21,6 +21,7 @@ import type {
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
 import type { CartResult } from "../../features/cart/types";
 import { CheckboxIndicator } from "@/components/ui";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export interface SelectedItemPayload {
   menuItemId: string;
@@ -61,6 +62,9 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
   onSelectItem,
   className = "",
 }) => {
+  // Khóa cuộn trang khi mở ItemDetailSheet (Bottom Sheet / Modal)
+  useScrollLock(isOpen && Boolean(item));
+
   const titleId = useId();
   const descId = useId();
 
@@ -285,7 +289,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
               <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center">
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#B42318] text-white uppercase tracking-wider shadow-sm">
                   {isVariantsMode && activeVariants.length === 0
-                    ? "Tạm hết các size hôm nay"
+                    ? "Tạm hết các cỡ hôm nay"
                     : "Tạm hết món hôm nay"}
                 </span>
               </div>
@@ -327,23 +331,23 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                 <div className="flex items-center gap-1.5">
                   <Layers className="w-4 h-4 text-[#1D725E]" />
                   <h3 className="text-xs font-bold text-[#1D2522] uppercase tracking-wider">
-                    Chọn size <span className="text-[#B42318]">*</span>
+                    Chọn cỡ <span className="text-[#B42318]">*</span>
                   </h3>
                 </div>
                 <span className="text-[11px] font-semibold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-md">
-                  Bắt buộc chọn 1 size
+                  Bắt buộc chọn 1 cỡ
                 </span>
               </div>
 
               {activeVariants.length === 0 ? (
                 <div className="p-3.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318] text-center">
-                  Món này hiện chưa có size nào đang mở bán.
+                  Món này hiện chưa có cỡ nào đang mở bán.
                 </div>
               ) : (
                 <div
                   className="space-y-2"
                   role="radiogroup"
-                  aria-label={`Chọn size cho món ${item.name}`}
+                  aria-label={`Chọn cỡ cho món ${item.name}`}
                 >
                   {variants.map((v) => {
                     const isSelected = selectedVariantId === v.id;
@@ -364,7 +368,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                             setActionError(null);
                           }
                         }}
-                        aria-label={`${v.name}, giá ${formattedVariantPrice}${!isVarActive ? ", hết size" : ""}`}
+                        aria-label={`${v.name}, giá ${formattedVariantPrice}${!isVarActive ? ", hết cỡ" : ""}`}
                         className={`w-full p-3.5 rounded-xl border flex items-center justify-between text-left transition-all ${
                           !isVarActive
                             ? "bg-[#F7F8F7] border-[#E9ECEA] opacity-50 cursor-not-allowed"
@@ -405,7 +409,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                           </span>
                           {!isVarActive && (
                             <span className="text-[10px] text-[#B42318] bg-[#FEF3F2] px-1.5 py-0.5 rounded font-medium">
-                              Hết size
+                              Hết cỡ
                             </span>
                           )}
                         </div>
@@ -550,8 +554,8 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
               aria-hidden="true"
             />
             <span>
-              Giá hiển thị là giá tạm tính tại thời điểm xem menu. Giá chính xác
-              sẽ được máy chủ xác thực khi gửi đơn hàng.
+              Giá hiển thị là giá tạm tính tại thời điểm xem thực đơn. Giá chính
+              xác sẽ được kiểm tra lại khi bạn gửi đơn hàng.
             </span>
           </div>
 
@@ -618,11 +622,11 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
             ) : !isAvailableOverall ? (
               <span>
                 {isVariantsMode && activeVariants.length === 0
-                  ? "Món chưa có size đang bán"
+                  ? "Món chưa có cỡ đang bán"
                   : "Món ăn hiện đã hết hàng"}
               </span>
             ) : !isVariantSelectionValid ? (
-              <span>Vui lòng chọn size trước khi thêm</span>
+              <span>Vui lòng chọn cỡ trước khi thêm</span>
             ) : !canAddToCart ? (
               <span>Cần xác nhận bàn để chọn món</span>
             ) : (

@@ -4,6 +4,44 @@
     "id": "/",
     "start_url": "/dashboard",
     "scope": "/",
+    "shortcuts": [
+        {
+            "name": "Trang chủ",
+            "short_name": "Trang chủ",
+            "url": "/",
+            "icons": [
+                {
+                    "src": "/icons/icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Bảng điều khiển",
+            "short_name": "Dashboard",
+            "url": "/dashboard",
+            "icons": [
+                {
+                    "src": "/icons/admin-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Màn hình bếp",
+            "short_name": "Bếp",
+            "url": "/kitchen/display",
+            "icons": [
+                {
+                    "src": "/icons/kitchen-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        }
+    ],
     "icons": [
         {
             "src": "/icons/icon-192.png",

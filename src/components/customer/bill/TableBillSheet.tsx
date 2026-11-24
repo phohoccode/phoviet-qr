@@ -18,6 +18,7 @@ import type { TableBillView } from "./types";
 import type { ConnectionViewState } from "@/components/realtime";
 import { TableBillOpenOrders } from "./TableBillOpenOrders";
 import { TableBillPaidReceipt } from "./TableBillPaidReceipt";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export interface TableBillSheetProps {
   isOpen: boolean;
@@ -81,6 +82,9 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
   storeName,
   className = "",
 }) => {
+  // Khóa cuộn trang khi mở TableBillSheet (Drawer)
+  useScrollLock(isOpen);
+
   const [isClosing, setIsClosing] = useState(false);
 
   const [collapsedTickets, setCollapsedTickets] = useState<
@@ -408,7 +412,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                     <div className="flex-1">
                       <p className="font-bold">
                         {isBlockedByApi
-                          ? "Đang kết nối API máy chủ"
+                          ? "Đang cập nhật hóa đơn"
                           : "Không thể tải thông tin hóa đơn"}
                       </p>
                       <p className="text-[11px] text-[#55605C] mt-0.5">

@@ -230,12 +230,11 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
         <div className="bg-white p-8 rounded-2xl border border-[#F9DBAF] bg-[#FEF6EE]/40 text-center shadow-2xs space-y-3">
           <FileQuestion className="w-10 h-10 text-[#B54708] mx-auto" />
           <h3 className="text-base font-bold text-[#8A4D00]">
-            Chưa có nguồn dữ liệu báo cáo từ máy chủ
+            Chưa có dữ liệu báo cáo
           </h3>
           <p className="text-xs text-[#8A4D00]/90 max-w-md mx-auto leading-relaxed">
-            Dịch vụ backend tổng hợp doanh thu cuối ngày đang trong quá trình
-            đồng bộ hoặc chưa phản hồi. Giao diện báo cáo đã sẵn sàng theo hợp
-            đồng API.
+            Dữ liệu doanh thu cuối ngày đang được tổng hợp hoặc tạm thời chưa
+            sẵn sàng. Vui lòng thử lại sau ít phút.
           </p>
           <div className="pt-2">
             <button

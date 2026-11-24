@@ -97,7 +97,7 @@ export function usePickupVerification({ order, onClose, onConfirmPickup, onRefre
           void onRefreshOrders?.();
         } else if (status >= 500 || code === 'INTERNAL_ERROR') {
           setErrorMessage(
-            'Máy chủ chưa xác nhận được kết quả. Bấm lại để kiểm tra lại trạng thái.'
+            'Chưa thể xác nhận kết quả. Bấm lại để kiểm tra trạng thái.'
           );
         } else {
           setErrorMessage(err.error.message || 'Không thể xác minh mã nhận món.');

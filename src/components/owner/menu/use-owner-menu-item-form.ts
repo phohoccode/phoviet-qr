@@ -157,10 +157,10 @@ export function useOwnerMenuItemForm({
           setServerError(error.error.message || "Dữ liệu nhập không hợp lệ.");
           pendingRequestRef.current = null;
         } else {
-          setServerError(error.error.message || "Lỗi xử lý từ máy chủ POS.");
+          setServerError(error.error.message || "Không thể lưu món. Vui lòng thử lại.");
         }
       } else {
-        setServerError("Không thể kết nối đến máy chủ POS. Vui lòng kiểm tra mạng và thử lại.");
+        setServerError("Không thể kết nối với hệ thống. Vui lòng kiểm tra mạng và thử lại.");
       }
     } finally {
       submittingRef.current = false;

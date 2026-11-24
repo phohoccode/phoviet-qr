@@ -163,7 +163,7 @@ export function useTableOrderingMode({
         }
       } else {
         const msg =
-          "Không thể kết nối máy chủ để cập nhật quy trình bàn. Vui lòng thử lại.";
+          "Không thể cập nhật quy trình bàn. Vui lòng thử lại.";
         setStatusFeedback({ type: "error", message: msg });
         setModalError(msg);
       }

@@ -302,7 +302,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                 className={`w-3.5 h-3.5 text-[#35977D] ${isLoading ? "animate-spin" : ""}`}
                 aria-hidden="true"
               />
-              <span className="hidden sm:inline">Làm mới</span>
+              <span>Làm mới</span>
             </button>
           )}
 

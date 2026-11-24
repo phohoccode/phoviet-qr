@@ -32,8 +32,8 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
             Tùy chọn kèm theo ({options.length})
           </h4>
           <p className="text-[10px] text-[#727B77]">
-            Topping và phụ phí thêm (ví dụ: Thêm trứng chần, Ít đá, Trân
-            châu...). Tách biệt với chọn size.
+            Món thêm và phụ phí (ví dụ: Thêm trứng chần, Ít đá, Trân châu...).
+            Tách biệt với chọn cỡ.
           </p>
         </div>
         <button

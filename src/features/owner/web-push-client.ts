@@ -175,7 +175,7 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
         return {
           configured: false,
           isBlockedNotice:
-            'Chưa phát hiện backend Web Push. Đang chờ tích hợp API theo WEB_PUSH_P01_API_CONTRACT.md.',
+            'Tính năng thông báo chưa sẵn sàng trên hệ thống. Vui lòng thử lại sau.',
         };
       }
 
@@ -185,7 +185,7 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
           configured: false,
           isBlockedNotice:
             payload?.error?.message ||
-            `Máy chủ trả về trạng thái ${res.status}. Vui lòng thử lại sau.`,
+            'Hệ thống chưa thể hoàn tất cài đặt thông báo. Vui lòng thử lại sau.',
         };
       }
 
@@ -202,7 +202,7 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
       return {
         configured: false,
         isBlockedNotice:
-          'Không thể kết nối API cấu hình Web Push. Vui lòng kiểm tra mạng hoặc thử lại.',
+          'Không thể kiểm tra cài đặt thông báo. Vui lòng kiểm tra mạng hoặc thử lại.',
       };
     }
   },
@@ -265,7 +265,7 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
           success: false,
           message:
             body?.error?.message ||
-            'Không thể lưu đăng ký thông báo trên máy chủ.',
+            'Không thể bật thông báo trên thiết bị.',
         };
       }
 
@@ -302,7 +302,7 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
       if (!res.ok) {
         return {
           success: false,
-          message: body?.error?.message || 'Lỗi khi hủy đăng ký trên máy chủ.',
+          message: body?.error?.message || 'Không thể tắt thông báo trên thiết bị.',
         };
       }
 
@@ -313,7 +313,7 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
     } catch {
       return {
         success: false,
-        message: 'Lỗi kết nối khi hủy đăng ký trên máy chủ.',
+        message: 'Lỗi kết nối khi tắt thông báo trên thiết bị.',
       };
     }
   },

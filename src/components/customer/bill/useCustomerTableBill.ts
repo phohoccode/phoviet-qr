@@ -55,7 +55,7 @@ export function useCustomerTableBill({ qrCode, sessionId, initialBill = null, en
     },
     onError: err => {
       const code = err instanceof MenuApiError ? err.error.code : 'NETWORK_ERROR';
-      setFault({ key, code, message: err instanceof MenuApiError ? err.error.message : 'Mất kết nối đến máy chủ. Đang thử cập nhật lại.' });
+      setFault({ key, code, message: err instanceof MenuApiError ? err.error.message : 'Mất kết nối với hệ thống. Đang thử cập nhật lại.' });
       if (deniedCodes.has(code)) setSnapshot(previous => ({ key, bill: null, pinnedSessionId: previous.key === key ? previous.pinnedSessionId : pinnedSessionId }));
     },
   });

@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { AlertTriangle, Clock, Loader2, X, AlertCircle } from "lucide-react";
 import type { OwnerTable } from "@/types/contracts/table-qr";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export interface CloseEmptySessionDialogProps {
   isOpen: boolean;
@@ -28,6 +29,8 @@ export const CloseEmptySessionDialog: React.FC<
   onClose,
   onConfirm,
 }) => {
+  useScrollLock(isOpen);
+
   // Bắt phím Escape để đóng modal an toàn
   useEffect(() => {
     if (!isOpen) return;
@@ -50,7 +53,7 @@ export const CloseEmptySessionDialog: React.FC<
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-dialog-backdrop-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="close-empty-dialog-title"
@@ -63,7 +66,7 @@ export const CloseEmptySessionDialog: React.FC<
         aria-hidden="true"
       />
 
-      <div className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl p-4 sm:p-6 space-y-4 animate-dialog-card-in overflow-hidden">
+      <div className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl p-4 sm:p-6 space-y-4 animate-dialog-card-in overflow-hidden my-auto max-h-[calc(100dvh-1.5rem)]">
         {/* Header với Icon nhận diện & Nút đóng */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">

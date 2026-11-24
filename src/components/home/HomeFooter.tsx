@@ -77,7 +77,7 @@ export const HomeFooter: React.FC = () => {
 
         {/* Thông tin hệ thống và bản quyền */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#727B77]">
-          <p>© {new Date().getFullYear()} Phở Việt QR Ordering. Hệ thống đặt món thông minh không chạm.</p>
+          <p>© {new Date().getFullYear()} Phở Việt. Hệ thống đặt món thông minh không chạm.</p>
           <p className="text-[11px]">Thực đơn điện tử · Quét QR tại bàn &amp; mang đi</p>
         </div>
       </div>

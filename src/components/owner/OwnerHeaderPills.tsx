@@ -34,7 +34,7 @@ interface TabItem {
 const TABS: TabItem[] = [
   { id: "orders", label: "Đơn hàng", icon: ClipboardList },
   { id: "tables", label: "Bàn", icon: LayoutGrid },
-  { id: "menu", label: "Menu", icon: BookOpen },
+  { id: "menu", label: "Thực đơn", icon: BookOpen },
   { id: "reports", label: "Báo cáo", icon: BarChart3 },
   { id: "settings", label: "Cài đặt", icon: Settings },
 ];

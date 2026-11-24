@@ -102,12 +102,12 @@ export function useOwnerCategoryForm({
           setServerError(err.error.message || 'Dữ liệu danh mục không hợp lệ.');
           pendingRequestIdRef.current = null;
         } else {
-          setServerError(err.error.message || 'Không thể tạo danh mục trên máy chủ.');
+          setServerError(err.error.message || 'Không thể tạo danh mục. Vui lòng thử lại.');
         }
         return;
       }
 
-      setServerError('Không thể kết nối đến máy chủ. Vui lòng kiểm tra đường truyền.');
+      setServerError('Không thể kết nối với hệ thống. Vui lòng kiểm tra mạng.');
     }
   };
 

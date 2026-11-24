@@ -19,6 +19,7 @@ import {
   resolveOrderCancellationEligibility,
   formatCancellationErrorMessage,
 } from "./order-cancellation-types";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export interface DineInCancelOrderDialogProps {
   order: OrderDetail | null;
@@ -391,6 +392,7 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
 export const DineInCancelOrderDialog: React.FC<DineInCancelOrderDialogProps> = (
   props,
 ) => {
+  useScrollLock(props.isOpen && Boolean(props.order));
   if (!props.isOpen || !props.order) return null;
   return <DineInCancelOrderModalContent {...props} order={props.order} />;
 };

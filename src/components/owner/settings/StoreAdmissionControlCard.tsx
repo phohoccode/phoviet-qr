@@ -77,7 +77,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
   return (
     <SettingsSection
       id="store-admission-section"
-      title="Tiếp nhận đơn hàng quán (Admission Control)"
+      title="Tiếp nhận đơn hàng"
       description="Tạm dừng hoặc mở nhận đơn độc lập giữa khách dùng tại bàn và mua mang đi khi quán đông."
       className={className}
       headerAction={
@@ -200,7 +200,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
                 ? "Khách tại bàn có thể đặt món"
                 : !masterGate && rawDineIn
                   ? "Tạm dừng (do công tắc tổng đang tắt)"
-                  : "Khách chỉ có thể xem menu"}
+                  : "Khách chỉ có thể xem thực đơn"}
             </span>
           }
           control={
@@ -233,7 +233,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
                 ? "Khách có thể tạo mã VietQR"
                 : !masterGate && rawTakeaway
                   ? "Tạm dừng (do công tắc tổng đang tắt)"
-                  : "Khách chỉ có thể xem menu"}
+                  : "Khách chỉ có thể xem thực đơn"}
             </span>
           }
           control={

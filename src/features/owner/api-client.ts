@@ -66,7 +66,7 @@ export const uploadMenuItemImage = async (file: File): Promise<{ url: string }> 
   });
   const payload: ApiResponse<{ url: string }> | null = await res.json().catch(() => null);
   if (!res.ok || !payload || payload.error !== null || !payload.data?.url) {
-    throw new MenuApiError(res.status, payload?.error ?? { code: "UPLOAD_FAILED", message: "Không thể tải ảnh lên máy chủ. Kiểm tra dịch vụ lưu trữ." });
+    throw new MenuApiError(res.status, payload?.error ?? { code: "UPLOAD_FAILED", message: "Không thể tải ảnh lên. Vui lòng thử lại sau." });
   }
   return payload.data;
 };

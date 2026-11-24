@@ -484,7 +484,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
               disabled={isChecking}
               onClick={handleCheckStatus}
               className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-60"
-              aria-label="Kiểm tra trạng thái thanh toán từ máy chủ"
+              aria-label="Kiểm tra trạng thái thanh toán"
             >
               <RefreshCw
                 className={`w-4 h-4 ${isChecking ? "animate-spin" : ""}`}

@@ -360,9 +360,8 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                   </button>
                 </div>
                 <p className="text-[11px] leading-relaxed text-[#55605C]">
-                  Theo tiêu chuẩn bảo mật của Apple (iOS 16.4 trở lên), Safari chỉ
-                  cho phép nhận thông báo đẩy khi trang web được lưu vào Màn hình
-                  chính dưới dạng ứng dụng (PWA).
+                    Trên iPhone và iPad dùng iOS 16.4 trở lên, Safari chỉ cho phép
+                    nhận thông báo khi trang web được thêm vào Màn hình chính.
                 </p>
 
                 {isIosGuideOpen && (
@@ -421,8 +420,8 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
           {/* CASE 5: UNSUPPORTED */}
           {status === "unsupported" && (
             <SettingsRow
-              label="Trình duyệt chưa hỗ trợ Web Push"
-              description="Môi trường hiện tại (hoặc cửa sổ ẩn danh) không hỗ trợ Web Push Notifications. Khuyên dùng Google Chrome, Microsoft Edge hoặc Safari trên thiết bị hỗ trợ."
+              label="Thiết bị chưa hỗ trợ thông báo"
+              description="Thiết bị hoặc trình duyệt hiện tại chưa hỗ trợ nhận thông báo ngoài ứng dụng. Hãy thử Google Chrome, Microsoft Edge hoặc Safari trên thiết bị được hỗ trợ."
             />
           )}
 

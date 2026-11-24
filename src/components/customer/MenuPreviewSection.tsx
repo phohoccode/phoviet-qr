@@ -140,7 +140,7 @@ export const MenuErrorState: React.FC<{
         Không thể tải thực đơn
       </p>
       <p className="text-xs text-[#727B77] mt-1 max-w-xs mx-auto">
-        {message || "Đã có lỗi khi kết nối tới máy chủ của quán."}
+        {message || "Đã có lỗi khi kết nối tới hệ thống của quán."}
       </p>
       {onRetry && (
         <button

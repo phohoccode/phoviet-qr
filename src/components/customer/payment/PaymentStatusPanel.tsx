@@ -269,8 +269,8 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
                 Thanh toán cần đối soát
               </span>
               <p className="text-xs text-[#8A4D00] mt-1 leading-relaxed">
-                Hệ thống ghi nhận giao dịch của bạn có sự chênh lệch hoặc cần
-                xác minh lại. Quý khách vui lòng{" "}
+                Giao dịch của quý khách có thông tin cần được kiểm tra lại.
+                Quý khách vui lòng{" "}
                 <span className="font-bold underline text-[#B54708]">
                   KHÔNG chuyển khoản lần hai
                 </span>
@@ -278,7 +278,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               </p>
               <p className="text-xs text-[#8A4D00] mt-1.5 leading-relaxed">
                 Xin vui lòng đến quầy thu ngân của quán hoặc liên hệ nhân viên
-                để được đối soát và tiếp nhận đơn ngay.
+                để được kiểm tra và tiếp nhận đơn ngay.
               </p>
             </div>
           </div>
@@ -323,7 +323,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
                 Mất kết nối mạng
               </span>
               <p className="text-xs text-[#8A4D00] mt-1 leading-relaxed">
-                Chưa thể kiểm tra trạng thái giao dịch từ máy chủ do mạng gián
+                Chưa thể kiểm tra trạng thái giao dịch do mạng gián
                 đoạn.{" "}
                 <span className="font-bold">Đây không phải lỗi thanh toán</span>
                 , thông tin thanh toán của bạn vẫn được bảo toàn.

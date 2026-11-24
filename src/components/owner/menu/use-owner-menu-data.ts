@@ -24,7 +24,7 @@ export function useOwnerMenuData() {
       if (version !== requestVersion.current) return;
       setCategories([]);
       setItems([]);
-      setErrorMessage('Không thể tải thực đơn chủ quán từ máy chủ.');
+      setErrorMessage('Không thể tải thực đơn của quán.');
     } finally {
       if (version === requestVersion.current) setIsLoading(false);
     }

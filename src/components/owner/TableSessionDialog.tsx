@@ -26,6 +26,7 @@ import type {
 } from "../../../docs/contracts/types";
 import { useOwnerSessionPin } from "./tables/use-owner-session-pin";
 import { useAnimatedDialogClose } from "./use-animated-dialog-close";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 import {
   formatTablePin,
@@ -53,6 +54,8 @@ interface TableSessionOpenedDialogProps {
 export const TableSessionOpenedDialog: React.FC<
   TableSessionOpenedDialogProps
 > = ({ openedView, qrCode, onClose }) => {
+  useScrollLock(true);
+
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedQrLink, setCopiedQrLink] = useState(false);
   const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
@@ -104,7 +107,7 @@ export const TableSessionOpenedDialog: React.FC<
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto ${
         isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
       }`}
       role="dialog"
@@ -113,13 +116,13 @@ export const TableSessionOpenedDialog: React.FC<
       onClick={handleAnimatedClose}
     >
       <div
-        className={`w-full max-w-md bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col ${
+        className={`w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] my-auto ${
           isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header thành công */}
-        <div className="p-5 sm:p-6 bg-[#E8F4F0] border-b border-[#C6E7DC] flex items-start justify-between gap-3">
+        <div className="p-4 sm:p-5 bg-[#E8F4F0] border-b border-[#C6E7DC] flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#1D725E] text-white flex items-center justify-center shadow-xs">
               <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
@@ -147,7 +150,7 @@ export const TableSessionOpenedDialog: React.FC<
         </div>
 
         {/* Nội dung thông báo mã PIN 6 số */}
-        <div className="p-5 sm:p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain">
           {/* Hộp PIN xác nhận bàn nổi bật chuẩn thiết kế P2-HF01 */}
           <div className="p-5 rounded-2xl bg-[#F7F8F7] border-2 border-dashed border-[#35977D] text-center">
             <span className="text-[11px] font-bold text-[#1D725E] uppercase tracking-wider block mb-1">
@@ -305,6 +308,8 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
   onRotatePin,
   onMigrateLegacyPin,
 }) => {
+  useScrollLock(true);
+
   const session = table.session;
   const isOccupied = session !== null;
   const isCheckoutPending = session?.status === "checkout_pending";
@@ -351,7 +356,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
   return (
     <>
       <div
-        className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs ${
+        className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto ${
           isClosing
             ? "animate-dialog-backdrop-out"
             : "animate-dialog-backdrop-in"
@@ -362,13 +367,13 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
         onClick={handleAnimatedClose}
       >
         <div
-          className={`w-full max-w-md bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col ${
+          className={`w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] my-auto ${
             isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
           }`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-5 bg-white border-b border-[#E9ECEA] flex items-center justify-between">
+          <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between shrink-0">
             <div>
               <h3
                 id="table-detail-title"
@@ -376,9 +381,6 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
               >
                 Chi tiết {table.label}
               </h3>
-              <p className="text-xs text-[#727B77] font-mono mt-0.5">
-                ID: {table.id}
-              </p>
             </div>
             <button
               type="button"
@@ -391,7 +393,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
           </div>
 
           {/* Nội dung chi tiết */}
-          <div className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain">
             {isOccupied ? (
               <>
                 {/* Thẻ trạng thái phiên */}
@@ -463,7 +465,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                       />
                       <div>
                         <h4 className="text-xs font-bold text-[#B54708]">
-                          Phiên bàn đang dùng mã phiên cũ (Legacy)
+                          Phiên bàn đang dùng mã phiên cũ
                         </h4>
                         <p className="text-[11px] text-[#B54708]/90 mt-0.5 leading-relaxed">
                           Chuyển sang mã PIN 6 số để khách dễ dàng nhập khi quét
@@ -677,7 +679,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
       {/* AlertDialog xác nhận Tạo PIN mới */}
       {showRotateConfirm && (
         <div
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-dialog-backdrop-in"
+          className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="rotate-dialog-title"
@@ -690,7 +692,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
           }}
         >
           <div
-            className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in"
+            className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-10 h-10 rounded-2xl bg-[#FEF3F2] text-[#B42318] flex items-center justify-center">

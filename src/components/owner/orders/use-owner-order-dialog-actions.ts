@@ -81,7 +81,7 @@ export function useOwnerOrderDialogActions({
           if (err.status === 409) {
             if (err.error.code === 'PAYMENT_REVIEW_REQUIRED') {
               showToast('error', 'Giao dịch phát sinh thông tin cần đối soát. Vui lòng kiểm tra lại tài khoản.');
-              throw new Error('Giao dịch phát sinh thông tin cần đối soát (PAYMENT_REVIEW_REQUIRED). Không thể xác nhận tiền mặt.');
+              throw new Error('Giao dịch cần được kiểm tra lại. Không thể xác nhận tiền mặt lúc này.');
             }
             showToast('error', 'Trạng thái thanh toán của đơn đã thay đổi trên hệ thống. Đang làm mới...');
             await loadOrders(false);
@@ -90,8 +90,8 @@ export function useOwnerOrderDialogActions({
             showToast('error', 'Bạn không có quyền thực hiện xác nhận thanh toán tiền mặt.');
             throw new Error('Bạn không có quyền thực hiện xác nhận thanh toán tiền mặt.');
           } else if (err.status >= 500) {
-            showToast('error', 'Máy chủ gặp sự cố trong khi xử lý. Bấm lại để thử lại với đúng mã yêu cầu.');
-            throw new Error('Máy chủ gặp sự cố. Bấm lại để thử lại an toàn với cùng mã yêu cầu ban đầu.');
+            showToast('error', 'Hệ thống gặp sự cố khi xử lý. Bấm lại để thử lại.');
+            throw new Error('Hệ thống gặp sự cố. Bấm lại để thử lại.');
           } else {
             showToast('error', err.error.message || 'Không thể xác nhận tiền mặt.');
             throw new Error(err.error.message || 'Không thể xác nhận tiền mặt.');

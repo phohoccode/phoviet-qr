@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useTableEditor } from './use-table-editor';
+import { useScrollLock } from '@/hooks/use-scroll-lock';
 import {
   X,
   Plus,
@@ -38,6 +39,8 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
   onSuccess,
   onViewQr,
 }) => {
+  useScrollLock(isOpen);
+
   const {
     label, setLabel, fieldError, formError, isSubmitting, successResult, setSuccessResult, isClosing,
     handleAnimatedClose, handleLabelChange, handleSubmit,

@@ -32,13 +32,13 @@ export const StickyCartPreview: React.FC<StickyCartPreviewProps> = ({
   return (
     <aside
       className={`fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-4 right-4 z-40 max-w-md mx-auto pointer-events-auto ${className}`}
-      aria-label="Xem giỏ hàng đã chọn (Bản xem trước)"
+      aria-label="Xem giỏ hàng đã chọn"
     >
       <button
         type="button"
         onClick={onOpenCart}
         className="w-full h-14 px-4 bg-[#1D725E] hover:bg-[#165B4B] text-white rounded-2xl shadow-sticky flex items-center justify-between transition-transform active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] focus-visible:ring-offset-2"
-        aria-label={`Giỏ hàng xem trước có ${itemCount} món, tổng tiền ${formattedTotal}. Nhấn để mở giỏ hàng xem trước.`}
+        aria-label={`Giỏ hàng có ${itemCount} món, tổng tiền ${formattedTotal}. Nhấn để mở giỏ hàng.`}
       >
         {/* Số lượng món & icon giỏ */}
         <div className="flex items-center gap-3">

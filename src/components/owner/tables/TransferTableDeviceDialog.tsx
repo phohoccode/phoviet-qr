@@ -1,5 +1,6 @@
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import type { OwnerTable } from "@/types/contracts/table-qr";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 interface TransferTableDeviceDialogProps {
   table: OwnerTable;
@@ -28,9 +29,11 @@ export function TransferTableDeviceDialog({
   onClose,
   handleConfirmTransferDevice,
 }: TransferTableDeviceDialogProps) {
+  useScrollLock(true);
+
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-dialog-backdrop-in"
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="transfer-device-title"
@@ -38,7 +41,7 @@ export function TransferTableDeviceDialog({
       onClick={() => !isTransferringDevice && onClose()}
     >
       <div
-        className="w-full max-w-md bg-white rounded-3xl p-6 shadow-xl border border-[#E9ECEA] space-y-4 animate-dialog-card-in"
+        className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-[#E9ECEA] space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">

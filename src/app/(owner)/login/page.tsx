@@ -6,7 +6,7 @@ import { OwnerAccessError } from '@/server/auth/verify-owner';
 
 export const metadata: Metadata = {
   title: 'Đăng nhập quản lý | Phở Việt QR',
-  description: 'Trang đăng nhập tối giản dành cho chủ quán và quản trị viên hệ thống QR Ordering.',
+  description: 'Trang đăng nhập dành cho chủ quán và quản trị viên Phở Việt.',
 };
 
 interface OwnerLoginPageProps {

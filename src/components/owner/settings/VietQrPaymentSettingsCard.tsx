@@ -82,13 +82,13 @@ export const VietQrPaymentSettingsCard: React.FC<
             </span>
           </div>
         }
-        description="Hệ thống tự động sinh mã VietQR động NAPAS 247 cho từng đơn hàng và đối soát tiền về tức thì qua Webhook bảo mật."
+        description="Hệ thống tự động sinh mã VietQR động NAPAS 247 cho từng đơn hàng và kiểm tra tiền về an toàn."
         headerAction={
           <button
             type="button"
             onClick={handleCheckConnection}
             disabled={isCheckingConnection}
-            aria-label="Kiểm tra kết nối Webhook"
+            aria-label="Kiểm tra kết nối thanh toán"
             className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[#1D2522] border border-[#E9ECEA] transition-colors disabled:opacity-70 cursor-pointer"
           >
             <RefreshCw
@@ -106,21 +106,21 @@ export const VietQrPaymentSettingsCard: React.FC<
           {/* HÀNG 1: THÔNG TIN CỔNG */}
           <SettingsRow
             label="Nhà cung cấp cổng"
-            description="VietQR · PayOS Gateway · Chuẩn NAPAS 247 · Liên kết 50+ ngân hàng Việt Nam & Ví điện tử"
+            description="VietQR · PayOS · Chuẩn NAPAS 247 · Liên kết hơn 50 ngân hàng Việt Nam và ví điện tử"
             control={
               <span className="text-xs font-semibold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded">
-                VietQR · PayOS Gateway
+                VietQR · PayOS
               </span>
             }
           />
 
           {/* HÀNG 2: BẢO MẬT WEBHOOK */}
           <SettingsRow
-            label="Cơ chế bảo mật Webhook"
-            description={`Xác thực chữ ký HMAC-SHA256 · Chống giả mạo giao dịch · Đối soát tự động 24/7 (Kiểm tra: ${lastCheckTime})`}
+            label="Bảo mật thanh toán"
+            description={`Tự động bảo vệ và kiểm tra giao dịch 24/7 (Kiểm tra: ${lastCheckTime})`}
             control={
               <span className="text-xs font-semibold text-[#1D2522]">
-                Xác thực chữ ký HMAC-SHA256
+                Đang bật bảo mật giao dịch
               </span>
             }
           />
@@ -129,10 +129,10 @@ export const VietQrPaymentSettingsCard: React.FC<
           <div className="py-3.5 space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-xs sm:text-sm font-semibold text-[#1D2522]">
-                Địa chỉ Webhook nhận thông báo chuyển khoản tự động
+                Địa chỉ nhận thông báo chuyển khoản tự động
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#E8F4F0] text-[#1D725E]">
-                POST Webhook Endpoint
+                Địa chỉ kết nối thanh toán
               </span>
             </div>
 
@@ -143,7 +143,7 @@ export const VietQrPaymentSettingsCard: React.FC<
               <button
                 type="button"
                 onClick={handleCopyWebhook}
-                aria-label="Sao chép địa chỉ Webhook URL"
+                aria-label="Sao chép địa chỉ kết nối thanh toán"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#1D725E] hover:bg-[#165B4B] text-white transition-colors h-9 shrink-0 cursor-pointer"
               >
                 {isCopiedWebhook ? (

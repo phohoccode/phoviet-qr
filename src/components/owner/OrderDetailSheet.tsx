@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { OrderDetail } from "../../../docs/contracts/types";
 import { OwnerStatusBadge } from "./OwnerStatusBadge";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 interface OrderDetailSheetProps {
   order: OrderDetail | null;
@@ -33,6 +34,9 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
   onMarkReady,
   onComplete,
 }) => {
+  // Khóa cuộn trang khi mở OrderDetailSheet (Mobile Sheet / Drawer)
+  useScrollLock(isOpen && Boolean(order));
+
   const [isClosing, setIsClosing] = useState(false);
 
   const handleAnimatedClose = useCallback(() => {
@@ -196,8 +200,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
 
           {/* Badge cảnh báo bản xem trước */}
           <div className="p-2 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-[11px] text-[#1D725E] text-center font-medium">
-            Bản xem trước UI · Logic chuyển trạng thái FIFO sẽ do Codex kích
-            hoạt ở Phase 3
+            Đơn đang được xử lý theo đúng thứ tự tiếp nhận
           </div>
 
           {/* Nút hành động theo trạng thái */}
@@ -211,7 +214,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
               className="w-full h-11 bg-[#35977D] hover:bg-[#1D725E] text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             >
               <Bell className="w-4 h-4" aria-hidden="true" />
-              <span>Đánh dấu sẵn sàng (Xem trước)</span>
+              <span>Đánh dấu sẵn sàng</span>
             </button>
           )}
 

@@ -2,6 +2,7 @@
 
 import { ChevronDown, Clock3, Receipt, UtensilsCrossed, X } from 'lucide-react';
 import type { CustomerSessionOrderHistory as SessionHistory } from '@contracts';
+import { useScrollLock } from '@/hooks/use-scroll-lock';
 
 const statusLabels: Record<SessionHistory['orders'][number]['status'], string> = {
   pending_payment: 'Chờ thanh toán',
@@ -48,6 +49,9 @@ export function CustomerSessionOrderHistory({
   onOpenBill?: () => void;
 }) {
   const isSheetMode = isOpen !== undefined;
+  // Khóa cuộn trang khi mở CustomerSessionOrderHistory dạng Drawer / Sheet
+  useScrollLock(Boolean(isSheetMode && isOpen));
+
   if (isSheetMode && !isOpen) return null;
 
   const renderContent = () => {

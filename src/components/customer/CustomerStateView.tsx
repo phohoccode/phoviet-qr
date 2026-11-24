@@ -71,7 +71,7 @@ export const CustomerStateView: React.FC<CustomerStateViewProps> = ({
           </h3>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-xs leading-relaxed">
             {description ||
-              'Đã xảy ra sự cố khi kết nối tới máy chủ của quán. Vui lòng kiểm tra lại kết nối và thử lại.'}
+              'Đã xảy ra sự cố khi kết nối tới hệ thống của quán. Vui lòng kiểm tra lại kết nối và thử lại.'}
           </p>
           {onRetry && (
             <button

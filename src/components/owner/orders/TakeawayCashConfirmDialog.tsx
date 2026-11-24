@@ -9,6 +9,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import type { OrderDetail } from '../../../../docs/contracts/types';
+import { useScrollLock } from '@/hooks/use-scroll-lock';
 
 export interface TakeawayCashConfirmDialogProps {
   order: OrderDetail | null;
@@ -85,14 +86,14 @@ const TakeawayCashConfirmModalContent: React.FC<ModalContentProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-dialog-backdrop-in ${className}`}
+      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto ${className}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="cash-confirm-dialog-title"
       onClick={() => !isSubmitting && onClose()}
     >
       <div
-        className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-[#E9ECEA] overflow-hidden animate-dialog-card-in"
+        className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-[#E9ECEA] overflow-hidden animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -195,6 +196,8 @@ const TakeawayCashConfirmModalContent: React.FC<ModalContentProps> = ({
 };
 
 export const TakeawayCashConfirmDialog: React.FC<TakeawayCashConfirmDialogProps> = (props) => {
+  useScrollLock(props.isOpen && Boolean(props.order));
+
   if (!props.isOpen || !props.order) return null;
   return <TakeawayCashConfirmModalContent {...props} order={props.order} />;
 };

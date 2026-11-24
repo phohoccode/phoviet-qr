@@ -148,7 +148,7 @@ export function useStoreAdmission({
         } else {
           setStatusFeedback({
             type: "error",
-            text: "Không thể thay đổi trạng thái nhận đơn từ máy chủ.",
+            text: "Không thể thay đổi trạng thái nhận đơn. Vui lòng thử lại.",
           });
         }
       } else {
@@ -211,7 +211,7 @@ export function useStoreAdmission({
           setUncertainCommand(cmd);
           setStatusFeedback({
             type: "warning",
-            text: 'Máy chủ phản hồi chậm hoặc gián đoạn kết nối. Chưa rõ trạng thái đã được lưu hay chưa. Bấm "Thử lại" để kiểm tra lại bằng đúng mã yêu cầu.',
+            text: 'Kết nối bị gián đoạn hoặc phản hồi chậm. Chưa rõ trạng thái đã được lưu hay chưa. Bấm "Thử lại" để kiểm tra lại.',
             canRetry: true,
           });
         } else {
@@ -220,7 +220,7 @@ export function useStoreAdmission({
             type: "error",
             text:
               err.message ||
-              "Không thể thay đổi trạng thái nhận đơn từ máy chủ.",
+              "Không thể thay đổi trạng thái nhận đơn. Vui lòng thử lại.",
           });
         }
       } else {
@@ -298,7 +298,7 @@ export function useStoreAdmission({
         setUncertainCommand(cmd);
         setStatusFeedback({
           type: "warning",
-          text: 'Máy chủ phản hồi chậm khi cập nhật công tắc tổng. Bấm "Thử lại" để gửi lại yêu cầu.',
+          text: 'Kết nối phản hồi chậm khi cập nhật công tắc tổng. Bấm "Thử lại" để tiếp tục.',
           canRetry: true,
         });
       } else if (err instanceof MenuApiError && err.status === 409) {

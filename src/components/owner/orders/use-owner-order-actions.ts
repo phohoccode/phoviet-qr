@@ -88,7 +88,7 @@ export function useOwnerOrderActions({
           showToast('error', 'Bạn không có quyền thực hiện tiếp nhận đơn hàng.');
         } else if (err.status >= 500) {
           // Lỗi 500: trạng thái không chắc chắn -> giữ nguyên claimRequestIdRef để retry an toàn
-          showToast('error', 'Máy chủ gặp sự cố trong khi tiếp nhận. Bấm lại để kiểm tra.');
+          showToast('error', 'Hệ thống gặp sự cố khi tiếp nhận đơn. Bấm lại để kiểm tra.');
         } else {
           claimRequestIdRef.current = null;
           showToast('error', err.error.message || 'Không thể tiếp nhận đơn.');
@@ -151,7 +151,7 @@ export function useOwnerOrderActions({
             }
             await loadOrders(false);
           } else if (err.status >= 500) {
-            showToast('error', 'Máy chủ gặp sự cố trong khi xử lý. Bấm lại để thử lại với đúng yêu cầu ban đầu.');
+            showToast('error', 'Hệ thống gặp sự cố khi xử lý. Bấm lại để thử lại.');
           } else {
             pendingTransitionRef.current = null;
             showToast('error', err.error.message || 'Không thể đánh dấu sẵn sàng.');
@@ -224,7 +224,7 @@ export function useOwnerOrderActions({
             }
             await loadOrders(false);
           } else if (err.status >= 500) {
-            showToast('error', 'Máy chủ gặp sự cố trong khi xử lý. Bấm lại để thử lại với đúng yêu cầu ban đầu.');
+            showToast('error', 'Hệ thống gặp sự cố khi xử lý. Bấm lại để thử lại.');
           } else {
             pendingTransitionRef.current = null;
             showToast('error', err.error.message || 'Không thể xác nhận hoàn thành đơn.');

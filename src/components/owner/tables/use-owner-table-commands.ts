@@ -65,7 +65,7 @@ export function useOwnerTableCommands({
           showToast("error", msg);
           return;
         }
-        const msg = err.error?.message || "Không thể xóa bàn trên máy chủ.";
+        const msg = err.error?.message || "Không thể xóa bàn. Vui lòng thử lại.";
         setDeleteTableError(msg);
         showToast("error", msg);
       } else {

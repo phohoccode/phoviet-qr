@@ -108,7 +108,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
       setTimeout(() => {
         setLocalSubmitting(false);
         setWaitingNotice(
-          "Đang chờ bàn giao server action từ Codex. Giao diện và validation đã hoàn tất, không kích hoạt auth giả.",
+          "Hệ thống đăng nhập chưa sẵn sàng. Vui lòng thử lại sau.",
         );
       }, 400);
     }

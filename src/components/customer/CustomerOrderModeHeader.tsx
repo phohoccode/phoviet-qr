@@ -95,7 +95,7 @@ export const CustomerOrderModeHeader: React.FC<
           />
         </div>
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-sm sm:text-base font-bold text-[#1D2522] truncate leading-tight">
               {store.name}
             </h1>

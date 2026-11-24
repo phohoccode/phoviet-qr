@@ -78,7 +78,7 @@ export function useOwnerMenuCommands({
           setNotification({ type: 'error', message: msg });
           return;
         }
-        const msg = err.error?.message || 'Không thể xóa danh mục trên máy chủ.';
+        const msg = err.error?.message || 'Không thể xóa danh mục. Vui lòng thử lại.';
         setDeleteCategoryError(msg);
         setNotification({ type: 'error', message: msg });
       } else {
@@ -112,7 +112,7 @@ export function useOwnerMenuCommands({
     } catch (err: unknown) {
       const msg =
         err instanceof MenuApiError
-          ? err.error?.message || 'Không thể xóa món ăn trên máy chủ.'
+          ? err.error?.message || 'Không thể xóa món ăn. Vui lòng thử lại.'
           : err instanceof Error
           ? err.message
           : 'Lỗi kết nối khi xóa món ăn.';
@@ -172,7 +172,7 @@ export function useOwnerMenuCommands({
         // Lỗi mạng: Giữ lại requestId để khi người dùng click lại sẽ replay cùng key (UI-02)
         setNotification({
           type: 'error',
-          message: `Lỗi kết nối máy chủ khi cập nhật "${item.name}". Vui lòng thử lại.`,
+          message: `Không thể cập nhật "${item.name}". Vui lòng thử lại.`,
         });
       }
     } finally {

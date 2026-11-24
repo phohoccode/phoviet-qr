@@ -10,6 +10,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Check, Plus, Minus, AlertCircle } from 'lucide-react';
+import { useScrollLock } from '@/hooks/use-scroll-lock';
 import type { MenuItem } from '../../../../docs/contracts/types';
 import type { CustomerCartItem } from './types';
 import { calculateLineTotalVnd } from './types';
@@ -38,6 +39,8 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
   onClose,
   onSave,
 }) => {
+  useScrollLock(isOpen);
+
   const [selectedOptionIds, setSelectedOptionIds] = useState<Set<string>>(new Set());
   const [note, setNote] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(1);

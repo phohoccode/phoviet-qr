@@ -10,6 +10,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import type { OwnerMenuCategory } from "../../../../docs/contracts/types";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export interface OwnerCategoryDialogProps {
   isOpen: boolean;
@@ -28,6 +29,8 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
   onCategoryCreated,
   existingCategoriesCount = 0,
 }) => {
+  useScrollLock(isOpen);
+
   const titleId = useId();
   const {
     name,
@@ -55,7 +58,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto ${
         isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
       }`}
       role="dialog"
@@ -69,12 +72,12 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
       />
 
       <div
-        className={`w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col ${
+        className={`w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] my-auto ${
           isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
         }`}
       >
         {/* Header Dialog */}
-        <div className="px-5 py-4 border-b border-[#E9ECEA] flex items-center justify-between bg-white">
+        <div className="px-5 py-4 border-b border-[#E9ECEA] flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center">
               <FolderPlus className="w-4 h-4" aria-hidden="true" />
@@ -101,7 +104,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain">
           {serverError && (
             <div
               className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#912018] flex items-start gap-2"

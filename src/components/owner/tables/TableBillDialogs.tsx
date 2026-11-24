@@ -1,5 +1,6 @@
 import { CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import type { TablePaymentMethod } from "../../customer/bill/types";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 interface TableSettlementDialogProps {
   tableLabel: string;
@@ -22,9 +23,11 @@ export function TableSettlementDialog({
   onClose,
   handleConfirmSettlement,
 }: TableSettlementDialogProps) {
+  useScrollLock(true);
+
   return (
     <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in"
+      className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="settle-dialog-title"
@@ -32,7 +35,7 @@ export function TableSettlementDialog({
       onClick={() => !isSubmittingSettle && onClose()}
     >
       <div
-        className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in"
+        className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-11 h-11 rounded-2xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center">
@@ -125,9 +128,11 @@ export function TablePinRotationDialog({
   onClose,
   handleRotatePin,
 }: TablePinRotationDialogProps) {
+  useScrollLock(true);
+
   return (
     <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in"
+      className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="rotate-dialog-title"
@@ -135,7 +140,7 @@ export function TablePinRotationDialog({
       onClick={() => !isRotating && onClose()}
     >
       <div
-        className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in"
+        className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-10 rounded-2xl bg-[#FEF3F2] text-[#B42318] flex items-center justify-center">
@@ -211,9 +216,11 @@ export function TableReleaseDialog({
   onClose,
   handleCloseSession,
 }: TableReleaseDialogProps) {
+  useScrollLock(true);
+
   return (
     <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in"
+      className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="close-dialog-title"
@@ -221,7 +228,7 @@ export function TableReleaseDialog({
       onClick={() => !isSubmittingClose && onClose()}
     >
       <div
-        className="w-full max-w-sm bg-white rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in"
+        className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-[#E9ECEA] shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-10 rounded-2xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center">

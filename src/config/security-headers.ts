@@ -51,6 +51,8 @@ export function securityHeaderRules(env: PolicyEnvironment) {
       { key: "Service-Worker-Allowed", value: "/" },
     ] },
     { source: "/site.webmanifest", headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }] },
+    { source: "/admin.webmanifest", headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }] },
+    { source: "/kitchen.webmanifest", headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }] },
   ];
   const app = httpOrigin(env.APP_BASE_URL);
   // Explicit operator assertion of verified production HTTPS, canonical host

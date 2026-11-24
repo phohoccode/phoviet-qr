@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { TableEntryMode, OrderingSettingsView } from "@contracts";
 import { SettingsSection } from "./SettingsFlatLayout";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export interface TableOrderingModeCardProps {
   /** Supplied by the dashboard; null means it owns the read but has no snapshot. */
@@ -64,6 +65,8 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
     locationPolicy: initialLocationPolicy,
     onModeUpdated,
   });
+
+  useScrollLock(showRiskModal);
 
   return (
     <SettingsSection
@@ -249,7 +252,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
       {/* MODAL XÁC NHẬN RỦI RO KHI CHUYỂN TỪ PIN SANG QR NHANH */}
       {showRiskModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 animate-dialog-backdrop-in"
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="risk-dialog-title"
@@ -258,7 +261,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
           <form
             onSubmit={handleConfirmRiskModal}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white rounded-2xl p-6 shadow-lg border border-[#E9ECEA] space-y-4 animate-dialog-card-in"
+            className="w-full max-w-md bg-white rounded-2xl p-5 sm:p-6 shadow-lg border border-[#E9ECEA] space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
           >
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-[#FEF6EE] text-[#B54708] flex items-center justify-center shrink-0">
@@ -285,8 +288,8 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                   ngồi tại quán.
                 </li>
                 <li>
-                  Hệ thống áp dụng <strong>Exclusive Session</strong>: Chỉ đơn
-                  đầu tiên thành công mới khóa bàn.
+                  Bàn sẽ được giữ cho thiết bị đầu tiên đặt món thành công, giúp
+                  tránh nhiều người cùng gọi nhầm món.
                 </li>
                 <li>
                   Chủ quán cần theo dõi các đơn hàng mới trên màn hình để kịp

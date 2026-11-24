@@ -66,7 +66,7 @@ export const PrintQrVoucher: React.FC<PrintQrVoucherProps> = ({
         {type === 'table' ? (
           <div className="space-y-1">
             <p className="text-sm font-bold text-gray-900 print:text-black">
-              Quét mã để xem menu và gọi món
+              Quét mã để xem thực đơn và gọi món
             </p>
             <p className="text-[11px] text-gray-500 print:text-black/70">
               Chủ quán sẽ mở phiên bàn và cung cấp mã phiên cho quý khách.

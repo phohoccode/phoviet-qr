@@ -50,7 +50,7 @@ export function useDailyRevenueReport(initialDate?: string) {
         if (err instanceof MenuApiError) {
           if (err.status === 404) {
             setIsNoSource(true);
-            setErrorMessage("Chưa có nguồn dữ liệu báo cáo từ máy chủ.");
+            setErrorMessage("Chưa có dữ liệu báo cáo. Vui lòng thử lại sau.");
           } else if (err.status === 401 || err.status === 403) {
             setErrorMessage(
               "Phiên đăng nhập quản lý đã hết hạn. Vui lòng đăng nhập lại.",
@@ -62,7 +62,7 @@ export function useDailyRevenueReport(initialDate?: string) {
           }
         } else if (err instanceof Error && err.message.includes("404")) {
           setIsNoSource(true);
-          setErrorMessage("Chưa có nguồn dữ liệu báo cáo từ máy chủ.");
+          setErrorMessage("Chưa có dữ liệu báo cáo. Vui lòng thử lại sau.");
         } else {
           setErrorMessage(
             "Không tải được báo cáo doanh thu. Vui lòng thử lại.",

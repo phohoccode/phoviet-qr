@@ -20,6 +20,7 @@
 
 import React from "react";
 import { usePickupVerification } from "./use-pickup-verification";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 import {
   X,
   PackageCheck,
@@ -315,6 +316,8 @@ export const TakeawayPickupVerificationDialog: React.FC<
   onRefreshOrders,
   className = "",
 }) => {
+  useScrollLock(isOpen && Boolean(order));
+
   if (!isOpen || !order) return null;
 
   return (

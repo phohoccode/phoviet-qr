@@ -98,7 +98,7 @@ export function useWebPushSync({
           setStatus("default");
           setErrorMessage(
             config.isBlockedNotice ||
-              "Dịch vụ thông báo đang tạm tắt trên máy chủ.",
+              "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.",
           );
           return;
         }
@@ -155,14 +155,14 @@ export function useWebPushSync({
         }
         if (!serverDevice)
           throw Error(
-            "Chưa thể xác minh đăng ký thông báo trên máy chủ. Vui lòng thử kết nối lại.",
+            "Chưa thể xác minh đăng ký thông báo. Vui lòng thử kết nối lại.",
           );
         if (!enabledConfig(config)) {
           workRef.current.activeSubscription = null;
           setStatus("default");
           setErrorMessage(
             config.isBlockedNotice ||
-              "Dịch vụ thông báo đang tạm tắt trên máy chủ.",
+              "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.",
           );
           return;
         }

@@ -106,7 +106,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({ takeawayQr }) => {
             <div className="animate-hero-fade-up animation-delay-250 mt-10 sm:mt-12 pt-7 border-t border-[#BEE3D6]/70 w-full grid grid-cols-3 gap-3 sm:gap-6">
               <div>
                 <div className="text-xl sm:text-2xl lg:text-3xl font-black text-[#0F2D24] tracking-tight">
-                  0 app
+                  Không cần tải ứng dụng
                 </div>
                 <div className="text-xs sm:text-sm text-[#416358] font-medium mt-0.5">
                   Không cần cài đặt

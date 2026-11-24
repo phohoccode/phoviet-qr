@@ -149,7 +149,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
             Bàn này hiện chưa được nhân viên kích hoạt phiên gọi món. Bạn có thể
-            nhờ chủ quán mở bàn trên POS, sau đó bấm nút kiểm tra lại.
+            nhờ chủ quán mở bàn, sau đó bấm nút kiểm tra lại.
           </p>
           {onRetry && (
             <button

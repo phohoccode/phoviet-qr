@@ -128,7 +128,7 @@ export function useTableEditor({ isOpen, mode, tableToEdit, onClose, onSuccess }
         }
       } else {
         setFormError(
-          'Lỗi mạng hoặc không thể kết nối tới máy chủ. Nội dung nhập đã được giữ nguyên, vui lòng thử lại.'
+          'Lỗi kết nối. Nội dung nhập đã được giữ nguyên, vui lòng thử lại.'
         );
       }
     } finally {

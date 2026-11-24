@@ -72,7 +72,7 @@ export const CustomerSkeleton: React.FC<CustomerSkeletonProps> = ({
 
       {/* Screen-reader text */}
       <span className="sr-only">
-        Đang đồng bộ thực đơn từ máy chủ, vui lòng đợi trong giây lát...
+        Đang tải thực đơn, vui lòng đợi trong giây lát...
       </span>
     </div>
   );

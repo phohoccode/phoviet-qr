@@ -111,31 +111,27 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
 
   return (
     <div
-      className={`min-h-screen lg:h-screen lg:max-h-screen bg-[#F5F6F5] p-2 sm:p-4 md:p-6 text-[#1D2522] flex flex-col overflow-hidden ${className}`}
+      className={`min-h-screen lg:h-screen lg:max-h-screen w-full bg-white text-[#1D2522] flex flex-col overflow-hidden ${className}`}
     >
-      {/* =====================================================================
-          SHELL CONTAINER: Panel trắng bo tròn nổi trên nền xám nhạt
-         ===================================================================== */}
-      <div className="max-w-[1440px] w-full mx-auto bg-white rounded-[20px] sm:rounded-[24px] md:rounded-[28px] border border-[#E9ECEA] shadow-shell overflow-hidden flex-1 min-h-0 flex flex-col">
-        {/* 1. Header chuẩn ảnh tham chiếu */}
-        <OwnerHeader
-          storeName={storeName}
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-          ownerName={ownerName}
-          roleLabel={roleLabel}
-          isLoggingOut={isLoggingOut}
-          logoutError={logoutError}
-          onLogout={onLogout}
-          logoutAction={logoutAction}
-        />
+      {/* 1. Header chuẩn ảnh tham chiếu */}
+      <OwnerHeader
+        storeName={storeName}
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        ownerName={ownerName}
+        roleLabel={roleLabel}
+        isLoggingOut={isLoggingOut}
+        logoutError={logoutError}
+        onLogout={onLogout}
+        logoutAction={logoutAction}
+      />
 
-        {/* 2. Nội dung 4 Tab */}
-        <main
-          className={`flex-1 p-3 sm:p-4 md:p-6 bg-white min-h-0 flex flex-col ${
-            activeTab === "orders" ? "overflow-hidden" : "overflow-y-auto"
-          }`}
-        >
+      {/* 2. Nội dung 4 Tab */}
+      <main
+        className={`flex-1 w-full max-w-[1440px] mx-auto p-3 sm:p-4 md:p-6 bg-white min-h-0 flex flex-col ${
+          activeTab === "orders" ? "overflow-hidden" : "overflow-y-auto"
+        }`}
+      >
           {/* =================================================================
               TAB 1: ĐƠN HÀNG (Bố cục 70/30 Desktop, 1 cột Mobile/Tablet FIFO P3-G02)
              ================================================================= */}
@@ -248,7 +244,6 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
             </div>
           )}
         </main>
-      </div>
     </div>
   );
 };

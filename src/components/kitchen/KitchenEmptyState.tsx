@@ -1,15 +1,15 @@
 'use client';
 
 import React from 'react';
-import { ChefHat } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 interface KitchenEmptyStateProps {
   className?: string;
 }
 
 /**
- * KitchenEmptyState — Trạng thái khi không có đơn nào đang chế biến (KDS B04).
- * Đồng bộ phong cách thẻ panel trắng nổi trên nền canvas xám của Admin POS.
+ * KitchenEmptyState — Trạng thái khi không có đơn nào đang chế biến (KDS Redesign).
+ * Tối giản, thanh lịch, hỗ trợ cả Light & Dark mode.
  */
 export const KitchenEmptyState: React.FC<KitchenEmptyStateProps> = ({
   className = '',
@@ -17,23 +17,23 @@ export const KitchenEmptyState: React.FC<KitchenEmptyStateProps> = ({
   return (
     <div
       data-testid="kds-empty-state"
-      className={`min-h-[380px] w-full max-w-lg flex flex-col items-center justify-center p-8 sm:p-10 text-center rounded-2xl border border-[#E9ECEA] bg-white mx-auto my-auto select-none ${className}`}
+      className={`col-span-full flex flex-col items-center justify-center p-8 sm:p-10 text-center select-none bg-white border border-[#E9ECEA] rounded-2xl max-w-lg mx-auto my-12 shadow-xs ${className}`}
     >
-      <div className="w-16 h-16 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] flex items-center justify-center text-[#1D725E] mb-4">
-        <ChefHat className="w-8 h-8" aria-hidden="true" />
+      <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3 shadow-xs">
+        <Check className="w-6 h-6" strokeWidth={2.5} aria-hidden="true" />
       </div>
 
-      <h3 className="text-xl sm:text-2xl font-black text-[#17221D] leading-tight">
-        Chưa có đơn đang chế biến
-      </h3>
+      <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+        Tất cả phiếu đã hoàn thành
+      </h2>
 
-      <p className="text-xs sm:text-sm text-[#68746D] mt-2.5 max-w-sm font-medium leading-relaxed">
-        Đang chờ nhân viên điều phối nhận đơn từ hàng đợi. Phiếu chế biến mới sẽ tự động hiển thị ngay theo thời gian thực.
+      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-sm leading-relaxed">
+        Chưa có đơn đang chế biến. Đang chờ nhân viên điều phối nhận đơn. Hệ thống tự động cập nhật khi có đơn mới từ quầy POS.
       </p>
 
-      <div className="mt-5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F6F4] border border-[#E5EAE6] text-[11px] sm:text-xs font-semibold text-[#55605C]">
-        <span className="w-2 h-2 rounded-full bg-[#1D725E] animate-pulse" aria-hidden="true" />
-        <span>Hệ thống KDS tự động cập nhật thời gian thực</span>
+      <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-xs font-medium text-slate-600 dark:text-slate-300">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+        <span>Tự động cập nhật khi có đơn mới</span>
       </div>
     </div>
   );

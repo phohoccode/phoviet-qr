@@ -201,7 +201,7 @@ export function OwnerMenuGrid({
                           {priceInfo.isVariants &&
                             priceInfo.hasActiveVariants && (
                               <span className="text-[10px] font-semibold text-[#1D725E] bg-[#E8F4F0] border border-[#C6E7DC] px-1.5 py-0.5 rounded">
-                                {priceInfo.countActiveVariants} size
+                                {priceInfo.countActiveVariants} cỡ
                               </span>
                             )}
                           {item.options && item.options.length > 0 && (

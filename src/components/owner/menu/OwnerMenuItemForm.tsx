@@ -16,6 +16,7 @@ import { useOwnerMenuItemForm } from "./use-owner-menu-item-form";
 import { MenuItemPricingFields } from "./MenuItemPricingFields";
 import { MenuItemImageFields } from "./MenuItemImageFields";
 import { MenuItemOptionsFields } from "./MenuItemOptionsFields";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 interface OwnerMenuItemFormProps {
   item: OwnerMenuItem | null;
@@ -43,6 +44,8 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   isSidePanel = false,
   className = "",
 }) => {
+  useScrollLock(!isSidePanel && Boolean(isOpen));
+
   const form = useOwnerMenuItemForm({
     item,
     categories,
@@ -351,10 +354,10 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               </h4>
             </div>
             <p className="text-xs text-[#55605C] leading-relaxed">
-              Bạn đang chuyển từ <strong>Nhiều size</strong> sang{" "}
-              <strong>Một giá cố định</strong>. Các thông tin size đã nhập sẽ
-              không xuất hiện trên thực đơn và dữ liệu trên máy chủ chỉ thay đổi
-              khi bạn bấm &quot;Lưu&quot;.
+              Bạn đang chuyển từ <strong>Nhiều cỡ</strong> sang{" "}
+              <strong>Một giá cố định</strong>. Các thông tin cỡ đã nhập sẽ
+              không xuất hiện trên thực đơn. Thay đổi chỉ được lưu khi bạn bấm
+              &quot;Lưu&quot;.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
@@ -362,7 +365,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 onClick={() => setShowModeSwitchConfirm(false)}
                 className="h-9 px-3 rounded-xl border border-[#E9ECEA] text-xs font-semibold text-[#55605C] hover:bg-[#F7F8F7]"
               >
-                Giữ nhiều size
+                Giữ nhiều cỡ
               </button>
               <button
                 type="button"
@@ -392,7 +395,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
   // Nếu là Dialog/Modal nổi (trên mobile/tablet/desktop)
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto ${
         isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
       }`}
       role="dialog"
@@ -405,7 +408,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       />
 
       <div
-        className={`w-full max-w-2xl max-h-[88vh] bg-white rounded-2xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col ${
+        className={`w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] my-auto bg-white rounded-2xl border border-[#E9ECEA] shadow-2xl overflow-hidden flex flex-col ${
           isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
         } ${className}`}
       >

@@ -22,6 +22,7 @@ import { useOwnerMenuData } from "./use-owner-menu-data";
 import { useOwnerMenuCommands } from "./use-owner-menu-commands";
 import { OwnerMenuFilters } from "./OwnerMenuFilters";
 import { OwnerMenuGrid } from "./OwnerMenuGrid";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export interface OwnerMenuViewProps {
   onDeleteCategory?: (categoryId: string) => Promise<boolean | void>;
@@ -117,6 +118,8 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
     onDeleteCategory,
     onDeleteMenuItem,
   });
+
+  useScrollLock(Boolean(categoryToDelete || itemToDelete));
 
   const handleOpenCreate = () => {
     setSelectedItemForEdit(null);
@@ -269,7 +272,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
       {/* AlertDialog: Xác nhận Xóa danh mục (Giao diện B - HF01) */}
       {categoryToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-dialog-backdrop-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-category-title"
@@ -280,7 +283,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
             onClick={() => !isDeletingCategory && setCategoryToDelete(null)}
             aria-hidden="true"
           />
-          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in">
+          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]">
             <div className="flex items-center gap-3">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
@@ -393,7 +396,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
       {/* AlertDialog: Xác nhận Xóa món ăn (Giao diện C - HF01) */}
       {itemToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-dialog-backdrop-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-item-title"
@@ -404,7 +407,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
             onClick={() => !isDeletingItem && setItemToDelete(null)}
             aria-hidden="true"
           />
-          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in">
+          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E9ECEA] shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5 text-[#B42318]" aria-hidden="true" />

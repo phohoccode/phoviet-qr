@@ -52,7 +52,7 @@ export function useCustomerSessionOrderHistory({
       setFault({
         key,
         code: error instanceof MenuApiError ? error.error.code : 'NETWORK_ERROR',
-        message: error instanceof MenuApiError ? error.error.message : 'Mất kết nối đến máy chủ. Đang thử cập nhật lại.',
+        message: error instanceof MenuApiError ? error.error.message : 'Mất kết nối với hệ thống. Đang thử cập nhật lại.',
       });
     },
   });

@@ -70,7 +70,7 @@ export function useWebPushCommands({
         else
           setErrorMessage(
             config.isBlockedNotice ||
-              "Dịch vụ thông báo đang tạm tắt trên máy chủ.",
+              "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.",
           );
       } catch {
         if (current()) {
@@ -92,7 +92,7 @@ export function useWebPushCommands({
       setStatus("error");
       setErrorMessage(
         cached.value.isBlockedNotice ||
-          "Dịch vụ thông báo đang tạm tắt trên máy chủ.",
+          "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.",
       );
       return;
     }
@@ -121,7 +121,7 @@ export function useWebPushCommands({
       if (!enabledConfig(config))
         throw Error(
           config.isBlockedNotice ||
-            "Dịch vụ thông báo đang tạm tắt trên máy chủ.",
+            "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.",
         );
       await navigator.serviceWorker.register("/sw.js", {
         scope: "/",
@@ -174,7 +174,7 @@ export function useWebPushCommands({
       if (!saved.success || saved.deviceState?.status !== "active")
         throw Error(
           saved.message ||
-            "Máy chủ chưa xác nhận đăng ký thông báo. Vui lòng thử lại.",
+            "Chưa thể xác nhận đăng ký thông báo. Vui lòng thử lại.",
         );
       if (config.keyId && saved.deviceState.keyId !== config.keyId)
         throw Error(

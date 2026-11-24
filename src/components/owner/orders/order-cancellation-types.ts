@@ -198,7 +198,7 @@ export function formatCancellationErrorMessage(error: unknown): string {
       case 'FORBIDDEN':
         return 'Bạn không có quyền thực hiện hủy đơn hàng này.';
       default:
-        return msg || 'Không thể hủy đơn hàng do lỗi từ máy chủ. Vui lòng thử lại.';
+        return msg || 'Không thể hủy đơn hàng. Vui lòng thử lại.';
     }
   }
 

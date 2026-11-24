@@ -157,8 +157,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
 
         {/* Thông báo bản xem trước */}
         <div className="p-2 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-[11px] text-[#1D725E] text-center font-medium">
-          Bản xem trước UI · Phân quyền & state machine FIFO sẽ do Codex xây
-          dựng ở Phase 3
+          Đơn đang được xử lý theo đúng thứ tự tiếp nhận
         </div>
 
         {/* Nút hành động hợp lệ theo từng trạng thái */}
@@ -169,7 +168,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
             className="w-full h-11 bg-[#35977D] hover:bg-[#1D725E] text-white rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
           >
             <Bell className="w-4 h-4" aria-hidden="true" />
-            <span>Đánh dấu món đã sẵn sàng (Xem trước)</span>
+            <span>Đánh dấu món đã sẵn sàng</span>
           </button>
         )}
 
@@ -183,8 +182,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
             <span>
               {isDineIn
                 ? "Xác nhận đã phục vụ ra bàn"
-                : "Xác minh & Đã giao món"}{" "}
-              (Xem trước)
+                : "Xác minh & Đã giao món"}
             </span>
           </button>
         )}

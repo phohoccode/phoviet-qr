@@ -82,7 +82,7 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           rel="noopener noreferrer"
           className="h-9 px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] hover:text-[#1D725E] active:scale-95 text-xs font-semibold text-[#55605C] flex items-center gap-1.5 border border-[#E9ECEA] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
           aria-label="Mở màn hình bếp trong tab mới"
-          title="Mở màn hình bếp (TV KDS)"
+          title="Mở màn hình bếp"
           data-testid="open-kitchen-display-link"
         >
           <Tv className="w-3.5 h-3.5 text-[#35977D]" aria-hidden="true" />

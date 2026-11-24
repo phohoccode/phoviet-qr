@@ -90,7 +90,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
           <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-1 text-center">
             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#B42318] text-white uppercase tracking-wider">
               {priceInfo.isVariants && !priceInfo.hasActiveVariants
-                ? "Hết size"
+                ? "Hết cỡ"
                 : "Hết hàng"}
             </span>
           </div>
@@ -121,7 +121,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
           {isVariants && priceInfo.hasActiveVariants && (
             <span className="text-[10px] font-semibold text-[#1D725E] bg-[#E8F4F0] border border-[#C6E7DC] px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
               <Layers className="w-2.5 h-2.5" />
-              <span>{priceInfo.countActiveVariants} size</span>
+              <span>{priceInfo.countActiveVariants} cỡ</span>
             </span>
           )}
 
@@ -134,7 +134,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
           {!isAvailable && (
             <span className="text-[10px] font-semibold text-[#B42318] bg-[#FEF3F2] px-1.5 py-0.5 rounded-md">
               {priceInfo.isVariants && !priceInfo.hasActiveVariants
-                ? "Chưa có size bán"
+                ? "Chưa có cỡ bán"
                 : "Tạm ngưng phục vụ"}
             </span>
           )}
@@ -154,7 +154,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
             }`}
             aria-label={
               isVariants
-                ? `Chọn size cho ${item.name}`
+                ? `Chọn cỡ cho ${item.name}`
                 : canAddToCart
                   ? `Chọn ${item.name}`
                   : `Xem chi tiết ${item.name}`
@@ -164,7 +164,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
               <>
                 <Layers className="w-4 h-4" aria-hidden="true" />
                 <span className="text-xs font-bold hidden sm:inline">
-                  Chọn size
+                  Chọn cỡ
                 </span>
               </>
             ) : canAddToCart ? (

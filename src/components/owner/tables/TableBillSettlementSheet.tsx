@@ -32,6 +32,7 @@ import { useTableSessionCloseActions } from "./use-table-session-close-actions";
 import { TableBillOrderBreakdown } from "./TableBillOrderBreakdown";
 import { TableBillPinPanel } from "./TableBillPinPanel";
 import { TablePinRotationDialog, TableReleaseDialog, TableSettlementDialog } from "./TableBillDialogs";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 /**
  * TableBillSettlementSheet — Hộp thoại Hóa đơn & Chốt tiền Bàn cho Chủ quán (Phase 5).
@@ -70,6 +71,9 @@ export const TableBillSettlementSheet: React.FC<
   onEndEmptySession,
   initialTab = "billing",
 }) => {
+  // Khóa cuộn trang khi mở TableBillSettlementSheet (Drawer)
+  useScrollLock(isOpen);
+
   const [activeTab, setActiveTab] = useState<"billing" | "pin">(initialTab);
   const [isClosing, setIsClosing] = useState(false);
   const [collapsedTickets, setCollapsedTickets] = useState<
@@ -330,7 +334,7 @@ export const TableBillSettlementSheet: React.FC<
                     )}
                   </div>
                   <p className="text-[11px] text-[#727B77] mt-0.5">
-                    Mở lúc {formattedOpenedAt} · ID: {table.id.slice(0, 8)}
+                    Mở lúc {formattedOpenedAt} · Mã bàn: {table.id.slice(0, 8)}
                   </p>
                 </div>
               </div>
@@ -541,10 +545,10 @@ export const TableBillSettlementSheet: React.FC<
                           Tổng hóa đơn phải thu
                         </span>
                         <span className="text-[11px] text-[#727B77] mt-0.5 block">
-                          Dựa trên hóa đơn chuẩn từ máy chủ (billVersion)
+                          Dựa trên hóa đơn từ hệ thống
                         </span>
                       </div>
-                      <span className="text-xl sm:text-2xl font-extrabold text-[#1D725E] leading-tight">
+                      <span className="text-xl whitespace-nowrap sm:text-2xl font-extrabold text-[#1D725E] leading-tight">
                         {formattedTotal}
                       </span>
                     </div>

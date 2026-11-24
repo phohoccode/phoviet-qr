@@ -45,7 +45,7 @@ export const KitchenOfflineBanner: React.FC<KitchenOfflineBannerProps> = ({
             </span>
           ) : (
             <span className="font-normal text-[#912018]/90">
-              Đang thử kết nối lại với máy chủ...
+              Đang thử kết nối lại với hệ thống...
             </span>
           )}
         </span>

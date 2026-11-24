@@ -37,6 +37,7 @@ import type {
 import { CartLineItem } from "./CartLineItem";
 import { PreCheckoutReview } from "./PreCheckoutReview";
 import { EditCartItemDialog } from "./EditCartItemDialog";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { useDineInCheckout } from "../order/useDineInCheckout";
 import type { OrderDetail } from "../../../../docs/contracts/types";
 import type {
@@ -102,6 +103,9 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   isTableInUse = false,
   onOpenBill,
 }) => {
+  // Khóa cuộn trang khi mở CartSheet (Drawer)
+  useScrollLock(isOpen);
+
   // Hook xử lý checkout đặt món Dine-in được lift lên CartSheet để giữ nguyên intent (F01)
   const checkout = useDineInCheckout({
     qrCode: qrCode || "",
@@ -178,7 +182,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
         }
       } catch {
         setIsRefreshingReview(false);
-        setReviewError("Lỗi kết nối khi làm mới thực đơn từ máy chủ.");
+        setReviewError("Lỗi kết nối khi làm mới thực đơn.");
         return;
       }
     }
@@ -306,8 +310,8 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                   aria-hidden="true"
                 />
                 <span>
-                  Bộ nhớ tạm bị hạn chế (Private Browsing). Giỏ hàng chỉ lưu tạm
-                  trong phiên này.
+                  Trình duyệt đang ở chế độ riêng tư. Giỏ hàng chỉ được lưu tạm
+                  trong lần mở này.
                 </span>
               </div>
             )}

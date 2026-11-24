@@ -2,8 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: 'Màn hình Bếp KDS | Phở Việt',
-  description: 'Màn hình hiển thị đơn chế biến tại bếp (Passive Kitchen Display System).',
+  title: 'Màn hình Bếp | Phở Việt',
+  description: 'Màn hình hiển thị các món đang được chuẩn bị tại bếp.',
+  manifest: '/kitchen.webmanifest',
+  icons: {
+    icon: [{ url: '/icons/kitchen-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: '/icons/kitchen-apple.png',
+  },
 };
 
 export const viewport: Viewport = {

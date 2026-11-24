@@ -162,7 +162,7 @@ export const CustomerShell: React.FC<CustomerShellProps> = ({
             title="Không thể tải thực đơn"
             description={
               errorMessage ||
-              "Không thể đồng bộ món ăn từ máy chủ. Vui lòng thử lại sau."
+              "Không thể cập nhật thực đơn. Vui lòng thử lại sau."
             }
             onRetry={onRetry}
           />

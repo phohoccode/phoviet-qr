@@ -45,7 +45,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
           Cách tính giá <span className="text-[#B42318]">*</span>
         </label>
         <p className="text-[11px] text-[#727B77] mt-0.5">
-          Chọn định dạng giá cố định một mức hoặc thiết lập nhiều size với
+          Chọn định dạng giá cố định một mức hoặc thiết lập nhiều cỡ với
           giá riêng biệt.
         </p>
       </div>
@@ -91,7 +91,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
               </span>
             </div>
             <p className="text-[10px] text-[#727B77] mt-0.5">
-              Phù hợp món ăn thông thường không chia size
+              Phù hợp món ăn thông thường không chia cỡ
             </p>
           </div>
         </button>
@@ -127,7 +127,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
               <span
                 className={`text-xs font-bold ${priceMode === "variants" ? "text-[#1D2522]" : "text-[#55605C]"}`}
               >
-                Nhiều size / biến thể
+                Nhiều cỡ / biến thể
               </span>
             </div>
             <p className="text-[10px] text-[#727B77] mt-0.5">
@@ -174,14 +174,14 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
         </div>
       )}
 
-      {/* Bảng nhập size khi chọn "NHIỀU SIZE / BIẾN THỂ" */}
+      {/* Bảng nhập cỡ khi chọn "NHIỀU SIZE / BIẾN THỂ" */}
       {priceMode === "variants" && (
         <div className="space-y-3 pt-1">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[11px] text-[#55605C]">
               <Info className="w-3.5 h-3.5 text-[#35977D] shrink-0" />
               <span>
-                Mỗi size có giá bán riêng. Khách sẽ chọn một size khi gọi
+                Mỗi cỡ có giá bán riêng. Khách sẽ chọn một cỡ khi gọi
                 món.
               </span>
             </div>
@@ -192,9 +192,9 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                 disabled={isSubmitting}
                 onClick={handleQuick3Sizes}
                 className="h-8 px-2.5 rounded-lg bg-[#F7F8F7] hover:bg-[#E8F4F0] text-[#55605C] hover:text-[#1D725E] border border-[#E9ECEA] text-xs font-semibold flex items-center gap-1 transition-colors"
-                title="Điền sẵn gợi ý 3 size: Thường, Vừa, Đặc biệt (không đặt giá giả)"
+                title="Điền sẵn gợi ý 3 cỡ: Thường, Vừa, Đặc biệt (không đặt giá giả)"
               >
-                <span>Tạo nhanh 3 size</span>
+                <span>Tạo nhanh 3 cỡ</span>
               </button>
 
               <button
@@ -204,7 +204,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                 className="h-8 px-2.5 rounded-lg bg-[#E8F4F0] text-[#1D725E] hover:bg-[#1D725E] hover:text-white text-xs font-bold flex items-center gap-1 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Thêm size</span>
+                <span>Thêm cỡ</span>
               </button>
             </div>
           </div>
@@ -217,22 +217,22 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
 
           {variants.length === 0 ? (
             <div className="p-4 rounded-xl bg-white border border-dashed border-[#E9ECEA] text-center text-xs text-[#727B77]">
-              Chưa có size nào. Bấm{" "}
-              <strong>&quot;Tạo nhanh 3 size&quot;</strong> hoặc{" "}
-              <strong>&quot;+ Thêm size&quot;</strong> để bắt đầu.
+              Chưa có cỡ nào. Bấm{" "}
+              <strong>&quot;Tạo nhanh 3 cỡ&quot;</strong> hoặc{" "}
+              <strong>&quot;+ Thêm cỡ&quot;</strong> để bắt đầu.
             </div>
           ) : (
             <div className="rounded-xl border border-[#E9ECEA] bg-white overflow-hidden shadow-2xs divide-y divide-[#E9ECEA]">
               {/* Header bảng trên màn hình lớn */}
               <div className="hidden sm:grid sm:grid-cols-12 gap-2 px-3 py-2 bg-[#F7F8F7] text-[11px] font-bold text-[#727B77] uppercase tracking-wider">
-                <div className="col-span-5">Tên size / biến thể *</div>
+                <div className="col-span-5">Tên cỡ / biến thể *</div>
                 <div className="col-span-3">Giá bán (VND) *</div>
                 <div className="col-span-2 text-center">Mặc định</div>
                 <div className="col-span-1 text-center">Bán?</div>
                 <div className="col-span-1 text-right">Xóa</div>
               </div>
 
-              {/* Danh sách các dòng size */}
+              {/* Danh sách các dòng cỡ */}
               {variants.map((v, idx) => {
                 const nameErr = errors[`variant_name_${idx}`];
                 const priceErr = errors[`variant_price_${idx}`];
@@ -242,10 +242,10 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                     key={v.id || idx}
                     className="p-3 sm:px-3 sm:py-2.5 flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:items-center hover:bg-[#FAFBFB] transition-colors"
                   >
-                    {/* 1. Tên size */}
+                    {/* 1. Tên cỡ */}
                     <div className="sm:col-span-5 space-y-1">
                       <label className="text-[11px] font-semibold text-[#1D2522] sm:hidden block">
-                        Tên size *
+                        Tên cỡ *
                       </label>
                       <input
                         type="text"
@@ -308,7 +308,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                       {/* Radio Mặc định */}
                       <div
                         className="flex items-center gap-1.5"
-                        title="Chọn size gợi ý mặc định khi mở món"
+                        title="Chọn cỡ gợi ý mặc định khi mở món"
                       >
                         <button
                           type="button"
@@ -321,7 +321,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                               ? "border-[#1D725E] bg-[#1D725E]"
                               : "border-[#CBD5E1] bg-white hover:border-[#1D725E]"
                           }`}
-                          aria-label={`Đặt size ${v.name || idx + 1} làm mặc định`}
+                          aria-label={`Đặt cỡ ${v.name || idx + 1} làm mặc định`}
                         >
                           {v.isDefault && (
                             <div className="w-2 h-2 rounded-full bg-white" />
@@ -346,8 +346,8 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                         }`}
                         title={
                           v.isActive !== false
-                            ? "Đang bán (bấm để ngưng phục vụ size này)"
-                            : "Đang tạm ngưng size này (bấm để bán lại)"
+                            ? "Đang bán (bấm để ngưng phục vụ cỡ này)"
+                            : "Đang tạm ngưng cỡ này (bấm để bán lại)"
                         }
                       >
                         <span>
@@ -355,17 +355,17 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                         </span>
                       </button>
 
-                      {/* Nút Xóa size */}
+                      {/* Nút Xóa cỡ */}
                       <button
                         type="button"
                         disabled={isSubmitting || variants.length <= 1}
                         onClick={() => handleRemoveVariant(idx)}
                         className="w-7 h-7 rounded-lg text-[#727B77] hover:text-[#B42318] hover:bg-[#FEF3F2] flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                        aria-label={`Xóa size ${v.name || idx + 1}`}
+                        aria-label={`Xóa cỡ ${v.name || idx + 1}`}
                         title={
                           variants.length <= 1
-                            ? "Cần giữ ít nhất 1 size"
-                            : `Xóa size ${v.name || idx + 1}`
+                            ? "Cần giữ ít nhất 1 cỡ"
+                            : `Xóa cỡ ${v.name || idx + 1}`
                         }
                       >
                         <Trash2

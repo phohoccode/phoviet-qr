@@ -143,7 +143,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     loadError?.stage === "menu"
       ? loadError.status === 429
         ? "Thao tác quá thường xuyên. Vui lòng chờ trước khi tải lại thực đơn."
-        : "Không thể tải thực đơn từ máy chủ của quán."
+        : "Không thể tải thực đơn từ hệ thống của quán."
       : null;
 
   const isDineIn = resolution?.type === "table";
@@ -314,7 +314,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           {/* Header trung tính tối giản */}
           <header className="px-4 py-3 border-b border-[#E9ECEA] bg-white flex items-center justify-between">
             <h1 className="text-sm font-bold text-[#1D2522]">Phở Việt QR</h1>
-            <span className="text-xs text-[#727B77]">QR Ordering</span>
+            <span className="text-xs text-[#727B77]">Đặt món bằng QR</span>
           </header>
 
           <QRResolutionStateView

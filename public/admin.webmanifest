@@ -1,0 +1,24 @@
+{
+    "name": "Phở Việt Admin",
+    "short_name": "Phở Việt Admin",
+    "id": "/dashboard",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "theme_color": "#0754B8",
+    "background_color": "#ffffff",
+    "icons": [
+        {
+            "src": "/icons/admin-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/admin-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

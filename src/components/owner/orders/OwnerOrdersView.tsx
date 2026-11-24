@@ -26,6 +26,7 @@ import { useOrdersInfiniteScroll } from "./use-orders-infinite-scroll";
 import { OrdersQueueSkeleton, OrderDetailSkeleton } from "../OwnerTabSkeletons";
 import type { ConnectionViewState } from "@/components/realtime";
 import { useOwnerOrdersQuery } from "./use-owner-orders-query";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export interface OwnerOrdersViewProps {
   initialOrders?: OrderDetail[];
@@ -62,6 +63,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
 
   // 7. Sheet chi tiết trên mobile
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState<boolean>(false);
+  useScrollLock(isMobileSheetOpen);
   const [isSheetClosing, setIsSheetClosing] = useState<boolean>(false);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   useEffect(() => {

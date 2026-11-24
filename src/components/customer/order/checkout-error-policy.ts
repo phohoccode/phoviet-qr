@@ -21,7 +21,7 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
     return { intent: 'keep', error: {
       message: isOffline
         ? 'Không có kết nối Internet. Vui lòng kiểm tra lại kết nối mạng rồi bấm "Kiểm tra lại / Thử lại".'
-        : 'Máy chủ gặp sự cố trong khi tiếp nhận đơn. Chưa rõ quán đã nhận đơn hay chưa. Bạn có thể bấm "Kiểm tra lại / Thử lại" để xác nhận lại đơn bằng đúng mã yêu cầu ban đầu.',
+        : 'Kết nối với quán bị gián đoạn khi tiếp nhận đơn. Chưa rõ quán đã nhận đơn hay chưa. Bạn có thể bấm "Kiểm tra lại / Thử lại" để xác nhận lại đơn.',
       canRetrySameKey: true,
     } };
   }
@@ -32,7 +32,7 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
     return { intent: 'keep', error: {
       code,
       message:
-        'Máy chủ gặp sự cố trong khi tiếp nhận đơn. Chưa rõ quán đã nhận đơn hay chưa. Bạn có thể bấm "Kiểm tra lại / Thử lại" để xác nhận lại đơn bằng đúng mã yêu cầu ban đầu.',
+        'Kết nối với quán bị gián đoạn khi tiếp nhận đơn. Chưa rõ quán đã nhận đơn hay chưa. Bạn có thể bấm "Kiểm tra lại / Thử lại" để xác nhận lại đơn.',
       canRetrySameKey: true,
     } };
   }

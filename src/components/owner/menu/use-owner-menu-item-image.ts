@@ -80,7 +80,7 @@ export function useOwnerMenuItemImage(
       if (sequence !== uploadSequence.current) return;
       setUploadStatus("failed");
       if (error instanceof MenuApiError) {
-        setUploadError(error.error.message || "Không thể tải ảnh lên máy chủ. Vui lòng thử lại.");
+        setUploadError(error.error.message || "Không thể tải ảnh lên. Vui lòng thử lại.");
       } else {
         setUploadError("Lỗi kết nối khi tải ảnh. Vui lòng kiểm tra mạng và thử lại.");
       }

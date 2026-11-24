@@ -70,9 +70,8 @@ export const OrderTrackingStatusPanel: React.FC<Props> = ({
             <span className="text-sm font-bold">Đơn hàng đang chờ đối soát thanh toán</span>
           </div>
           <p className="text-xs text-[#55605C] leading-relaxed">
-            Giao dịch thanh toán phát sinh thông tin cần đối soát lại với ngân hàng
-            (paymentReviewRequired). Quán đang kiểm tra lại giao dịch và sẽ chuẩn bị món
-            ngay sau khi hoàn tất đối soát.
+            Giao dịch thanh toán đang cần được kiểm tra lại với ngân hàng. Quán
+            sẽ chuẩn bị món ngay sau khi xác nhận giao dịch.
           </p>
         </div>
       )}

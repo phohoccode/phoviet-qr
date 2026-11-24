@@ -7,7 +7,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = {
   title: 'Quản lý quán | Phở Việt QR',
-  description: 'Hệ thống quản lý đơn hàng và bàn POS tối giản dành cho chủ quán.',
+  description: 'Quản lý đơn hàng, bàn và thực đơn dành cho chủ quán.',
 };
 
 interface OwnerDashboardPageProps {

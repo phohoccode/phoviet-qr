@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Wifi, WifiOff, RefreshCw, ShieldAlert } from 'lucide-react';
+import { RefreshCw, ShieldAlert, WifiOff } from 'lucide-react';
 import type { ConnectionMode } from '@/features/realtime/types';
 
 interface KitchenConnectionBadgeProps {
@@ -17,65 +17,65 @@ export const KitchenConnectionBadge: React.FC<KitchenConnectionBadgeProps> = ({
 }) => {
   if (mode === 'live') {
     return (
-      <div
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] select-none ${className}`}
-        title="Đang nhận cập nhật trực tiếp theo thời gian thực (Realtime)"
+      <span
+        className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/20 select-none ${className}`}
+        title="Đang nhận cập nhật thời gian thực"
         data-testid="kds-connection-live"
       >
-        <Wifi className="w-3.5 h-3.5 text-[#1D725E] shrink-0" aria-hidden="true" />
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
         <span>Trực tuyến</span>
-      </div>
+      </span>
     );
   }
 
   if (mode === 'connecting' || mode === 'reconnecting') {
     return (
-      <div
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FEF6EE] text-[#8A4D00] border border-[#F9DBAF] select-none ${className}`}
-        title="Đang thiết lập kết nối đến máy chủ"
+      <span
+        className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-500/20 select-none ${className}`}
+        title="Đang kết nối lại với hệ thống"
         data-testid="kds-connection-connecting"
       >
-        <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#8A4D00] shrink-0" aria-hidden="true" />
+        <RefreshCw className="w-3 h-3 animate-spin text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
         <span>Đang kết nối...</span>
-      </div>
+      </span>
     );
   }
 
   if (mode === 'fallback') {
     return (
-      <div
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#EBF3FB] text-[#1D528A] border border-[#CFE2F5] select-none ${className}`}
+      <span
+        className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200/80 dark:border-sky-500/20 select-none ${className}`}
         title="Chế độ tự động làm mới định kỳ"
         data-testid="kds-connection-fallback"
       >
-        <RefreshCw className="w-3.5 h-3.5 text-[#1D528A] shrink-0" aria-hidden="true" />
-        <span>Tự đồng bộ (6s)</span>
-      </div>
+        <RefreshCw className="w-3 h-3 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+        <span>Đang cập nhật</span>
+      </span>
     );
   }
 
   if (mode === 'unauthorized') {
     return (
-      <div
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FEF3F2] text-[#912018] border border-[#FECDCA] select-none ${className}`}
+      <span
+        className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200/80 dark:border-red-500/20 select-none ${className}`}
         title="Thiết bị chưa được xác thực"
         data-testid="kds-connection-unauthorized"
       >
-        <ShieldAlert className="w-3.5 h-3.5 text-[#912018] shrink-0" aria-hidden="true" />
+        <ShieldAlert className="w-3 h-3 text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
         <span>Chưa đăng nhập</span>
-      </div>
+      </span>
     );
   }
 
   // offline hoặc error
   return (
-    <div
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FEF3F2] text-[#912018] border border-[#FECDCA] select-none ${className}`}
-      title="Mất kết nối mạng hoặc lỗi máy chủ"
+    <span
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200/80 dark:border-red-500/20 select-none ${className}`}
+      title="Mất kết nối mạng hoặc hệ thống đang gặp sự cố"
       data-testid="kds-connection-offline"
     >
-      <WifiOff className="w-3.5 h-3.5 text-[#912018] shrink-0" aria-hidden="true" />
+      <WifiOff className="w-3 h-3 text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
       <span>{isStale ? 'Dữ liệu cũ' : 'Mất kết nối'}</span>
-    </div>
+    </span>
   );
 };

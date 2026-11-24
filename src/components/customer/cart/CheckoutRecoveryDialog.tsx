@@ -1,4 +1,5 @@
 import { Check, Copy, KeyRound, Loader2, Users } from "lucide-react";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 interface Props {
   showAssistanceModal: boolean;
@@ -23,18 +24,20 @@ export function CheckoutRecoveryDialog({
   isRequestingChallenge,
   handleRequestChallenge,
 }: Props) {
+  useScrollLock(showAssistanceModal);
+
   return (
     <>
       {showAssistanceModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-dialog-backdrop-in"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="assistance-dialog-title"
           onClick={() => setShowAssistanceModal(false)}
         >
           <div
-            className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-[#E9ECEA] space-y-4 animate-dialog-card-in"
+            className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-[#E9ECEA] space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-12 h-12 rounded-2xl bg-[#FEF6EE] text-[#B54708] flex items-center justify-center mx-auto shadow-xs">
