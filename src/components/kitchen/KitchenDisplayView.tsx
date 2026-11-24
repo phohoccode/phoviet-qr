@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import React, { useEffect, useRef, useMemo } from 'react';
-import { ListChecks } from 'lucide-react';
-import { useKitchenSnapshot } from '@/features/kitchen/use-kitchen-snapshot';
-import type { KitchenSnapshot } from '@/features/kitchen/schemas';
-import type { ConnectionViewState } from '@/features/realtime/types';
-import { KitchenHeader } from './KitchenHeader';
-import { KitchenTicketCard } from './KitchenTicketCard';
-import { KitchenEmptyState } from './KitchenEmptyState';
-import { KitchenOfflineBanner } from './KitchenOfflineBanner';
-import { KitchenDeviceLogin } from './KitchenDeviceLogin';
-import type { KitchenOrder } from './types';
-import { soundManager } from '@/lib/audio/sound-manager';
-import { soundDeduplicator } from '@/lib/audio/sound-deduplicator';
+import React, { useEffect, useRef, useMemo } from "react";
+import { ListChecks } from "lucide-react";
+import { useKitchenSnapshot } from "@/features/kitchen/use-kitchen-snapshot";
+import type { KitchenSnapshot } from "@/features/kitchen/schemas";
+import type { ConnectionViewState } from "@/features/realtime/types";
+import { KitchenHeader } from "./KitchenHeader";
+import { KitchenTicketCard } from "./KitchenTicketCard";
+import { KitchenEmptyState } from "./KitchenEmptyState";
+import { KitchenOfflineBanner } from "./KitchenOfflineBanner";
+import { KitchenDeviceLogin } from "./KitchenDeviceLogin";
+import type { KitchenOrder } from "./types";
+import { soundManager } from "@/lib/audio/sound-manager";
+import { soundDeduplicator } from "@/lib/audio/sound-deduplicator";
 
 export interface KitchenDisplayViewProps {
   overrideSnapshot?: KitchenSnapshot | null;
@@ -25,18 +25,18 @@ export interface KitchenDisplayViewProps {
  */
 function getAdaptiveGridClass(count: number): string {
   if (count === 1) {
-    return 'max-w-4xl w-full mx-auto my-auto flex flex-col justify-center';
+    return "max-w-4xl w-full mx-auto my-auto flex flex-col justify-center";
   }
   if (count === 2) {
-    return 'grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5 w-full items-start max-w-5xl mx-auto my-auto';
+    return "grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5 w-full items-start max-w-5xl mx-auto my-auto";
   }
   if (count <= 4) {
-    return 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 lg:gap-4 w-full items-start';
+    return "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 lg:gap-4 w-full items-start";
   }
   if (count <= 6) {
-    return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 w-full items-start';
+    return "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 w-full items-start";
   }
-  return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-4 w-full items-start';
+  return "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-4 w-full items-start";
 }
 
 /**
@@ -49,12 +49,13 @@ function getAdaptiveGridClass(count: number): string {
 export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
   overrideSnapshot,
   overrideConnection,
-  className = '',
+  className = "",
 }) => {
   const liveConnection = useKitchenSnapshot();
 
   // Snapshot và trạng thái kết nối
-  const snapshot = overrideSnapshot !== undefined ? overrideSnapshot : liveConnection.snapshot;
+  const snapshot =
+    overrideSnapshot !== undefined ? overrideSnapshot : liveConnection.snapshot;
   const state: ConnectionViewState = {
     ...liveConnection.state,
     ...overrideConnection,
@@ -63,7 +64,7 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
   // Orders danh sách hiện tại (lấy trực tiếp từ snapshot)
   const orders: KitchenOrder[] = useMemo(
     () => snapshot?.orders ?? [],
-    [snapshot?.orders]
+    [snapshot?.orders],
   );
 
   // Tổng hợp chế biến (All-Day Summary chips)
@@ -78,8 +79,14 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
   }, [orders]);
 
   const totalPortions = useMemo(
-    () => orders.reduce((acc, order) => acc + order.lines.reduce((lineAcc, line) => lineAcc + line.quantity, 0), 0),
-    [orders]
+    () =>
+      orders.reduce(
+        (acc, order) =>
+          acc +
+          order.lines.reduce((lineAcc, line) => lineAcc + line.quantity, 0),
+        0,
+      ),
+    [orders],
   );
 
   // Baseline initialization & Event-driven Sound cho Kitchen Display
@@ -88,7 +95,9 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
   useEffect(() => {
     if (!hasInitializedKitchenBaselineRef.current) {
       if (orders.length > 0) {
-        soundDeduplicator.seedBaseline(orders.map((o) => `kitchen-new-order:${o.id}`));
+        soundDeduplicator.seedBaseline(
+          orders.map((o) => `kitchen-new-order:${o.id}`),
+        );
       }
       hasInitializedKitchenBaselineRef.current = true;
       return;
@@ -97,15 +106,15 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
     // Khi có phiếu chế biến mới xuất hiện trên màn hình bếp
     for (const order of orders) {
       if (soundDeduplicator.checkAndMark(`kitchen-new-order:${order.id}`)) {
-        void soundManager.playNewOrder('kitchen');
+        void soundManager.playNewOrder("kitchen");
       }
     }
   }, [orders]);
 
   // Request Wake Lock để giữ màn hình TV luôn sáng
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'wakeLock' in navigator) {
-      navigator.wakeLock.request('screen').catch(() => {});
+    if (typeof window !== "undefined" && "wakeLock" in navigator) {
+      navigator.wakeLock.request("screen").catch(() => {});
     }
   }, []);
 
@@ -113,8 +122,10 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
-        (e.key === 'f' || e.key === 'F') &&
-        !['input', 'textarea'].includes((e.target as HTMLElement)?.tagName?.toLowerCase())
+        (e.key === "f" || e.key === "F") &&
+        !["input", "textarea"].includes(
+          (e.target as HTMLElement)?.tagName?.toLowerCase(),
+        )
       ) {
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
@@ -124,12 +135,12 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   // Nếu chưa đăng nhập thiết bị và chưa có snapshot
-  if (state.mode === 'unauthorized' && !snapshot) {
+  if (state.mode === "unauthorized" && !snapshot) {
     return (
       <KitchenDeviceLogin
         onSuccess={async () => {
@@ -139,7 +150,7 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
     );
   }
 
-  const isOfflineOrError = state.mode === 'offline' || state.mode === 'error';
+  const isOfflineOrError = state.mode === "offline" || state.mode === "error";
 
   return (
     <div
@@ -153,34 +164,6 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
         connectionMode={state.mode}
         isStale={state.isStale}
       />
-
-      {/* 2. HÀNG TỔNG HỢP MÓN (ALL-DAY SUMMARY) */}
-      <section className="bg-white border-b border-slate-200 px-4 sm:px-6 py-2 min-h-[44px] flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 shrink-0">
-          <ListChecks className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-          <span>TỔNG HỢP MÓN</span>
-        </div>
-
-        <div id="summary-chips" className="flex flex-wrap items-center gap-2">
-          {summaryChips.length === 0 ? (
-            <span className="text-xs text-slate-400">Không có món chờ chế biến</span>
-          ) : (
-            summaryChips.map(([name, totalQty]) => (
-              <div
-                key={name}
-                className="inline-flex items-center gap-1.5 bg-[#F8F9FA] border border-slate-200/80 pl-1.5 pr-2.5 py-0.5 rounded-lg shrink-0"
-              >
-                <span className="bg-slate-900 text-white font-mono tabular-nums font-bold text-xs px-1.5 py-0.5 rounded">
-                  {totalQty}
-                </span>
-                <span className="text-xs sm:text-[13px] font-semibold text-slate-800 whitespace-nowrap">
-                  {name}
-                </span>
-              </div>
-            ))
-          )}
-        </div>
-      </section>
 
       {/* Cảnh báo mất kết nối nếu có sự cố mạng */}
       <KitchenOfflineBanner
@@ -199,9 +182,12 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
             {orders.length >= 5 && (
               <div className="w-full flex items-center justify-between text-xs font-semibold text-slate-500 pb-2.5 px-1 select-none">
                 <span>
-                  Hiển thị {orders.length} phiếu chế biến (Thứ tự tiếp nhận FIFO)
+                  Hiển thị {orders.length} phiếu chế biến (Thứ tự tiếp nhận
+                  FIFO)
                 </span>
-                <span className="hidden sm:inline">Thứ tự ưu tiên từ trái sang phải</span>
+                <span className="hidden sm:inline">
+                  Thứ tự ưu tiên từ trái sang phải
+                </span>
               </div>
             )}
             <div

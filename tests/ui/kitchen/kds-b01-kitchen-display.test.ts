@@ -171,11 +171,6 @@ describe('KDS B01: Passive Multi-Order Kitchen Display — UI & Integration Test
       expect(html).toContain('MANG ĐI');
       expect(html).toContain('Bàn 08');
 
-      // Số lượng đơn đang làm ở header
-      expect(html).toContain('data-testid="kds-order-count-badge"');
-      expect(html).toContain('Đang làm:');
-      expect(html).toContain('3');
-
       // Vị trí xuất hiện trong HTML phải theo đúng thứ tự A -> B -> C
       const indexA = html.indexOf('kds-ticket-a0000000-0000-4000-8000-000000000001');
       const indexB = html.indexOf('kds-ticket-b0000000-0000-4000-8000-000000000002');

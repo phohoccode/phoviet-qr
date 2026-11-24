@@ -54,19 +54,6 @@ describe('KDS B04: Admin Dashboard Design Language × Professional Kitchen Displ
       expect(html).toContain('Phở Việt');
       expect(html).toContain('Màn hình chế biến');
 
-      // Đang làm & Tổng phần món với Design tokens của Admin
-      expect(html).toContain('data-testid="kds-order-count-badge"');
-      expect(html).toContain('Đang làm:');
-      expect(html).toContain('5');
-      expect(html).toContain('bg-[#EBF3FB]');
-      expect(html).toContain('text-[#1D528A]');
-
-      expect(html).toContain('data-testid="kds-total-portions-badge"');
-      expect(html).toContain('Tổng phần món:');
-      expect(html).toContain('12');
-      expect(html).toContain('bg-[#E8F4F0]');
-      expect(html).toContain('text-[#1D725E]');
-
       // Trực tuyến và nút toàn màn hình
       expect(html).toContain('data-testid="kds-connection-live"');
       expect(html).toContain('Toàn màn hình');

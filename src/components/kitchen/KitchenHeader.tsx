@@ -115,76 +115,36 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
         </div>
       </div>
 
-      {/* 2. Phải: Số phiếu + Tổng phần món + Đồng hồ + Icon âm thanh + Icon toàn màn hình */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0 justify-between flex-1">
-        {/* Soft Badge số phiếu đang làm (không dot, không border) */}
-        <div className="flex items-center gap-2">
-          <span
-            data-testid="kds-order-count-badge"
-            className="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md bg-[#EBF3FB] text-[#1D528A] tabular-nums"
-          >
-            <span className="sr-only">Đang làm: </span>
-            {orderCount} phiếu
-          </span>
-
-          {/* Soft Badge tổng phần món (không dot, không border) */}
-          <span
-            data-testid="kds-total-portions-badge"
-            className="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-md bg-[#E8F4F0] text-[#1D725E] tabular-nums"
-          >
-            <span className="sr-only">Tổng phần món: </span>
-            {totalPortions} phần món
-          </span>
-        </div>
-
-        {/* Đồng hồ thời gian thực (giữ nguyên số nhưng bỏ background và border) */}
-        <div
-          id="live-clock"
-          className="font-mono tabular-nums text-sm font-semibold text-slate-700 select-none px-1"
+      <div className="flex items-center gap-2">
+        {/* Icon bật/tắt âm thanh (Icon-only, có tooltip) */}
+        <button
+          type="button"
+          onClick={handleToggleSound}
+          title={isSoundActive ? "Tắt âm thanh" : "Bật âm thanh"}
+          aria-label={isSoundActive ? "Tắt âm thanh" : "Bật âm thanh"}
+          className="w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         >
-          {currentTime}
-        </div>
+          {isSoundActive ? (
+            <Volume2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+          ) : (
+            <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
+          )}
+        </button>
 
-        <div className="flex items-center gap-2">
-          {/* Icon bật/tắt âm thanh (Icon-only, có tooltip) */}
-          <button
-            type="button"
-            onClick={handleToggleSound}
-            title={isSoundActive ? "Tắt âm thanh" : "Bật âm thanh"}
-            aria-label={isSoundActive ? "Tắt âm thanh" : "Bật âm thanh"}
-            className="w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-          >
-            {isSoundActive ? (
-              <Volume2
-                className="w-4 h-4 text-emerald-600"
-                aria-hidden="true"
-              />
-            ) : (
-              <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
-            )}
-          </button>
-
-          {/* Nút Toàn màn hình (Icon-only, có tooltip) */}
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            title={isFullscreen ? "Thu nhỏ cửa sổ" : "Toàn màn hình"}
-            aria-label={isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
-            className="w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-          >
-            {isFullscreen ? (
-              <Minimize2
-                className="w-4 h-4 text-slate-600"
-                aria-hidden="true"
-              />
-            ) : (
-              <Maximize2
-                className="w-4 h-4 text-slate-600"
-                aria-hidden="true"
-              />
-            )}
-          </button>
-        </div>
+        {/* Nút Toàn màn hình (Icon-only, có tooltip) */}
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          title={isFullscreen ? "Thu nhỏ cửa sổ" : "Toàn màn hình"}
+          aria-label={isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
+          className="w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          {isFullscreen ? (
+            <Minimize2 className="w-4 h-4 text-slate-600" aria-hidden="true" />
+          ) : (
+            <Maximize2 className="w-4 h-4 text-slate-600" aria-hidden="true" />
+          )}
+        </button>
       </div>
     </header>
   );
