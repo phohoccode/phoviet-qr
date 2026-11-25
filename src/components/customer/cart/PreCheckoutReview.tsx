@@ -23,7 +23,6 @@ import {
   ArrowLeft,
   UtensilsCrossed,
   ShoppingBag,
-  Info,
   AlertCircle,
   CheckCircle2,
   Loader2,
@@ -240,6 +239,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
         order={checkout.confirmedOrder}
         qrCode={qrCode}
         tableLabel={tableLabel}
+        className="flex-1 min-h-0"
         onOrderMore={() => {
           checkout.resetCheckout();
           onBackToCart();
@@ -444,10 +444,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
         {/* =====================================================================
             3. Danh sách tóm tắt các món trong đơn
            ===================================================================== */}
-        <CheckoutItems
-          totalQuantity={totalQuantity}
-          items={items}
-        />
+        <CheckoutItems totalQuantity={totalQuantity} items={items} />
 
         {/* =====================================================================
             4. Tóm tắt Tiền Tạm Tính & Chú Thích Minh Bạch
@@ -462,7 +459,7 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
 
           <div className="flex items-center justify-between text-xs text-[#727B77]">
             <span>Tạm tính (chưa gồm thuế/khuyến mãi):</span>
-            <span className="text-sm font-bold text-[#1D725E]">
+            <span className="text-sm font-bold text-[#1D725E] whitespace-nowrap">
               {formattedSubtotal}
             </span>
           </div>
@@ -475,24 +472,13 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               {formattedSubtotal}
             </span>
           </div>
-
-          <div className="p-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2 text-[11px] text-[#727B77] mt-2">
-            <Info
-              className="w-3.5 h-3.5 text-[#35977D] shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <span>
-              Tổng tiền tạm tính. Quán sẽ xác nhận giá và tình trạng món khi
-              nhận đơn thật.
-            </span>
-          </div>
         </div>
       </div>
 
       {/* =======================================================================
           5. Khung Hành Động Đáy (Footer CTAs P3-G01 / P6-G02)
          ======================================================================= */}
-      <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-2 shrink-0">
+      <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white border-t border-[#E9ECEA] space-y-2 shrink-0">
         {checkout.status === "submitting" ? (
           <button
             type="button"
