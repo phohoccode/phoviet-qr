@@ -3,6 +3,7 @@ import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
 import type { TableBillView } from '../../customer/bill/types';
 import type { OwnerTableBillSettlementProps } from './billing-types';
 import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
+import { ownerHintTransport } from '@/features/realtime/owner-transport';
 import { closeEmptyOwnerSession, fetchOwnerSessionBill, settleOwnerSession } from '@/features/owner/api-client';
 
 interface Input {
@@ -30,6 +31,7 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
   const { retry: retryBill } = useAuthorizedSnapshot({
     scope: 'owner-bill:' + (billSession ?? ''),
     audience: 'owner',
+    transport: ownerHintTransport,
     enabled: Boolean(billSession),
     fetchSnapshot: (signal) => onFetchTableBill
       ? onFetchTableBill(selectedTableForDetail!.id, billSession!)

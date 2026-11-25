@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   // Emit the minimal production server bundle consumed by the Docker image.
   output: "standalone",
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   async headers() { return securityHeaderRules(process.env); },
   images: {
     remotePatterns: [

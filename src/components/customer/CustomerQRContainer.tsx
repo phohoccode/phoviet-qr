@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   ChevronRight,
@@ -15,21 +16,13 @@ import type {
 } from "../../../docs/contracts/types";
 import type { OrderAdmissionView } from "../shared/admission-types";
 import { CustomerOrderModeHeader } from "./CustomerOrderModeHeader";
-import { TableVerificationCard } from "./TableVerificationCard";
-import {
-  QRResolutionStateView,
-  type QRResolutionUiState,
-} from "./QRResolutionStateView";
+import type { QRResolutionUiState } from "./QRResolutionStateView";
 import { MenuPreviewSection } from "./MenuPreviewSection";
 import { StickyCartPreview } from "./StickyCartPreview";
 import { CustomerSkeleton } from "./CustomerSkeleton";
-import { ItemDetailSheet, type SelectedItemPayload } from "./ItemDetailSheet";
-import { usePresentationCart, CartSheet } from "./cart";
-import {
-  TableBillSheet,
-  useCustomerTableBill,
-} from "./bill";
-import { TableLocationAuthCard } from "./TableLocationAuthCard";
+import type { SelectedItemPayload } from "./ItemDetailSheet";
+import { usePresentationCart } from "./cart/usePresentationCart";
+import { useCustomerTableBill } from "./bill/useCustomerTableBill";
 import {
   getActiveOrderSummary,
   saveActiveOrderSummary,
@@ -40,9 +33,34 @@ import { useActiveOrderSync } from "./order/use-active-order-sync";
 import { createCartStore } from "../../features/cart";
 import { useCustomerTableEntry } from "./use-customer-table-entry";
 import { CustomerActiveOrderCard } from "./CustomerActiveOrderCard";
-import { CustomerSettledTableCard } from "./CustomerSettledTableCard";
-import { CustomerSessionOrderHistory } from "./order/CustomerSessionOrderHistory";
 import { useCustomerSessionOrderHistory } from "./order/use-customer-session-order-history";
+
+const QRResolutionStateView = dynamic(() =>
+  import("./QRResolutionStateView").then((m) => m.QRResolutionStateView),
+);
+const TableVerificationCard = dynamic(() =>
+  import("./TableVerificationCard").then((m) => m.TableVerificationCard),
+);
+const TableLocationAuthCard = dynamic(() =>
+  import("./TableLocationAuthCard").then((m) => m.TableLocationAuthCard),
+);
+const CustomerSettledTableCard = dynamic(() =>
+  import("./CustomerSettledTableCard").then((m) => m.CustomerSettledTableCard),
+);
+const CustomerSessionOrderHistory = dynamic(() =>
+  import("./order/CustomerSessionOrderHistory").then(
+    (m) => m.CustomerSessionOrderHistory,
+  ),
+);
+const ItemDetailSheet = dynamic(() =>
+  import("./ItemDetailSheet").then((m) => m.ItemDetailSheet),
+);
+const CartSheet = dynamic(() =>
+  import("./cart/CartSheet").then((m) => m.CartSheet),
+);
+const TableBillSheet = dynamic(() =>
+  import("./bill/TableBillSheet").then((m) => m.TableBillSheet),
+);
 
 interface CustomerQRContainerProps {
   qrCode: string;
@@ -85,6 +103,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [forceShowPin, setForceShowPin] = useState(false);
   const [isCartSheetOpen, setIsCartSheetOpen] = useState(false);
+  const [hasOpenedCart, setHasOpenedCart] = useState(false);
   const [isBillSheetOpen, setIsBillSheetOpen] = useState(false);
   const [isOrderHistorySheetOpen, setIsOrderHistorySheetOpen] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
@@ -178,10 +197,16 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       activeOrder?.sessionId)
     : undefined;
 
+  // Chỉ nạp riêng API lịch sử lượt gọi khi khách thực sự mở Drawer lịch sử
+  // (hoặc khi bill bị từ chối quyền); bình thường tận dụng trực tiếp customerBillState.bill.orders!
   const sessionOrderHistoryState = useCustomerSessionOrderHistory({
     qrCode,
     sessionId: currentSessionId,
-    enabled: Boolean(isDineIn && currentSessionId),
+    enabled: Boolean(
+      isDineIn &&
+        currentSessionId &&
+        (isOrderHistorySheetOpen || customerBillState.isAccessDenied),
+    ),
   });
 
   const sessionOrders =
@@ -194,8 +219,29 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     sessionOrdersCount > 0 ? sessionOrdersCount : activeOrder ? 1 : 0;
 
   const latestSessionOrder = sessionOrders[0];
+  const billOrders = customerBillState.bill?.orders;
+  const resolvedActiveOrder = useMemo<ActiveOrderSummary | null>(() => {
+    if (!activeOrder) return null;
+    const matchedBillOrder = isDineIn
+      ? billOrders?.find((o) => o.id === activeOrder.id)
+      : undefined;
+    if (matchedBillOrder && matchedBillOrder.status !== activeOrder.status) {
+      return {
+        ...activeOrder,
+        status: matchedBillOrder.status,
+        ticketNo: matchedBillOrder.ticketNo ?? activeOrder.ticketNo,
+        itemCount: matchedBillOrder.itemCount,
+        totalVnd:
+          "totalVnd" in matchedBillOrder
+            ? (matchedBillOrder.totalVnd as number)
+            : activeOrder.totalVnd,
+        updatedAt: matchedBillOrder.updatedAt,
+      };
+    }
+    return activeOrder;
+  }, [activeOrder, billOrders, isDineIn]);
   const effectiveActiveOrder: ActiveOrderSummary | null =
-    activeOrder ??
+    resolvedActiveOrder ??
     (latestSessionOrder
       ? {
           id: latestSessionOrder.id,
@@ -265,8 +311,30 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     void customerBillState.refetch();
   };
 
-  // Đồng bộ tức thì khi trạng thái đơn thay đổi từ màn hình khác (như trang theo dõi tiến độ)
-  useActiveOrderSync({ qrCode, activeOrder, resolution, setActiveOrder });
+  // Ghi nhận trạng thái đơn mới nhất từ hóa đơn bàn xuống sessionStorage bên ngoài
+  useEffect(() => {
+    if (
+      isDineIn &&
+      activeOrder &&
+      resolvedActiveOrder &&
+      resolvedActiveOrder.status !== activeOrder.status
+    ) {
+      saveActiveOrderSummary(resolvedActiveOrder, qrCode);
+    }
+  }, [isDineIn, activeOrder, resolvedActiveOrder, qrCode]);
+
+  // Đồng bộ tức thì khi trạng thái đơn thay đổi từ màn hình khác;
+  // nếu là bàn ăn đã có vòng poll bill hoạt động thì tắt timer 6s trùng lặp.
+  const hasLiveDineInBillPoll = Boolean(
+    isDineIn && customerBillState.bill && !customerBillState.isAccessDenied,
+  );
+  useActiveOrderSync({
+    qrCode,
+    activeOrder,
+    resolution,
+    setActiveOrder,
+    pollEnabled: !hasLiveDineInBillPoll,
+  });
 
   // Hỗ trợ mở trực tiếp hóa đơn bàn từ query param ?view=bill (ví dụ: chuyển từ màn theo dõi đơn)
   useEffect(() => {
@@ -281,6 +349,18 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       }
     }
   }, []);
+
+  // Preload ngầm CartSheet ngay khi khách có món trong giỏ để mở giỏ tức thì (0ms)
+  useEffect(() => {
+    if (cartState.totalQuantity > 0) {
+      void import("./cart/CartSheet");
+    }
+  }, [cartState.totalQuantity]);
+
+  const handleOpenCartSheet = () => {
+    setHasOpenedCart(true);
+    setIsCartSheetOpen(true);
+  };
 
   // 3. Tương tác xem chi tiết & chọn món (Item Detail Sheet P2-G02)
   const handleOpenItemDetail = (item: MenuItem) => {
@@ -382,19 +462,19 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           tableLabel={tableLabel}
           cartItemCount={cartState.totalQuantity}
           activeOrderTicket={
-            shouldShowActiveOrder ? activeOrder?.ticketNo : undefined
+            shouldShowActiveOrder ? effectiveActiveOrder?.ticketNo : undefined
           }
           activeOrderStatus={
-            shouldShowActiveOrder ? activeOrder?.status : undefined
+            shouldShowActiveOrder ? effectiveActiveOrder?.status : undefined
           }
           onTrackOrder={() => {
-            if (shouldShowActiveOrder && activeOrder) {
+            if (shouldShowActiveOrder && effectiveActiveOrder) {
               router.push(
-                `/order/${encodeURIComponent(activeOrder.id)}?qrCode=${encodeURIComponent(qrCode)}`,
+                `/order/${encodeURIComponent(effectiveActiveOrder.id)}?qrCode=${encodeURIComponent(qrCode)}`,
               );
             }
           }}
-          onOpenCart={() => setIsCartSheetOpen(true)}
+          onOpenCart={handleOpenCartSheet}
           onOpenBill={
             isDineIn && (customerBillState.bill || isTableVerified)
               ? () => setIsBillSheetOpen(true)
@@ -579,26 +659,28 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         )}
 
         {/* Modal / Drawer xem các lượt gọi món trong phiên (C02) */}
-        <CustomerSessionOrderHistory
-          history={sessionOrderHistoryState.history}
-          isLoading={sessionOrderHistoryState.isLoading}
-          isStale={sessionOrderHistoryState.isStale}
-          errorMessage={sessionOrderHistoryState.errorMessage}
-          onRetry={() => void sessionOrderHistoryState.refetch()}
-          isLoadingMore={sessionOrderHistoryState.isLoadingMore}
-          onLoadMore={() => void sessionOrderHistoryState.loadMore()}
-          isOpen={isOrderHistorySheetOpen}
-          onClose={() => setIsOrderHistorySheetOpen(false)}
-          tableLabel={
-            resolution && resolution.type === "table"
-              ? resolution.table.label
-              : undefined
-          }
-          onOpenBill={() => {
-            setIsOrderHistorySheetOpen(false);
-            setIsBillSheetOpen(true);
-          }}
-        />
+        {isOrderHistorySheetOpen && (
+          <CustomerSessionOrderHistory
+            history={sessionOrderHistoryState.history}
+            isLoading={sessionOrderHistoryState.isLoading}
+            isStale={sessionOrderHistoryState.isStale}
+            errorMessage={sessionOrderHistoryState.errorMessage}
+            onRetry={() => void sessionOrderHistoryState.refetch()}
+            isLoadingMore={sessionOrderHistoryState.isLoadingMore}
+            onLoadMore={() => void sessionOrderHistoryState.loadMore()}
+            isOpen={isOrderHistorySheetOpen}
+            onClose={() => setIsOrderHistorySheetOpen(false)}
+            tableLabel={
+              resolution && resolution.type === "table"
+                ? resolution.table.label
+                : undefined
+            }
+            onOpenBill={() => {
+              setIsOrderHistorySheetOpen(false);
+              setIsBillSheetOpen(true);
+            }}
+          />
+        )}
 
         {/* =================================================================
             3. Vỏ Khung Xem Trước Thực Đơn (Menu Customer Shell P2-G02)
@@ -643,83 +725,89 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         <StickyCartPreview
           itemCount={cartState.totalQuantity}
           totalVnd={cartState.subtotalVnd}
-          onOpenCart={() => setIsCartSheetOpen(true)}
+          onOpenCart={handleOpenCartSheet}
         />
       )}
 
       {/* =================================================================
           5. Khung Trượt Chi Tiết & Tùy Chọn Món Ăn (Item Detail Sheet P2-G02)
          ================================================================= */}
-      <ItemDetailSheet
-        item={selectedItemForDetail}
-        isOpen={isDetailOpen}
-        onClose={() => setIsDetailOpen(false)}
-        canAddToCart={
-          !isCheckoutPending &&
-          !shouldShowCompletionCard &&
-          admissionView.acceptingOrders
-        }
-        isTableVerified={isTableVerified}
-        isTakeaway={isTakeaway}
-        onSelectItem={handleSelectItem}
-      />
+      {isDetailOpen && selectedItemForDetail && (
+        <ItemDetailSheet
+          item={selectedItemForDetail}
+          isOpen={isDetailOpen}
+          onClose={() => setIsDetailOpen(false)}
+          canAddToCart={
+            !isCheckoutPending &&
+            !shouldShowCompletionCard &&
+            admissionView.acceptingOrders
+          }
+          isTableVerified={isTableVerified}
+          isTakeaway={isTakeaway}
+          onSelectItem={handleSelectItem}
+        />
+      )}
 
       {/* =================================================================
           6. Khung Giỏ Hàng & Xem Lại Đơn (Customer Cart Sheet P2-G03)
          ================================================================= */}
-      <CartSheet
-        isOpen={isCartSheetOpen}
-        onClose={() => setIsCartSheetOpen(false)}
-        cartState={cartState}
-        cartActions={cartActions}
-        readiness={readiness}
-        admission={admissionView}
-        isTakeaway={isTakeaway}
-        tableLabel={tableLabel || "Bàn"}
-        storeName={resolution.store.name}
-        qrCode={qrCode}
-        isTableVerified={isTableVerified}
-        menuItems={menuItems}
-        isDemo={false}
-        onOrderConfirmed={handleOrderConfirmed}
-        activeOrder={shouldShowActiveOrder ? activeOrder : null}
-        isCheckoutPending={isCheckoutPending}
-        isSessionClosed={shouldShowCompletionCard}
-        isTableInUse={isTableInUse}
-        onOpenBill={() => setIsBillSheetOpen(true)}
-        onTrackOrder={handleTrackOrder}
-        onGoToVerifyTable={() => {
-          const input = document.querySelector<HTMLInputElement>(
-            'input[name="sessionCode"]',
-          );
-          if (input) {
-            input.focus();
-            input.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        }}
-      />
+      {(isCartSheetOpen || hasOpenedCart) && (
+        <CartSheet
+          isOpen={isCartSheetOpen}
+          onClose={() => setIsCartSheetOpen(false)}
+          cartState={cartState}
+          cartActions={cartActions}
+          readiness={readiness}
+          admission={admissionView}
+          isTakeaway={isTakeaway}
+          tableLabel={tableLabel || "Bàn"}
+          storeName={resolution.store.name}
+          qrCode={qrCode}
+          isTableVerified={isTableVerified}
+          menuItems={menuItems}
+          isDemo={false}
+          onOrderConfirmed={handleOrderConfirmed}
+          activeOrder={shouldShowActiveOrder ? effectiveActiveOrder : null}
+          isCheckoutPending={isCheckoutPending}
+          isSessionClosed={shouldShowCompletionCard}
+          isTableInUse={isTableInUse}
+          onOpenBill={() => setIsBillSheetOpen(true)}
+          onTrackOrder={handleTrackOrder}
+          onGoToVerifyTable={() => {
+            const input = document.querySelector<HTMLInputElement>(
+              'input[name="sessionCode"]',
+            );
+            if (input) {
+              input.focus();
+              input.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }}
+        />
+      )}
 
       {/* =================================================================
           7. Khung Xem Hóa Đơn Bàn & Lượt Gọi Món (P5-G01 / P5-G02 / P5-HF01)
          ================================================================= */}
-      <TableBillSheet
-        isOpen={isBillSheetOpen}
-        onClose={() => setIsBillSheetOpen(false)}
-        bill={customerBillState.bill}
-        isLoading={customerBillState.isLoading}
-        isStale={customerBillState.isStale}
-        errorMessage={customerBillState.errorMessage}
-        errorCode={customerBillState.errorCode}
-        isBlockedByApi={customerBillState.isBlockedByApi}
-        onRefresh={customerBillState.refetch}
-        connectionState={customerBillState.connectionState}
-        onRetryConnection={customerBillState.refetch}
-        tableLabel={tableLabel || "Bàn"}
-        storeName={resolution?.store.name}
-        onOrderMore={() => {
-          setIsBillSheetOpen(false);
-        }}
-      />
+      {isBillSheetOpen && (
+        <TableBillSheet
+          isOpen={isBillSheetOpen}
+          onClose={() => setIsBillSheetOpen(false)}
+          bill={customerBillState.bill}
+          isLoading={customerBillState.isLoading}
+          isStale={customerBillState.isStale}
+          errorMessage={customerBillState.errorMessage}
+          errorCode={customerBillState.errorCode}
+          isBlockedByApi={customerBillState.isBlockedByApi}
+          onRefresh={customerBillState.refetch}
+          connectionState={customerBillState.connectionState}
+          onRetryConnection={customerBillState.refetch}
+          tableLabel={tableLabel || "Bàn"}
+          storeName={resolution?.store.name}
+          onOrderMore={() => {
+            setIsBillSheetOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 };

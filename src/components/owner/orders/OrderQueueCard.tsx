@@ -15,13 +15,15 @@ import type {
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { Badge } from "@/components/ui";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
+import { formatVndPrice } from "@/lib/format/currency";
 import { formatReceivedAt } from "./order-time";
 
 export interface OrderQueueCardProps {
   order: OrderSummary | OrderDetail;
   isSelected: boolean;
   isLoading?: boolean;
-  onSelect: () => void;
+  onSelect?: () => void;
+  onSelectOrder?: (orderId: string) => void;
   showFullReceivedAt?: boolean;
   className?: string;
 }
@@ -59,18 +61,25 @@ function formatTimeAgo(isoString?: string | null): string {
  * - Hàng dưới: Thời gian tiếp nhận và tổng tiền VNĐ nổi bật.
  * - Tuyệt đối tuân thủ FIFO: Không có nút claim riêng lẻ trên thẻ.
  */
-export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
+const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
   order,
   isSelected,
   isLoading = false,
   onSelect,
+  onSelectOrder,
   showFullReceivedAt = false,
   className = "",
 }) => {
+  const handleSelect = () => {
+    if (onSelectOrder) {
+      onSelectOrder(order.id);
+    } else {
+      onSelect?.();
+    }
+  };
   const isDineIn = order.type === "dine_in";
   const isHeld = isPaymentReviewRequired(order);
-  const formattedTotal =
-    new Intl.NumberFormat("vi-VN").format(order.totalVnd) + " đ";
+  const formattedTotal = formatVndPrice(order.totalVnd);
 
   // Hiển thị ticketNo nếu có, nếu null hiển thị 6 ký tự ID
   const ticketDisplay =
@@ -98,7 +107,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
 
   return (
     <article
-      onClick={onSelect}
+      onClick={handleSelect}
       className={`cursor-pointer rounded-xl border p-3 md:p-3.5 shadow-none transition-all flex flex-col justify-between gap-2.5 select-none ${selectedCls} ${
         isLoading ? "animate-pulse" : ""
       } ${className}`}
@@ -107,7 +116,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onSelect();
+          handleSelect();
         }
       }}
       aria-label={`Đơn hàng ${ticketDisplay}, ${
@@ -209,3 +218,5 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
     </article>
   );
 };
+
+export const OrderQueueCard = React.memo(OrderQueueCardComponent);

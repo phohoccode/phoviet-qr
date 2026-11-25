@@ -42,8 +42,13 @@ export function createCartStore(options: CartStoreOptions) {
     let stage: CartLoadError["stage"] = "resolution";
     commit({ ...cartReducer(state, { type: "stale" }), refreshing: true, loadError: null }, false);
     try {
-      // Sequential bootstrap avoids two first-request guest cookies racing.
-      const resolution = await loadResolution(qrCode);
+      // Sequential bootstrap on first load avoids two first-request guest cookies racing;
+      // once a guest scope is already hydrated, fire R01 and R03 concurrently to halve latency.
+      const canParallelize = loadedScope !== null;
+      const resolutionPromise = loadResolution(qrCode);
+      const parallelMenuPromise = canParallelize ? loadMenu(qrCode) : null;
+      parallelMenuPromise?.catch(() => undefined);
+      const resolution = await resolutionPromise;
       if (disposed || version !== requestVersion) return { ok: false, issue: cartIssue("MENU_REFRESH_NEEDED") };
       let next = cartReducer(state, { type: "resolution", qrCode, resolution });
       if (next.lastIssue || !next.context) throw new Error("Invalid QR response");
@@ -57,7 +62,7 @@ export function createCartStore(options: CartStoreOptions) {
       }
       commit({ ...next, refreshing: true }, false);
       stage = "menu";
-      const menu = await loadMenu(qrCode);
+      const menu = await (parallelMenuPromise ?? loadMenu(qrCode));
       if (disposed || version !== requestVersion) return { ok: false, issue: cartIssue("MENU_REFRESH_NEEDED") };
       next = cartReducer(state, { type: "menu", menu });
       if (next.lastIssue) throw new Error("Invalid menu response");

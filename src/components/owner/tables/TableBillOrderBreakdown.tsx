@@ -6,6 +6,7 @@ import type { TableBillOrder, TableBillView } from "../../customer/bill/types";
 import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { Badge } from "@/components/ui";
+import { formatVndPrice } from "@/lib/format/currency";
 
 interface TableBillOrderBreakdownProps {
   bill: TableBillView | null;
@@ -104,10 +105,7 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
 
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900 tabular-nums">
-                    {new Intl.NumberFormat("vi-VN").format(
-                      order.totalVnd,
-                    )}{" "}
-                    đ
+                    {formatVndPrice(order.totalVnd)}
                   </span>
                   {isCollapsed ? (
                     <ChevronDown className="w-4 h-4 text-slate-500" />
@@ -151,10 +149,7 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
                         )}
                       </div>
                       <span className="font-bold text-slate-900 shrink-0 tabular-nums text-xs sm:text-sm">
-                        {new Intl.NumberFormat("vi-VN").format(
-                          line.lineTotalVnd,
-                        )}{" "}
-                        đ
+                        {formatVndPrice(line.lineTotalVnd)}
                       </span>
                     </div>
                   ))}

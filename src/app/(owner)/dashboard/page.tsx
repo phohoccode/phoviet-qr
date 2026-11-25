@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { signOutOwnerAction } from '@/features/owner/auth-actions';
 import { OwnerShell } from '@/components/owner/OwnerShell';
 import type { OwnerTabType } from '@/components/owner/OwnerHeaderPills';
-import { requireOwner } from '@/server/auth/require-owner';
+import { requireOwnerCached } from '@/server/auth/require-owner';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = {
@@ -33,8 +33,8 @@ export default async function OwnerDashboardPage({ searchParams }: OwnerDashboar
   const tabParam = params?.tab as OwnerTabType | undefined;
   const initialTab = tabParam && validTabs.includes(tabParam) ? tabParam : 'orders';
 
-  // Lấy snapshot store thực tế từ database (UI-05)
-  const owner = await requireOwner();
+  // Lấy snapshot store thực tế từ database (UI-05, dùng chung kết quả xác thực với layout)
+  const owner = await requireOwnerCached();
   let storeName = 'PHỞ VIỆT QR';
   let acceptingOrders = true;
 

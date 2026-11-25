@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import {
   ClipboardList,
   LayoutGrid,
@@ -19,17 +20,46 @@ import type { OwnerTable } from "@/types/contracts/table-qr";
 import { type ConnectionViewState } from "@/components/realtime";
 import { OwnerHeader } from "./OwnerHeader";
 import { type OwnerTabType } from "./OwnerHeaderPills";
-import { OwnerMenuView } from "./menu/OwnerMenuView";
-import { TableManagementView } from "./tables/TableManagementView";
-import { TakeawayQrCard } from "./settings/TakeawayQrCard";
-import { VietQrPaymentSettingsCard } from "./settings/VietQrPaymentSettingsCard";
-import { StoreAdmissionControlCard } from "./settings/StoreAdmissionControlCard";
-import { TableOrderingModeCard } from "./settings/TableOrderingModeCard";
-import { OwnerWebPushCard } from "./settings/OwnerWebPushCard";
 import { OwnerOrdersView } from "./orders/OwnerOrdersView";
-import { DailyRevenueReportView } from "./reports/DailyRevenueReportView";
-import { SettingsTabSkeleton } from "./OwnerTabSkeletons";
-import { MagicDotBackground } from "@/components/ui/MagicDotBackground";
+import {
+  MenuGridSkeleton,
+  SettingsTabSkeleton,
+  TablesGridSkeleton,
+} from "./OwnerTabSkeletons";
+import { DailyRevenueSkeleton } from "./reports/DailyRevenueSkeleton";
+
+const TableManagementView = dynamic(
+  () =>
+    import("./tables/TableManagementView").then((m) => m.TableManagementView),
+  { loading: () => <TablesGridSkeleton /> },
+);
+const OwnerMenuView = dynamic(
+  () => import("./menu/OwnerMenuView").then((m) => m.OwnerMenuView),
+  { loading: () => <MenuGridSkeleton /> },
+);
+const DailyRevenueReportView = dynamic(
+  () =>
+    import("./reports/DailyRevenueReportView").then(
+      (m) => m.DailyRevenueReportView,
+    ),
+  { loading: () => <DailyRevenueSkeleton /> },
+);
+const StoreAdmissionControlCard = dynamic(() =>
+  import("./settings/StoreAdmissionControlCard").then(
+    (m) => m.StoreAdmissionControlCard,
+  ),
+);
+const OwnerWebPushCard = dynamic(() =>
+  import("./settings/OwnerWebPushCard").then((m) => m.OwnerWebPushCard),
+);
+const TableOrderingModeCard = dynamic(() =>
+  import("./settings/TableOrderingModeCard").then(
+    (m) => m.TableOrderingModeCard,
+  ),
+);
+const TakeawayQrCard = dynamic(() =>
+  import("./settings/TakeawayQrCard").then((m) => m.TakeawayQrCard),
+);
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
 

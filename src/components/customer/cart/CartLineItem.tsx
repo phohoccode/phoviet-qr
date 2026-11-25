@@ -30,6 +30,8 @@ import {
   calculateUnitPriceVnd,
 } from "./types";
 import { Badge } from "@/components/ui";
+import { formatVndNumber, formatVndPrice } from "@/lib/format/currency";
+import { isOptimizableImageUrl } from "@/lib/format/image-url";
 
 interface CartLineItemProps {
   item: CustomerCartItem;
@@ -58,10 +60,8 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
     item.quantity,
   );
 
-  const formattedUnitPrice =
-    new Intl.NumberFormat("vi-VN").format(unitPriceVnd) + " đ";
-  const formattedLineTotal =
-    new Intl.NumberFormat("vi-VN").format(lineTotalVnd) + " đ";
+  const formattedUnitPrice = formatVndPrice(unitPriceVnd);
+  const formattedLineTotal = formatVndPrice(lineTotalVnd);
 
   const isUnavailable = !item.available;
   const hasPriceChanged = !!item.priceChanged;
@@ -86,8 +86,10 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
               alt={item.name}
               width={64}
               height={64}
+              sizes="64px"
+              loading="lazy"
               className={`object-cover w-full h-full ${isUnavailable ? "grayscale opacity-60" : ""}`}
-              unoptimized
+              unoptimized={!isOptimizableImageUrl(item.imageUrl)}
             />
           ) : (
             <Coffee
@@ -147,9 +149,7 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
                   <span>{opt.name}</span>
                   {opt.priceDeltaVnd > 0 && (
                     <span className="text-[#1D725E] font-medium ml-1">
-                      +
-                      {new Intl.NumberFormat("vi-VN").format(opt.priceDeltaVnd)}{" "}
-                      đ
+                      +{formatVndNumber(opt.priceDeltaVnd)} đ
                     </span>
                   )}
                 </Badge>

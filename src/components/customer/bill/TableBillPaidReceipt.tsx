@@ -1,5 +1,6 @@
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { Badge } from "@/components/ui";
+import { formatVndPrice } from "@/lib/format/currency";
 import type { TableBillOrder, TableBillView } from "./types";
 
 function formatPaymentMethod(method?: string | null): string {
@@ -87,10 +88,7 @@ export function TableBillPaidReceipt({
                   Lượt gọi {ticketText}
                 </span>
                 <span className="font-semibold text-[#1D725E]">
-                  {new Intl.NumberFormat("vi-VN").format(
-                    order.totalVnd,
-                  )}{" "}
-                  đ
+                  {formatVndPrice(order.totalVnd)}
                 </span>
               </div>
 
@@ -126,10 +124,7 @@ export function TableBillPaidReceipt({
                       )}
                     </div>
                     <span className="font-semibold text-[#1D2522] shrink-0">
-                      {new Intl.NumberFormat("vi-VN").format(
-                        line.lineTotalVnd,
-                      )}{" "}
-                      đ
+                      {formatVndPrice(line.lineTotalVnd)}
                     </span>
                   </div>
                 ))}

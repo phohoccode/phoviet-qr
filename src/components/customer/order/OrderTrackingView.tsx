@@ -17,6 +17,7 @@
  */
 
 import React, { useEffect } from "react";
+import dynamic from "next/dynamic";
 import { useOrderTrackingSnapshot } from "@/features/realtime/use-order-tracking-snapshot";
 import { useRouter } from "next/navigation";
 import {
@@ -36,11 +37,17 @@ import {
   type ActiveOrderSummary,
 } from "./active-order-storage";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
-import { TakeawayPaymentView } from "../payment/TakeawayPaymentView";
+import { formatVndPrice } from "@/lib/format/currency";
 import { OrderTrackingStatusPanel } from "./OrderTrackingStatusPanel";
 import type { ConnectionViewState } from "@/components/realtime";
 import { OrderTrackingDetails } from "./OrderTrackingDetails";
 import { TakeawayPickupCard } from "./TakeawayPickupCard";
+
+const TakeawayPaymentView = dynamic(
+  () =>
+    import("../payment/TakeawayPaymentView").then((m) => m.TakeawayPaymentView),
+  { loading: () => <OrderTrackingSkeleton /> },
+);
 
 export interface OrderTrackingViewProps {
   orderId: string;
@@ -311,8 +318,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
       ? `#${String(order.ticketNo).padStart(3, "0")}`
       : `#${order.id.slice(0, 6).toUpperCase()}`;
 
-  const formattedTotal =
-    new Intl.NumberFormat("vi-VN").format(order.totalVnd) + " đ";
+  const formattedTotal = formatVndPrice(order.totalVnd);
 
   return (
     <div className={`min-h-screen bg-[#F5F6F5] text-[#1D2522] ${className}`}>

@@ -33,6 +33,7 @@ interface UseActiveOrderSyncInput {
   activeOrder: ActiveOrderSummary | null;
   resolution: QRResolution | null | undefined;
   setActiveOrder: Dispatch<SetStateAction<ActiveOrderSummary | null>>;
+  pollEnabled?: boolean;
 }
 
 /**
@@ -45,11 +46,12 @@ export function useActiveOrderSync({
   activeOrder,
   resolution,
   setActiveOrder,
+  pollEnabled = true,
 }: UseActiveOrderSyncInput): void {
   useEffect(() => subscribeActiveOrder(setActiveOrder), [setActiveOrder]);
 
   useEffect(() => {
-    if (!activeOrder || isTerminalOrderStatus(activeOrder.status)) return;
+    if (!pollEnabled || !activeOrder || isTerminalOrderStatus(activeOrder.status)) return;
 
     const controller = new AbortController();
     const orderId = activeOrder.id;
@@ -95,5 +97,5 @@ export function useActiveOrderSync({
       document.removeEventListener('visibilitychange', refreshIfVisible);
       window.removeEventListener('focus', refreshOnFocus);
     };
-  }, [activeOrder, qrCode, resolution, setActiveOrder]);
+  }, [activeOrder, pollEnabled, qrCode, resolution, setActiveOrder]);
 }

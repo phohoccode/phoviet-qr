@@ -23,16 +23,28 @@ interface Api {
   list: (query: OwnerOrdersQuery, signal: AbortSignal) => Promise<OwnerOrdersView>;
   sync: (query: OwnerOrdersSyncInput, signal: AbortSignal) => Promise<OwnerOrdersSyncView>;
 }
+const normalizedTimestampCache = new Map<string, string>();
+const MAX_TIMESTAMP_CACHE_SIZE = 4000;
+
+function normalizeOrderTimestamp(s: string): string {
+  const cached = normalizedTimestampCache.get(s);
+  if (cached !== undefined) return cached;
+  const m = /^(.*?)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$/.exec(s);
+  const normalized = m
+    ? `${new Date(m[1] + m[3]).toISOString().slice(0, 19)}.${(m[2] ?? '').padEnd(6, '0')}`
+    : s;
+  if (normalizedTimestampCache.size >= MAX_TIMESTAMP_CACHE_SIZE) {
+    normalizedTimestampCache.clear();
+  }
+  normalizedTimestampCache.set(s, normalized);
+  return normalized;
+}
+
 export function compareOrders(a: OrderSummary, b: OrderSummary, view = 'queue') {
   if (view === 'queue') return (a.serviceDate ?? '').localeCompare(b.serviceDate ?? '') || (a.ticketNo ?? 0)-(b.ticketNo ?? 0) || a.id.localeCompare(b.id);
   // PostgreSQL wire timestamps have consistent precision/timezone. Normalize
   // seconds and fractional part without dropping microseconds (Date loses them).
-  const timestamp = (s: string) => {
-    const m = /^(.*?)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$/.exec(s);
-    if (!m) return s;
-    return `${new Date(m[1] + m[3]).toISOString().slice(0,19)}.${(m[2] ?? '').padEnd(6,'0')}`;
-  };
-  return timestamp(b.createdAt).localeCompare(timestamp(a.createdAt)) || b.id.localeCompare(a.id);
+  return normalizeOrderTimestamp(b.createdAt).localeCompare(normalizeOrderTimestamp(a.createdAt)) || b.id.localeCompare(a.id);
 }
 const empty = (query: OrdersFilter): OrdersWindowState => ({ query, orders: [], total: null, countAsOf: null, nextCursor: null, endCursor: null,
   counts: { accepted: 0, preparing: 0, ready: 0, paymentException: 0 }, detail: null,

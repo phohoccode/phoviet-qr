@@ -51,10 +51,15 @@ export function usePresentationCart({
   const cart = useCart(activeStore);
   const displayMenuItems = cart.state.menu?.items ?? menuItems;
 
+  const menuItemById = useMemo(
+    () => new Map(displayMenuItems.map((m) => [m.id, m])),
+    [displayMenuItems],
+  );
+
   // 1. Chuyển đổi CartLineView[] thành CustomerCartItem[] cho giao diện
   const items: CustomerCartItem[] = useMemo(() => {
     return cart.view.lines.map((line) => {
-      const menuItem = displayMenuItems.find((m) => m.id === line.menuItemId);
+      const menuItem = menuItemById.get(line.menuItemId);
 
       // Lấy danh sách options từ snapshot và menuItem
       const selectedOptions = line.snapshot.options.map((optSnapshot, idx) => {
@@ -98,7 +103,7 @@ export function usePresentationCart({
         issues: line.issues,
       };
     });
-  }, [cart.view.lines, displayMenuItems]);
+  }, [cart.view.lines, menuItemById]);
 
   // 2. Trạng thái tổng quát của giỏ hàng
   const cartState: CustomerCartState = useMemo(() => {
@@ -157,7 +162,7 @@ export function usePresentationCart({
     };
   }, [cart.checkoutReadiness, cart.view, cart.state.contextNeedsReview, items]);
 
-  // 4. Các hành động Cart Facade
+  // 4. Các hành động Cart Facade (neo trực tiếp vào activeStore để giữ reference ổn định 100%)
   const addLine = useCallback(
     (
       payload:
@@ -177,7 +182,7 @@ export function usePresentationCart({
         'variantId' in payload ? payload.variantId ?? null : null;
       const note = payload.note ? payload.note.trim() : null;
 
-      return cart.addLine({
+      return activeStore.addLine({
         menuItemId,
         variantId,
         quantity: payload.quantity,
@@ -185,12 +190,12 @@ export function usePresentationCart({
         note,
       });
     },
-    [cart]
+    [activeStore]
   );
 
   const updateQuantity = useCallback(
     (lineId: string, quantityOrDelta: number): CartResult => {
-      const line = cart.view.lines.find((l) => l.lineKey === lineId);
+      const line = activeStore.getView().lines.find((l) => l.lineKey === lineId);
       if (!line) {
         return {
           ok: false,
@@ -212,39 +217,39 @@ export function usePresentationCart({
       }
 
       if (targetQuantity <= 0) {
-        return cart.removeLine(lineId);
+        return activeStore.removeLine(lineId);
       }
-      return cart.updateQuantity(lineId, targetQuantity);
+      return activeStore.updateQuantity(lineId, targetQuantity);
     },
-    [cart]
+    [activeStore]
   );
 
   const setQuantity = useCallback(
     (lineId: string, quantity: number): CartResult => {
       if (quantity <= 0) {
-        return cart.removeLine(lineId);
+        return activeStore.removeLine(lineId);
       }
-      return cart.updateQuantity(lineId, quantity);
+      return activeStore.updateQuantity(lineId, quantity);
     },
-    [cart]
+    [activeStore]
   );
 
   const removeLine = useCallback(
     (lineId: string): CartResult => {
-      return cart.removeLine(lineId);
+      return activeStore.removeLine(lineId);
     },
-    [cart]
+    [activeStore]
   );
 
   const clearCart = useCallback((): CartResult => {
-    return cart.clear();
-  }, [cart]);
+    return activeStore.clear();
+  }, [activeStore]);
 
   const editLine = useCallback(
     (lineId: string, updates: EditCartLineInput): CartResult => {
-      return cart.editLine(lineId, updates);
+      return activeStore.editLine(lineId, updates);
     },
-    [cart]
+    [activeStore]
   );
 
   const cartActions: CustomerCartActions = useMemo(
@@ -255,10 +260,10 @@ export function usePresentationCart({
       removeLine,
       editLine,
       clearCart,
-      refresh: cart.refresh,
-      confirmReview: cart.confirmReview,
-      confirmContextChange: cart.confirmContextChange,
-      prepareOrderDraft: cart.prepareOrderDraft,
+      refresh: activeStore.refresh,
+      confirmReview: activeStore.confirmReview,
+      confirmContextChange: activeStore.confirmContextChange,
+      prepareOrderDraft: activeStore.prepareOrderDraft,
     }),
     [
       addLine,
@@ -267,10 +272,7 @@ export function usePresentationCart({
       removeLine,
       editLine,
       clearCart,
-      cart.refresh,
-      cart.confirmReview,
-      cart.confirmContextChange,
-      cart.prepareOrderDraft,
+      activeStore,
     ]
   );
 

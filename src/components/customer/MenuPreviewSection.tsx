@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useDeferredValue } from "react";
 import { Search, Coffee, AlertCircle, RefreshCw, X } from "lucide-react";
 import type { MenuCategory, MenuItem } from "../../../docs/contracts/types";
 import type { OrderAdmissionView } from "../shared/admission-types";
@@ -177,40 +177,48 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
 }) => {
   const [activeCategoryId, setActiveCategoryId] = useState<string>("cat-all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
-  // 1. Memoize active items (lọc bỏ inactive do server trả dư thừa nếu có)
-  const activeItems = useMemo(() => {
-    return items.filter(isPreviewItemActive);
+  // 1. Memoize active items kèm chỉ mục chuỗi không dấu (chỉ normalize NFD đúng 1 lần khi tải thực đơn)
+  const indexedActiveItems = useMemo(() => {
+    return items.filter(isPreviewItemActive).map((item) => ({
+      item,
+      normalizedName: removeVietnameseDiacritics(item.name),
+      normalizedDesc: item.description
+        ? removeVietnameseDiacritics(item.description)
+        : "",
+    }));
   }, [items]);
 
-  // 2. Memoize normalized search query
+  // 2. Memoize normalized search query (deferred để ưu tiên độ mượt gõ phím INP)
   const normalizedQuery = useMemo(() => {
-    return removeVietnameseDiacritics(searchQuery.trim());
-  }, [searchQuery]);
+    return removeVietnameseDiacritics(deferredSearchQuery.trim());
+  }, [deferredSearchQuery]);
 
-  // 3. Memoize filtered items: chỉ tính toán lại khi category, query hoặc items thay đổi
+  // 3. Memoize filtered items: so sánh chuỗi thuần O(N) trên chỉ mục đã chuẩn hóa sẵn
   const filteredItems = useMemo(() => {
     if (!normalizedQuery && activeCategoryId === "cat-all") {
-      return activeItems;
+      return indexedActiveItems.map((entry) => entry.item);
     }
 
-    return activeItems.filter((item) => {
-      const matchesCategory =
-        activeCategoryId === "cat-all" || item.categoryId === activeCategoryId;
-
-      if (!matchesCategory) return false;
-      if (!normalizedQuery) return true;
-
-      const normalizedName = removeVietnameseDiacritics(item.name);
-      const normalizedDesc = item.description
-        ? removeVietnameseDiacritics(item.description)
-        : "";
-      return (
-        normalizedName.includes(normalizedQuery) ||
-        normalizedDesc.includes(normalizedQuery)
-      );
-    });
-  }, [activeItems, activeCategoryId, normalizedQuery]);
+    const result: MenuItem[] = [];
+    for (const entry of indexedActiveItems) {
+      if (
+        activeCategoryId !== "cat-all" &&
+        entry.item.categoryId !== activeCategoryId
+      ) {
+        continue;
+      }
+      if (
+        !normalizedQuery ||
+        entry.normalizedName.includes(normalizedQuery) ||
+        entry.normalizedDesc.includes(normalizedQuery)
+      ) {
+        result.push(entry.item);
+      }
+    }
+    return result;
+  }, [indexedActiveItems, activeCategoryId, normalizedQuery]);
 
   // Kiểm tra trạng thái tạm dừng riêng biệt cho từng chế độ:
   // Takeaway bị dừng thì KHÔNG làm ảnh hưởng Dine-in và ngược lại.

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useMemo } from "react";
-import { ListChecks } from "lucide-react";
 import { useKitchenSnapshot } from "@/features/kitchen/use-kitchen-snapshot";
 import type { KitchenSnapshot } from "@/features/kitchen/schemas";
 import type { ConnectionViewState } from "@/features/realtime/types";
@@ -67,17 +66,6 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
     [snapshot?.orders],
   );
 
-  // Tổng hợp chế biến (All-Day Summary chips)
-  const summaryChips = useMemo(() => {
-    const map: Record<string, number> = {};
-    orders.forEach((order) => {
-      order.lines.forEach((line) => {
-        map[line.name] = (map[line.name] || 0) + line.quantity;
-      });
-    });
-    return Object.entries(map).sort((a, b) => b[1] - a[1]);
-  }, [orders]);
-
   const totalPortions = useMemo(
     () =>
       orders.reduce(
@@ -89,14 +77,18 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
     [orders],
   );
 
-  // Baseline initialization & Event-driven Sound cho Kitchen Display
+  // Baseline initialization & Event-driven Sound cho Kitchen Display:
+  // Chỉ chốt baseline sau khi snapshot thực tế đầu tiên đã tải xong (snapshot !== null),
+  // tránh đánh dấu baseline sớm lúc mount rỗng khiến đơn cũ bị phát chuông nhầm.
   const hasInitializedKitchenBaselineRef = useRef(false);
 
   useEffect(() => {
+    if (!snapshot) return;
+
     if (!hasInitializedKitchenBaselineRef.current) {
-      if (orders.length > 0) {
+      if (snapshot.orders.length > 0) {
         soundDeduplicator.seedBaseline(
-          orders.map((o) => `kitchen-new-order:${o.id}`),
+          snapshot.orders.map((o) => `kitchen-new-order:${o.id}`),
         );
       }
       hasInitializedKitchenBaselineRef.current = true;
@@ -104,12 +96,12 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
     }
 
     // Khi có phiếu chế biến mới xuất hiện trên màn hình bếp
-    for (const order of orders) {
+    for (const order of snapshot.orders) {
       if (soundDeduplicator.checkAndMark(`kitchen-new-order:${order.id}`)) {
         void soundManager.playNewOrder("kitchen");
       }
     }
-  }, [orders]);
+  }, [snapshot]);
 
   // Request Wake Lock để giữ màn hình TV luôn sáng
   useEffect(() => {

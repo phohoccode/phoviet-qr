@@ -1,6 +1,5 @@
-import { TransferTableDeviceDialog } from "./TransferTableDeviceDialog";
-import { DeleteTableDialog } from "./DeleteTableDialog";
 import React, { useCallback, useState, useRef, useEffect } from "react";
+import dynamic from "next/dynamic";
 import {
   Plus,
   RefreshCw,
@@ -10,10 +9,6 @@ import {
   X,
 } from "lucide-react";
 import type { OwnerTable, OwnerQrCode } from "@/types/contracts/table-qr";
-import { AddEditTableDialog } from "./AddEditTableDialog";
-import { TableQrModal } from "./TableQrModal";
-import { TableSessionOpenedDialog } from "../TableSessionDialog";
-import { TableBillSettlementSheet } from "./TableBillSettlementSheet";
 import type {
   TableBillView,
   TablePaymentMethod,
@@ -28,12 +23,35 @@ import {
   getOwnerTableCounts,
   type TableFilterMode,
 } from "./table-management-view-model";
-import { CloseEmptySessionDialog } from "./CloseEmptySessionDialog";
 import { useTableManagementLifecycle } from "./use-table-management-lifecycle";
 import { useOwnerTableBill } from "./use-owner-table-bill";
 import { useOwnerTableCommands } from "./use-owner-table-commands";
 import { useOwnerTableRecovery } from "./use-owner-table-recovery";
 import { Badge, Input } from "@/components/ui";
+
+const AddEditTableDialog = dynamic(() =>
+  import("./AddEditTableDialog").then((m) => m.AddEditTableDialog),
+);
+const TableQrModal = dynamic(() =>
+  import("./TableQrModal").then((m) => m.TableQrModal),
+);
+const TableSessionOpenedDialog = dynamic(() =>
+  import("../TableSessionDialog").then((m) => m.TableSessionOpenedDialog),
+);
+const TableBillSettlementSheet = dynamic(() =>
+  import("./TableBillSettlementSheet").then((m) => m.TableBillSettlementSheet),
+);
+const DeleteTableDialog = dynamic(() =>
+  import("./DeleteTableDialog").then((m) => m.DeleteTableDialog),
+);
+const TransferTableDeviceDialog = dynamic(() =>
+  import("./TransferTableDeviceDialog").then(
+    (m) => m.TransferTableDeviceDialog,
+  ),
+);
+const CloseEmptySessionDialog = dynamic(() =>
+  import("./CloseEmptySessionDialog").then((m) => m.CloseEmptySessionDialog),
+);
 
 export interface TableManagementViewProps {
   tables: OwnerTable[];

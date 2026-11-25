@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Coffee, Plus, ChevronRight, Layers } from "lucide-react";
 import type { MenuItem } from "../../../docs/contracts/types";
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
+import { isOptimizableImageUrl } from "@/lib/format/image-url";
 import { Badge } from "@/components/ui";
 
 interface MenuItemPreviewCardProps {
@@ -74,10 +75,11 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
             alt={item.name}
             width={80}
             height={80}
+            sizes="80px"
             loading="lazy"
             onError={() => setImageError(true)}
             className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
-            unoptimized
+            unoptimized={!isOptimizableImageUrl(item.imageUrl)}
           />
         ) : (
           <div className="flex flex-col items-center justify-center text-[#727B77]">

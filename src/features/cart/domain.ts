@@ -1,4 +1,5 @@
-import type { MenuV1View, QRResolution } from "@contracts";
+import type { MenuItem, MenuV1View, QRResolution } from "@contracts";
+import { formatVndCurrency } from "@/lib/format/currency";
 import { publicMenuResponse } from "@/lib/validations/menu";
 import {
   addCartLineSchema,
@@ -129,16 +130,51 @@ export const snapshotUnitPrice = (snapshot: PriceSnapshot) =>
     snapshot.basePriceVnd,
     ...snapshot.options.map((option) => option.priceDeltaVnd),
   ]);
+interface MenuLookupIndex {
+  itemById: Map<string, MenuItem>;
+  categoryIds: Set<string>;
+}
+const menuIndexCache = new WeakMap<MenuV1View, MenuLookupIndex>();
+function getMenuLookup(menu: MenuV1View): MenuLookupIndex {
+  let cached = menuIndexCache.get(menu);
+  if (!cached) {
+    cached = {
+      itemById: new Map(menu.items.map((row) => [row.id, row])),
+      categoryIds: new Set(menu.categories.map((cat) => cat.id)),
+    };
+    menuIndexCache.set(menu, cached);
+  }
+  return cached;
+}
+
+function isSamePriceSnapshot(a: PriceSnapshot, b: PriceSnapshot): boolean {
+  if (
+    a.basePriceVnd !== b.basePriceVnd ||
+    a.variantId !== b.variantId ||
+    a.variantName !== b.variantName ||
+    a.options.length !== b.options.length
+  ) {
+    return false;
+  }
+  for (let i = 0; i < a.options.length; i++) {
+    if (
+      a.options[i].id !== b.options[i].id ||
+      a.options[i].priceDeltaVnd !== b.options[i].priceDeltaVnd
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function currentSnapshot(
   line: Pick<DraftCartLine, "menuItemId" | "variantId" | "optionIds">,
   menu: MenuV1View | null,
 ): CartResult<PriceSnapshot> {
-  const item = menu?.items.find((row) => row.id === line.menuItemId);
+  const lookup = menu ? getMenuLookup(menu) : null;
+  const item = lookup?.itemById.get(line.menuItemId);
   if (!item) return { ok: false, issue: cartIssue("ITEM_NOT_FOUND") };
-  if (
-    !item.available ||
-    !menu?.categories.some((category) => category.id === item.categoryId)
-  )
+  if (!item.available || !lookup?.categoryIds.has(item.categoryId))
     return { ok: false, issue: cartIssue("ITEM_UNAVAILABLE") };
   const activeVariants = (item.variants ?? []).filter(
     (variant) => variant.isActive,
@@ -174,17 +210,14 @@ function currentSnapshot(
   return { ok: true, value: snapshot };
 }
 function viewLine(line: DraftCartLine, menu: MenuV1View | null): CartLineView {
-  const item = menu?.items.find((row) => row.id === line.menuItemId),
+  const item = menu ? getMenuLookup(menu).itemById.get(line.menuItemId) : undefined,
     current = currentSnapshot(line, menu),
     issues: CartIssue[] = [];
   if (menu && !current.ok)
     issues.push({ ...current.issue, lineKey: line.lineKey });
   if (line.noteNeedsReview)
     issues.push(cartIssue("NOTE_REVIEW_REQUIRED", line.lineKey));
-  if (
-    current.ok &&
-    JSON.stringify(current.value) !== JSON.stringify(line.snapshot)
-  )
+  if (current.ok && !isSamePriceSnapshot(current.value, line.snapshot))
     issues.push(cartIssue("PRICE_CHANGED", line.lineKey));
   const unit = snapshotUnitPrice(line.snapshot),
     total = unit === null ? null : unit * line.quantity;
@@ -205,7 +238,11 @@ function viewLine(line: DraftCartLine, menu: MenuV1View | null): CartLineView {
     issues,
   };
 }
+
+const cartViewCache = new WeakMap<CartState, CartView>();
 export function getCartView(state: CartState): CartView {
+  const cached = cartViewCache.get(state);
+  if (cached) return cached;
   const lines = state.lines.map((line) => viewLine(line, state.menu));
   const subtotal = lines.some((line) => line.estimatedLineTotalVnd === null)
     ? null
@@ -223,7 +260,7 @@ export function getCartView(state: CartState): CartView {
     !issues.some((issue) => issue.code === "CART_TOTAL_OVERFLOW")
   )
     issues.push(cartIssue("CART_TOTAL_OVERFLOW"));
-  return {
+  const view: CartView = {
     context: state.context,
     lines,
     itemCount: lines.reduce((count, line) => count + line.quantity, 0),
@@ -234,43 +271,58 @@ export function getCartView(state: CartState): CartView {
     issues: [...issues, ...state.notices],
     hydrated: state.hydrated,
   };
+  cartViewCache.set(state, view);
+  return view;
 }
+
+const readinessCache = new WeakMap<CartState, CheckoutReadiness>();
 export function getCheckoutReadiness(state: CartState): CheckoutReadiness {
-  if (!state.lines.length)
-    return { status: "empty", issues: [cartIssue("EMPTY_CART")] };
-  if (
+  const cached = readinessCache.get(state);
+  if (cached) return cached;
+  let result: CheckoutReadiness;
+  if (!state.lines.length) {
+    result = { status: "empty", issues: [cartIssue("EMPTY_CART")] };
+  } else if (
     !state.online ||
     !state.hydrated ||
     !state.context ||
     !state.menuFresh ||
     !state.resolutionFresh
-  )
-    return {
+  ) {
+    result = {
       status: "menu_refresh_needed",
       issues: [cartIssue(state.online ? "MENU_REFRESH_NEEDED" : "OFFLINE")],
     };
-  const view = getCartView(state);
-  if (view.requiresReview)
-    return { status: "cart_invalid", issues: view.issues };
-  if (!state.resolution?.store.acceptingOrders)
-    return {
-      status: "cart_invalid",
-      issues: [cartIssue("STORE_NOT_ACCEPTING_ORDERS")],
-    };
-  if (state.context.orderType === "dine_in") {
-    const resolution = state.resolution;
-    if (resolution.type !== "table" || resolution.requiresSessionCode)
-      return {
-        status: "verify_table_session",
-        issues: [cartIssue("SESSION_NOT_VERIFIED")],
-      };
-    if (resolution.session && resolution.session.status !== "open")
-      return {
+  } else {
+    const view = getCartView(state);
+    if (view.requiresReview) {
+      result = { status: "cart_invalid", issues: view.issues };
+    } else if (!state.resolution?.store.acceptingOrders) {
+      result = {
         status: "cart_invalid",
-        issues: [cartIssue("SESSION_CHECKOUT_PENDING")],
+        issues: [cartIssue("STORE_NOT_ACCEPTING_ORDERS")],
       };
+    } else if (state.context.orderType === "dine_in") {
+      const resolution = state.resolution;
+      if (resolution.type !== "table" || resolution.requiresSessionCode) {
+        result = {
+          status: "verify_table_session",
+          issues: [cartIssue("SESSION_NOT_VERIFIED")],
+        };
+      } else if (resolution.session && resolution.session.status !== "open") {
+        result = {
+          status: "cart_invalid",
+          issues: [cartIssue("SESSION_CHECKOUT_PENDING")],
+        };
+      } else {
+        result = { status: "ready_to_review", issues: [] };
+      }
+    } else {
+      result = { status: "ready_to_review", issues: [] };
+    }
   }
-  return { status: "ready_to_review", issues: [] };
+  readinessCache.set(state, result);
+  return result;
 }
 export function prepareOrderDraft(state: CartState): CartResult<OrderDraft> {
   const readiness = getCheckoutReadiness(state);
@@ -563,8 +615,5 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
 export function formatVnd(value: number): string {
   if (!Number.isSafeInteger(value) || value < 0)
     throw new RangeError("Invalid integer VND");
-  return new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  }).format(value);
+  return formatVndCurrency(value);
 }

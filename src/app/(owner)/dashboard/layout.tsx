@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { requireOwner } from "@/server/auth/require-owner";
+import { requireOwnerCached } from "@/server/auth/require-owner";
 
 export const metadata: Metadata = {
   manifest: "/admin.webmanifest",
@@ -11,6 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  await requireOwner();
+  await requireOwnerCached();
   return children;
 }

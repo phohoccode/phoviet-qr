@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { OwnerAccessError, verifyOwner, type OwnerContext } from "./verify-owner";
@@ -41,3 +42,6 @@ export async function requireOwner(): Promise<OwnerContext> {
   if (!owner) redirect("/login");
   return owner;
 }
+
+/** Request-scoped deduplicated guard for nested App Router layouts and pages. */
+export const requireOwnerCached = cache(requireOwner);

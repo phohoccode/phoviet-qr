@@ -58,18 +58,11 @@ export const TableSessionOpenedDialog: React.FC<
   useScrollLock(true);
 
   const [copiedCode, setCopiedCode] = useState(false);
-  const [copiedQrLink, setCopiedQrLink] = useState(false);
   const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
 
   const rawSessionCode = openedView.sessionCredential.sessionCode;
   const displayPin = formatTablePin(rawSessionCode);
   const copyablePin = extractContiguousPin(rawSessionCode);
-
-  const qrUrl = qrCode
-    ? typeof window !== "undefined"
-      ? `${window.location.origin}${qrCode.path}`
-      : qrCode.path
-    : null;
 
   const copyTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(
@@ -86,17 +79,6 @@ export const TableSessionOpenedDialog: React.FC<
       copyTimers.current.push(setTimeout(() => setCopiedCode(false), 2000));
     } catch {
       // Fallback nếu clipboard API bị chặn
-    }
-  };
-
-  const handleCopyQrLink = async () => {
-    if (!qrUrl) return;
-    try {
-      await navigator.clipboard.writeText(qrUrl);
-      setCopiedQrLink(true);
-      copyTimers.current.push(setTimeout(() => setCopiedQrLink(false), 2000));
-    } catch {
-      // Fallback
     }
   };
 

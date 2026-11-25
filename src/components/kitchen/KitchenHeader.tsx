@@ -25,16 +25,12 @@ export interface KitchenHeaderProps {
  * - Phải: "x phiếu" + "y phần món" + đồng hồ (không nền, không viền) + icon âm thanh + icon toàn màn hình.
  */
 export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
-  orderCount,
-  totalPortions = 0,
   connectionMode,
   isStale = false,
-  storeName = "Bếp Phở Việt",
   isSoundEnabled: propSoundEnabled,
   onToggleSound,
   className = "",
 }) => {
-  const [currentTime, setCurrentTime] = useState<string>("00:00:00");
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   // Tích hợp Sound Manager
@@ -42,24 +38,6 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
   const isSoundActive =
     propSoundEnabled !== undefined ? propSoundEnabled : sound.isEnabled;
   const handleToggleSound = onToggleSound ?? sound.toggleSound;
-
-  // Cập nhật đồng hồ thời gian thực mỗi giây
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setCurrentTime(
-        now.toLocaleTimeString("vi-VN", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        }),
-      );
-    };
-
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   // Theo dõi trạng thái toàn màn hình
   useEffect(() => {

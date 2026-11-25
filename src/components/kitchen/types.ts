@@ -96,9 +96,11 @@ export function getKitchenSlaStyle(
   };
 }
 
+let sharedChimeAudioCtx: AudioContext | null = null;
+
 /**
  * Âm báo chuông hai nốt êm dịu (Web Audio API C6 -> E6).
- * Hoạt động offline, không cần tệp âm thanh bên ngoài.
+ * Hoạt động offline, không cần tệp âm thanh bên ngoài, tái sử dụng 1 AudioContext duy nhất.
  */
 export function playNotificationChime(): void {
   try {
@@ -108,7 +110,13 @@ export function playNotificationChime(): void {
       (window as unknown as { webkitAudioContext: typeof AudioContext })
         .webkitAudioContext;
     if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    if (!sharedChimeAudioCtx || sharedChimeAudioCtx.state === 'closed') {
+      sharedChimeAudioCtx = new AudioCtx();
+    }
+    const ctx = sharedChimeAudioCtx;
+    if (ctx.state === 'suspended') {
+      void ctx.resume().catch(() => {});
+    }
     const now = ctx.currentTime;
 
     const osc1 = ctx.createOscillator();

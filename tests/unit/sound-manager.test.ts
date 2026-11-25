@@ -106,7 +106,7 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
         }
       }
 
-      removeEventListener(_event: string, _cb: (...args: unknown[]) => void) {}
+      removeEventListener() {}
     }
 
     vi.stubGlobal('Audio', MockAudio);

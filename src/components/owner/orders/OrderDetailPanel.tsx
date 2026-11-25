@@ -14,10 +14,10 @@ import {
   XCircle,
   Banknote,
   StickyNote,
-  Trash2,
 } from "lucide-react";
 import type { OrderDetail } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
+import { formatVndPrice } from "@/lib/format/currency";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { Badge } from "@/components/ui";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
@@ -99,8 +99,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
       ? `#${String(order.ticketNo).padStart(3, "0")}`
       : `#${order.id.slice(0, 6).toUpperCase()}`;
 
-  const formattedTotal =
-    new Intl.NumberFormat("vi-VN").format(order.totalVnd) + " đ";
+  const formattedTotal = formatVndPrice(order.totalVnd);
 
   const paymentText = isDineIn
     ? "Thanh toán tại bàn"
@@ -195,8 +194,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
         <div className="divide-y divide-slate-100">
           {order.lines && order.lines.length > 0 ? (
             order.lines.map((line) => {
-              const formattedLineTotal =
-                new Intl.NumberFormat("vi-VN").format(line.lineTotalVnd) + " đ";
+              const formattedLineTotal = formatVndPrice(line.lineTotalVnd);
 
               return (
                 <div

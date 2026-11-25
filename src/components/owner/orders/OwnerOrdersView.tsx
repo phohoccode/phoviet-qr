@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useCallback, useRef, useEffect } from "react";
+import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
 import {
   X,
   AlertTriangle,
@@ -16,9 +17,6 @@ import { OrderFilters } from "./OrderFilters";
 import { OrderQueueCard } from "./OrderQueueCard";
 import { ClaimNextButton } from "./ClaimNextButton";
 import { OrderDetailPanel } from "./OrderDetailPanel";
-import { TakeawayPickupVerificationDialog } from "./TakeawayPickupVerificationDialog";
-import { TakeawayCashConfirmDialog } from "./TakeawayCashConfirmDialog";
-import { DineInCancelOrderDialog } from "./DineInCancelOrderDialog";
 import { OrdersPaginationFooter } from "./OrdersPaginationFooter";
 import { resolvePaginationCounts } from "./orders-pagination-types";
 import { useOrdersInfiniteScroll } from "./use-orders-infinite-scroll";
@@ -27,6 +25,20 @@ import type { ConnectionViewState } from "@/components/realtime";
 import { useOwnerOrdersQuery } from "./use-owner-orders-query";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { Drawer } from "@/components/ui";
+
+const TakeawayPickupVerificationDialog = dynamic(() =>
+  import("./TakeawayPickupVerificationDialog").then(
+    (m) => m.TakeawayPickupVerificationDialog,
+  ),
+);
+const TakeawayCashConfirmDialog = dynamic(() =>
+  import("./TakeawayCashConfirmDialog").then(
+    (m) => m.TakeawayCashConfirmDialog,
+  ),
+);
+const DineInCancelOrderDialog = dynamic(() =>
+  import("./DineInCancelOrderDialog").then((m) => m.DineInCancelOrderDialog),
+);
 
 export interface OwnerOrdersViewProps {
   initialOrders?: OrderDetail[];
@@ -264,6 +276,13 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     explicitTotalMatching: explicitTotal,
   });
 
+  const nextAcceptedTicket = useMemo(() => {
+    const nextAccepted = orders.find((o) => o.status === "accepted");
+    return nextAccepted?.ticketNo
+      ? `#${String(nextAccepted.ticketNo).padStart(3, "0")}`
+      : undefined;
+  }, [orders]);
+
   const activeConnectionState: ConnectionViewState =
     connectionState || queueSync.state;
 
@@ -365,11 +384,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                 isClaiming={isClaiming}
                 onClaimNext={handleClaimNext}
                 waitingCount={counts.accepted}
-                nextTicket={
-                  orders.find((o) => o.status === "accepted")?.ticketNo
-                    ? `#${String(orders.find((o) => o.status === "accepted")!.ticketNo).padStart(3, "0")}`
-                    : undefined
-                }
+                nextTicket={nextAcceptedTicket}
               />
             </div>
           )}
@@ -451,7 +466,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                       isLoading={
                         isLoadingDetail && selectedOrderId === order.id
                       }
-                      onSelect={() => handleSelectOrder(order.id)}
+                      onSelectOrder={handleSelectOrder}
                       showFullReceivedAt={view === "history"}
                     />
                   ))}
@@ -548,33 +563,39 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       {/* =====================================================================
           DIALOG XÁC MINH MÃ NHẬN MÓN MANG ĐI (P4-G03)
          ===================================================================== */}
-      <TakeawayPickupVerificationDialog
-        order={takeawayVerifyingOrder}
-        isOpen={!!takeawayVerifyingOrder}
-        onClose={() => setTakeawayVerifyingOrder(null)}
-        onConfirmPickup={handleConfirmTakeawayPickup}
-        onRefreshOrders={() => loadOrders(false)}
-      />
+      {takeawayVerifyingOrder && (
+        <TakeawayPickupVerificationDialog
+          order={takeawayVerifyingOrder}
+          isOpen={true}
+          onClose={() => setTakeawayVerifyingOrder(null)}
+          onConfirmPickup={handleConfirmTakeawayPickup}
+          onRefreshOrders={() => loadOrders(false)}
+        />
+      )}
 
       {/* =====================================================================
           DIALOG XÁC NHẬN ĐÃ NHẬN TIỀN MẶT
          ===================================================================== */}
-      <TakeawayCashConfirmDialog
-        order={cashConfirmingOrder}
-        isOpen={Boolean(cashConfirmingOrder)}
-        onClose={() => setCashConfirmingOrder(null)}
-        onConfirmCashPayment={handleConfirmCashPayment}
-      />
+      {cashConfirmingOrder && (
+        <TakeawayCashConfirmDialog
+          order={cashConfirmingOrder}
+          isOpen={true}
+          onClose={() => setCashConfirmingOrder(null)}
+          onConfirmCashPayment={handleConfirmCashPayment}
+        />
+      )}
 
       {/* =====================================================================
           DIALOG / DRAWER XÁC NHẬN HỦY ĐƠN HÀNG TẠI BÀN (C01)
          ===================================================================== */}
-      <DineInCancelOrderDialog
-        order={cancellingOrder}
-        isOpen={Boolean(cancellingOrder)}
-        onClose={() => setCancellingOrder(null)}
-        onConfirmCancel={handleConfirmCancelOrder}
-      />
+      {cancellingOrder && (
+        <DineInCancelOrderDialog
+          order={cancellingOrder}
+          isOpen={true}
+          onClose={() => setCancellingOrder(null)}
+          onConfirmCancel={handleConfirmCancelOrder}
+        />
+      )}
     </div>
   );
 };

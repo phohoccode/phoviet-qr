@@ -1,3 +1,4 @@
+import { formatVndPrice } from "@/lib/format/currency";
 import { calculateLineTotalVnd } from "./types";
 import type { CustomerCartItem } from "./types";
 
@@ -61,17 +62,13 @@ export function CheckoutItems({
                 {it.proposedUnitPriceVnd !== null &&
                   it.proposedUnitPriceVnd !== undefined && (
                     <p className="text-[11px] text-[#B54708] font-semibold mt-0.5 pl-6">
-                      Giá mới:{" "}
-                      {new Intl.NumberFormat("vi-VN").format(
-                        it.proposedUnitPriceVnd,
-                      )}{" "}
-                      đ
+                      Giá mới: {formatVndPrice(it.proposedUnitPriceVnd)}
                     </p>
                   )}
               </div>
 
               <span className="text-xs font-bold text-[#1D2522] shrink-0 pt-0.5">
-                {new Intl.NumberFormat("vi-VN").format(lineTotal)} đ
+                {formatVndPrice(lineTotal)}
               </span>
             </div>
           );

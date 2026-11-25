@@ -103,27 +103,29 @@ export class SoundManager {
   }
 
   /** Lấy hoặc khởi tạo instance HTMLAudioElement */
-  private getOrCreateAudio(type: SoundType): HTMLAudioElement | null {
+  private getOrCreateAudio(
+    type: SoundType,
+    preloadMode: HTMLAudioElement['preload'] = 'auto',
+  ): HTMLAudioElement | null {
     if (typeof window === 'undefined') return null;
 
     let audio = this.audioInstances.get(type);
     if (!audio) {
       audio = new Audio(SOUND_PATHS[type]);
-      audio.preload = 'auto';
+      audio.preload = preloadMode;
       audio.loop = false;
       this.audioInstances.set(type, audio);
     }
     return audio;
   }
 
-  /** Unlock quyền phát âm thanh của trình duyệt */
+  /** Unlock quyền phát âm thanh của trình duyệt mà không ép tải đồng loạt 1.37 MB .wav */
   async unlock(): Promise<boolean> {
     if (this.unlocked) return true;
     if (typeof window === 'undefined') return false;
 
     try {
-      this.preload();
-      const testAudio = this.getOrCreateAudio('new-order');
+      const testAudio = this.getOrCreateAudio('new-order', 'metadata');
       if (testAudio) {
         // Keep the user-gesture unlock, but make the probe unconditionally
         // silent so clicking a dashboard tab can never produce a sound.
@@ -278,12 +280,12 @@ export class SoundManager {
     audio.currentTime = 0;
 
     let hasCleanedUp = false;
-    let safetyTimeout: ReturnType<typeof setTimeout> | undefined;
+    const timerHolder: { id?: ReturnType<typeof setTimeout> } = {};
 
     const cleanup = (success: boolean) => {
       if (hasCleanedUp) return;
       hasCleanedUp = true;
-      if (safetyTimeout) clearTimeout(safetyTimeout);
+      if (timerHolder.id !== undefined) clearTimeout(timerHolder.id);
       audio.removeEventListener('ended', onEnded);
       audio.removeEventListener('error', onError);
       this.isPlaying = false;
@@ -302,7 +304,7 @@ export class SoundManager {
     audio.addEventListener('error', onError, { once: true });
 
     // Timeout an toàn 4.5s phòng trường hợp trình duyệt không kích hoạt ended event
-    safetyTimeout = setTimeout(() => {
+    timerHolder.id = setTimeout(() => {
       cleanup(true);
     }, 4500);
 

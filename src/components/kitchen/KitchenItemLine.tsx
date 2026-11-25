@@ -18,7 +18,7 @@ interface KitchenItemLineProps {
  * - Tên món lớn (16-17px), in đậm rõ ràng, dễ đọc từ xa.
  * - Ghi chú món có dải viền màu cảnh báo (vàng hổ phách hoặc đỏ dị ứng) với icon biểu tượng.
  */
-export const KitchenItemLine: React.FC<KitchenItemLineProps> = ({
+const KitchenItemLineComponent: React.FC<KitchenItemLineProps> = ({
   line,
   isSingleTicket = false,
   className = '',
@@ -96,3 +96,5 @@ export const KitchenItemLine: React.FC<KitchenItemLineProps> = ({
     </div>
   );
 };
+
+export const KitchenItemLine = React.memo(KitchenItemLineComponent);

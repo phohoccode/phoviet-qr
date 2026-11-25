@@ -1,13 +1,13 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SnapshotController, type SyncMetric } from './controller';
-import { kitchenHintTransport, ownerHintTransport } from './owner-transport';
+import { SnapshotController, type HintTransport, type SyncMetric } from './controller';
 import type { ConnectionMode, ConnectionViewState, DeliveryBlockReason } from './types';
 
 export interface AuthorizedSnapshotOptions<T> {
   scope: string;
   audience: 'owner' | 'guest' | 'kitchen';
   enabled?: boolean;
+  transport?: HintTransport;
   fetchSnapshot: (signal: AbortSignal) => Promise<T>;
   onSnapshot: (snapshot: T) => void;
   onError?: (error: unknown) => void;
@@ -25,7 +25,7 @@ export function useAuthorizedSnapshot<T>(options: AuthorizedSnapshotOptions<T>) 
   useEffect(() => { callbacks.current = options; });
   const controller = useRef<SnapshotController<T> | null>(null);
   const [state, setState] = useState<ConnectionViewState>({ mode: 'connecting', lastSyncedAt: null, hasLoadedSnapshot: false, isStale: false, retryAvailable: true });
-  const { scope, audience, enabled = true, pollMs, safetyMs } = options;
+  const { scope, audience, enabled = true, transport, pollMs, safetyMs } = options;
   useEffect(() => {
     if (!enabled) return;
     let active = true;
@@ -45,7 +45,7 @@ export function useAuthorizedSnapshot<T>(options: AuthorizedSnapshotOptions<T>) 
       stopStatuses: callbacks.current.stopStatuses,
       shouldPoll: value => callbacks.current.shouldPoll?.(value) ?? true,
       onResume: () => callbacks.current.onResume?.(),
-      transport: audience === 'owner' ? ownerHintTransport : audience === 'kitchen' ? kitchenHintTransport : undefined,
+      transport: audience === 'guest' ? undefined : transport,
       pollMs, safetyMs,
     });
     controller.current = sync;
@@ -59,7 +59,7 @@ export function useAuthorizedSnapshot<T>(options: AuthorizedSnapshotOptions<T>) 
       window.removeEventListener('online', environment); window.removeEventListener('offline', environment);
       document.removeEventListener('visibilitychange', environment);
     };
-  }, [scope, audience, enabled, pollMs, safetyMs]);
+  }, [scope, audience, enabled, transport, pollMs, safetyMs]);
   const retry = useCallback(() => controller.current?.retry() ?? Promise.resolve(), []);
   const blockedReason: DeliveryBlockReason = audience === 'guest' ? 'GUEST_RT_BLOCKED' : null;
   return { state, retry, lastSyncedAt: state.lastSyncedAt, isStale: state.isStale, blockedReason };

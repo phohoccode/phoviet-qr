@@ -35,6 +35,7 @@ import type {
   CustomerCartItem,
 } from "./types";
 import { Badge, Drawer } from "@/components/ui";
+import { formatVndPrice } from "@/lib/format/currency";
 import { CartLineItem } from "./CartLineItem";
 import { PreCheckoutReview } from "./PreCheckoutReview";
 import { EditCartItemDialog } from "./EditCartItemDialog";
@@ -196,7 +197,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   const formattedSubtotal =
     subtotalVnd === null
       ? "Không tính được tổng tạm tính"
-      : new Intl.NumberFormat("vi-VN").format(subtotalVnd) + " đ";
+      : formatVndPrice(subtotalVnd);
 
   // Tìm MenuItem gốc cho dialog sửa món nếu có
   const activeMenuItem = editingItem

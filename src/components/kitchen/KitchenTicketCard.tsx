@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { Clock, AlertCircle, Info } from 'lucide-react';
 import type { KitchenOrder } from './types';
 import {
@@ -10,6 +10,7 @@ import {
   isAllergyNote,
 } from './types';
 import { KitchenItemLine } from './KitchenItemLine';
+import { useKitchenClock } from './use-kitchen-clock';
 
 export interface KitchenTicketCardProps {
   order: KitchenOrder;
@@ -28,7 +29,7 @@ export interface KitchenTicketCardProps {
  * - Dải phân cách metadata: Giờ vào đơn và tổng số phần món.
  * - Danh sách món phân chia rõ ràng.
  */
-export const KitchenTicketCard: React.FC<KitchenTicketCardProps> = ({
+const KitchenTicketCardComponent: React.FC<KitchenTicketCardProps> = ({
   order,
   isSingleTicket = false,
   isNew = false,
@@ -39,54 +40,52 @@ export const KitchenTicketCard: React.FC<KitchenTicketCardProps> = ({
   const isDineIn = order.type === 'dine_in';
   const ticketDisplay = formatTicketNo(order.ticketNo);
 
-  // Lưu timestamp hiện tại trong state để tuân thủ quy tắc React Purity (không gọi Date.now trực tiếp trong render)
-  const [now, setNow] = useState<number>(0);
+  const claimedAtMs = useMemo(() => {
+    if (!order.claimedAt) return 0;
+    const ms = new Date(order.claimedAt).getTime();
+    return Number.isNaN(ms) ? 0 : ms;
+  }, [order.claimedAt]);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
+  // Đồng bộ qua 1 bộ đếm giây duy nhất toàn màn hình KDS (tắt nếu đang dùng simulatedElapsedSec tĩnh)
+  const now = useKitchenClock(
+    simulatedElapsedSec === undefined && claimedAtMs > 0,
+  );
 
   // Tính thời gian chờ (giây)
-  const currentNow =
-    now > 0
-      ? now
-      : order.claimedAt
-        ? new Date(order.claimedAt).getTime()
-        : 0;
-  const baseSeconds = order.claimedAt
-    ? Math.max(
-        0,
-        Math.floor((currentNow - new Date(order.claimedAt).getTime()) / 1000)
-      )
-    : 0;
+  const currentNow = now > 0 ? now : claimedAtMs;
+  const baseSeconds =
+    claimedAtMs > 0
+      ? Math.max(0, Math.floor((currentNow - claimedAtMs) / 1000))
+      : 0;
   const waitSeconds =
     simulatedElapsedSec !== undefined
       ? simulatedElapsedSec
       : baseSeconds + simulatedOffsetSec;
 
-  const style = getKitchenSlaStyle(waitSeconds, isNew);
-  const totalPortions = order.lines.reduce(
-    (sum, line) => sum + line.quantity,
-    0
+  const waitMinutesBucket = Math.floor(waitSeconds / 60);
+  const style = useMemo(
+    () => getKitchenSlaStyle(waitMinutesBucket * 60, isNew),
+    [waitMinutesBucket, isNew],
   );
 
-  const startTimeStr = order.claimedAt
-    ? (() => {
-        try {
-          return new Date(order.claimedAt).toLocaleTimeString('vi-VN', {
-            hour: '2-digit',
-            minute: '2-digit',
-          });
-        } catch {
-          return 'Vừa nhận';
-        }
-      })()
-    : 'Vừa nhận';
+  const totalPortions = useMemo(
+    () => order.lines.reduce((sum, line) => sum + line.quantity, 0),
+    [order.lines],
+  );
 
-  const isAllergyOrder = isAllergyNote(order.note);
+  const startTimeStr = useMemo(() => {
+    if (!order.claimedAt || claimedAtMs <= 0) return 'Vừa nhận';
+    try {
+      return new Date(claimedAtMs).toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return 'Vừa nhận';
+    }
+  }, [order.claimedAt, claimedAtMs]);
+
+  const isAllergyOrder = useMemo(() => isAllergyNote(order.note), [order.note]);
   const tableTitle =
     order.tableLabel || (isDineIn ? 'Bàn phục vụ' : 'MANG ĐI');
 
@@ -170,3 +169,5 @@ export const KitchenTicketCard: React.FC<KitchenTicketCardProps> = ({
     </article>
   );
 };
+
+export const KitchenTicketCard = React.memo(KitchenTicketCardComponent);

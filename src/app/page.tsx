@@ -5,6 +5,7 @@ import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { DineInGuideSection } from '@/components/home/DineInGuideSection';
 import { CounterSupportSection } from '@/components/home/CounterSupportSection';
 import { HomeFooter } from '@/components/home/HomeFooter';
+import { generateQrMatrix, matrixToSvg } from '@/lib/qr/qr-code';
 import { getPublicTakeawayQr } from '@/server/qr/public-takeaway';
 
 // The takeaway QR uses Supabase credentials available at runtime.
@@ -38,13 +39,27 @@ export const metadata: Metadata = {
  */
 export default async function Home() {
   const takeawayQr = await getPublicTakeawayQr();
+  let qrSvgMarkup: string | null = null;
+  if (takeawayQr?.url) {
+    try {
+      const matrix = generateQrMatrix(takeawayQr.url);
+      qrSvgMarkup = matrixToSvg(matrix, {
+        margin: 4,
+        size: 160,
+        fgColor: '#121815',
+        bgColor: '#FFFFFF',
+      });
+    } catch {
+      qrSvgMarkup = null;
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-[#E8F5F0] selection:text-[#1B6B56]">
       <HomeHeader />
       <main className="flex-1">
         {/* 1. Split-Screen Hero: Title & Selection bên trái, QR Mang đi thật & CTA bên phải */}
-        <HomeHero takeawayQr={takeawayQr} />
+        <HomeHero takeawayQr={takeawayQr} qrSvgMarkup={qrSvgMarkup} />
 
         {/* 2. Minimal How It Works Guide: 01, 02, 03 không dùng card riêng */}
         <HowItWorksSection />

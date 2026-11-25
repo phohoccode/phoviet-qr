@@ -3,14 +3,14 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowDown } from "lucide-react";
-import { generateQrMatrix, matrixToSvg } from "@/lib/qr/qr-code";
 import type { PublicTakeawayQr } from "@/server/qr/public-takeaway";
 import { CssPhoneMockup } from "./CssPhoneMockup";
 import { TypewriterHeadline } from "./TypewriterHeadline";
 import { MagicDotBackground } from "@/components/ui/MagicDotBackground";
 
 export interface HomeHeroProps {
-  takeawayQr: PublicTakeawayQr | null;
+  takeawayQr?: PublicTakeawayQr | null;
+  qrSvgMarkup?: string | null;
 }
 
 /**
@@ -23,21 +23,10 @@ export interface HomeHeroProps {
  * - Cột phải: CSS Phone Mockup nghiêng nhẹ hiển thị screenshot giao diện thật từ repository,
  *   kèm các Floating UI badges xung quanh và khối QR Mang đi thật không méo để quét camera.
  */
-export const HomeHero: React.FC<HomeHeroProps> = ({ takeawayQr }) => {
-  let qrSvgMarkup: string | null = null;
-  if (takeawayQr?.url) {
-    try {
-      const matrix = generateQrMatrix(takeawayQr.url);
-      qrSvgMarkup = matrixToSvg(matrix, {
-        margin: 4,
-        size: 160,
-        fgColor: "#121815",
-        bgColor: "#FFFFFF",
-      });
-    } catch {
-      qrSvgMarkup = null;
-    }
-  }
+export const HomeHero: React.FC<HomeHeroProps> = ({
+  takeawayQr = null,
+  qrSvgMarkup = null,
+}) => {
 
   return (
     <section className="relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28 bg-[radial-gradient(ellipse_100%_100%_at_20%_15%,#E7F7ED_0%,#C8EFE2_45%,#BEE9DD_70%,#DDF3EC_100%)] border-b border-[#CBE8DC]">

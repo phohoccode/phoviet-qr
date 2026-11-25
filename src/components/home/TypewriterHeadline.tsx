@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 
 type TypewriterPhase = 'typing' | 'deleting';
 
@@ -51,6 +51,9 @@ export const TypewriterHeadline: React.FC = () => {
   const line1Count = line1Graphemes.length; // 8
   const totalCount = line1Count + line2Graphemes.length; // 29
 
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [isInViewport, setIsInViewport] = useState(true);
+
   // Quản lý trạng thái bằng 1 object duy nhất để tránh cascading re-renders
   const [status, setStatus] = useState<TypewriterState>({
     phase: 'typing',
@@ -70,7 +73,20 @@ export const TypewriterHeadline: React.FC = () => {
   );
 
   useEffect(() => {
-    if (isReducedMotion || !isClient) return;
+    const node = headingRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsInViewport(entries[0]?.isIntersecting ?? true);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (isReducedMotion || !isClient || !isInViewport) return;
 
     const { phase, charIndex } = status;
     let next: TypewriterState;
@@ -104,7 +120,7 @@ export const TypewriterHeadline: React.FC = () => {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', schedule);
     };
-  }, [status, line1Count, line1Graphemes, line2Graphemes, totalCount, isReducedMotion, isClient]);
+  }, [status, line1Count, line1Graphemes, line2Graphemes, totalCount, isReducedMotion, isClient, isInViewport]);
 
   // Text hiển thị
   const displayedLine1 = useMemo(() => {
@@ -123,7 +139,7 @@ export const TypewriterHeadline: React.FC = () => {
   const isCursorOnLine1 = status.charIndex <= line1Count;
 
   return (
-    <h1 className="relative text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black tracking-tight leading-[1.12]">
+    <h1 ref={headingRef} className="relative text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black tracking-tight leading-[1.12]">
       {/* 1. Semantic thuần cho Screen Readers (đọc 1 lần đầy đủ) */}
       <span className="sr-only">
         {LINE_1_TEXT} {LINE_2_TEXT}

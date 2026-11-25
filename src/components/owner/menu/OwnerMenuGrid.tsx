@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   AlertCircle,
   Coffee,
@@ -12,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { getMenuItemPriceDisplay } from "../../../types/contracts/menu-variants";
+import { isOptimizableImageUrl } from "@/lib/format/image-url";
 import type { OwnerMenuItem } from "../../../../docs/contracts/types";
 import type { CategoryItem, StatusFilter } from "./owner-menu-view-model";
 import { Badge } from "@/components/ui";
@@ -190,9 +192,14 @@ export function OwnerMenuGrid({
               {/* Trái: Ảnh thumbnail 64x64px bo góc */}
               <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 flex items-center justify-center">
                 {item.imageUrl ? (
-                  <img
+                  <Image
                     src={item.imageUrl}
                     alt={item.name}
+                    width={64}
+                    height={64}
+                    sizes="64px"
+                    loading="lazy"
+                    unoptimized={!isOptimizableImageUrl(item.imageUrl)}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -317,9 +324,14 @@ export function OwnerMenuGrid({
                           <div className="flex items-center gap-3.5 min-w-[220px]">
                             <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 shrink-0 flex items-center justify-center">
                               {item.imageUrl ? (
-                                <img
+                                <Image
                                   src={item.imageUrl}
                                   alt={item.name}
+                                  width={44}
+                                  height={44}
+                                  sizes="44px"
+                                  loading="lazy"
+                                  unoptimized={!isOptimizableImageUrl(item.imageUrl)}
                                   className={`w-full h-full object-cover ${
                                     isHidden ? "opacity-60 grayscale-[40%]" : ""
                                   }`}
@@ -469,9 +481,14 @@ export function OwnerMenuGrid({
                   <div className="flex items-start gap-3">
                     <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 shrink-0 relative flex items-center justify-center">
                       {item.imageUrl ? (
-                        <img
+                        <Image
                           src={item.imageUrl}
                           alt={item.name}
+                          width={64}
+                          height={64}
+                          sizes="64px"
+                          loading="lazy"
+                          unoptimized={!isOptimizableImageUrl(item.imageUrl)}
                           className="w-full h-full object-cover"
                         />
                       ) : (

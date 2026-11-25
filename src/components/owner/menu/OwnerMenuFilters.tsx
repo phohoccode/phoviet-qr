@@ -38,7 +38,6 @@ export function OwnerMenuFilters({
   setSelectedCategoryId,
   selectedCategoryId,
   categories,
-  handleRequestDeleteCategory: _handleRequestDeleteCategory,
   viewMode = "table",
   setViewMode,
   handleOpenCreate,

@@ -2,6 +2,7 @@ import { ChevronDown, ChevronUp, UtensilsCrossed } from "lucide-react";
 import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { Badge } from "@/components/ui";
+import { formatVndPrice } from "@/lib/format/currency";
 import type { TableBillOrder, TableBillView } from "./types";
 
 interface TableBillOpenOrdersProps {
@@ -118,10 +119,7 @@ export function TableBillOpenOrders({
 
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-[#1D2522]">
-                    {new Intl.NumberFormat("vi-VN").format(
-                      order.totalVnd,
-                    )}{" "}
-                    đ
+                    {formatVndPrice(order.totalVnd)}
                   </span>
                   {isCollapsed ? (
                     <ChevronDown className="w-4 h-4 text-[#727B77]" />
@@ -169,10 +167,7 @@ export function TableBillOpenOrders({
                       </div>
 
                       <span className="font-semibold text-[#1D2522] shrink-0">
-                        {new Intl.NumberFormat("vi-VN").format(
-                          line.lineTotalVnd,
-                        )}{" "}
-                        đ
+                        {formatVndPrice(line.lineTotalVnd)}
                       </span>
                     </div>
                   ))}

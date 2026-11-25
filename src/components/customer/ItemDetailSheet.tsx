@@ -19,6 +19,8 @@ import type {
   MenuVariant,
 } from "../../../docs/contracts/types";
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
+import { formatVndPrice } from "@/lib/format/currency";
+import { isOptimizableImageUrl } from "@/lib/format/image-url";
 import type { CartResult } from "../../features/cart/types";
 import { Badge, CheckboxIndicator } from "@/components/ui";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
@@ -270,8 +272,9 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                 src={item.imageUrl}
                 alt={item.name}
                 fill
+                sizes="(max-width: 640px) 100vw, 448px"
                 className="object-cover"
-                unoptimized
+                unoptimized={!isOptimizableImageUrl(item.imageUrl)}
               />
             ) : (
               <div className="flex flex-col items-center justify-center text-[#727B77]">
@@ -307,7 +310,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
               </h2>
               <span className="text-base sm:text-lg font-bold text-[#1D725E] shrink-0">
                 {isVariantsMode && selectedVariant
-                  ? `${new Intl.NumberFormat("vi-VN").format(selectedVariant.priceVnd)} đ`
+                  ? formatVndPrice(selectedVariant.priceVnd)
                   : priceInfo.displayPrice}
               </span>
             </div>
@@ -352,8 +355,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                   {variants.map((v) => {
                     const isSelected = selectedVariantId === v.id;
                     const isVarActive = v.isActive !== false;
-                    const formattedVariantPrice =
-                      new Intl.NumberFormat("vi-VN").format(v.priceVnd) + " đ";
+                    const formattedVariantPrice = formatVndPrice(v.priceVnd);
 
                     return (
                       <button
@@ -470,7 +472,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                       <div className="flex items-center gap-2 shrink-0 ml-2">
                         <span className="text-xs font-semibold text-[#1D725E]">
                           {option.priceDeltaVnd > 0
-                            ? `+${new Intl.NumberFormat("vi-VN").format(option.priceDeltaVnd)} đ`
+                            ? `+${formatVndPrice(option.priceDeltaVnd)}`
                             : "Miễn phí"}
                         </span>
                         {!isOptAvailable && (
@@ -589,7 +591,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
           <div className="flex items-center justify-between text-xs px-1">
             <span className="text-[#727B77]">Tổng tạm tính:</span>
             <span className="text-base font-bold text-[#1D2522]">
-              {new Intl.NumberFormat("vi-VN").format(previewTotalVnd)} đ
+              {formatVndPrice(previewTotalVnd)}
             </span>
           </div>
 
@@ -633,8 +635,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
               <>
                 <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                 <span>
-                  Thêm vào giỏ ·{" "}
-                  {new Intl.NumberFormat("vi-VN").format(previewTotalVnd)} đ
+                  Thêm vào giỏ · {formatVndPrice(previewTotalVnd)}
                 </span>
               </>
             )}

@@ -4,6 +4,7 @@ import type {
   MenuVariantWrite,
   MenuItem,
 } from '../../../docs/contracts/types';
+import { formatVndPrice } from '@/lib/format/currency';
 
 export type { MenuPriceMode, MenuVariant, MenuVariantWrite };
 
@@ -51,7 +52,7 @@ export function getMenuItemPriceDisplay(
   const rawPriceVnd = typeof item.priceVnd === 'number' ? item.priceVnd : 0;
 
   if (!isVariants) {
-    const formatted = new Intl.NumberFormat('vi-VN').format(rawPriceVnd) + ' đ';
+    const formatted = formatVndPrice(rawPriceVnd);
     return {
       isVariants: false,
       hasActiveVariants: true,
@@ -84,7 +85,7 @@ export function getMenuItemPriceDisplay(
   }
 
   const minPriceVnd = Math.min(...activeVariants.map((v) => v.priceVnd));
-  const formattedMin = new Intl.NumberFormat('vi-VN').format(minPriceVnd) + ' đ';
+  const formattedMin = formatVndPrice(minPriceVnd);
 
   return {
     isVariants: true,

@@ -110,7 +110,6 @@ export const CssPhoneMockup: React.FC<CssPhoneMockupProps> = ({
                 sizes="(max-width: 640px) 240px, 280px"
                 className="object-cover object-top"
                 priority
-                unoptimized
               />
             </div>
 

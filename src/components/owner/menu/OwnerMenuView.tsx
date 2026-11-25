@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useDeferredValue } from "react";
+import dynamic from "next/dynamic";
 import {
   Trash2,
   AlertCircle,
@@ -12,8 +13,13 @@ import {
   Pencil,
 } from "lucide-react";
 import type { OwnerMenuItem } from "../../../../docs/contracts/types";
-import { OwnerMenuItemForm } from "./OwnerMenuItemForm";
-import { OwnerCategoryDialog } from "./OwnerCategoryDialog";
+
+const OwnerMenuItemForm = dynamic(() =>
+  import("./OwnerMenuItemForm").then((m) => m.OwnerMenuItemForm),
+);
+const OwnerCategoryDialog = dynamic(() =>
+  import("./OwnerCategoryDialog").then((m) => m.OwnerCategoryDialog),
+);
 
 import {
   filterOwnerMenuItems,
@@ -78,16 +84,17 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
     }
   }, [notification]);
 
-  // Bộ lọc dữ liệu món ăn
+  // Bộ lọc dữ liệu món ăn (sử dụng deferredSearchQuery để phản hồi gõ phím mượt 60fps)
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const filteredItems = useMemo(
     () =>
       filterOwnerMenuItems(
         items,
         selectedCategoryId,
         statusFilter,
-        searchQuery
+        deferredSearchQuery
       ),
-    [items, selectedCategoryId, statusFilter, searchQuery]
+    [items, selectedCategoryId, statusFilter, deferredSearchQuery]
   );
 
   const {
@@ -362,12 +369,14 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
       )}
 
       {/* Dialog Quản lý danh mục */}
-      <OwnerCategoryDialog
-        isOpen={isCategoryDialogOpen}
-        onClose={() => setIsCategoryDialogOpen(false)}
-        onCategoryCreated={handleCategoryCreated}
-        existingCategoriesCount={categories.length}
-      />
+      {isCategoryDialogOpen && (
+        <OwnerCategoryDialog
+          isOpen={isCategoryDialogOpen}
+          onClose={() => setIsCategoryDialogOpen(false)}
+          onCategoryCreated={handleCategoryCreated}
+          existingCategoriesCount={categories.length}
+        />
+      )}
 
       {/* AlertDialog: Xác nhận Xóa danh mục */}
       {categoryToDelete && (

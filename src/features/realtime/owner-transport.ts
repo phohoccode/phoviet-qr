@@ -1,5 +1,5 @@
 'use client';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { getClientEnv } from '@/lib/env/client';
 import { parseRealtimeHint, type SnapshotRealtimeAuthorization, type RealtimeHint } from './types';
 import type { HintTransport, TransportState } from './controller';
@@ -75,6 +75,8 @@ class PrivateHintTransport implements HintTransport {
         this.emit('unauthorized'); return; // Scope change requires a fresh page baseline.
       }
       this.principal = `${auth.principalId}:${auth.storeId}`;
+      const { createClient } = await import('@supabase/supabase-js');
+      if (gen !== this.generation || !this.listeners.size) return;
       const env = getClientEnv();
       const client = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },

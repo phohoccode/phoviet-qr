@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
+import { ownerHintTransport } from '@/features/realtime/owner-transport';
 import { fetchOwnerTables, fetchOwnerQrCodes, fetchOrderingSettings, MenuApiError } from '@/features/owner/api-client';
 import type { TableSummary, OrderingSettingsView } from '@contracts';
 import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
@@ -43,60 +44,44 @@ export function useOwnerDashboardData({
   );
   const [isFetchingTables, setIsFetchingTables] = useState<boolean>(false);
 
-  const tablesLoadStarted = useRef(0);
   const tablesLoadGeneration = useRef(0);
-  const finishTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => {
-    tablesLoadStarted.current = Date.now();
-    return () => { if (finishTimer.current) clearTimeout(finishTimer.current); };
-  }, []);
 
   const finishTablesLoading = useCallback(() => {
-    if (finishTimer.current) clearTimeout(finishTimer.current);
     const generation = tablesLoadGeneration.current;
-    finishTimer.current = setTimeout(() => {
-      finishTimer.current = null;
-      if (generation !== tablesLoadGeneration.current) return;
-      setIsFetchingTables(false);
-      setIsTablesLoading(false);
-    }, Math.max(0, 300 - (Date.now() - tablesLoadStarted.current)));
+    if (generation !== tablesLoadGeneration.current) return;
+    setIsFetchingTables(false);
+    setIsTablesLoading(false);
   }, []);
 
   const handleTabChange = useCallback((newTab: OwnerTabType) => {
     if (newTab === activeTab) return;
     tablesLoadGeneration.current += 1;
-    if (newTab === 'settings') setIsSettingsLoading(true);
-    if (newTab === 'tables') {
-      tablesLoadStarted.current = Date.now();
+    if (newTab === 'settings' && !orderingSettings) setIsSettingsLoading(true);
+    if (newTab === 'tables' && tablesList.length === 0) {
       setIsTablesLoading(true);
     }
     setActiveTab(newTab);
-  }, [activeTab]);
+  }, [activeTab, orderingSettings, tablesList.length]);
 
   // The authorized snapshot below owns table/QR reads in both tabs. Only
   // ordering settings need a separate query; do not start a second table loop.
   useEffect(() => {
     if (activeTab !== 'settings') return;
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const startTime = Date.now();
     // Reuse an in-flight read during Strict Mode effect replay or rapid tab switches.
     const request = orderingSettingsRequest.current ??= fetchOrderingSettings()
       .catch(() => null)
       .finally(() => { orderingSettingsRequest.current = null; });
     void request.then(settings => {
       if (cancelled) return;
-      timer = setTimeout(() => {
-        if (cancelled) return;
-        if (settings) setOrderingSettings(settings);
-        setIsSettingsLoading(false);
-      }, Math.max(0, 300 - (Date.now() - startTime)));
+      if (settings) setOrderingSettings(settings);
+      setIsSettingsLoading(false);
     });
-    return () => { cancelled = true; if (timer) clearTimeout(timer); };
+    return () => { cancelled = true; };
   }, [activeTab]);
 
   const tablesSync = useAuthorizedSnapshot({
-    scope: 'owner-tables:' + activeTab, audience: 'owner',
+    scope: 'owner-tables:' + activeTab, audience: 'owner', transport: ownerHintTransport,
     enabled: activeTab === 'tables' || activeTab === 'settings',
     fetchSnapshot: signal => {
       const qrVersion = qrWriteVersion.current;
@@ -142,16 +127,15 @@ export function useOwnerDashboardData({
   }, [retryTables]);
   const fetchTablesAndQRs = useCallback(async () => {
     tablesLoadGeneration.current += 1;
-    tablesLoadStarted.current = Date.now();
     setIsFetchingTables(true);
-    setIsTablesLoading(true);
+    if (tablesList.length === 0) setIsTablesLoading(true);
     onRetryTables?.();
     try {
       await retryTables();
     } finally {
       finishTablesLoading();
     }
-  }, [retryTables, onRetryTables, finishTablesLoading]);
+  }, [retryTables, onRetryTables, finishTablesLoading, tablesList.length]);
 
   return {
     activeTab, handleTabChange, isSettingsLoading, isTablesLoading, orderingSettings,

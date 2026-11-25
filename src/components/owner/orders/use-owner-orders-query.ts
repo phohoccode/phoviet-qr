@@ -3,6 +3,7 @@ import type { OwnerOrdersQuery, OrderDetail } from '@contracts';
 import { getOwnerOrders, syncOwnerOrders, MenuApiError } from '@/features/owner/api-client';
 import { OrdersWindow, type OrdersWindowState, type OrdersFilter } from '@/features/owner/orders-window';
 import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
+import { ownerHintTransport } from '@/features/realtime/owner-transport';
 import type { QueueViewType, OrderTypeFilter, OrderStatusFilter } from './OrderFilters';
 
 interface Input {
@@ -19,11 +20,30 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
   const typeFilter: OrderTypeFilter = state.query.type ?? 'all';
   const statusFilter: OrderStatusFilter = state.query.status ?? 'all';
   const [selectedOrderId,setSelectedOrderId]=useState<string|null>(initialOrders[0]?.id??null);
-  const [selectedOrder,setSelectedOrder]=useState<OrderDetail|null>(initialOrders[0]??null);
+  const [selectedOrder,setSelectedOrderState]=useState<OrderDetail|null>(initialOrders[0]??null);
   const [isLoadingDetail,setIsLoadingDetail]=useState(false);
   const selectedOrderIdRef=useRef(selectedOrderId);
   const detailGeneration=useRef(0);
   const requests=useRef(new Set<AbortController>());
+  const detailCache=useRef<Map<string,OrderDetail>>(new Map(initialOrders.map(o=>[o.id,o])));
+  const rememberDetail=useCallback((detail:OrderDetail|null|undefined)=>{
+    if(!detail||!detail.lines)return;
+    const prev=detailCache.current.get(detail.id);
+    if(prev&&prev.version>detail.version)return;
+    detailCache.current.delete(detail.id);
+    detailCache.current.set(detail.id,detail);
+    if(detailCache.current.size>100){
+      const oldest=detailCache.current.keys().next().value;
+      if(oldest)detailCache.current.delete(oldest);
+    }
+  },[]);
+  const setSelectedOrder:Dispatch<SetStateAction<OrderDetail|null>>=useCallback((action)=>{
+    setSelectedOrderState(prev=>{
+      const next=typeof action==='function'?action(prev):action;
+      if(next)rememberDetail(next);
+      return next;
+    });
+  },[rememberDetail]);
   useEffect(()=>{selectedOrderIdRef.current=selectedOrderId;},[selectedOrderId]);
   const cancelDetails=useCallback(()=>{
     detailGeneration.current++;
@@ -32,10 +52,10 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
   useEffect(()=>()=>{cache.cancel();cancelDetails();},[cache,cancelDetails]);
   useEffect(()=>{
     if(!state.isLoading && state.total===null && state.orders.length===0 && state.error){
-      cancelDetails();selectedOrderIdRef.current=null;
+      cancelDetails();detailCache.current.clear();selectedOrderIdRef.current=null;
       // Keep selection in sync with an authorization-cleared cache, including
       // a denial on the load-more lane before the polling controller observes it.
-      const timer=setTimeout(()=>{setSelectedOrderId(null);setSelectedOrder(null);setIsLoadingDetail(false);setIsMobileSheetOpen(false);},0);
+      const timer=setTimeout(()=>{setSelectedOrderId(null);setSelectedOrderState(null);setIsLoadingDetail(false);setIsMobileSheetOpen(false);},0);
       return()=>clearTimeout(timer);
     }
   },[state.isLoading,state.total,state.orders.length,state.error,cancelDetails,setIsMobileSheetOpen]);
@@ -45,7 +65,7 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
     finally{requests.current.delete(request);}
   },[]);
   const reset=useCallback((query:OrdersFilter)=>{
-    cancelDetails();selectedOrderIdRef.current=null;setSelectedOrderId(null);setSelectedOrder(null);
+    cancelDetails();detailCache.current.clear();selectedOrderIdRef.current=null;setSelectedOrderId(null);setSelectedOrderState(null);
     setIsLoadingDetail(false);setIsMobileSheetOpen(false);cache.reset(query);
   },[cache,cancelDetails,setIsMobileSheetOpen]);
   const handleViewChange=useCallback((next:QueueViewType)=>{
@@ -58,24 +78,32 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
     if(next!==statusFilter)reset({view,...(state.query.type?{type:state.query.type}:{}),...(next==='all'?{}:{status:next})});
   },[view,statusFilter,state.query.type,reset]);
   const acceptSnapshot=useCallback((snapshot:OrdersWindowState)=>{
+    rememberDetail(snapshot.detail);
     const currentId=selectedOrderIdRef.current;
-    const nextId=currentId&&snapshot.orders.some(o=>o.id===currentId)?currentId:snapshot.orders[0]?.id??null;
-    if(nextId!==currentId){detailGeneration.current++;setSelectedOrder(null);}
+    const summaryById=new Map(snapshot.orders.map(o=>[o.id,o]));
+    const nextId=currentId&&summaryById.has(currentId)?currentId:snapshot.orders[0]?.id??null;
+    if(nextId!==currentId){detailGeneration.current++;setSelectedOrderState(null);}
     selectedOrderIdRef.current=nextId;setSelectedOrderId(nextId);
-    if(!nextId){setSelectedOrder(null);setIsLoadingDetail(false);setIsMobileSheetOpen(false);return;}
-    if(snapshot.detail?.id===nextId){setSelectedOrder(snapshot.detail);setIsLoadingDetail(false);return;}
+    if(!nextId){setSelectedOrderState(null);setIsLoadingDetail(false);setIsMobileSheetOpen(false);return;}
+    if(snapshot.detail?.id===nextId){setSelectedOrderState(snapshot.detail);setIsLoadingDetail(false);return;}
+    const summary=summaryById.get(nextId);
+    const cached=detailCache.current.get(nextId);
+    if(cached&&(!summary||(cached.version>=summary.version&&cached.status===summary.status&&cached.paymentStatus===summary.paymentStatus))){
+      setSelectedOrderState(cached);setIsLoadingDetail(false);return;
+    }
     const readGeneration=++detailGeneration.current;
     setIsLoadingDetail(true);
     void fetchDetail(nextId).then(data=>{
-      if(readGeneration===detailGeneration.current&&selectedOrderIdRef.current===nextId)setSelectedOrder(data.detail);
+      if(data.detail)rememberDetail(data.detail);
+      if(readGeneration===detailGeneration.current&&selectedOrderIdRef.current===nextId)setSelectedOrderState(data.detail);
     }).catch(()=>{}).finally(()=>{if(readGeneration===detailGeneration.current)setIsLoadingDetail(false);});
-  },[fetchDetail,setIsMobileSheetOpen]);
+  },[fetchDetail,rememberDetail,setIsMobileSheetOpen]);
   const queueSync=useAuthorizedSnapshot({
-    scope:`owner-orders:${view}:${typeFilter}:${statusFilter}`,audience:'owner',
+    scope:`owner-orders:${view}:${typeFilter}:${statusFilter}`,audience:'owner',transport:ownerHintTransport,
     fetchSnapshot:signal=>cache.refresh(signal,selectedOrderIdRef.current??undefined),
     onSnapshot:acceptSnapshot,
     onConnectionModeChange:mode=>{
-      if(mode==='unauthorized'){cache.deny();cancelDetails();selectedOrderIdRef.current=null;setSelectedOrder(null);setSelectedOrderId(null);setIsMobileSheetOpen(false);}
+      if(mode==='unauthorized'){cache.deny();cancelDetails();detailCache.current.clear();selectedOrderIdRef.current=null;setSelectedOrderState(null);setSelectedOrderId(null);setIsMobileSheetOpen(false);}
     },
   });
   const {retry}=queueSync;
@@ -87,12 +115,21 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
   const handleSelectOrder=useCallback(async(orderId:string)=>{
     selectedOrderIdRef.current=orderId;setSelectedOrderId(orderId);setIsMobileSheetOpen(true);
     if(selectedOrder?.id===orderId&&selectedOrder.lines)return;
-    setSelectedOrder(null);setIsLoadingDetail(true);
+    const summary=cache.getSnapshot().orders.find(o=>o.id===orderId);
+    const cached=detailCache.current.get(orderId);
+    if(cached&&(!summary||(cached.version>=summary.version&&cached.status===summary.status&&cached.paymentStatus===summary.paymentStatus))){
+      setSelectedOrderState(cached);setIsLoadingDetail(false);return;
+    }
+    setSelectedOrderState(null);setIsLoadingDetail(true);
     const readGeneration=++detailGeneration.current;
-    try{const data=await fetchDetail(orderId);if(readGeneration===detailGeneration.current&&selectedOrderIdRef.current===orderId)setSelectedOrder(data.detail);}
+    try{
+      const data=await fetchDetail(orderId);
+      if(data.detail)rememberDetail(data.detail);
+      if(readGeneration===detailGeneration.current&&selectedOrderIdRef.current===orderId)setSelectedOrderState(data.detail);
+    }
     catch(error){if(readGeneration===detailGeneration.current)showToast('error',error instanceof MenuApiError?error.error.message:'Không thể tải chi tiết đơn.');}
     finally{if(readGeneration===detailGeneration.current)setIsLoadingDetail(false);}
-  },[selectedOrder,fetchDetail,setIsMobileSheetOpen,showToast]);
+  },[cache,selectedOrder,fetchDetail,rememberDetail,setIsMobileSheetOpen,showToast]);
   const query:OwnerOrdersQuery=state.query;
   return {
     view,typeFilter,statusFilter,query,orders:state.orders,counts:state.counts,
