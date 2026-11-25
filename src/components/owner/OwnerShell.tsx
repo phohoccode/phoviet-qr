@@ -60,6 +60,9 @@ const TableOrderingModeCard = dynamic(() =>
 const TakeawayQrCard = dynamic(() =>
   import("./settings/TakeawayQrCard").then((m) => m.TakeawayQrCard),
 );
+const StoreBankTransferCard = dynamic(() =>
+  import("./settings/StoreBankTransferCard").then((m) => m.StoreBankTransferCard),
+);
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
 
@@ -122,6 +125,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
     isTablesLoading,
     orderingSettings,
     setOrderingSettings,
+    bankTransferSettings,
+    setBankTransferSettings,
     tablesList,
     setTablesList,
     qrCodesList,
@@ -204,6 +209,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
             onTransferDevice={handleTransferDevice}
             onEndEmptySession={handleEndEmptySession}
             onNavigateToOrders={() => handleTabChange("orders")}
+            bankTransferSettings={bankTransferSettings}
+            onNavigateToSettings={() => handleTabChange("settings")}
           />
         )}
 
@@ -274,6 +281,11 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                   loadState={qrLoadState}
                   onReloadQr={reloadTakeawayQr}
                   onQrUpdated={handleQrUpdated}
+                />
+
+                <StoreBankTransferCard
+                  settings={bankTransferSettings}
+                  onSaved={setBankTransferSettings}
                 />
               </>
             )}

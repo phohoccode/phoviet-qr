@@ -1,8 +1,15 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
 import { ownerHintTransport } from '@/features/realtime/owner-transport';
-import { fetchOwnerTables, fetchOwnerQrCodes, fetchOrderingSettings, MenuApiError } from '@/features/owner/api-client';
+import {
+  fetchOwnerTables,
+  fetchOwnerQrCodes,
+  fetchOrderingSettings,
+  fetchStoreBankTransferSettings,
+  MenuApiError,
+} from '@/features/owner/api-client';
 import type { TableSummary, OrderingSettingsView } from '@contracts';
+import type { StoreBankTransferSettingsView } from '@/lib/validations/bank-transfer-settings';
 import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
 import type { OwnerShellProps, OwnerTabState } from './OwnerShell';
 import type { OwnerTabType } from './OwnerHeaderPills';
@@ -26,6 +33,9 @@ export function useOwnerDashboardData({
   const [isTablesLoading, setIsTablesLoading] = useState<boolean>(false);
   const [orderingSettings, setOrderingSettings] = useState<OrderingSettingsView | null>(null);
   const orderingSettingsRequest = useRef<Promise<OrderingSettingsView | null> | null>(null);
+  const [bankTransferSettings, setBankTransferSettings] = useState<StoreBankTransferSettingsView | null>(null);
+  const bankTransferRequest = useRef<Promise<StoreBankTransferSettingsView | null> | null>(null);
+  const hasLoadedBankTransferRef = useRef(false);
 
   // =========================================================================
   // KẾT NỐI API THỰC TẾ CHO TAB BÀN (R11 GET /api/owner/tables & R17 GET /api/owner/qr-codes)
@@ -76,6 +86,23 @@ export function useOwnerDashboardData({
       if (cancelled) return;
       if (settings) setOrderingSettings(settings);
       setIsSettingsLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== 'settings' && activeTab !== 'tables') return;
+    if (hasLoadedBankTransferRef.current) return;
+    let cancelled = false;
+    const request = bankTransferRequest.current ??= fetchStoreBankTransferSettings()
+      .catch(() => null)
+      .finally(() => { bankTransferRequest.current = null; });
+    void request.then(settings => {
+      if (cancelled) return;
+      if (settings) {
+        hasLoadedBankTransferRef.current = true;
+        setBankTransferSettings(settings);
+      }
     });
     return () => { cancelled = true; };
   }, [activeTab]);
@@ -139,7 +166,8 @@ export function useOwnerDashboardData({
 
   return {
     activeTab, handleTabChange, isSettingsLoading, isTablesLoading, orderingSettings,
-    setOrderingSettings, tablesList, setTablesList, qrCodesList, setQrCodesList,
+    setOrderingSettings, bankTransferSettings, setBankTransferSettings,
+    tablesList, setTablesList, qrCodesList, setQrCodesList,
     takeawayQr: activeTakeawayQr(qrCodesList), qrLoadState, reloadTakeawayQr, handleQrUpdated,
     currentTablesState, tablesErrorMessage, isFetchingTables, fetchTablesAndQRs,
   };

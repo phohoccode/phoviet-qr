@@ -145,8 +145,12 @@ export function TableSettlementDialog({
             ) : (
               <span>
                 {isHoldOnly
-                  ? "Xác nhận thu tiền & Giữ bàn"
-                  : "Xác nhận đã thu & Giải phóng bàn"}
+                  ? selectedMethod === "cash"
+                    ? "Xác nhận thu tiền mặt & Giữ bàn"
+                    : "Xác nhận đã nhận CK & Giữ bàn"
+                  : selectedMethod === "cash"
+                    ? "Xác nhận đã thu tiền mặt & Giải phóng bàn"
+                    : "Xác nhận đã nhận CK & Giải phóng bàn"}
               </span>
             )}
           </button>

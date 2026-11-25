@@ -11,6 +11,7 @@ import type {
   TableBillView,
   TablePaymentMethod,
 } from "../../customer/bill/types";
+import type { StoreBankTransferSettingsView } from "@/lib/validations/bank-transfer-settings";
 import { OwnerErrorState } from "../OwnerErrorState";
 import { OwnerEmptyState } from "../OwnerEmptyState";
 import { TablesGridSkeleton } from "../OwnerTabSkeletons";
@@ -96,6 +97,8 @@ export interface TableManagementViewProps {
     requestId?: string,
   ) => Promise<TableBillView | void>;
   onNavigateToOrders?: () => void;
+  bankTransferSettings?: StoreBankTransferSettingsView | null;
+  onNavigateToSettings?: () => void;
   // Exclusive Session Owner Recovery props
   onTransferDevice?: (
     tableId: string,
@@ -143,6 +146,8 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   onConfirmTableSettlement,
   onCloseTableSession,
   onNavigateToOrders,
+  bankTransferSettings,
+  onNavigateToSettings,
   onTransferDevice,
   onEndEmptySession,
 }) => {
@@ -567,6 +572,8 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           onConfirmSettlement={onConfirmTableSettlement || confirmSettlement}
           onCloseSession={onCloseTableSession || closeSession}
           onNavigateToOrders={onNavigateToOrders}
+          bankTransferSettings={bankTransferSettings}
+          onNavigateToSettings={onNavigateToSettings}
           onRevealPin={onRevealTablePin}
           onRotatePin={onRotateTablePin}
           onMigrateLegacyPin={onMigrateLegacyTablePin}

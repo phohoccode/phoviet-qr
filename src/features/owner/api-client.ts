@@ -6,6 +6,10 @@ import type { TableBillView, SettleSessionInput, SessionSettlementResult, CloseE
 import type { OwnerOrdersQuery, OwnerOrdersView, OwnerOrdersSyncInput, OwnerOrdersSyncView, RequestCommand, OrderDetail, OrderTransitionInput, CompleteOrderInput, ServeOrderItemsInput } from "@contracts";
 import type { OwnerTableList, OwnerTable, OwnerQrCode, CreateTableInput, UpdateTableInput, WriteQrInput, RotateQrInput } from "@/types/contracts/table-qr";
 import type { CancelOwnerOrderInput, CancelOwnerOrderResult } from '@contracts';
+import type {
+  PatchStoreBankTransferInput,
+  StoreBankTransferSettingsView,
+} from '@/lib/validations/bank-transfer-settings';
 export { MenuApiError };
 export const fetchOwnerMenu = (includeInactive = true): Promise<OwnerMenuView> => menuRequest(`/api/owner/menu?includeInactive=${includeInactive}`);
 export const createMenuItem = (input: CreateMenuItemInput): Promise<OwnerMenuItem> => menuRequest("/api/owner/menu", "POST", input);
@@ -48,6 +52,12 @@ export const settleOwnerSession = (id: string, input: SettleSessionInput): Promi
 export const closeEmptyOwnerSession = (id: string, input: CloseEmptySessionInput): Promise<SessionLifecycleResult> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/close-empty`, "POST", input);
 export const fetchOrderingSettings = (): Promise<OrderingSettingsView> => menuRequest("/api/owner/settings/ordering");
 export const patchOrderingSettings = (input: PatchOrderingSettingsInput): Promise<OrderingSettingsView> => menuRequest("/api/owner/settings/ordering", "PATCH", input);
+export const fetchStoreBankTransferSettings = (): Promise<StoreBankTransferSettingsView> =>
+  menuRequest("/api/owner/settings/bank-transfer");
+export const patchStoreBankTransferSettings = (
+  input: PatchStoreBankTransferInput,
+): Promise<StoreBankTransferSettingsView> =>
+  menuRequest("/api/owner/settings/bank-transfer", "PATCH", input);
 
 // Owner Hotfix 01: Xóa bàn trống, xóa danh mục, xóa món ăn, upload ảnh món
 export const deleteOwnerTable = (id: string): Promise<{ success: boolean } | void> =>

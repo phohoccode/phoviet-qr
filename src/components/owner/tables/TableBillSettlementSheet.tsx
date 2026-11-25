@@ -18,8 +18,6 @@ import {
   CheckCircle2,
   RefreshCw,
   Loader2,
-  Banknote,
-  Building2,
   ArrowRight,
 } from "lucide-react";
 import type { OwnerTableBillSettlementProps } from "./billing-types";
@@ -36,6 +34,7 @@ import { useTablePinActions } from "./use-table-pin-actions";
 import { useTableSessionCloseActions } from "./use-table-session-close-actions";
 import { TableBillOrderBreakdown } from "./TableBillOrderBreakdown";
 import { TableBillPinPanel } from "./TableBillPinPanel";
+import { TablePaymentMethodPanel } from "./TablePaymentMethodPanel";
 import {
   TablePinRotationDialog,
   TableReleaseDialog,
@@ -75,6 +74,8 @@ export const TableBillSettlementSheet: React.FC<
   onConfirmSettlement,
   onCloseSession,
   onNavigateToOrders,
+  bankTransferSettings,
+  onNavigateToSettings,
   onRevealPin,
   onRotatePin,
   onSessionUpdated,
@@ -677,41 +678,17 @@ export const TableBillSettlementSheet: React.FC<
 
                   {/* Lựa chọn phương thức thanh toán khi đang checkout_pending và chưa paid */}
                   {isCheckoutPending && !isPaid && (
-                    <div className="pt-3 border-t border-slate-200/70 space-y-2">
-                      <span className="text-xs font-semibold text-slate-900 block">
-                        Phương thức thanh toán đã nhận:
-                      </span>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedMethod("cash")}
-                          className={`h-11 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
-                            selectedMethod === "cash"
-                              ? "bg-[#E8F4F0]/50 border-[#35977D] text-[#35977D] shadow-none"
-                              : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
-                          }`}
-                        >
-                          <Banknote className="w-4 h-4" />
-                          <span>Tiền mặt</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setSelectedMethod("bank_transfer")}
-                          className={`h-11 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
-                            selectedMethod === "bank_transfer"
-                              ? "bg-[#E8F4F0]/50 border-[#35977D] text-[#35977D] shadow-none"
-                              : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
-                          }`}
-                        >
-                          <Building2 className="w-4 h-4" />
-                          <span>Chuyển khoản</span>
-                        </button>
-                      </div>
-                      <p className="text-xs font-normal text-slate-500 italic leading-tight">
-                        * Kiểm tra thực tế đã nhận tiền trước khi bấm xác nhận.
-                      </p>
-                    </div>
+                    <TablePaymentMethodPanel
+                      selectedMethod={selectedMethod}
+                      onSelectMethod={setSelectedMethod}
+                      totalVnd={totalVnd}
+                      formattedTotal={formattedTotal}
+                      tableLabel={table.label}
+                      sessionId={session.id}
+                      bankTransferSettings={bankTransferSettings}
+                      onNavigateToSettings={onNavigateToSettings}
+                      onCloseSheet={handleAnimatedClose}
+                    />
                   )}
                 </div>
               )}
@@ -794,7 +771,11 @@ export const TableBillSettlementSheet: React.FC<
                     ) : (
                       <>
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Xác nhận đã thu & Giải phóng bàn</span>
+                        <span>
+                          {selectedMethod === "cash"
+                            ? "Xác nhận đã thu tiền mặt & Giải phóng bàn"
+                            : "Xác nhận đã nhận CK & Giải phóng bàn"}
+                        </span>
                       </>
                     )}
                   </button>

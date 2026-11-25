@@ -5,6 +5,8 @@ import type { TableBillView } from '@/components/customer/bill/types';
 import type { OwnerTable } from '@/types/contracts/table-qr';
 import { TableBillSettlementSheet } from '@/components/owner/tables/TableBillSettlementSheet';
 import { TableSettlementDialog } from '@/components/owner/tables/TableBillDialogs';
+import { TablePaymentMethodPanel } from '@/components/owner/tables/TablePaymentMethodPanel';
+import { StoreBankTransferCard } from '@/components/owner/settings/StoreBankTransferCard';
 import {
   HIGH_VALUE_BILL_THRESHOLD_VND,
   describeExternalBillUpdate,
@@ -176,7 +178,11 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     expect(html).toContain('Mã phiên: 8bdede11');
     expect(html).toContain('Tiền mặt');
     expect(html).toContain('Chuyển khoản');
-    expect(html).toContain('Xác nhận đã thu &amp; Giải phóng bàn');
+    expect(html).toContain('Đủ tiền');
+    expect(html).toContain('50k');
+    expect(html).toContain('Khách đưa');
+    expect(html).toContain('Tiền thối lại');
+    expect(html).toContain('Xác nhận đã thu tiền mặt &amp; Giải phóng bàn');
     expect(html).toContain('Thu tiền nhưng giữ bàn');
     expect(html).toContain('Hủy chốt / Mở lại gọi món');
   });
@@ -237,7 +243,7 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     expect(htmlRelease).toContain('Lưu ý cần kiểm tra trước khi xác nhận:');
     expect(htmlRelease).toContain('Còn 2 lượt gọi chưa giao xong');
     expect(htmlRelease).toContain('Hóa đơn giá trị cao (650.000 đ)');
-    expect(htmlRelease).toContain('Xác nhận đã thu &amp; Giải phóng bàn');
+    expect(htmlRelease).toContain('Xác nhận đã nhận CK &amp; Giải phóng bàn');
 
     const htmlHold = renderToStaticMarkup(
       React.createElement(TableSettlementDialog, {
@@ -255,6 +261,70 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     );
 
     expect(htmlHold).toContain('Xác nhận thu tiền &amp; giữ Bàn 02?');
-    expect(htmlHold).toContain('Xác nhận thu tiền &amp; Giữ bàn');
+    expect(htmlHold).toContain('Xác nhận thu tiền mặt &amp; Giữ bàn');
+  });
+
+  it('7. Tab Chuyển khoản tự sinh mã VietQR khi đã cấu hình STK và hiển thị gợi ý Cài đặt khi chưa cấu hình', () => {
+    const htmlWithBank = renderToStaticMarkup(
+      React.createElement(TablePaymentMethodPanel, {
+        selectedMethod: 'bank_transfer',
+        onSelectMethod: vi.fn(),
+        totalVnd: 35000,
+        formattedTotal: '35.000 đ',
+        tableLabel: 'Bàn 02',
+        sessionId: '8bdede11-0000-4000-8000-000000000002',
+        bankTransferSettings: {
+          configured: true,
+          bankBin: '970407',
+          bankName: 'Techcombank',
+          accountNumber: '190368889999',
+          accountName: 'NGUYEN VAN A',
+          updatedAt: '2026-11-25T12:00:00Z',
+        },
+      }),
+    );
+
+    expect(htmlWithBank).toContain('<svg');
+    expect(htmlWithBank).toContain('Techcombank');
+    expect(htmlWithBank).toContain('190368889999');
+    expect(htmlWithBank).toContain('NGUYEN VAN A');
+    expect(htmlWithBank).toContain('BAN 02 8BDEDE11');
+    expect(htmlWithBank).toContain('Đối chiếu biến động số dư đúng 35.000 đ');
+
+    const htmlWithoutBank = renderToStaticMarkup(
+      React.createElement(TablePaymentMethodPanel, {
+        selectedMethod: 'bank_transfer',
+        onSelectMethod: vi.fn(),
+        totalVnd: 35000,
+        formattedTotal: '35.000 đ',
+        tableLabel: 'Bàn 02',
+        sessionId: '8bdede11-0000-4000-8000-000000000002',
+        bankTransferSettings: null,
+        onNavigateToSettings: vi.fn(),
+      }),
+    );
+
+    expect(htmlWithoutBank).toContain('Chưa cấu hình tài khoản ngân hàng nhận VietQR');
+    expect(htmlWithoutBank).toContain('Nhập STK ngân hàng trong Cài đặt');
+  });
+
+  it('8. Thẻ Cài đặt tài khoản ngân hàng hiển thị form cấu hình 1 lần', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(StoreBankTransferCard, {
+        settings: {
+          configured: true,
+          bankBin: '970436',
+          bankName: 'Vietcombank',
+          accountNumber: '001100123456',
+          accountName: 'PHO VIET',
+          updatedAt: null,
+        },
+      }),
+    );
+
+    expect(html).toContain('Tài khoản ngân hàng (VietQR tại bàn)');
+    expect(html).toContain('Đã cấu hình');
+    expect(html).toContain('001100123456');
+    expect(html).toContain('Lưu tài khoản');
   });
 });

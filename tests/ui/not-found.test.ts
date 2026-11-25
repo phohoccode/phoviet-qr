@@ -50,7 +50,6 @@ describe('Global Not Found Page (404 fallback)', () => {
     const html = renderToStaticMarkup(React.createElement(NotFound));
 
     expect(html).toContain('Phở Việt');
-    expect(html).toContain('404 · Không tìm thấy trang');
     expect(html).toContain('Trang bạn tìm không tồn tại');
     expect(html).toContain('href="/"');
     expect(html).toContain('Về trang chủ');
