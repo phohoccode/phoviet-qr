@@ -420,29 +420,6 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
               </div>
             )}
           </div>
-
-          {/* ===================================================================
-              4. Cảnh Báo Đối Soát / Quầy Thu Ngân Anchor
-             =================================================================== */}
-          <div
-            id="contact-cashier-alert"
-            className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2.5 text-xs text-[#55605C]"
-          >
-            <ShieldAlert
-              className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="font-semibold text-[#1D2522]">
-                Hỗ trợ thanh toán tại quầy
-              </p>
-              <p className="text-[11px] text-[#727B77] mt-0.5 leading-relaxed">
-                Nếu gặp bất kỳ sự cố chuyển tiền hoặc không thể quét mã, quý
-                khách chỉ cần đọc số tiền ({formattedTotal}) cho thu ngân để
-                được tiếp nhận nhanh nhất.
-              </p>
-            </div>
-          </div>
         </div>
 
         {/* ===================================================================

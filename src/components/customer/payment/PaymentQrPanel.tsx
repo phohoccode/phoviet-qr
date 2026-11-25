@@ -208,7 +208,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
       {/* 2. Chi tiết chuyển khoản & Các nút sao chép */}
       <div className="bg-white rounded-3xl border border-[#E9ECEA] p-4 sm:p-5 shadow-xs space-y-3.5">
         <h4 className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
-          Thông tin chuyển khoản chính xác
+          Thông tin chuyển khoản
         </h4>
 
         {/* Dòng Số tiền cần thanh toán */}
@@ -277,10 +277,6 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
 
         {/* Cảnh báo không sửa đổi nội dung */}
         <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2 text-xs text-[#8A4D00]">
-          <AlertTriangle
-            className="w-4 h-4 text-[#B54708] shrink-0 mt-0.5"
-            aria-hidden="true"
-          />
           <div className="leading-relaxed text-[11px]">
             <span className="font-bold">Lưu ý quan trọng: </span>
             Quý khách vui lòng chuyển đúng{" "}
@@ -288,18 +284,6 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             <span className="font-bold">nội dung chuyển khoản</span> để đơn được
             tự động xác nhận ngay.
           </div>
-        </div>
-
-        {/* Lưu ý bảo mật */}
-        <div className="p-2.5 rounded-xl bg-[#FAFBFB] flex items-center gap-2 text-[11px] text-[#727B77]">
-          <ShieldCheck
-            className="w-4 h-4 text-[#35977D] shrink-0"
-            aria-hidden="true"
-          />
-          <span>
-            Hệ thống bảo mật giao dịch tự động. Không chuyển tiền lần hai nếu
-            chưa có kết quả.
-          </span>
         </div>
       </div>
     </div>
