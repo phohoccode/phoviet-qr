@@ -20,12 +20,12 @@ export const DailyRevenueSummaryCards: React.FC<DailyRevenueSummaryCardsProps> =
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Tổng thực thu
           </span>
-          <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#1B6B56] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
             <CircleDollarSign className="w-4 h-4" />
           </div>
         </div>
         <div className="mt-1">
-          <div className="text-2xl md:text-3xl font-bold text-[#1B6B56] tracking-tight tabular-nums">
+          <div className="text-2xl md:text-3xl font-bold text-[#35977D] tracking-tight tabular-nums">
             {formatVnd(totals.netCollected)}
           </div>
           <p className="text-xs font-normal text-slate-500 mt-1 leading-normal">
@@ -60,7 +60,7 @@ export const DailyRevenueSummaryCards: React.FC<DailyRevenueSummaryCardsProps> =
           <span className="text-xs font-semibold text-slate-500">
             Đơn đã thanh toán
           </span>
-          <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#1B6B56] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-4 h-4" />
           </div>
         </div>

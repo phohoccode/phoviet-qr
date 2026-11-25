@@ -13,6 +13,7 @@ import {
 import type { OrderDetail } from "../../../docs/contracts/types";
 import { OwnerStatusBadge } from "./OwnerStatusBadge";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { Drawer } from "@/components/ui";
 
 interface OrderDetailSheetProps {
   order: OrderDetail | null;
@@ -71,26 +72,15 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
     new Intl.NumberFormat("vi-VN").format(order.totalVnd) + " đ";
 
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs lg:hidden ${
-        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
-      }`}
-      role="dialog"
-      aria-modal="true"
+    <Drawer
+      isClosing={isClosing}
+      onClose={handleAnimatedClose}
+      backdropClassName="lg:hidden"
+      maxWidthClass="sm:max-w-[490px]"
       aria-labelledby="sheet-order-title"
-      onClick={handleAnimatedClose}
     >
-      {/* Container của Sheet */}
-      <div
-        className={`w-full sm:max-w-lg bg-white rounded-t-[24px] sm:rounded-2xl border border-slate-200/80 shadow-2xl max-h-[85vh] flex flex-col overflow-hidden ${
-          isClosing
-            ? "animate-sheet-slide-down sm:animate-dialog-card-out"
-            : "animate-sheet-slide-up sm:animate-dialog-card-in"
-        }`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header Sheet */}
-        <div className="p-4 border-b border-slate-200/80 bg-slate-50 flex items-center justify-between">
+      {/* Header Sheet */}
+      <div className="px-4 py-3.5 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <h3
               id="sheet-order-title"
@@ -118,7 +108,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
           <button
             type="button"
             onClick={handleAnimatedClose}
-            className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+            className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             aria-label="Đóng bảng chi tiết đơn"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -168,7 +158,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
                         )}
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-[#1B6B56] shrink-0">
+                    <span className="text-xs font-bold text-[#35977D] shrink-0">
                       {formattedLineTotal}
                     </span>
                   </div>
@@ -211,7 +201,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
                 onMarkReady?.(order.id);
                 onClose();
               }}
-              className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+              className="w-full h-11 bg-[#35977D] hover:bg-[#2B836B] text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             >
               <Bell className="w-4 h-4" aria-hidden="true" />
               <span>Đánh dấu sẵn sàng</span>
@@ -225,7 +215,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
                 onComplete?.(order.id);
                 onClose();
               }}
-              className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+              className="w-full h-11 bg-[#35977D] hover:bg-[#2B836B] text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             >
               <PackageCheck className="w-4 h-4" aria-hidden="true" />
               <span>
@@ -236,7 +226,6 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
             </button>
           )}
         </div>
-      </div>
-    </div>
+    </Drawer>
   );
 };

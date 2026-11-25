@@ -67,8 +67,8 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
             <span className="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-medium">
               Đang làm: <strong className="font-semibold text-sky-900 tabular-nums">{counts.preparing}</strong>
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#1B6B56] font-medium border-0">
-              Sẵn sàng: <strong className="font-semibold text-[#1B6B56] tabular-nums">{counts.ready}</strong>
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#35977D] font-medium border-0">
+              Sẵn sàng: <strong className="font-semibold text-[#35977D] tabular-nums">{counts.ready}</strong>
             </span>
           </div>
         )}
@@ -134,10 +134,10 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           data-testid="open-kitchen-display-link"
-          className="h-10 flex items-center gap-2 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-sm font-medium text-slate-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+          className="h-10 flex items-center gap-2 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-sm font-medium text-slate-700 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
           title="Màn hình bếp"
         >
-          <Tv className="w-4 h-4 text-[#1B6B56]" aria-hidden="true" />
+          <Tv className="w-4 h-4 text-[#35977D]" aria-hidden="true" />
           <span>Màn hình bếp</span>
         </a>
 
@@ -145,7 +145,7 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
           <button
             type="button"
             onClick={onToggleSound}
-            className={`h-10 flex items-center gap-2 px-4 rounded-xl border text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
+            className={`h-10 flex items-center gap-2 px-4 rounded-xl border text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
               isSoundEnabled
                 ? "border-slate-200 bg-white hover:bg-slate-50 text-slate-800"
                 : "border-slate-200 bg-slate-100 hover:bg-slate-200/70 text-slate-500"

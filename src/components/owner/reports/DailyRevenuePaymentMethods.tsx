@@ -47,7 +47,7 @@ export const DailyRevenuePaymentMethods: React.FC<DailyRevenuePaymentMethodsProp
                   className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                     isCash
                       ? "bg-slate-100 text-amber-700"
-                      : "bg-slate-100 text-[#1B6B56]"
+                      : "bg-slate-100 text-[#35977D]"
                   }`}
                 >
                   <Icon className="w-5 h-5" />
@@ -63,7 +63,7 @@ export const DailyRevenuePaymentMethods: React.FC<DailyRevenuePaymentMethodsProp
               </div>
 
               <div className="text-right">
-                <div className="text-base sm:text-lg font-bold text-[#1B6B56]">
+                <div className="text-base sm:text-lg font-bold text-[#35977D]">
                   {formatVnd(pm.netCollected)}
                 </div>
               </div>

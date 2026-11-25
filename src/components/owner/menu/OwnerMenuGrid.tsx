@@ -145,7 +145,7 @@ export function OwnerMenuGrid({
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="h-10 inline-flex items-center gap-1.5 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-xs font-semibold shadow-none transition-all"
+            className="h-10 inline-flex items-center gap-1.5 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs font-semibold shadow-none transition-all"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
             <span>Thêm món mới</span>
@@ -171,11 +171,11 @@ export function OwnerMenuGrid({
           const isHidden = !item.active;
 
           const rowOpacity = isHidden ? "opacity-65 bg-slate-50/70" : "bg-white";
-          const switchTrack = isActive ? "bg-[#1B6B56]" : "bg-slate-300";
+          const switchTrack = isActive ? "bg-[#35977D]" : "bg-slate-300";
           const switchThumb = isActive ? "translate-x-4" : "translate-x-0";
           const switchLabel = isActive ? "Còn" : isHidden ? "Ẩn" : "Hết";
           const switchLabelColor = isActive
-            ? "text-[#1B6B56]"
+            ? "text-[#35977D]"
             : isOut
             ? "text-rose-600"
             : "text-slate-400";
@@ -196,7 +196,7 @@ export function OwnerMenuGrid({
                   />
                 ) : (
                   <div className="flex flex-col items-center justify-center text-slate-400 bg-slate-50 w-full h-full">
-                    <Coffee className="w-6 h-6 text-[#1B6B56]/50" />
+                    <Coffee className="w-6 h-6 text-[#35977D]/50" />
                   </div>
                 )}
 
@@ -225,7 +225,7 @@ export function OwnerMenuGrid({
                 <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-medium leading-none">
                   {categoryName}
                 </span>
-                <p className="text-sm font-bold text-[#1B6B56] tabular-nums leading-tight mt-1">
+                <p className="text-sm font-bold text-[#35977D] tabular-nums leading-tight mt-1">
                   {priceInfo.displayPrice}
                 </p>
               </div>
@@ -291,11 +291,11 @@ export function OwnerMenuGrid({
                     const isHidden = !item.active;
                     const hasDesc = Boolean(item.description && item.description.trim().length > 0);
 
-                    const switchTrack = isActive ? "bg-[#1B6B56]" : "bg-slate-300";
+                    const switchTrack = isActive ? "bg-[#35977D]" : "bg-slate-300";
                     const switchThumb = isActive ? "translate-x-4" : "translate-x-0";
 
                     const statusLabelHtml = isActive ? (
-                      <span className="text-xs font-semibold text-[#1B6B56]">Còn hàng</span>
+                      <span className="text-xs font-semibold text-[#35977D]">Còn hàng</span>
                     ) : isHidden ? (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
                         Đã ẩn
@@ -443,11 +443,11 @@ export function OwnerMenuGrid({
               const isHidden = !item.active;
               const hasDesc = Boolean(item.description && item.description.trim().length > 0);
 
-              const switchTrack = isActive ? "bg-[#1B6B56]" : "bg-slate-300";
+              const switchTrack = isActive ? "bg-[#35977D]" : "bg-slate-300";
               const switchThumb = isActive ? "translate-x-4" : "translate-x-0";
 
               const badgeHtml = isActive ? (
-                <span className="text-[11px] font-semibold text-[#1B6B56]">Còn hàng</span>
+                <span className="text-[11px] font-semibold text-[#35977D]">Còn hàng</span>
               ) : isHidden ? (
                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
                   Đã ẩn
@@ -473,7 +473,7 @@ export function OwnerMenuGrid({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <Coffee className="w-6 h-6 text-[#1B6B56]/50" />
+                        <Coffee className="w-6 h-6 text-[#35977D]/50" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -483,7 +483,7 @@ export function OwnerMenuGrid({
                       <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium leading-none">
                         {categoryName}
                       </span>
-                      <p className="text-sm font-bold text-[#1B6B56] tabular-nums mt-1">
+                      <p className="text-sm font-bold text-[#35977D] tabular-nums mt-1">
                         {priceInfo.displayPrice}
                       </p>
                     </div>
@@ -522,7 +522,7 @@ export function OwnerMenuGrid({
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(item)}
-                        className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-[#1B6B56] hover:text-[#1B6B56] text-slate-700 text-xs font-medium transition-all"
+                        className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-[#35977D] hover:text-[#35977D] text-slate-700 text-xs font-medium transition-all"
                         aria-label={`Chỉnh sửa ${item.name}`}
                       >
                         <Edit2 className="w-3.5 h-3.5" />

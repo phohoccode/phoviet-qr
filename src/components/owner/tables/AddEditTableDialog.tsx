@@ -3,6 +3,7 @@
 import React from 'react';
 import { useTableEditor } from './use-table-editor';
 import { useScrollLock } from '@/hooks/use-scroll-lock';
+import { Input } from '@/components/ui';
 import {
   X,
   Plus,
@@ -69,7 +70,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
         {/* Header */}
         <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#E8F5F0] text-[#1B6B56] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#E8F4F0] text-[#35977D] flex items-center justify-center shrink-0">
               {mode === 'create' ? (
                 <Plus className="w-5 h-5" aria-hidden="true" />
               ) : (
@@ -103,7 +104,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
         {/* Nội dung khi đã tạo thành công */}
         {successResult ? (
           <div className="p-5 space-y-4 text-center">
-            <div className="w-12 h-12 mx-auto rounded-full bg-[#E8F5F0] text-[#1B6B56] flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#E8F4F0] text-[#35977D] flex items-center justify-center">
               <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
             </div>
             <div>
@@ -125,7 +126,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                   onClose();
                   onViewQr?.(table);
                 }}
-                className="flex-1 h-10 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors shadow-none"
+                className="flex-1 h-10 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors shadow-none"
               >
                 <QrCode className="w-4 h-4" aria-hidden="true" />
                 <span>Xem mã QR</span>
@@ -163,7 +164,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
               >
                 Tên / Nhãn bàn <span className="text-rose-600">*</span>
               </label>
-              <input
+              <Input
                 id="table-label-input"
                 type="text"
                 value={label}
@@ -171,11 +172,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                 placeholder="VD: Bàn 01, Bàn 02, Sân thượng 03..."
                 maxLength={80}
                 disabled={isSubmitting}
-                className={`w-full h-10 px-3.5 rounded-xl border text-base md:text-sm font-normal text-slate-900 placeholder:text-slate-400 bg-white focus:outline-none transition-all ${
-                  fieldError
-                    ? 'border-rose-300 focus:ring-2 focus:ring-rose-500/20 bg-rose-50/40'
-                    : 'border-slate-200 focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15'
-                }`}
+                hasError={Boolean(fieldError)}
               />
               {fieldError ? (
                 <p className="text-xs text-rose-600 font-medium flex items-center gap-1 mt-1">
@@ -204,7 +201,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                 className={`h-11 px-5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 transition-all shadow-none ${
                   isSubmitting || !label.trim()
                     ? 'bg-slate-300 cursor-not-allowed'
-                    : 'bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99]'
+                    : 'bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99]'
                 }`}
               >
                 {isSubmitting ? (

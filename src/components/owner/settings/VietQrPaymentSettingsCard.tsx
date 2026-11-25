@@ -77,7 +77,7 @@ export const VietQrPaymentSettingsCard: React.FC<
           <span className="text-base font-semibold text-slate-900">
             3. Cổng thanh toán VietQR (Tự động chuyển khoản)
           </span>
-          <span className="inline-flex items-center text-xs font-medium leading-none px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#1B6B56] border-0">
+          <span className="inline-flex items-center text-xs font-medium leading-none px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#35977D] border-0">
             Đang hoạt động
           </span>
         </div>
@@ -92,7 +92,7 @@ export const VietQrPaymentSettingsCard: React.FC<
           className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-colors disabled:opacity-70 cursor-pointer shadow-none"
         >
           <RefreshCw
-            className={`w-3.5 h-3.5 text-[#1B6B56] ${
+            className={`w-3.5 h-3.5 text-[#35977D] ${
               isCheckingConnection ? "animate-spin" : ""
             }`}
           />
@@ -144,7 +144,7 @@ export const VietQrPaymentSettingsCard: React.FC<
               type="button"
               onClick={handleCopyWebhook}
               aria-label="Sao chép địa chỉ kết nối thanh toán"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#1B6B56] hover:bg-[#145343] text-white transition-colors h-9 shrink-0 cursor-pointer shadow-none"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#35977D] hover:bg-[#2B836B] text-white transition-colors h-9 shrink-0 cursor-pointer shadow-none"
             >
               {isCopiedWebhook ? (
                 <>
@@ -173,7 +173,7 @@ export const VietQrPaymentSettingsCard: React.FC<
             <button
               type="button"
               onClick={onNavigateToOrders}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B6B56] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#35977D] hover:underline cursor-pointer"
             >
               <span>Xem đơn hàng</span>
               <ArrowRight className="w-3.5 h-3.5" />

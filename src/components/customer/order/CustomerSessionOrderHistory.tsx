@@ -3,6 +3,8 @@
 import { ChevronDown, Clock3, Receipt, UtensilsCrossed, X } from 'lucide-react';
 import type { CustomerSessionOrderHistory as SessionHistory } from '@contracts';
 import { useScrollLock } from '@/hooks/use-scroll-lock';
+import { useAnimatedDialogClose } from '@/hooks/use-animated-dialog-close';
+import { Drawer } from '@/components/ui';
 
 const statusLabels: Record<SessionHistory['orders'][number]['status'], string> = {
   pending_payment: 'Chờ thanh toán',
@@ -51,6 +53,10 @@ export function CustomerSessionOrderHistory({
   const isSheetMode = isOpen !== undefined;
   // Khóa cuộn trang khi mở CustomerSessionOrderHistory dạng Drawer / Sheet
   useScrollLock(Boolean(isSheetMode && isOpen));
+
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(() => {
+    onClose?.();
+  });
 
   if (isSheetMode && !isOpen) return null;
 
@@ -182,18 +188,15 @@ export function CustomerSessionOrderHistory({
 
   if (isSheetMode) {
     return (
-      <div
-        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex sm:justify-end items-end sm:items-stretch animate-dialog-backdrop-in"
-        role="dialog"
-        aria-modal="true"
+      <Drawer
+        isClosing={isClosing}
+        onClose={handleAnimatedClose}
+        maxWidthClass="sm:max-w-md"
+        surfaceClass="bg-[#F5F6F5]"
+        borderColorClass="border-[#E9ECEA]"
         aria-labelledby="customer-session-history-title"
-        onClick={onClose}
       >
-        <div
-          className="w-full sm:max-w-md h-[90vh] sm:h-full bg-[#F5F6F5] rounded-t-3xl sm:rounded-none sm:rounded-l-3xl shadow-2xl border-t sm:border-t-0 sm:border-l border-[#E9ECEA] flex flex-col overflow-hidden pointer-events-auto animate-sheet-slide-up sm:animate-drawer-in"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header Drawer */}
+        {/* Header Drawer */}
           <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between shrink-0 z-10 gap-3">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs bg-[#E8F4F0] text-[#1D725E]">
@@ -222,7 +225,7 @@ export function CustomerSessionOrderHistory({
             {onClose && (
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleAnimatedClose}
                 className="w-8 h-8 rounded-full bg-[#F7F8F7] hover:bg-[#E9ECEA] flex items-center justify-center text-[#55605C] transition-colors shrink-0"
                 aria-label="Đóng"
               >
@@ -248,8 +251,7 @@ export function CustomerSessionOrderHistory({
               </div>
             )}
           </div>
-        </div>
-      </div>
+      </Drawer>
     );
   }
 

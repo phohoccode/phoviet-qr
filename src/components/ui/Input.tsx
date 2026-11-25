@@ -1,43 +1,86 @@
 import React, { forwardRef } from "react";
+import { controlBaseSurface, getControlStateClasses } from "./control-tokens";
+
+export type InputSize = "xs" | "sm" | "md" | "lg" | "xl" | "custom";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  controlSize?: "xs" | "sm" | "md" | "lg";
+  controlSize?: InputSize;
   hasError?: boolean;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
+  containerClassName?: string;
+  leftIconClassName?: string;
+  rightIconClassName?: string;
 }
 
-const sizeClasses: Record<"xs" | "sm" | "md" | "lg", string> = {
-  xs: "h-7 text-xs px-2.5 rounded-xl",
-  sm: "h-9 text-base md:text-xs px-3 rounded-xl",
-  md: "h-10 text-base md:text-sm px-3.5 rounded-xl",
-  lg: "h-11 text-base px-4 rounded-xl",
+const layoutSizeClasses: Record<Exclude<InputSize, "custom">, string> = {
+  xs: "h-7 text-xs",
+  sm: "h-9 text-base md:text-xs",
+  md: "h-10 text-base md:text-sm",
+  lg: "h-11 text-base",
+  xl: "h-12 text-base md:text-sm",
 };
 
-const leftPaddingClasses: Record<"xs" | "sm" | "md" | "lg", string> = {
+const defaultLeftPadding: Record<Exclude<InputSize, "custom">, string> = {
+  xs: "pl-2.5",
+  sm: "pl-3",
+  md: "pl-3.5",
+  lg: "pl-4",
+  xl: "pl-4",
+};
+
+const defaultRightPadding: Record<Exclude<InputSize, "custom">, string> = {
+  xs: "pr-2.5",
+  sm: "pr-3",
+  md: "pr-3.5",
+  lg: "pr-4",
+  xl: "pr-4",
+};
+
+const iconLeftPadding: Record<Exclude<InputSize, "custom">, string> = {
   xs: "pl-7",
-  sm: "pl-8",
+  sm: "pl-9",
   md: "pl-9",
   lg: "pl-10",
+  xl: "pl-10",
 };
 
-const rightPaddingClasses: Record<"xs" | "sm" | "md" | "lg", string> = {
+const iconRightPadding: Record<Exclude<InputSize, "custom">, string> = {
   xs: "pr-7",
   sm: "pr-8",
   md: "pr-9",
   lg: "pr-10",
+  xl: "pr-11",
+};
+
+const iconLeftOffset: Record<InputSize, string> = {
+  xs: "left-2.5",
+  sm: "left-3",
+  md: "left-3",
+  lg: "left-3.5",
+  xl: "left-3.5",
+  custom: "left-3",
+};
+
+const iconRightOffset: Record<InputSize, string> = {
+  xs: "right-2",
+  sm: "right-2.5",
+  md: "right-2.5",
+  lg: "right-3",
+  xl: "right-3",
+  custom: "right-3",
 };
 
 /**
- * Input — Ô nhập liệu chuẩn hóa Phở Việt (UI/UX Pro Max POS Admin Standards).
- * - Chuẩn hóa 4 size tokens:
- *   + xs: 28px (h-7, px-2, 12px font)
- *   + sm: 32px (h-8, px-2.5, 13px font) — Đồng bộ với filter toolbar
- *   + md: 36px (h-9, px-3, 14px font) — Default cho Admin forms & dialogs
- *   + lg: 44px (h-11, px-4, 15-16px font) — Cho mobile touch
- * - Bo góc chuẩn: rounded-lg (xs/sm) và rounded-xl (md/lg).
- * - Nền xám mềm bg-slate-50, chuyển sang trắng khi focus.
- * - Icon trái/phải căn giữa hoàn hảo theo trục dọc.
+ * Input — Ô nhập liệu chuẩn hóa Phở Việt (Minimal Emerald POS).
+ * - Size tokens đồng bộ với Button & Select:
+ *   + xs: 28px (h-7, px-2.5, 12px)
+ *   + sm: 36px (h-9, px-3, 16px mobile / 12px desktop)
+ *   + md: 40px (h-10, px-3.5, 16px mobile / 14px desktop) — Default cho Admin forms & toolbars
+ *   + lg: 44px (h-11, px-4, 16px) — Mobile touch
+ *   + xl: 48px (h-12, px-4, 16px mobile / 14px desktop) — Auth / Hero forms
+ *   + custom: Giữ nguyên surface/border/focus/error tokens, caller tự kiểm soát height/font/padding (vd: ô nhập OTP h-14)
+ * - Bo góc chuẩn: rounded-xl (12px), nền bg-white, viền border-slate-200.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
@@ -47,34 +90,45 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       leftIcon,
       rightIcon,
       className = "",
+      containerClassName = "w-full",
+      leftIconClassName = "",
+      rightIconClassName = "",
       disabled,
       ...props
     },
     ref
   ) => {
+    const paddingClasses =
+      controlSize === "custom"
+        ? ""
+        : `${leftIcon ? iconLeftPadding[controlSize] : defaultLeftPadding[controlSize]} ${
+            rightIcon ? iconRightPadding[controlSize] : defaultRightPadding[controlSize]
+          }`;
+
+    const sizeClass = controlSize === "custom" ? "" : layoutSizeClasses[controlSize];
+
     return (
-      <div className="relative w-full">
+      <div className={`relative ${containerClassName}`}>
         {leftIcon && (
-          <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none flex items-center justify-center shrink-0">
+          <div
+            className={`absolute ${iconLeftOffset[controlSize]} top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none flex items-center justify-center shrink-0 ${leftIconClassName}`}
+          >
             {leftIcon}
           </div>
         )}
         <input
           ref={ref}
           disabled={disabled}
-          className={`w-full border font-normal text-slate-900 placeholder:text-slate-400 bg-slate-50 focus:bg-white focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
-            sizeClasses[controlSize]
-          } ${leftIcon ? leftPaddingClasses[controlSize] : ""} ${
-            rightIcon ? rightPaddingClasses[controlSize] : ""
-          } ${
+          aria-invalid={props["aria-invalid"] ?? (hasError || undefined)}
+          className={`${controlBaseSurface} ${sizeClass} ${paddingClasses} ${getControlStateClasses(
             hasError
-              ? "border-rose-300 focus:ring-2 focus:ring-rose-500/20 bg-rose-50/40"
-              : "border-slate-200 focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/20"
-          } ${className}`}
+          )} ${className}`}
           {...props}
         />
         {rightIcon && (
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 flex items-center justify-center shrink-0">
+          <div
+            className={`absolute ${iconRightOffset[controlSize]} top-1/2 -translate-y-1/2 text-slate-500 flex items-center justify-center shrink-0 ${rightIconClassName}`}
+          >
             {rightIcon}
           </div>
         )}

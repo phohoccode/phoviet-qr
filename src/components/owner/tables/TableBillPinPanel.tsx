@@ -41,7 +41,7 @@ export function TableBillPinPanel({
                 Mã xác nhận bàn (PIN)
               </span>
               {revealedPin && (
-                <span className="text-[11px] font-semibold text-[#1B6B56] bg-[#E8F5F0] px-2 py-0.5 rounded-md">
+                <span className="text-[11px] font-semibold text-[#35977D] bg-[#E8F4F0] px-2 py-0.5 rounded-md">
                   Đang hiển thị
                 </span>
               )}
@@ -67,7 +67,7 @@ export function TableBillPinPanel({
                     type="button"
                     onClick={handleRevealPin}
                     disabled={isRevealing || isCheckoutPending}
-                    className="h-10 px-4 rounded-xl bg-white border border-slate-200 hover:border-[#1B6B56] text-xs font-bold text-[#1B6B56] inline-flex items-center gap-2 shadow-2xs transition-all disabled:opacity-60"
+                    className="h-10 px-4 rounded-xl bg-white border border-slate-200 hover:border-[#35977D] text-xs font-bold text-[#35977D] inline-flex items-center gap-2 shadow-2xs transition-all disabled:opacity-60"
                   >
                     {isRevealing ? (
                       <>
@@ -100,7 +100,7 @@ export function TableBillPinPanel({
               </div>
             ) : (
               <div className="space-y-3 text-center pt-1">
-                <div className="p-3 bg-white rounded-xl border-2 border-dashed border-[#1B6B56]">
+                <div className="p-3 bg-white rounded-xl border-2 border-dashed border-[#35977D]">
                   <div className="text-3xl sm:text-4xl font-mono font-bold text-slate-900 tracking-widest tabular-nums select-all">
                     {formatTablePin(revealedPin)}
                   </div>
@@ -114,12 +114,12 @@ export function TableBillPinPanel({
                   <button
                     type="button"
                     onClick={handleCopyPin}
-                    className="h-9 px-3.5 rounded-xl bg-white border border-slate-200 hover:border-[#1B6B56] text-xs font-semibold text-slate-900 flex items-center gap-1.5 transition-colors shadow-2xs"
+                    className="h-9 px-3.5 rounded-xl bg-white border border-slate-200 hover:border-[#35977D] text-xs font-semibold text-slate-900 flex items-center gap-1.5 transition-colors shadow-2xs"
                   >
                     {copiedPin ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#1B6B56]" />
-                        <span className="text-[#1B6B56] font-bold">
+                        <Check className="w-3.5 h-3.5 text-[#35977D]" />
+                        <span className="text-[#35977D] font-bold">
                           Đã chép!
                         </span>
                       </>
@@ -169,7 +169,7 @@ export function TableBillPinPanel({
       {qrCode && (
         <div className="p-3.5 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-3 text-xs shadow-2xs">
           <div className="flex items-center gap-2.5 min-w-0">
-            <QrCode className="w-4 h-4 text-[#1B6B56] shrink-0" />
+            <QrCode className="w-4 h-4 text-[#35977D] shrink-0" />
             <span className="font-mono text-slate-900 truncate">
               {qrCode.path}
             </span>

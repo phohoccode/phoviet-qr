@@ -3,10 +3,10 @@
 @import "../styles/theme.css";
 
 @theme {
-  --color-brand: #1b6b56;
-  --color-brand-hover: #145343;
-  --color-brand-soft: #e8f5f0;
-  --color-brand-border: #bce3d4;
+  --color-brand: #35977d;
+  --color-brand-hover: #2B836B;
+  --color-brand-soft: #e8f4f0;
+  --color-brand-border: #c6e7dc;
 }
 
 /* ==========================================================================
@@ -198,56 +198,116 @@ html {
   }
 }
 
-/* Explicit Animation Classes */
-.animate-dialog-backdrop-in {
+/* Explicit Animation Utilities (Tailwind v4 @utility enables responsive variants like sm:animate-drawer-in) */
+@utility animate-dialog-backdrop-in {
   animation: dialogFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
-.animate-dialog-backdrop-out {
+@utility animate-dialog-backdrop-out {
   animation: dialogFadeOut 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
-.animate-dialog-card-in {
+@utility animate-dialog-card-in {
   animation: dialogScaleIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
-.animate-dialog-card-out {
+@utility animate-dialog-card-out {
   animation: dialogScaleOut 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
-.animate-sheet-slide-up {
+@utility animate-sheet-slide-up {
   animation: sheetSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
-.animate-sheet-slide-down {
-  animation: sheetSlideDown 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+@utility animate-sheet-slide-down {
+  animation: sheetSlideDown 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
-.animate-drawer-in {
+@utility animate-drawer-in {
   animation: drawerSlideRightIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
-.animate-drawer-out {
-  animation: drawerSlideRightOut 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+@utility animate-drawer-out {
+  animation: drawerSlideRightOut 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
 .animate-responsive-drawer-in {
   animation: sheetSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 640px) {
   .animate-responsive-drawer-in {
     animation: drawerSlideRightIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 }
 
 .animate-responsive-drawer-out {
-  animation: sheetSlideDown 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: sheetSlideDown 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 640px) {
   .animate-responsive-drawer-out {
-    animation: drawerSlideRightOut 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    animation: drawerSlideRightOut 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dropdownOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+}
+
+@utility animate-dropdown-in {
+  animation: dropdownIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animate-dropdown-out {
+  animation: dropdownOut 120ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 
@@ -382,7 +442,19 @@ html {
   .animate-hero-phone,
   .animate-hero-float,
   .reveal-transition,
-  .animate-kds-ticket-in {
+  .animate-kds-ticket-in,
+  .animate-dialog-backdrop-in,
+  .animate-dialog-backdrop-out,
+  .animate-dialog-card-in,
+  .animate-dialog-card-out,
+  .animate-sheet-slide-up,
+  .animate-sheet-slide-down,
+  .animate-drawer-in,
+  .animate-drawer-out,
+  .animate-responsive-drawer-in,
+  .animate-responsive-drawer-out,
+  .animate-dropdown-in,
+  .animate-dropdown-out {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

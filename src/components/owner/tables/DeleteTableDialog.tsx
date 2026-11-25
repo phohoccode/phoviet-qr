@@ -1,6 +1,7 @@
 import { AlertCircle, Loader2, Trash2 } from "lucide-react";
 import type { OwnerTable } from "@/types/contracts/table-qr";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
 
 interface DeleteTableDialogProps {
   table: OwnerTable;
@@ -18,10 +19,13 @@ export function DeleteTableDialog({
   handleConfirmDeleteTable,
 }: DeleteTableDialogProps) {
   useScrollLock(true);
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto ${
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
+      }`}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="delete-table-title"
@@ -29,10 +33,14 @@ export function DeleteTableDialog({
     >
       <div
         className="fixed inset-0 -z-10"
-        onClick={() => !isDeletingTable && onClose()}
+        onClick={() => !isDeletingTable && handleAnimatedClose()}
         aria-hidden="true"
       />
-      <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]">
+      <div
+        className={`w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-5 sm:p-6 space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] ${
+          isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
+        }`}
+      >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
             <Trash2 className="w-5 h-5 text-rose-600" aria-hidden="true" />
@@ -79,8 +87,8 @@ export function DeleteTableDialog({
           <button
             type="button"
             disabled={isDeletingTable}
-            onClick={onClose}
-            className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1B6B56]"
+            onClick={handleAnimatedClose}
+            className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
           >
             Hủy
           </button>

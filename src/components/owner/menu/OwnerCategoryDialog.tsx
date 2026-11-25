@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { OwnerMenuCategory } from "../../../../docs/contracts/types";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { Input } from "@/components/ui";
 
 export interface OwnerCategoryDialogProps {
   isOpen: boolean;
@@ -86,7 +87,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
         {/* Header Dialog */}
         <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#1B6B56] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
               <FolderPlus className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
@@ -127,7 +128,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
 
           {successMessage && (
             <div
-              className="p-3 rounded-xl bg-emerald-500/10 text-[#1B6B56] border-0 text-xs flex items-center gap-2"
+              className="p-3 rounded-xl bg-emerald-500/10 text-[#35977D] border-0 text-xs flex items-center gap-2"
               role="status"
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
@@ -143,21 +144,17 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
             >
               Tên danh mục <span className="text-rose-500">*</span>
             </label>
-            <input
+            <Input
               id="cat-name-input"
               type="text"
               disabled={isSubmitting}
+              hasError={Boolean(fieldError)}
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
                 if (fieldError) setFieldError(null);
               }}
               placeholder="Ví dụ: Cà phê, Trà sữa, Bánh mì..."
-              className={`w-full h-10 px-3.5 rounded-xl border text-base md:text-sm text-slate-900 placeholder:text-slate-400 bg-white focus:outline-none transition-colors ${
-                fieldError
-                  ? "border-rose-300 focus:border-rose-500"
-                  : "border-slate-200 focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15"
-              }`}
             />
             {fieldError && (
               <p className="text-[11px] text-rose-600 mt-1">{fieldError}</p>
@@ -172,7 +169,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
             >
               Thứ tự hiển thị
             </label>
-            <input
+            <Input
               id="cat-sort-input"
               type="number"
               min={1}
@@ -180,7 +177,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               disabled={isSubmitting}
               value={sortOrder}
               onChange={(e) => setSortOrder(parseInt(e.target.value, 10) || 1)}
-              className="w-full h-10 px-3.5 rounded-xl border border-slate-200 text-base md:text-sm tabular-nums text-slate-900 bg-white focus:outline-none focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15 transition-colors"
+              className="tabular-nums"
             />
             <p className="text-xs font-normal text-slate-500 mt-1">
               Số nhỏ hơn sẽ hiển thị trước trên thực đơn khách.
@@ -204,7 +201,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               disabled={isSubmitting}
               onClick={() => setIsActive(!isActive)}
               className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none ${
-                isActive ? "bg-[#1B6B56]" : "bg-slate-300"
+                isActive ? "bg-[#35977D]" : "bg-slate-300"
               }`}
             >
               <span
@@ -228,7 +225,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 px-5 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-sm font-semibold shadow-none flex items-center gap-2 transition-colors disabled:opacity-50"
+              className="h-11 px-5 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-sm font-semibold shadow-none flex items-center gap-2 transition-colors disabled:opacity-50"
             >
               {isSubmitting && (
                 <Loader2

@@ -137,7 +137,9 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
       {/* 2. Nội dung các Tab */}
       <main
         className={`flex-1 w-full max-w-[1440px] mx-auto px-4 pt-3 pb-24 md:px-6 md:py-5 min-h-0 flex flex-col ${
-          activeTab === "orders" ? "overflow-hidden" : "overflow-y-auto"
+          activeTab === "orders" || activeTab === "tables"
+            ? "overflow-hidden"
+            : "overflow-y-auto"
         }`}
       >
         {/* =================================================================
@@ -260,13 +262,13 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Đơn hàng"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "orders"
-              ? "text-[#1B6B56] font-bold"
+              ? "text-[#35977D] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
             className={`px-3.5 py-1 rounded-full transition-all ${
-              activeTab === "orders" ? "bg-[#1B6B56] text-white shadow-xs" : ""
+              activeTab === "orders" ? "bg-[#35977D] text-white shadow-xs" : ""
             }`}
           >
             <ClipboardList className="w-4 h-4" />
@@ -282,13 +284,13 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Bàn"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "tables"
-              ? "text-[#1B6B56] font-bold"
+              ? "text-[#35977D] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
             className={`px-3.5 py-1 rounded-full transition-all ${
-              activeTab === "tables" ? "bg-[#1B6B56] text-white shadow-xs" : ""
+              activeTab === "tables" ? "bg-[#35977D] text-white shadow-xs" : ""
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -304,13 +306,13 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Thực đơn"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "menu"
-              ? "text-[#1B6B56] font-bold"
+              ? "text-[#35977D] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
             className={`px-3.5 py-1 rounded-full transition-all ${
-              activeTab === "menu" ? "bg-[#1B6B56] text-white shadow-xs" : ""
+              activeTab === "menu" ? "bg-[#35977D] text-white shadow-xs" : ""
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -326,13 +328,13 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Báo cáo"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "reports"
-              ? "text-[#1B6B56] font-bold"
+              ? "text-[#35977D] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
             className={`px-3.5 py-1 rounded-full transition-all ${
-              activeTab === "reports" ? "bg-[#1B6B56] text-white shadow-xs" : ""
+              activeTab === "reports" ? "bg-[#35977D] text-white shadow-xs" : ""
             }`}
           >
             <BarChart2 className="w-4 h-4" />
@@ -348,14 +350,14 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           aria-label="Cài đặt"
           className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
             activeTab === "settings"
-              ? "text-[#1B6B56] font-bold"
+              ? "text-[#35977D] font-bold"
               : "text-slate-500 hover:text-slate-800 font-medium"
           }`}
         >
           <div
             className={`px-3.5 py-1 rounded-full transition-all ${
               activeTab === "settings"
-                ? "bg-[#1B6B56] text-white shadow-xs"
+                ? "bg-[#35977D] text-white shadow-xs"
                 : ""
             }`}
           >

@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import type { useOwnerMenuItemForm } from "./use-owner-menu-item-form";
+import { Input } from "@/components/ui";
 
 type Props = Pick<ReturnType<typeof useOwnerMenuItemForm>,
   | "options"
@@ -60,15 +61,16 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
             >
               {/* Tên tùy chọn */}
               <div className="flex-1 min-w-0">
-                <input
+                <Input
                   type="text"
+                  controlSize="sm"
                   disabled={isSubmitting}
+                  hasError={Boolean(errors[`option_${idx}`])}
                   value={opt.name}
                   onChange={(e) =>
                     handleOptionChange(idx, "name", e.target.value)
                   }
                   placeholder="Tên tùy chọn (vd: Thêm trứng chần)"
-                  className="w-full h-9 px-3 rounded-xl border border-slate-200 text-base md:text-xs font-normal bg-white text-slate-900 focus:outline-none focus:border-[#1B6B56] focus:ring-1 focus:ring-[#1B6B56]"
                 />
                 {errors[`option_${idx}`] && (
                   <p className="text-[11px] text-rose-600 mt-1">
@@ -78,25 +80,26 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
               </div>
 
               {/* Giá phụ thu (priceDeltaVnd) */}
-              <div className="w-24 relative shrink-0">
-                <input
-                  type="text"
-                  disabled={isSubmitting}
-                  value={formatNumberInput(opt.priceDeltaVnd)}
-                  onChange={(e) =>
-                    handleOptionChange(
-                      idx,
-                      "priceDeltaVnd",
-                      parseNumberInput(e.target.value),
-                    )
-                  }
-                  placeholder="+0"
-                  className="w-full h-9 pl-3 pr-6 rounded-xl border border-slate-200 text-base md:text-xs font-bold bg-white text-slate-900 tabular-nums focus:outline-none focus:border-[#1B6B56] focus:ring-1 focus:ring-[#1B6B56]"
-                />
-                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">
-                  đ
-                </span>
-              </div>
+              <Input
+                type="text"
+                controlSize="sm"
+                containerClassName="w-24 shrink-0"
+                disabled={isSubmitting}
+                value={formatNumberInput(opt.priceDeltaVnd)}
+                onChange={(e) =>
+                  handleOptionChange(
+                    idx,
+                    "priceDeltaVnd",
+                    parseNumberInput(e.target.value),
+                  )
+                }
+                placeholder="+0"
+                className="!font-bold tabular-nums"
+                rightIconClassName="pointer-events-none"
+                rightIcon={
+                  <span className="text-xs font-bold text-slate-400">đ</span>
+                }
+              />
 
               {/* Toggle Còn / Hết hàng cho tùy chọn */}
               <button
@@ -111,7 +114,7 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
                 }
                 className={`h-9 px-2.5 rounded-xl text-xs font-medium border-0 flex items-center gap-1 transition-colors shrink-0 ${
                   opt.available !== false
-                    ? "bg-emerald-500/10 text-[#1B6B56]"
+                    ? "bg-emerald-500/10 text-[#35977D]"
                     : "bg-rose-500/10 text-rose-600"
                 }`}
                 title={

@@ -9,14 +9,14 @@
   /* ==========================================================================
      1. QR Ordering Core Brand & Surface Tokens — Phở Việt Design System
      ========================================================================== */
-  --color-brand: #1b6b56; /* Forest Emerald Brand Primary */
-  --color-brand-hover: #145343; /* Forest Emerald Hover State */
-  --color-brand-soft: #e8f5f0; /* Mint Surface Soft Background */
-  --color-brand-border: #bce3d4; /* Mint Surface Soft Border */
+  --color-brand: #35977d; /* Forest Emerald Brand Primary */
+  --color-brand-hover: #2B836B; /* Forest Emerald Hover State */
+  --color-brand-soft: #e8f4f0; /* Mint Surface Soft Background */
+  --color-brand-border: #c6e7dc; /* Mint Surface Soft Border */
 
-  --qr-brand-accent: #1b6b56; /* Emerald sáng: viền active, icon, điểm nhấn */
-  --qr-brand-strong: #1b6b56; /* Emerald đậm: Nút CTA chữ trắng */
-  --qr-brand-soft: #e8f5f0; /* Nền xanh ngọc nhạt highlight, card active */
+  --qr-brand-accent: #35977d; /* Emerald sáng: viền active, icon, điểm nhấn */
+  --qr-brand-strong: #35977d; /* Emerald đậm: Nút CTA chữ trắng */
+  --qr-brand-soft: #e8f4f0; /* Nền xanh ngọc nhạt highlight, card active */
   --qr-bg: #f8fafc; /* Nền ngoài shell tổng thể (slate-50) */
   --qr-surface: #ffffff; /* Nền panel chính, card trắng */
   --qr-surface-muted: #f1f5f9; /* Nền thanh nav pill, ô input mềm (slate-100) */
@@ -36,7 +36,7 @@
   --popover: 0 0% 100%; /* #FFFFFF */
   --popover-foreground: 222 47% 11%; /* #0F172A */
 
-  --primary: 164 60% 26%; /* #1B6B56 - Forest Emerald CTA */
+  --primary: 164 48% 40%; /* #35977D - Forest Emerald CTA */
   --primary-foreground: 0 0% 100%; /* #FFFFFF */
 
   --secondary: 210 40% 96%; /* #F1F5F9 - slate-100 */
@@ -45,15 +45,15 @@
   --muted: 210 40% 96%; /* #F1F5F9 - slate-100 */
   --muted-foreground: 215 16% 47%; /* #64748B - slate-500 */
 
-  --accent: 157 38% 94%; /* #E8F5F0 - Mint Surface */
-  --accent-foreground: 164 60% 26%; /* #1B6B56 */
+  --accent: 160 38% 93%; /* #E8F4F0 - Mint Surface */
+  --accent-foreground: 164 48% 40%; /* #35977D */
 
   --destructive: 350 89% 60%; /* #E11D48 - rose-600 */
   --destructive-foreground: 0 0% 100%; /* #FFFFFF */
 
   --border: 214 32% 91%; /* #E2E8F0 - slate-200 */
   --input: 214 32% 91%; /* #E2E8F0 */
-  --ring: 164 60% 26%; /* #1B6B56 */
+  --ring: 164 48% 40%; /* #35977D */
 
   /* Radius tokens */
   --radius-shell: 1.75rem; /* 28px: Panel chính Owner */
@@ -63,21 +63,22 @@
 
   /* ==========================================================================
      Unified Control Size Tokens (UI/UX Pro Max POS Admin Standards)
-     xs: 28px, sm: 32px, md: 36px, lg: 44px
+     xs: 28px, sm: 36px, md: 40px, lg: 44px, xl: 48px
      ========================================================================== */
   --control-h-xs: 1.75rem; /* 28px */
-  --control-h-sm: 2rem; /* 32px */
-  --control-h-md: 2.25rem; /* 36px */
+  --control-h-sm: 2.25rem; /* 36px */
+  --control-h-md: 2.5rem; /* 40px */
   --control-h-lg: 2.75rem; /* 44px */
+  --control-h-xl: 3rem; /* 48px */
 
   --control-font-xs: 0.75rem; /* 12px */
   --control-font-sm: 0.8125rem; /* 13px */
   --control-font-md: 0.875rem; /* 14px */
   --control-font-lg: 0.9375rem; /* 15px */
 
-  --control-px-xs: 0.5rem; /* 8px */
-  --control-px-sm: 0.625rem; /* 10px */
-  --control-px-md: 0.75rem; /* 12px */
+  --control-px-xs: 0.625rem; /* 10px */
+  --control-px-sm: 0.75rem; /* 12px */
+  --control-px-md: 0.875rem; /* 14px */
   --control-px-lg: 1rem; /* 16px */
 
   /* ==========================================================================
@@ -91,9 +92,9 @@
   --status-preparing-fg: #0369a1;
   --status-preparing-border: #bae6fd;
 
-  --status-ready-bg: #e8f5f0;
-  --status-ready-fg: #1b6b56;
-  --status-ready-border: #bce3d4;
+  --status-ready-bg: #e8f4f0;
+  --status-ready-fg: #35977d;
+  --status-ready-border: #c6e7dc;
 
   --status-pending-bg: #fffbeb;
   --status-pending-fg: #92400e;
@@ -160,9 +161,9 @@
    4. Unified Checkbox Styles (.qr-checkbox & .qr-checkbox-card)
    - Tái sử dụng chuẩn phong cách Phở Việt trên toàn website:
    - Kích thước: 1.25rem (20px), bo góc: 6px (rounded-md)
-   - Trạng thái chưa chọn: Viền 1.5px #CBD5E1, nền trắng, hover viền #1B6B56
-   - Trạng thái đã chọn: Nền #1B6B56, viền #1B6B56, SVG check trắng stroke-width 3
-   - Focus: Ring 2px #1B6B56 with 2px offset
+   - Trạng thái chưa chọn: Viền 1.5px #CBD5E1, nền trắng, hover viền #35977D
+   - Trạng thái đã chọn: Nền #35977D, viền #35977D, SVG check trắng stroke-width 3
+   - Focus: Ring 2px #35977D with 2px offset
    ========================================================================== */
 .qr-checkbox {
   appearance: none;
@@ -183,18 +184,18 @@
 }
 
 .qr-checkbox:hover:not(:disabled) {
-  border-color: #1b6b56;
+  border-color: #35977d;
 }
 
 .qr-checkbox:focus-visible {
   box-shadow:
     0 0 0 2px #ffffff,
-    0 0 0 4px #1b6b56;
+    0 0 0 4px #35977d;
 }
 
 .qr-checkbox:checked {
-  background-color: #1b6b56;
-  border-color: #1b6b56;
+  background-color: #35977d;
+  border-color: #35977d;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
   background-size: 70% 70%;
   background-position: center;
@@ -216,23 +217,23 @@
 }
 
 .qr-checkbox-card:hover:not([data-disabled="true"]):not(:disabled) {
-  border-color: #bce3d4;
+  border-color: #c6e7dc;
   background-color: #f8fafc;
 }
 
 .qr-checkbox-card[data-checked="true"],
 .qr-checkbox-card:has(.qr-checkbox:checked) {
-  background-color: #e8f5f0;
-  border-color: #1b6b56;
+  background-color: #e8f4f0;
+  border-color: #35977d;
 }
 
 /* ==========================================================================
    5. Unified Radio Styles (.qr-radio & .qr-radio-card)
    - Tái sử dụng chuẩn phong cách Phở Việt trên toàn website:
    - Kích thước: 1.25rem (20px), hình tròn hoàn toàn: border-radius: 9999px
-   - Trạng thái chưa chọn: Viền 1.5px #CBD5E1, nền trắng, hover viền #1B6B56
-   - Trạng thái đã chọn: Nền #1B6B56, viền #1B6B56, chấm tròn trắng ở giữa
-   - Focus: Ring 2px #1B6B56 with 2px offset
+   - Trạng thái chưa chọn: Viền 1.5px #CBD5E1, nền trắng, hover viền #35977D
+   - Trạng thái đã chọn: Nền #35977D, viền #35977D, chấm tròn trắng ở giữa
+   - Focus: Ring 2px #35977D with 2px offset
    ========================================================================== */
 .qr-radio {
   appearance: none;
@@ -253,18 +254,18 @@
 }
 
 .qr-radio:hover:not(:disabled) {
-  border-color: #1b6b56;
+  border-color: #35977d;
 }
 
 .qr-radio:focus-visible {
   box-shadow:
     0 0 0 2px #ffffff,
-    0 0 0 4px #1b6b56;
+    0 0 0 4px #35977d;
 }
 
 .qr-radio:checked {
-  background-color: #1b6b56;
-  border-color: #1b6b56;
+  background-color: #35977d;
+  border-color: #35977d;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23ffffff'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E");
   background-size: 100% 100%;
   background-position: center;
@@ -286,14 +287,14 @@
 }
 
 .qr-radio-card:hover:not([data-disabled="true"]):not(:disabled) {
-  border-color: #bce3d4;
+  border-color: #c6e7dc;
   background-color: #f8fafc;
 }
 
 .qr-radio-card[data-checked="true"],
 .qr-radio-card:has(.qr-radio:checked) {
-  background-color: #e8f5f0;
-  border-color: #1b6b56;
+  background-color: #e8f4f0;
+  border-color: #35977d;
 }
 
 /* ==========================================================================
@@ -309,21 +310,25 @@
   padding: 0 0.875rem;
   border-radius: 0.75rem; /* 12px */
   border: 1px solid #e2e8f0;
-  background-color: #f8fafc;
+  background-color: #ffffff;
   color: #0f172a;
   font-size: 0.875rem;
   transition: all 150ms ease-in-out;
   outline: none;
   width: 100%;
 }
+.qr-input::placeholder {
+  color: #94a3b8;
+}
 .qr-input:focus {
   background-color: #ffffff;
-  border-color: #1b6b56;
-  box-shadow: 0 0 0 2px rgba(27, 107, 86, 0.2);
+  border-color: #35977d;
+  box-shadow: 0 0 0 2px rgba(53, 151, 125, 0.15);
 }
 .qr-input:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
+  background-color: #f8fafc;
 }
 
 /* Select chuẩn hóa h-10 (40px) */
@@ -332,7 +337,7 @@
   padding: 0 0.875rem;
   border-radius: 0.75rem; /* 12px */
   border: 1px solid #e2e8f0;
-  background-color: #f8fafc;
+  background-color: #ffffff;
   color: #0f172a;
   font-size: 0.875rem;
   transition: all 150ms ease-in-out;
@@ -342,12 +347,13 @@
 }
 .qr-select:focus {
   background-color: #ffffff;
-  border-color: #1b6b56;
-  box-shadow: 0 0 0 2px rgba(27, 107, 86, 0.2);
+  border-color: #35977d;
+  box-shadow: 0 0 0 2px rgba(53, 151, 125, 0.15);
 }
 .qr-select:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
+  background-color: #f8fafc;
 }
 
 /* Button chuẩn hóa h-10 (40px) */
@@ -369,7 +375,7 @@
 .qr-btn:focus-visible {
   box-shadow:
     0 0 0 2px #ffffff,
-    0 0 0 4px #1b6b56;
+    0 0 0 4px #35977d;
 }
 .qr-btn:disabled {
   opacity: 0.5;
@@ -377,14 +383,14 @@
 }
 
 .qr-btn-primary {
-  background-color: #1b6b56;
+  background-color: #35977d;
   color: #ffffff;
   font-weight: 700;
   border: none;
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 .qr-btn-primary:hover:not(:disabled) {
-  background-color: #145343;
+  background-color: #2B836B;
 }
 .qr-btn-primary:active:not(:disabled) {
   transform: scale(0.99);
@@ -419,9 +425,9 @@
 }
 
 .qr-badge-success {
-  background-color: #e8f5f0;
-  color: #1b6b56;
-  border-color: #bce3d4;
+  background-color: #e8f4f0;
+  color: #35977d;
+  border-color: #c6e7dc;
 }
 
 .qr-badge-info {

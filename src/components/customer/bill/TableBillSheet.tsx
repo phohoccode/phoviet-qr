@@ -19,6 +19,7 @@ import type { ConnectionViewState } from "@/components/realtime";
 import { TableBillOpenOrders } from "./TableBillOpenOrders";
 import { TableBillPaidReceipt } from "./TableBillPaidReceipt";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { Drawer } from "@/components/ui";
 
 export interface TableBillSheetProps {
   isOpen: boolean;
@@ -155,28 +156,18 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
       {/* =====================================================================
           Sheet Backdrop & Container
          ===================================================================== */}
-      <div
-        className={`fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex sm:justify-end items-end sm:items-stretch ${
-          isClosing
-            ? "animate-dialog-backdrop-out"
-            : "animate-dialog-backdrop-in"
-        } ${className}`}
-        role="dialog"
-        aria-modal="true"
+      <Drawer
+        isClosing={isClosing}
+        onClose={handleAnimatedClose}
+        maxWidthClass="sm:max-w-md"
+        surfaceClass="bg-[#F5F6F5]"
+        borderColorClass="border-[#E9ECEA]"
+        className={className}
         aria-labelledby="table-bill-title"
-        onClick={handleAnimatedClose}
       >
-        <div
-          className={`w-full sm:max-w-md h-[92vh] sm:h-full bg-[#F5F6F5] rounded-t-3xl sm:rounded-none sm:rounded-l-3xl shadow-2xl border-t sm:border-t-0 sm:border-l border-[#E9ECEA] flex flex-col overflow-hidden pointer-events-auto ${
-            isClosing
-              ? "animate-sheet-slide-down sm:animate-drawer-out"
-              : "animate-sheet-slide-up sm:animate-drawer-in"
-          }`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* =====================================================================
-              1. Header Hóa Đơn Bàn / Thanh Toán Thành Công
-             ===================================================================== */}
+        {/* =====================================================================
+            1. Header Hóa Đơn Bàn / Thanh Toán Thành Công
+           ===================================================================== */}
           <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between shrink-0 z-10 gap-3">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <div
@@ -559,8 +550,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
               </button>
             )}
           </div>
-        </div>
-      </div>
+      </Drawer>
     </>
   );
 };

@@ -1,6 +1,8 @@
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import type { OwnerTable } from "@/types/contracts/table-qr";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
+import { Input } from "@/components/ui";
 
 interface TransferTableDeviceDialogProps {
   table: OwnerTable;
@@ -30,22 +32,27 @@ export function TransferTableDeviceDialog({
   handleConfirmTransferDevice,
 }: TransferTableDeviceDialogProps) {
   useScrollLock(true);
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
+      className={`fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto ${
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="transfer-device-title"
       aria-describedby="transfer-device-desc"
-      onClick={() => !isTransferringDevice && onClose()}
+      onClick={() => !isTransferringDevice && handleAnimatedClose()}
     >
       <div
-        className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
+        className={`w-full max-w-md bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] ${
+          isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#E8F5F0] text-[#1B6B56] flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-10 h-10 rounded-2xl bg-[#E8F4F0] text-[#35977D] flex items-center justify-center shrink-0 shadow-xs">
             <RefreshCw className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
@@ -94,18 +101,19 @@ export function TransferTableDeviceDialog({
                 Mã ghép đôi khách hàng (Bắt buộc, 43 ký tự)
               </label>
               <span
-                className={`text-[11px] font-mono ${transferChallenge.trim().length === 43 ? "text-[#1B6B56] font-bold" : "text-slate-500"}`}
+                className={`text-[11px] font-mono ${transferChallenge.trim().length === 43 ? "text-[#35977D] font-bold" : "text-slate-500"}`}
               >
                 {transferChallenge.trim().length}/43
               </span>
             </div>
-            <input
+            <Input
               id="transfer-challenge-input"
               type="text"
+              disabled={isTransferringDevice}
               value={transferChallenge}
               onChange={(e) => setTransferChallenge(e.target.value.trim())}
               placeholder="Dán hoặc nhập chính xác mã 43 ký tự do khách cung cấp..."
-              className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-mono tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B6B56]/20 focus:border-[#1B6B56] transition-all"
+              className="font-mono tracking-wider"
             />
             <p className="text-[11px] text-slate-500">
               Mã hiển thị trên màn hình &quot;Nhờ quán hỗ trợ&quot; của
@@ -120,22 +128,22 @@ export function TransferTableDeviceDialog({
             >
               Lý do chuyển thiết bị (Bắt buộc, 5–500 ký tự)
             </label>
-            <input
+            <Input
               id="transfer-reason-input"
               type="text"
+              disabled={isTransferringDevice}
               value={transferReason}
               onChange={(e) => setTransferReason(e.target.value)}
               placeholder="Ví dụ: Khách đổi điện thoại, máy cũ hết pin..."
               maxLength={500}
-              className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1B6B56]/20 focus:border-[#1B6B56] transition-all"
             />
           </div>
 
           <label
             className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all select-none ${
               transferConfirmed
-                ? "bg-[#E8F5F0] border-[#1B6B56]"
-                : "bg-slate-50 border-slate-200 hover:bg-slate-100 hover:border-[#BCE3D4]"
+                ? "bg-[#E8F4F0]/50 border-[#35977D]"
+                : "bg-slate-50 border-slate-200/80 hover:bg-slate-100 hover:border-slate-300"
             }`}
           >
             <input
@@ -165,8 +173,8 @@ export function TransferTableDeviceDialog({
           <button
             type="button"
             disabled={isTransferringDevice}
-            onClick={onClose}
-            className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1B6B56]"
+            onClick={handleAnimatedClose}
+            className="h-9 px-3.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-[#35977D]"
           >
             Hủy
           </button>
@@ -174,7 +182,7 @@ export function TransferTableDeviceDialog({
             type="button"
             disabled={isTransferringDevice}
             onClick={handleConfirmTransferDevice}
-            className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#1B6B56] hover:bg-[#145343] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#1B6B56] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#35977D] hover:bg-[#2B836B] text-white flex items-center gap-1.5 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#35977D] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isTransferringDevice ? (
               <>

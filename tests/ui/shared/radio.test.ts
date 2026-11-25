@@ -22,14 +22,14 @@ describe("Unified Radio UI System — Minimal Emerald POS", () => {
       expect(html).not.toContain("bg-white animate-scale-check");
     });
 
-    it("renders checked state with brand emerald #1B6B56 background and center white dot", () => {
+    it("renders checked state with brand emerald #35977D background and center white dot", () => {
       const html = renderToStaticMarkup(
         React.createElement(RadioIndicator, { checked: true })
       );
 
       expect(html).toContain('data-state="checked"');
-      expect(html).toContain("bg-[#1B6B56]");
-      expect(html).toContain("border-[#1B6B56]");
+      expect(html).toContain("bg-[#35977D]");
+      expect(html).toContain("border-[#35977D]");
       expect(html).toContain("rounded-full");
       expect(html).toContain("animate-scale-check");
     });
@@ -82,7 +82,7 @@ describe("Unified Radio UI System — Minimal Emerald POS", () => {
       expect(html).toContain('name="mode"');
       expect(html).toContain('aria-label="Chọn chế độ"');
       expect(html).toContain("peer sr-only");
-      expect(html).toContain("bg-[#1B6B56]");
+      expect(html).toContain("bg-[#35977D]");
     });
 
     it("renders label, description, and trailing content", () => {
@@ -102,7 +102,7 @@ describe("Unified Radio UI System — Minimal Emerald POS", () => {
   });
 
   describe("3. RadioCard component", () => {
-    it("renders active card with emerald border #1B6B56 and soft bg #E8F5F0", () => {
+    it("renders active card with emerald border #35977D and soft bg #E8F4F0", () => {
       const html = renderToStaticMarkup(
         React.createElement(RadioCard, {
           checked: true,
@@ -114,8 +114,8 @@ describe("Unified Radio UI System — Minimal Emerald POS", () => {
 
       expect(html).toContain('role="radio"');
       expect(html).toContain('aria-checked="true"');
-      expect(html).toContain("border-[#1B6B56]");
-      expect(html).toContain("bg-[#E8F5F0]");
+      expect(html).toContain("border-[#35977D]");
+      expect(html).toContain("bg-[#E8F4F0]");
       expect(html).toContain("Khách yêu cầu hủy");
     });
 
@@ -146,7 +146,7 @@ describe("Unified Radio UI System — Minimal Emerald POS", () => {
       expect(html).toContain('class="qr-radio"');
       expect(html).toContain('id="mode-pin-required"');
       expect(html).toContain('id="mode-qr-quick"');
-      expect(html).not.toContain("text-[#1D725E] focus:ring-[#1D725E]");
+      expect(html).not.toContain("text-[#35977D] focus:ring-[#35977D]");
     });
   });
 });

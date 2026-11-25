@@ -98,7 +98,7 @@ export const OrdersPaginationFooter: React.FC<OrdersPaginationFooterProps> = ({
           <button
             type="button"
             onClick={onLoadMore}
-            className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] text-sm font-semibold text-[#1B6B56] transition-all flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] shadow-none"
+            className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] text-sm font-semibold text-[#35977D] transition-all flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] shadow-none"
             aria-label={loadMoreLabel}
             data-testid="orders-load-more-fallback-button"
           >
@@ -113,7 +113,7 @@ export const OrdersPaginationFooter: React.FC<OrdersPaginationFooterProps> = ({
           className="py-3 text-center text-xs font-normal text-slate-500 flex items-center justify-center gap-1.5 border-t border-slate-100 mt-2 select-none"
           data-testid="orders-end-of-list"
         >
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#1B6B56]" />
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#35977D]" />
           <span className="tabular-nums">
             {totalCount !== null
               ? `Đã hiển thị toàn bộ ${totalCount} đơn hàng`

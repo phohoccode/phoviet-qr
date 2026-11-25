@@ -73,7 +73,7 @@ export interface TableStatusBadgeConfig {
 
 /**
  * Trả về cấu hình hiển thị UI badge, màu sắc, icon và phân quyền hành động
- * tuân theo thiết kế Emerald theme (#1B6B56) và phong cách tối giản.
+ * tuân theo thiết kế Emerald theme (#35977D) và phong cách tối giản.
  */
 export function getTableStatusBadgeConfig(
   status: TableAuthoritativeStatus,
@@ -135,8 +135,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Đã thanh toán · Chờ giải phóng",
-        badgeClass: "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]",
-        textClass: "text-[#1D725E]",
+        badgeClass: "bg-[#E8F4F0] text-[#35977D] border-[#C6E7DC]",
+        textClass: "text-[#35977D]",
         borderClass: "border-[#C6E7DC]",
         iconName: "Clock",
         cardBgClass: "bg-white",
@@ -207,8 +207,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Đang phục vụ · Có khách (0 món)",
-        badgeClass: "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]",
-        textClass: "text-[#1D725E]",
+        badgeClass: "bg-[#E8F4F0] text-[#35977D] border-[#C6E7DC]",
+        textClass: "text-[#35977D]",
         borderClass: "border-slate-200/80",
         iconName: "UtensilsCrossed",
         cardBgClass: "bg-white",
@@ -229,12 +229,12 @@ export function getTableStatusBadgeConfig(
           orderCount && orderCount > 0
             ? `Đang phục vụ (${orderCount} món)`
             : "Đang phục vụ",
-        badgeClass: "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]",
-        textClass: "text-[#1D725E]",
+        badgeClass: "bg-[#E8F4F0] text-[#35977D] border-[#C6E7DC]",
+        textClass: "text-[#35977D]",
         borderClass: "border-[#35977D]",
         iconName: "UtensilsCrossed",
-        cardBgClass: "bg-[#E8F4F0]/60",
-        cardBorderClass: "border-[#35977D] shadow-xs",
+        cardBgClass: "bg-[#E8F4F0]/50",
+        cardBorderClass: "border-[#35977D] shadow-none",
         canOpenSession: false,
         canEndEmptySession: false,
         requiresSettlement: true,

@@ -5,6 +5,11 @@ import {
 import type { OwnerTable } from "@/types/contracts/table-qr";
 import { canDeleteOwnerTable } from "./table-management-view-model";
 import { getTableAuthoritativeStatus, getTableStatusBadgeConfig } from "./table-lifecycle-view-model";
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui";
 
 interface OwnerTableGridProps {
   tables: OwnerTable[];
@@ -57,7 +62,7 @@ export function OwnerTableGrid({
         return (
           <div
             key={t.id}
-            className={`relative p-3.5 rounded-2xl border flex flex-col justify-between text-left transition-all ${badgeConfig.cardBgClass} ${badgeConfig.cardBorderClass}`}
+            className={`relative p-3.5 rounded-2xl border flex flex-col justify-between text-left transition-all ${badgeConfig.cardBgClass} ${badgeConfig.cardBorderClass} ${isMenuOpen ? "z-30" : ""}`}
           >
             {/* Phần trên: Tên bàn + Status Badges + Action Dropdown */}
             <div>
@@ -77,163 +82,127 @@ export function OwnerTableGrid({
                 </div>
 
                 {/* Menu thao tác phụ của card */}
-                <div className="relative shrink-0">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onMenuChange(isMenuOpen ? null : t.id)
-                    }
-                    className="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors"
-                    aria-label={`Tùy chọn cho ${t.label}`}
-                  >
-                    <MoreVertical className="w-4 h-4" aria-hidden="true" />
-                  </button>
-
-                  {isMenuOpen && (
-                    <div
-                      className="absolute right-0 top-8 z-20 w-44 bg-white rounded-xl border border-slate-200 shadow-lg py-1 animate-in fade-in zoom-in-95 duration-150 text-xs"
-                      role="menu"
+                <DropdownMenu
+                  open={isMenuOpen}
+                  onOpenChange={(next) => onMenuChange(next ? t.id : null)}
+                  aria-label={`Tùy chọn cho ${t.label}`}
+                  trigger={({ open: menuOpen, onClick, ...triggerAria }) => (
+                    <button
+                      type="button"
+                      onClick={onClick}
+                      {...triggerAria}
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                        menuOpen
+                          ? "bg-slate-100 text-slate-900"
+                          : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                      }`}
+                      aria-label={`Tùy chọn cho ${t.label}`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onMenuChange(null);
-                          onEdit(t);
-                        }}
-                        className="w-full px-3 py-2 text-left hover:bg-slate-50 text-slate-900 flex items-center gap-2"
-                        role="menuitem"
-                      >
-                        <Edit2
-                          className="w-3.5 h-3.5 text-slate-500"
-                          aria-hidden="true"
-                        />
-                        <span>Đổi tên bàn</span>
-                      </button>
+                      <MoreVertical className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
+                >
+                  {(() => {
+                    const canDeleteTable = canDeleteOwnerTable(t);
+                    return (
+                      <>
+                        <DropdownMenuItem
+                          onClick={() => onEdit(t)}
+                          icon={
+                            <Edit2
+                              className="w-3.5 h-3.5 text-slate-500"
+                              aria-hidden="true"
+                            />
+                          }
+                        >
+                          Đổi tên bàn
+                        </DropdownMenuItem>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onMenuChange(null);
-                          onViewQr(t);
-                        }}
-                        className="w-full px-3 py-2 text-left hover:bg-slate-50 text-slate-900 flex items-center gap-2"
-                        role="menuitem"
-                      >
-                        <QrCode
-                          className="w-3.5 h-3.5 text-[#1B6B56]"
-                          aria-hidden="true"
-                        />
-                        <span>Mã QR bàn</span>
-                      </button>
+                        <DropdownMenuItem
+                          onClick={() => onViewQr(t)}
+                          icon={
+                            <QrCode
+                              className="w-3.5 h-3.5 text-[#35977D]"
+                              aria-hidden="true"
+                            />
+                          }
+                        >
+                          Mã QR bàn
+                        </DropdownMenuItem>
 
-                      <div className="my-1 border-t border-slate-200" />
+                        <DropdownMenuSeparator />
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onMenuChange(null);
-                          onToggleActive(t);
-                        }}
-                        disabled={isToggling || isOccupied}
-                        className={`w-full px-3 py-2 text-left flex items-center gap-2 ${
-                          isOccupied
-                            ? "text-slate-400 cursor-not-allowed"
-                            : t.active
-                              ? "text-rose-600 hover:bg-rose-50"
-                              : "text-[#1B6B56] hover:bg-[#E8F5F0]"
-                        }`}
-                        role="menuitem"
-                      >
-                        <Power className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>
+                        <DropdownMenuItem
+                          tone={t.active ? "danger" : "brand"}
+                          disabled={isToggling || isOccupied}
+                          onClick={() => onToggleActive(t)}
+                          icon={<Power className="w-3.5 h-3.5" aria-hidden="true" />}
+                        >
                           {isToggling
                             ? "Đang xử lý..."
                             : t.active
                               ? "Ngưng dùng bàn"
                               : "Bật dùng lại"}
-                        </span>
-                      </button>
+                        </DropdownMenuItem>
 
-                      {/* Hỗ trợ chuyển thiết bị (Exclusive Session Recovery) */}
-                      {onTransfer && isOccupied && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onMenuChange(null);
-                            onTransfer(t);
-                          }}
-                          className="w-full px-3 py-2 text-left text-xs text-[#1B6B56] hover:bg-[#E8F5F0] flex items-center gap-2"
-                          role="menuitem"
-                        >
-                          <RefreshCw
-                            className="w-3.5 h-3.5"
-                            aria-hidden="true"
-                          />
-                          <span>Hỗ trợ chuyển thiết bị</span>
-                        </button>
-                      )}
+                        {/* Hỗ trợ chuyển thiết bị (Exclusive Session Recovery) */}
+                        {onTransfer && isOccupied && (
+                          <DropdownMenuItem
+                            tone="brand"
+                            onClick={() => onTransfer(t)}
+                            icon={
+                              <RefreshCw
+                                className="w-3.5 h-3.5"
+                                aria-hidden="true"
+                              />
+                            }
+                          >
+                            Hỗ trợ chuyển thiết bị
+                          </DropdownMenuItem>
+                        )}
 
-                      {/* Kết thúc phiên trống / hết hạn (Lifecycle Fix01) */}
-                      {badgeConfig.canEndEmptySession && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onMenuChange(null);
-                            onEndEmptySession(t);
-                          }}
-                          className="w-full px-3 py-2 text-left text-xs text-amber-700 hover:bg-amber-50 flex items-center gap-2"
-                          role="menuitem"
-                        >
-                          <Clock
-                            className="w-3.5 h-3.5 text-amber-700"
-                            aria-hidden="true"
-                          />
-                          <span>
+                        {/* Kết thúc phiên trống / hết hạn (Lifecycle Fix01) */}
+                        {badgeConfig.canEndEmptySession && (
+                          <DropdownMenuItem
+                            tone="warning"
+                            onClick={() => onEndEmptySession(t)}
+                            icon={
+                              <Clock
+                                className="w-3.5 h-3.5 text-amber-700"
+                                aria-hidden="true"
+                              />
+                            }
+                          >
                             {authStatus === "expired_empty"
                               ? "Kết thúc phiên hết hạn"
                               : "Kết thúc phiên trống"}
-                          </span>
-                        </button>
-                      )}
+                          </DropdownMenuItem>
+                        )}
 
-                      <div className="my-1 border-t border-slate-200" />
+                        <DropdownMenuSeparator />
 
-                      {/* Xóa bàn trống (HF01) */}
-                      {(() => {
-                        const canDeleteTable = canDeleteOwnerTable(t);
-                        return (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onMenuChange(null);
-                              onDelete(t);
-                            }}
-                            disabled={!canDeleteTable}
-                            title={
-                              isOccupied
-                                ? "Không thể xóa bàn đang có khách hoặc phiên hoạt động"
-                                : "canDelete" in t && t.canDelete === false
-                                  ? "Bàn không được phép xóa"
-                                  : `Xóa ${t.label}`
-                            }
-                            className={`w-full px-3 py-2 text-left flex items-center gap-2 ${
-                              !canDeleteTable
-                                ? "text-slate-400 cursor-not-allowed"
-                                : "text-rose-600 hover:bg-rose-50"
-                            }`}
-                            role="menuitem"
-                          >
-                            <Trash2
-                              className="w-3.5 h-3.5"
-                              aria-hidden="true"
-                            />
-                            <span>Xóa bàn</span>
-                          </button>
-                        );
-                      })()}
-                    </div>
-                  )}
-                </div>
+                        {/* Xóa bàn trống (HF01) */}
+                        <DropdownMenuItem
+                          tone="danger"
+                          disabled={!canDeleteTable}
+                          onClick={() => onDelete(t)}
+                          title={
+                            isOccupied
+                              ? "Không thể xóa bàn đang có khách hoặc phiên hoạt động"
+                              : "canDelete" in t && t.canDelete === false
+                                ? "Bàn không được phép xóa"
+                                : `Xóa ${t.label}`
+                          }
+                          icon={
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          }
+                        >
+                          Xóa bàn
+                        </DropdownMenuItem>
+                      </>
+                    );
+                  })()}
+                </DropdownMenu>
               </div>
 
               {/* Badges trạng thái bàn: Chữ + Icon + Màu (Đồng bộ 100% dạng pill rounded-full) */}
@@ -268,7 +237,7 @@ export function OwnerTableGrid({
 
                 {/* QR badge đồng bộ dạng pill */}
                 {matchedQr ? (
-                  <span className="text-[10px] sm:text-[11px] font-medium leading-none text-[#165B4B] bg-[#E8F4F0] border border-[#C6E7DC] px-2 py-0.5 rounded-full shrink-0">
+                  <span className="text-[10px] sm:text-[11px] font-medium leading-none text-[#2B836B] bg-[#E8F4F0] border border-[#C6E7DC] px-2 py-0.5 rounded-full shrink-0">
                     QR active
                   </span>
                 ) : (
@@ -323,7 +292,7 @@ export function OwnerTableGrid({
                 >
                   <QrCode
                     className={`w-3.5 h-3.5 ${
-                      isOccupied ? "text-[#1B6B56]" : "text-slate-600"
+                      isOccupied ? "text-[#35977D]" : "text-slate-600"
                     }`}
                     aria-hidden="true"
                   />
@@ -335,7 +304,7 @@ export function OwnerTableGrid({
                   <button
                     type="button"
                     onClick={() => onOpenDetail(t)}
-                    className="h-9 sm:h-10 min-h-[36px] px-2.5 rounded-xl bg-[#E8F4F0] hover:bg-[#D3EDE4] text-xs font-bold text-[#1D725E] flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
+                    className="h-9 sm:h-10 min-h-[36px] px-2.5 rounded-xl bg-[#E8F4F0] hover:bg-[#D3EDE4] text-xs font-bold text-[#35977D] flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
                   >
                     <span>Chi tiết</span>
                   </button>
@@ -348,8 +317,8 @@ export function OwnerTableGrid({
                       isInactive
                         ? "bg-slate-100 text-slate-400 cursor-not-allowed"
                         : isOpening
-                          ? "bg-[#1B6B56]/70 text-white cursor-wait"
-                          : "bg-[#1B6B56] hover:bg-[#145343] text-white shadow-none"
+                          ? "bg-[#35977D]/70 text-white cursor-wait"
+                          : "bg-[#35977D] hover:bg-[#2B836B] text-white shadow-none"
                     }`}
                     title="Mở phiên bàn mới và nhận mã phiên 6 số"
                   >

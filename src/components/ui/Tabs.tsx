@@ -62,7 +62,7 @@ export function SegmentedControl<T extends string = string>({
             aria-selected={isActive}
             disabled={isDisabled}
             onClick={() => !isDisabled && onChange(opt.id)}
-            className={`flex items-center justify-center font-medium transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`flex items-center justify-center font-medium transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               itemSizeStyles[size]
             } ${
               isActive
@@ -76,7 +76,7 @@ export function SegmentedControl<T extends string = string>({
               <span
                 className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold leading-tight ${
                   isActive
-                    ? 'bg-[#E8F5F0] text-[#1B6B56]'
+                    ? 'bg-[#E8F4F0] text-[#35977D]'
                     : 'bg-slate-200 text-slate-600'
                 }`}
               >

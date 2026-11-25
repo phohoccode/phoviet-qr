@@ -1,5 +1,6 @@
 import { Check, Copy, KeyRound, Loader2, Users } from "lucide-react";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
 
 interface Props {
   showAssistanceModal: boolean;
@@ -26,18 +27,28 @@ export function CheckoutRecoveryDialog({
 }: Props) {
   useScrollLock(showAssistanceModal);
 
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(() =>
+    setShowAssistanceModal(false),
+  );
+
   return (
     <>
       {showAssistanceModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
+          className={`fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto ${
+            isClosing
+              ? "animate-dialog-backdrop-out"
+              : "animate-dialog-backdrop-in"
+          }`}
           role="dialog"
           aria-modal="true"
           aria-labelledby="assistance-dialog-title"
-          onClick={() => setShowAssistanceModal(false)}
+          onClick={handleAnimatedClose}
         >
           <div
-            className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-[#E9ECEA] space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
+            className={`w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-[#E9ECEA] space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] ${
+              isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-12 h-12 rounded-2xl bg-[#FEF6EE] text-[#B54708] flex items-center justify-center mx-auto shadow-xs">
@@ -148,7 +159,7 @@ export function CheckoutRecoveryDialog({
 
             <button
               type="button"
-              onClick={() => setShowAssistanceModal(false)}
+              onClick={handleAnimatedClose}
               className="w-full h-11 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold transition-all shadow-xs"
             >
               Đã hiểu

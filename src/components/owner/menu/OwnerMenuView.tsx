@@ -25,6 +25,7 @@ import { useOwnerMenuCommands } from "./use-owner-menu-commands";
 import { OwnerMenuFilters } from "./OwnerMenuFilters";
 import { OwnerMenuGrid } from "./OwnerMenuGrid";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "../use-animated-dialog-close";
 
 export interface OwnerMenuViewProps {
   onDeleteCategory?: (categoryId: string) => Promise<boolean | void>;
@@ -118,6 +119,16 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
 
   useScrollLock(Boolean(categoryToDelete || itemToDelete));
 
+  const {
+    isClosing: isDeleteCategoryClosing,
+    handleAnimatedClose: handleCloseDeleteCategory,
+  } = useAnimatedDialogClose(() => setCategoryToDelete(null));
+
+  const {
+    isClosing: isDeleteItemClosing,
+    handleAnimatedClose: handleCloseDeleteItem,
+  } = useAnimatedDialogClose(() => setItemToDelete(null));
+
   const handleOpenCreate = () => {
     setSelectedItemForEdit(null);
     setIsFormOpen(true);
@@ -154,13 +165,13 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         <div
           className={`p-3 rounded-xl text-xs flex items-center gap-2 animate-in fade-in duration-200 ${
             notification.type === "success"
-              ? "bg-[#E8F5F0] text-[#1B6B56] border border-[#BCE3D4]"
+              ? "bg-[#E8F4F0] text-[#35977D] border border-[#C6E7DC]"
               : "bg-rose-50 text-rose-800 border border-rose-200"
           }`}
           role="status"
         >
           {notification.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1B6B56]" aria-hidden="true" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#35977D]" aria-hidden="true" />
           ) : (
             <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" aria-hidden="true" />
           )}
@@ -194,7 +205,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         {/* Header Sidebar */}
         <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <FolderOpen className="w-4 h-4 text-[#1B6B56]" />
+            <FolderOpen className="w-4 h-4 text-[#35977D]" />
             <span>Danh mục</span>
           </h2>
           <button
@@ -219,7 +230,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
               onClick={() => setSelectedCategoryId("all")}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                 selectedCategoryId === "all"
-                  ? "bg-[#1B6B56] text-white shadow-xs"
+                  ? "bg-[#35977D] text-white shadow-xs"
                   : "text-slate-700 hover:bg-slate-100/80"
               }`}
             >
@@ -256,7 +267,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                   onClick={() => setSelectedCategoryId(cat.id)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                     isSelected
-                      ? "bg-[#1B6B56] text-white shadow-none"
+                      ? "bg-[#35977D] text-white shadow-none"
                       : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
                   }`}
                 >
@@ -281,7 +292,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                       setIsCategoryDialogOpen(true);
                     }}
                     title="Chỉnh sửa danh mục"
-                    className="p-1 rounded-md text-slate-400 hover:text-[#1B6B56] hover:bg-emerald-50 transition-all"
+                    className="p-1 rounded-md text-slate-400 hover:text-[#35977D] hover:bg-emerald-50 transition-all"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
@@ -361,7 +372,11 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
       {/* AlertDialog: Xác nhận Xóa danh mục */}
       {categoryToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1.5px] p-3 sm:p-4 overflow-y-auto"
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1.5px] p-3 sm:p-4 overflow-y-auto ${
+            isDeleteCategoryClosing
+              ? "animate-dialog-backdrop-out"
+              : "animate-dialog-backdrop-in"
+          }`}
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-category-title"
@@ -369,10 +384,16 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         >
           <div
             className="fixed inset-0 -z-10"
-            onClick={() => !isDeletingCategory && setCategoryToDelete(null)}
+            onClick={() => !isDeletingCategory && handleCloseDeleteCategory()}
             aria-hidden="true"
           />
-          <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 space-y-4 my-auto">
+          <div
+            className={`w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 space-y-4 my-auto ${
+              isDeleteCategoryClosing
+                ? "animate-dialog-card-out"
+                : "animate-dialog-card-in"
+            }`}
+          >
             <div className="flex items-start gap-3">
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
@@ -430,8 +451,8 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
               {categoryToDelete.itemCount > 0 ? (
                 <button
                   type="button"
-                  onClick={() => setCategoryToDelete(null)}
-                  className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B6B56] text-white hover:bg-[#145343] transition-colors"
+                  onClick={handleCloseDeleteCategory}
+                  className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-[#35977D] text-white hover:bg-[#2B836B] transition-colors"
                 >
                   Đã hiểu
                 </button>
@@ -440,7 +461,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                   <button
                     type="button"
                     disabled={isDeletingCategory}
-                    onClick={() => setCategoryToDelete(null)}
+                    onClick={handleCloseDeleteCategory}
                     className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors"
                   >
                     Hủy
@@ -473,7 +494,11 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
       {/* AlertDialog: Xác nhận Xóa món ăn */}
       {itemToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1.5px] p-3 sm:p-4 overflow-y-auto"
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1.5px] p-3 sm:p-4 overflow-y-auto ${
+            isDeleteItemClosing
+              ? "animate-dialog-backdrop-out"
+              : "animate-dialog-backdrop-in"
+          }`}
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-item-title"
@@ -481,10 +506,16 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         >
           <div
             className="fixed inset-0 -z-10"
-            onClick={() => !isDeletingItem && setItemToDelete(null)}
+            onClick={() => !isDeletingItem && handleCloseDeleteItem()}
             aria-hidden="true"
           />
-          <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 space-y-4 my-auto">
+          <div
+            className={`w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 space-y-4 my-auto ${
+              isDeleteItemClosing
+                ? "animate-dialog-card-out"
+                : "animate-dialog-card-in"
+            }`}
+          >
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5 text-rose-600" aria-hidden="true" />
@@ -514,7 +545,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                 Lịch sử các đơn hàng cũ đã đặt và báo cáo doanh thu vẫn được lưu
                 trữ nguyên vẹn để đối soát.
               </p>
-              <p className="text-[11px] text-[#1B6B56] font-medium pt-1 border-t border-slate-200/60">
+              <p className="text-[11px] text-[#35977D] font-medium pt-1 border-t border-slate-200/60">
                 Mẹo: Nếu quán chỉ tạm hết hàng hoặc muốn tạm ẩn món, bạn có thể
                 gạt công tắc để đổi sang &quot;Hết hàng&quot; hoặc
                 chọn &quot;Đã ẩn&quot; thay vì xóa món.
@@ -532,7 +563,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
               <button
                 type="button"
                 disabled={isDeletingItem}
-                onClick={() => setItemToDelete(null)}
+                onClick={handleCloseDeleteItem}
                 className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors"
               >
                 Hủy

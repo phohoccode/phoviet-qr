@@ -143,15 +143,15 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
             {justRotated && (
               <div
                 role="alert"
-                className="p-3 bg-[#E8F5F0] border border-[#BCE3D4] rounded-2xl text-xs text-[#1B6B56] flex items-start gap-2 animate-in fade-in"
+                className="p-3 bg-[#E8F4F0] border border-[#C6E7DC] rounded-2xl text-xs text-[#35977D] flex items-start gap-2 animate-in fade-in"
               >
                 <RefreshCw
-                  className="w-4 h-4 shrink-0 text-[#1B6B56] mt-0.5"
+                  className="w-4 h-4 shrink-0 text-[#35977D] mt-0.5"
                   aria-hidden="true"
                 />
                 <div>
                   <p className="font-bold">Đã đổi mã QR mới thành công!</p>
-                  <p className="text-[11px] text-[#1B6B56]/80 mt-0.5">
+                  <p className="text-[11px] text-[#35977D]/80 mt-0.5">
                     Mã QR cũ đã mất hiệu lực. Vui lòng in và dán lại mã mới lên
                     bàn cho khách quét.
                   </p>
@@ -207,7 +207,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                     href={fullPublicUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 p-1.5 rounded-lg hover:bg-slate-50 text-[#1B6B56] font-semibold flex items-center gap-1 transition-colors text-[11px]"
+                    className="shrink-0 p-1.5 rounded-lg hover:bg-slate-50 text-[#35977D] font-semibold flex items-center gap-1 transition-colors text-[11px]"
                     title="Mở liên kết trong tab mới"
                   >
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -236,10 +236,10 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                 type="button"
                 disabled={!isValidPublicUrl}
                 onClick={handleDownloadSvg}
-                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-none hover:border-[#1B6B56] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-none hover:border-[#35977D] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download
-                  className="w-3.5 h-3.5 text-[#1B6B56]"
+                  className="w-3.5 h-3.5 text-[#35977D]"
                   aria-hidden="true"
                 />
                 <span>Tải SVG</span>
@@ -248,10 +248,10 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                 type="button"
                 disabled={!isValidPublicUrl}
                 onClick={handleDownloadPng}
-                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-none hover:border-[#1B6B56] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-none hover:border-[#35977D] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download
-                  className="w-3.5 h-3.5 text-[#1B6B56]"
+                  className="w-3.5 h-3.5 text-[#35977D]"
                   aria-hidden="true"
                 />
                 <span>Tải PNG</span>
@@ -260,7 +260,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                 type="button"
                 disabled={!isValidPublicUrl}
                 onClick={handlePrint}
-                className="h-10 px-3 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-none active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-10 px-3 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-none active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
                 <span>{isPrinting ? "Đang mở in..." : "In phiếu QR"}</span>

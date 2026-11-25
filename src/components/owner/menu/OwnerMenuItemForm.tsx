@@ -6,8 +6,6 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
-  ChevronDown,
 } from "lucide-react";
 import type {
   OwnerMenuItem,
@@ -18,6 +16,8 @@ import { MenuItemPricingFields } from "./MenuItemPricingFields";
 import { MenuItemImageFields } from "./MenuItemImageFields";
 import { MenuItemOptionsFields } from "./MenuItemOptionsFields";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { Input, Select, Textarea, Drawer } from "@/components/ui";
+import { useAnimatedDialogClose } from "../use-animated-dialog-close";
 
 interface OwnerMenuItemFormProps {
   item: OwnerMenuItem | null;
@@ -82,6 +82,11 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     handleSubmit,
   } = form;
 
+  const {
+    isClosing: isModeSwitchClosing,
+    handleAnimatedClose: handleCloseModeSwitchConfirm,
+  } = useAnimatedDialogClose(() => setShowModeSwitchConfirm(false));
+
   if (!isOpen && !isSidePanel) return null;
 
   const formContent = (
@@ -89,11 +94,6 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       onSubmit={handleSubmit}
       className="flex flex-col flex-1 min-h-0 overflow-hidden"
     >
-      {/* Grab handle trên mobile */}
-      <div className="lg:hidden pt-2.5 pb-1 flex justify-center shrink-0 bg-white">
-        <div className="w-10 h-1 rounded-full bg-slate-300" />
-      </div>
-
       {/* Header khu vực soạn thảo */}
       <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 z-10">
         <div>
@@ -137,7 +137,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
         {successMessage && (
           <div
-            className="p-3 rounded-xl bg-emerald-500/10 text-[#1B6B56] border-0 text-xs flex items-center gap-2"
+            className="p-3 rounded-xl bg-emerald-500/10 text-[#35977D] border-0 text-xs flex items-center gap-2"
             role="status"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -153,21 +153,17 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           >
             Tên món ăn <span className="text-rose-600">*</span>
           </label>
-          <input
+          <Input
             id="item-name"
             type="text"
             disabled={isSubmitting}
+            hasError={Boolean(errors.name)}
             value={name}
             onChange={(e) => {
               setName(e.target.value);
               if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
             }}
             placeholder="Ví dụ: Phở bò tái lăn, Cà phê muối..."
-            className={`w-full h-10 px-3.5 rounded-xl border text-base md:text-sm font-normal text-slate-900 placeholder:text-slate-400 bg-white focus:outline-none transition-colors ${
-              errors.name
-                ? "border-rose-300 focus:ring-2 focus:ring-rose-200"
-                : "border-slate-200 focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15"
-            }`}
           />
           {errors.name && (
             <p className="text-[11px] text-rose-600 mt-1">{errors.name}</p>
@@ -182,28 +178,23 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           >
             Danh mục <span className="text-rose-600">*</span>
           </label>
-          <div className="relative w-full">
-            <select
-              id="item-category"
-              disabled={isSubmitting}
-              value={categoryId}
-              onChange={(e) => {
-                setCategoryId(e.target.value);
-                if (errors.categoryId)
-                  setErrors((prev) => ({ ...prev, categoryId: "" }));
-              }}
-              className="w-full h-10 pl-3.5 pr-9 appearance-none rounded-xl border border-slate-200 text-base md:text-sm font-normal text-slate-900 bg-white focus:outline-none focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15 transition-colors cursor-pointer"
-            >
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name} {!cat.active ? "(Đã ẩn)" : ""}
-                </option>
-              ))}
-            </select>
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none flex items-center justify-center shrink-0">
-              <ChevronDown className="w-4 h-4" aria-hidden="true" />
-            </div>
-          </div>
+          <Select
+            id="item-category"
+            disabled={isSubmitting}
+            hasError={Boolean(errors.categoryId)}
+            value={categoryId}
+            onChange={(e) => {
+              setCategoryId(e.target.value);
+              if (errors.categoryId)
+                setErrors((prev) => ({ ...prev, categoryId: "" }));
+            }}
+          >
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name} {!cat.active ? "(Đã ẩn)" : ""}
+              </option>
+            ))}
+          </Select>
           {errors.categoryId && (
             <p className="text-[11px] text-rose-600 mt-1">{errors.categoryId}</p>
           )}
@@ -220,14 +211,14 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           >
             Mô tả món ăn
           </label>
-          <textarea
+          <Textarea
             id="item-desc"
             rows={2}
             disabled={isSubmitting}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Mô tả nguyên liệu, hương vị đặc trưng..."
-            className="w-full p-3 rounded-xl border border-slate-200 text-base md:text-sm font-normal text-slate-900 placeholder:text-slate-400 bg-white focus:outline-none focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15 transition-colors resize-none"
+            className="resize-none"
           />
         </div>
 
@@ -246,7 +237,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 <span
                   className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-medium border-0 ${
                     isAvailable
-                      ? "bg-emerald-500/10 text-[#1B6B56]"
+                      ? "bg-emerald-500/10 text-[#35977D]"
                       : "bg-amber-500/10 text-amber-700"
                   }`}
                 >
@@ -263,8 +254,8 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               aria-checked={isAvailable}
               disabled={isSubmitting}
               onClick={() => setIsAvailable(!isAvailable)}
-              className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
-                isAvailable ? "bg-[#1B6B56]" : "bg-slate-300"
+              className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
+                isAvailable ? "bg-[#35977D]" : "bg-slate-300"
               }`}
             >
               <span
@@ -285,7 +276,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 <span
                   className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-medium border-0 ${
                     isActive
-                      ? "bg-emerald-500/10 text-[#1B6B56]"
+                      ? "bg-emerald-500/10 text-[#35977D]"
                       : "bg-slate-100 text-slate-600"
                   }`}
                 >
@@ -302,8 +293,8 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               aria-checked={isActive}
               disabled={isSubmitting}
               onClick={() => setIsActive(!isActive)}
-              className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
-                isActive ? "bg-[#1B6B56]" : "bg-slate-300"
+              className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
+                isActive ? "bg-[#35977D]" : "bg-slate-300"
               }`}
             >
               <span
@@ -338,7 +329,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             uploadStatus === "uploading" ||
             uploadStatus === "validating"
           }
-          className="h-11 px-5 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-sm font-semibold flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-none"
+          className="h-11 px-5 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-sm font-semibold flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-none"
         >
           {isSubmitting ? (
             <>
@@ -367,14 +358,22 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
       {/* Hộp thoại xác nhận khi chuyển từ Nhiều size sang Một giá cố định (Dirty state protection) */}
       {showModeSwitchConfirm && (
         <div
-          className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-dialog-backdrop-in"
+          className={`fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 ${
+            isModeSwitchClosing
+              ? "animate-dialog-backdrop-out"
+              : "animate-dialog-backdrop-in"
+          }`}
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="mode-switch-title"
-          onClick={() => setShowModeSwitchConfirm(false)}
+          onClick={handleCloseModeSwitchConfirm}
         >
           <div
-            className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-5 space-y-3 animate-dialog-card-in"
+            className={`w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-5 space-y-3 ${
+              isModeSwitchClosing
+                ? "animate-dialog-card-out"
+                : "animate-dialog-card-in"
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2.5 text-amber-600">
@@ -392,7 +391,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowModeSwitchConfirm(false)}
+                onClick={handleCloseModeSwitchConfirm}
                 className="h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Giữ nhiều cỡ
@@ -400,7 +399,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               <button
                 type="button"
                 onClick={handleConfirmSwitchToSingle}
-                className="h-9 px-3 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-xs font-bold shadow-xs"
+                className="h-9 px-3 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs font-bold shadow-xs"
               >
                 Chuyển sang Một giá
               </button>
@@ -424,28 +423,14 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
 
   // Nếu là Dialog/Drawer nổi (Slide-over drawer từ phải qua trên Desktop, Bottom sheet từ dưới lên trên Mobile)
   return (
-    <div
-      className={`fixed inset-0 z-50 flex flex-col justify-end lg:justify-start lg:items-end bg-slate-900/40 backdrop-blur-[1.5px] ${
-        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
-      }`}
-      role="dialog"
-      aria-modal="true"
+    <Drawer
+      isClosing={isClosing}
+      onClose={handleAnimatedClose}
+      maxWidthClass="sm:max-w-[490px]"
+      className={className}
+      aria-label={isEditing ? `Sửa món: ${item?.name}` : "Thêm món mới vào thực đơn"}
     >
-      <div
-        className="fixed inset-0 -z-10"
-        onClick={handleAnimatedClose}
-        aria-hidden="true"
-      />
-
-      <div
-        className={`w-full max-h-[88dvh] rounded-t-[28px] border-t border-slate-200 lg:rounded-none lg:border-t-0 lg:border-l lg:border-slate-200 lg:max-w-[490px] lg:h-full lg:max-h-full bg-white shadow-2xl overflow-hidden flex flex-col ${
-          isClosing
-            ? "animate-responsive-drawer-out animate-sheet-slide-down lg:animate-drawer-out"
-            : "animate-responsive-drawer-in animate-sheet-slide-up lg:animate-drawer-in"
-        } ${className}`}
-      >
-        {formContent}
-      </div>
-    </div>
+      {formContent}
+    </Drawer>
   );
 };

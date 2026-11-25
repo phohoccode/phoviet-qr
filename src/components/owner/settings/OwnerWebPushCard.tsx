@@ -63,7 +63,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
       case "active":
         return (
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-[#1B6B56] border-0"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-[#35977D] border-0"
             data-testid="push-status-badge-active"
           >
             Đang bật trên thiết bị này
@@ -72,7 +72,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
       case "subscribing":
         return (
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-[#1B6B56] border-0"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-[#35977D] border-0"
             data-testid="push-status-badge-subscribing"
           >
             <Loader2 className="w-3 h-3 animate-spin" />
@@ -141,18 +141,18 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
         {/* Toasts Feedback */}
         {successMessage && (
           <div
-            className="mb-4 p-3 rounded-xl bg-[#E8F5F0] border border-[#BCE3D4] text-[#1B6B56] text-xs font-medium flex items-center justify-between gap-2"
+            className="mb-4 p-3 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-[#35977D] text-xs font-medium flex items-center justify-between gap-2"
             role="status"
             aria-live="polite"
           >
             <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 shrink-0 text-[#1B6B56]" />
+              <Check className="w-4 h-4 shrink-0 text-[#35977D]" />
               <span>{successMessage}</span>
             </div>
             <button
               type="button"
               onClick={clearMessages}
-              className="text-[#1B6B56] hover:underline text-[11px]"
+              className="text-[#35977D] hover:underline text-[11px]"
             >
               Đóng
             </button>
@@ -192,7 +192,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                       type="button"
                       onClick={sendTestPush}
                       disabled={isTesting || isLoading}
-                      className="h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-[#1B6B56] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50 cursor-pointer shadow-none"
+                      className="h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-[#35977D] flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50 cursor-pointer shadow-none"
                       aria-label="Gửi thông báo thử nghiệm"
                     >
                       {isTesting ? (
@@ -231,8 +231,8 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                     <label
                       className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer select-none transition-colors ${
                         preferences.orders
-                          ? "bg-[#E8F5F0] border-[#1B6B56] text-slate-900"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          ? "bg-[#E8F4F0]/50 border-[#35977D] text-slate-900"
+                          : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
                       }`}
                     >
                       <input
@@ -249,8 +249,8 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                     <label
                       className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer select-none transition-colors ${
                         preferences.cashRequests
-                          ? "bg-[#E8F5F0] border-[#1B6B56] text-slate-900"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          ? "bg-[#E8F4F0]/50 border-[#35977D] text-slate-900"
+                          : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
                       }`}
                     >
                       <input
@@ -269,8 +269,8 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                     <label
                       className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer select-none transition-colors ${
                         preferences.paymentAlerts
-                          ? "bg-[#E8F5F0] border-[#1B6B56] text-slate-900"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          ? "bg-[#E8F4F0]/50 border-[#35977D] text-slate-900"
+                          : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
                       }`}
                     >
                       <input
@@ -289,8 +289,8 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                     <label
                       className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer select-none transition-colors ${
                         preferences.kitchenUpdates
-                          ? "bg-[#E8F5F0] border-[#1B6B56] text-slate-900"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          ? "bg-[#E8F4F0]/50 border-[#35977D] text-slate-900"
+                          : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
                       }`}
                     >
                       <input
@@ -321,7 +321,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                   type="button"
                   onClick={enablePush}
                   disabled={isLoading || status === "subscribing"}
-                  className="h-11 min-h-[44px] px-5 rounded-xl bg-[#1B6B56] hover:bg-[#145343] active:scale-95 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-60 disabled:cursor-not-allowed shrink-0 cursor-pointer shadow-none"
+                  className="h-11 min-h-[44px] px-5 rounded-xl bg-[#35977D] hover:bg-[#2B836B] active:scale-95 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-60 disabled:cursor-not-allowed shrink-0 cursor-pointer shadow-none"
                   aria-label="Bật thông báo trên thiết bị này"
                 >
                   {isLoading || status === "subscribing" ? (
@@ -434,7 +434,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                 <button
                   type="button"
                   onClick={resyncStatus}
-                  className="h-8 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-[#1B6B56] flex items-center gap-1.5 transition-colors cursor-pointer shadow-none"
+                  className="h-8 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-[#35977D] flex items-center gap-1.5 transition-colors cursor-pointer shadow-none"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>Thử kết nối lại</span>

@@ -37,8 +37,8 @@ export const MODE_CONFIG: Record<
   },
   live: {
     label: 'Cập nhật trực tiếp',
-    containerClass: 'bg-[#E8F5F0] text-[#1B6B56] border-[#BCE3D4]',
-    dotClass: 'bg-[#1B6B56]',
+    containerClass: 'bg-[#E8F4F0] text-[#35977D] border-[#C6E7DC]',
+    dotClass: 'bg-[#35977D]',
     icon: () => null,
     ping: true,
   },

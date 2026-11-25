@@ -1,5 +1,6 @@
 import { Info, Layers, Plus, Tag, Trash2 } from "lucide-react";
 import type { useOwnerMenuItemForm } from "./use-owner-menu-item-form";
+import { Input, RadioIndicator } from "@/components/ui";
 
 type Props = Pick<ReturnType<typeof useOwnerMenuItemForm>,
   | "priceMode"
@@ -64,14 +65,14 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
           onClick={() => handleSelectPriceMode("single")}
           className={`p-2.5 rounded-xl border flex flex-col justify-between text-left transition-all ${
             priceMode === "single"
-              ? "bg-white border-[#1B6B56] shadow-none ring-1 ring-[#1B6B56]"
-              : "bg-white border-slate-200 hover:bg-slate-50 text-slate-600"
+              ? "bg-[#E8F4F0]/50 border-[#35977D] shadow-none"
+              : "bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50 text-slate-600"
           }`}
         >
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-1.5 min-w-0">
               <Tag
-                className={`w-3.5 h-3.5 shrink-0 ${priceMode === "single" ? "text-[#1B6B56]" : "text-slate-400"}`}
+                className={`w-3.5 h-3.5 shrink-0 ${priceMode === "single" ? "text-[#35977D]" : "text-slate-400"}`}
               />
               <span
                 className={`text-xs font-bold truncate ${priceMode === "single" ? "text-slate-900" : "text-slate-700"}`}
@@ -79,17 +80,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                 Một giá cố định
               </span>
             </div>
-            <div
-              className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                priceMode === "single"
-                  ? "border-[#1B6B56] bg-[#1B6B56]"
-                  : "border-slate-300 bg-white"
-              }`}
-            >
-              {priceMode === "single" && (
-                <div className="w-1.5 h-1.5 rounded-full bg-white" />
-              )}
-            </div>
+            <RadioIndicator checked={priceMode === "single"} size="sm" />
           </div>
           <p className="text-[10px] text-slate-500 mt-1 leading-snug">
             Phù hợp món ăn thông thường không chia cỡ
@@ -104,14 +95,14 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
           onClick={() => handleSelectPriceMode("variants")}
           className={`p-2.5 rounded-xl border flex flex-col justify-between text-left transition-all ${
             priceMode === "variants"
-              ? "bg-white border-[#1B6B56] shadow-none ring-1 ring-[#1B6B56]"
-              : "bg-white border-slate-200 hover:bg-slate-50 text-slate-600"
+              ? "bg-[#E8F4F0]/50 border-[#35977D] shadow-none"
+              : "bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50 text-slate-600"
           }`}
         >
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-1.5 min-w-0">
               <Layers
-                className={`w-3.5 h-3.5 shrink-0 ${priceMode === "variants" ? "text-[#1B6B56]" : "text-slate-400"}`}
+                className={`w-3.5 h-3.5 shrink-0 ${priceMode === "variants" ? "text-[#35977D]" : "text-slate-400"}`}
               />
               <span
                 className={`text-xs font-bold truncate ${priceMode === "variants" ? "text-slate-900" : "text-slate-700"}`}
@@ -119,17 +110,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                 Nhiều size / biến thể
               </span>
             </div>
-            <div
-              className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                priceMode === "variants"
-                  ? "border-[#1B6B56] bg-[#1B6B56]"
-                  : "border-slate-300 bg-white"
-              }`}
-            >
-              {priceMode === "variants" && (
-                <div className="w-1.5 h-1.5 rounded-full bg-white" />
-              )}
-            </div>
+            <RadioIndicator checked={priceMode === "variants"} size="sm" />
           </div>
           <p className="text-[10px] text-slate-500 mt-1 leading-snug">
             Tô nhỏ, vừa, lớn, đặc biệt có giá riêng
@@ -146,28 +127,24 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
           >
             Giá bán (VND) <span className="text-rose-600">*</span>
           </label>
-          <div className="relative">
-            <input
-              id="item-price"
-              type="text"
-              disabled={isSubmitting}
-              value={priceDisplay}
-              onChange={(e) => {
-                setPriceDisplay(formatNumberInput(e.target.value));
-                if (errors.price)
-                  setErrors((prev) => ({ ...prev, price: "" }));
-              }}
-              placeholder="35.000"
-              className={`w-full h-10 pl-3.5 pr-8 rounded-xl border text-base md:text-sm font-bold text-[#1B6B56] tabular-nums placeholder:text-slate-400 bg-white focus:outline-none transition-colors ${
-                errors.price
-                  ? "border-rose-300 focus:ring-2 focus:ring-rose-200"
-                  : "border-slate-200 focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15"
-              }`}
-            />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">
-              đ
-            </span>
-          </div>
+          <Input
+            id="item-price"
+            type="text"
+            disabled={isSubmitting}
+            hasError={Boolean(errors.price)}
+            value={priceDisplay}
+            onChange={(e) => {
+              setPriceDisplay(formatNumberInput(e.target.value));
+              if (errors.price)
+                setErrors((prev) => ({ ...prev, price: "" }));
+            }}
+            placeholder="35.000"
+            className="!font-bold !text-[#35977D] tabular-nums"
+            rightIconClassName="pointer-events-none"
+            rightIcon={
+              <span className="text-xs font-bold text-slate-400">đ</span>
+            }
+          />
           {errors.price && (
             <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.price}</p>
           )}
@@ -179,7 +156,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
         <div className="space-y-3 pt-1">
           {/* Hướng dẫn ngắn */}
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500 bg-emerald-50/60 p-2 px-2.5 rounded-xl border border-emerald-100/80">
-            <Info className="w-3.5 h-3.5 text-[#1B6B56] shrink-0" />
+            <Info className="w-3.5 h-3.5 text-[#35977D] shrink-0" />
             <span>
               Mỗi size có giá bán riêng. Khách sẽ chọn một size khi gọi
               món.
@@ -228,7 +205,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
             <div className="p-4 rounded-xl bg-white border border-dashed border-slate-200 text-center text-xs text-slate-500">
               Chưa có size nào. Bấm{" "}
               <strong className="text-slate-800">&quot;Tạo nhanh 3 size&quot;</strong> hoặc{" "}
-              <strong className="text-[#1B6B56]">&quot;+ Thêm size&quot;</strong> để bắt đầu.
+              <strong className="text-[#35977D]">&quot;+ Thêm size&quot;</strong> để bắt đầu.
             </div>
           ) : (
             <div className="space-y-2">
@@ -240,7 +217,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                 return (
                   <div
                     key={v.id || idx}
-                    className="p-3 rounded-xl border border-slate-200/75 bg-white shadow-none hover:border-[#BCE3D4] transition-all space-y-2.5"
+                    className="p-3 rounded-xl border border-slate-200/75 bg-white shadow-none hover:border-[#C6E7DC] transition-all space-y-2.5"
                   >
                     {/* Hàng 1: Tên size & Giá bán & Nút Xóa */}
                     <div className="flex items-start gap-2">
@@ -249,19 +226,16 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                         <label className="text-xs font-semibold text-slate-700 block mb-1.5">
                           Tên size / biến thể <span className="text-rose-500">*</span>
                         </label>
-                        <input
+                        <Input
                           type="text"
+                          controlSize="sm"
                           disabled={isSubmitting}
+                          hasError={Boolean(nameErr)}
                           value={v.name}
                           onChange={(e) =>
                             handleVariantChange(idx, "name", e.target.value)
                           }
                           placeholder="Ví dụ: Thường, Lớn, Đặc biệt..."
-                          className={`w-full h-9 px-3 rounded-xl border text-base md:text-xs font-normal bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors ${
-                            nameErr
-                              ? "border-rose-300 focus:ring-1 focus:ring-rose-500"
-                              : "border-slate-200 focus:border-[#1B6B56] focus:ring-1 focus:ring-[#1B6B56]"
-                          }`}
                         />
                         {nameErr && (
                           <p className="text-[11px] text-rose-600 font-medium mt-1">
@@ -275,29 +249,28 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                         <label className="text-xs font-semibold text-slate-700 block mb-1.5">
                           Giá bán (VND) <span className="text-rose-500">*</span>
                         </label>
-                        <div className="relative">
-                          <input
-                            type="text"
-                            disabled={isSubmitting}
-                            value={formatNumberInput(v.priceVnd)}
-                            onChange={(e) =>
-                              handleVariantChange(
-                                idx,
-                                "priceVnd",
-                                parseNumberInput(e.target.value),
-                              )
-                            }
-                            placeholder="35.000"
-                            className={`w-full h-9 pl-3 pr-7 rounded-xl border text-base md:text-xs font-bold text-[#1B6B56] bg-white tabular-nums focus:outline-none transition-colors ${
-                              priceErr
-                                ? "border-rose-300 focus:ring-1 focus:ring-rose-500"
-                                : "border-slate-200 focus:border-[#1B6B56] focus:ring-1 focus:ring-[#1B6B56]"
-                            }`}
-                          />
-                          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">
-                            đ
-                          </span>
-                        </div>
+                        <Input
+                          type="text"
+                          controlSize="sm"
+                          disabled={isSubmitting}
+                          hasError={Boolean(priceErr)}
+                          value={formatNumberInput(v.priceVnd)}
+                          onChange={(e) =>
+                            handleVariantChange(
+                              idx,
+                              "priceVnd",
+                              parseNumberInput(e.target.value),
+                            )
+                          }
+                          placeholder="35.000"
+                          className="!font-bold !text-[#35977D] tabular-nums"
+                          rightIconClassName="pointer-events-none"
+                          rightIcon={
+                            <span className="text-xs font-bold text-slate-400">
+                              đ
+                            </span>
+                          }
+                        />
                         {priceErr && (
                           <p className="text-[11px] text-rose-600 font-medium mt-1">
                             {priceErr}
@@ -336,21 +309,11 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                         className="inline-flex items-center gap-1.5 cursor-pointer group text-left"
                         aria-label={`Đặt cỡ ${v.name || idx + 1} làm mặc định`}
                       >
-                        <div
-                          className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
-                            v.isDefault
-                              ? "border-[#1B6B56] bg-[#1B6B56]"
-                              : "border-slate-300 bg-white group-hover:border-[#1B6B56]"
-                          }`}
-                        >
-                          {v.isDefault && (
-                            <div className="w-1.5 h-1.5 rounded-full bg-white" />
-                          )}
-                        </div>
+                        <RadioIndicator checked={v.isDefault} size="sm" />
                         <span
                           className={`text-xs ${
                             v.isDefault
-                              ? "font-bold text-[#1B6B56]"
+                              ? "font-bold text-[#35977D]"
                               : "text-slate-600 group-hover:text-slate-900"
                           }`}
                         >
@@ -367,7 +330,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                         }
                         className={`h-6 px-2.5 rounded-lg text-[11px] font-medium border-0 flex items-center gap-1.5 transition-colors ${
                           v.isActive !== false
-                            ? "bg-emerald-500/10 text-[#1B6B56] hover:bg-emerald-500/20"
+                            ? "bg-emerald-500/10 text-[#35977D] hover:bg-emerald-500/20"
                             : "bg-slate-100 text-slate-500 hover:bg-slate-200"
                         }`}
                         title={
@@ -378,7 +341,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            v.isActive !== false ? "bg-[#1B6B56]" : "bg-slate-400"
+                            v.isActive !== false ? "bg-[#35977D]" : "bg-slate-400"
                           }`}
                         />
                         <span>

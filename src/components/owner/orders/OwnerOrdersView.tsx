@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Info,
   Inbox,
-  RefreshCw,
   Bell,
 } from "lucide-react";
 import type { OrderDetail } from "../../../../docs/contracts/types";
@@ -27,6 +26,7 @@ import { OrdersQueueSkeleton, OrderDetailSkeleton } from "../OwnerTabSkeletons";
 import type { ConnectionViewState } from "@/components/realtime";
 import { useOwnerOrdersQuery } from "./use-owner-orders-query";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { Drawer } from "@/components/ui";
 
 export interface OwnerOrdersViewProps {
   initialOrders?: OrderDetail[];
@@ -293,7 +293,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           aria-live="polite"
           className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 shadow-sm animate-dialog-card-in ${
             toast.type === "success"
-              ? "bg-emerald-500/10 text-[#1B6B56] border-0"
+              ? "bg-emerald-500/10 text-[#35977D] border-0"
               : toast.type === "error"
                 ? "bg-rose-50 text-rose-700 border border-rose-200"
                 : "bg-sky-50 text-sky-700 border border-sky-200"
@@ -301,7 +301,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
         >
           <div className="flex items-center gap-2">
             {toast.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1B6B56]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#35977D]" />
             ) : toast.type === "error" ? (
               <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
             ) : (
@@ -391,7 +391,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                 <button
                   type="button"
                   onClick={() => loadOrders(true)}
-                  className="h-10 px-4 rounded-xl text-sm font-semibold bg-[#1B6B56] text-white hover:bg-[#145343]"
+                  className="h-10 px-4 rounded-xl text-sm font-semibold bg-[#35977D] text-white hover:bg-[#2B836B]"
                 >
                   Thử lại
                 </button>
@@ -418,7 +418,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                     <button
                       type="button"
                       onClick={handleApplyRefreshOrScroll}
-                      className="h-9 px-4 rounded-full bg-[#1B6B56] hover:bg-[#145343] text-white text-xs sm:text-sm font-semibold shadow-none flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+                      className="h-9 px-4 rounded-full bg-[#35977D] hover:bg-[#2B836B] text-white text-xs sm:text-sm font-semibold shadow-none flex items-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
                       aria-label={
                         p02Props.refreshAvailable
                           ? "Có đơn mới, cập nhật danh sách"
@@ -501,60 +501,48 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       </div>
 
       {/* =====================================================================
-          MOBILE SHEET CHI TIẾT (< 1024px): Slide-up Sheet có animation
+          MOBILE / TABLET DRAWER CHI TIẾT (< 1024px): Drawer chuẩn Desktop/Mobile
          ===================================================================== */}
       {isMobileSheetOpen && (selectedOrder || isLoadingDetail) && (
-        <div
-          className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs lg:hidden ${
-            isSheetClosing
-              ? "animate-dialog-backdrop-out"
-              : "animate-dialog-backdrop-in"
-          }`}
-          role="dialog"
-          aria-modal="true"
-          onClick={handleCloseMobileSheet}
+        <Drawer
+          isClosing={isSheetClosing}
+          onClose={handleCloseMobileSheet}
+          backdropClassName="lg:hidden"
+          maxWidthClass="sm:max-w-[490px]"
+          aria-label="Chi tiết phiếu đơn"
         >
-          <div
-            className={`bg-white w-full sm:max-w-lg rounded-t-[28px] sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200/80 ${
-              isSheetClosing
-                ? "animate-sheet-slide-down"
-                : "animate-sheet-slide-up"
-            }`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header Sheet mobile */}
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-white">
-              <span className="text-base font-semibold text-slate-900">
-                Chi tiết phiếu đơn
-              </span>
-              <button
-                type="button"
-                onClick={handleCloseMobileSheet}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-                aria-label="Đóng chi tiết"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Nội dung panel chi tiết */}
-            <div className="flex-1 overflow-hidden">
-              <OrderDetailPanel
-                order={selectedOrder}
-                showFullReceivedAt={view === "history"}
-                isLoadingDetail={isLoadingDetail}
-                isActionPending={isActionPending}
-                pendingActionType={pendingActionType}
-                pendingActionOrderId={pendingActionOrderId}
-                onMarkReady={handleMarkReady}
-                onComplete={handleComplete}
-                onVerifyTakeawayPickup={handleVerifyTakeawayPickup}
-                onOpenCashConfirm={handleOpenCashConfirm}
-                onOpenCancel={handleOpenCancelOrder}
-              />
-            </div>
+          {/* Header Sheet mobile */}
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-white shrink-0">
+            <span className="text-base font-semibold text-slate-900">
+              Chi tiết phiếu đơn
+            </span>
+            <button
+              type="button"
+              onClick={handleCloseMobileSheet}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              aria-label="Đóng chi tiết"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+
+          {/* Nội dung panel chi tiết */}
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <OrderDetailPanel
+              order={selectedOrder}
+              showFullReceivedAt={view === "history"}
+              isLoadingDetail={isLoadingDetail}
+              isActionPending={isActionPending}
+              pendingActionType={pendingActionType}
+              pendingActionOrderId={pendingActionOrderId}
+              onMarkReady={handleMarkReady}
+              onComplete={handleComplete}
+              onVerifyTakeawayPickup={handleVerifyTakeawayPickup}
+              onOpenCashConfirm={handleOpenCashConfirm}
+              onOpenCancel={handleOpenCancelOrder}
+            />
+          </div>
+        </Drawer>
       )}
 
       {/* =====================================================================

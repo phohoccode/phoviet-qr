@@ -78,7 +78,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'completed':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1B6B56]/10 text-[#1B6B56] border-0 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#35977D]/10 text-[#35977D] border-0 ${className}`}
         >
           <PackageCheck className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Đã giao</span>
@@ -109,7 +109,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     case 'paid':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1B6B56]/10 text-[#1B6B56] border-0 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#35977D]/10 text-[#35977D] border-0 ${className}`}
         >
           <Check className="w-3.5 h-3.5" aria-hidden="true" />
           <span className='whitespace-nowrap'>Đã trả tiền</span>

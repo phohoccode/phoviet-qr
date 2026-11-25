@@ -48,7 +48,7 @@ export const DailyRevenueChannelComparison: React.FC<DailyRevenueChannelComparis
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                       isDineIn
-                        ? "bg-slate-100 text-[#1B6B56]"
+                        ? "bg-slate-100 text-[#35977D]"
                         : "bg-slate-100 text-sky-700"
                     }`}
                   >
@@ -64,7 +64,7 @@ export const DailyRevenueChannelComparison: React.FC<DailyRevenueChannelComparis
               </div>
 
               <div className="space-y-1 mt-1">
-                <div className="text-xl font-extrabold text-[#1B6B56]">
+                <div className="text-xl font-extrabold text-[#35977D]">
                   {formatVnd(ch.netCollected)}
                 </div>
                 <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
@@ -85,7 +85,7 @@ export const DailyRevenueChannelComparison: React.FC<DailyRevenueChannelComparis
               <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mt-3">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
-                    isDineIn ? "bg-[#1B6B56]" : "bg-sky-600"
+                    isDineIn ? "bg-[#35977D]" : "bg-sky-600"
                   }`}
                   style={{ width: `${Math.min(100, Math.max(0, share))}%` }}
                 />

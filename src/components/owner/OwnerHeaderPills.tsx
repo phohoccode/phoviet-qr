@@ -63,9 +63,9 @@ export const OwnerHeaderPills: React.FC<OwnerHeaderPillsProps> = ({
             key={tab.id}
             type="button"
             onClick={() => onTabChange(tab.id)}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-xs md:text-sm font-semibold transition-all duration-150 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-xs md:text-sm font-semibold transition-all duration-150 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
               isActive
-                ? "bg-[#1B6B56] text-white shadow-xs"
+                ? "bg-[#35977D] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
             }`}
             aria-current={isActive ? "page" : undefined}

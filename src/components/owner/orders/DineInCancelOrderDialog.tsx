@@ -12,6 +12,7 @@ import {
 import type { OrderDetail } from "../../../../docs/contracts/types";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { RadioIndicator } from "@/components/ui/Radio";
+import { Textarea } from "@/components/ui";
 import {
   type OrderCancellationReason,
   type CancelOwnerOrderInput,
@@ -20,6 +21,7 @@ import {
   formatCancellationErrorMessage,
 } from "./order-cancellation-types";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "../use-animated-dialog-close";
 
 export interface DineInCancelOrderDialogProps {
   order: OrderDetail | null;
@@ -62,6 +64,7 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
   const [isAcknowledged, setIsAcknowledged] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
 
   // Stable UUID ref cho idempotency / retry khi gặp sự cố mạng hoặc timeout
   const requestIdRef = useRef<string>(crypto.randomUUID());
@@ -86,12 +89,12 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !isSubmitting) {
-        onClose();
+        handleAnimatedClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isSubmitting, onClose]);
+  }, [isSubmitting, handleAnimatedClose]);
 
   const ticketDisplay =
     order.ticketNo !== null && order.ticketNo !== undefined
@@ -127,7 +130,7 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
 
     try {
       await onConfirmCancel(order, payload);
-      onClose();
+      handleAnimatedClose();
     } catch (err: unknown) {
       setErrorMessage(formatCancellationErrorMessage(err));
     } finally {
@@ -137,14 +140,20 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs animate-dialog-backdrop-in ${className}`}
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs ${
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
+      } ${className}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      onClick={() => !isSubmitting && onClose()}
+      onClick={() => !isSubmitting && handleAnimatedClose()}
     >
       <div
-        className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-sheet-slide-up sm:animate-dialog-card-in max-h-[92dvh] sm:max-h-[90vh] flex flex-col"
+        className={`bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92dvh] sm:max-h-[90vh] flex flex-col ${
+          isClosing
+            ? "animate-sheet-slide-down sm:animate-dialog-card-out"
+            : "animate-sheet-slide-up sm:animate-dialog-card-in"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* 1. Header hộp thoại */}
@@ -171,8 +180,8 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
             type="button"
             ref={initialFocusRef}
             disabled={isSubmitting}
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+            onClick={handleAnimatedClose}
+            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             aria-label="Đóng hộp thoại hủy đơn"
           >
             <X className="w-4 h-4" />
@@ -185,7 +194,7 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-1.5 text-xs text-slate-700">
-                <MapPin className="w-3.5 h-3.5 text-[#1B6B56]" />
+                <MapPin className="w-3.5 h-3.5 text-[#35977D]" />
                 <span className="font-semibold text-slate-900">
                   {order.table?.label || "Tại bàn"}
                 </span>
@@ -195,7 +204,7 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
                   <span className="tabular-nums">{order.itemCount}</span> phần món
                 </span>
               </div>
-              <p className="text-sm md:text-base font-bold text-[#1B6B56] tabular-nums">
+              <p className="text-sm md:text-base font-bold text-[#35977D] tabular-nums">
                 {amountFormatted}
               </p>
             </div>
@@ -273,8 +282,8 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
                     }}
                     className={`w-full p-2.5 sm:p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2.5 focus:outline-none ${
                       isSelected
-                        ? "border-[#1B6B56] bg-[#E8F5F0] text-slate-900 font-bold shadow-xs"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                        ? "border-[#35977D] bg-[#E8F4F0]/50 text-slate-900 font-bold shadow-none"
+                        : "border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300"
                     } ${isSubmitting ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                     data-testid={`cancel-reason-${reasonKey}`}
                   >
@@ -312,11 +321,12 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
                 {note.length}/500
               </span>
             </div>
-            <textarea
+            <Textarea
               id="cancel-order-note"
               rows={2}
               maxLength={500}
               disabled={isSubmitting}
+              hasError={isOtherReason && !note.trim()}
               value={note}
               onChange={(e) => {
                 setNote(e.target.value);
@@ -327,11 +337,6 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
                   ? "Vui lòng nêu rõ lý do hủy đơn (tối đa 500 ký tự)..."
                   : "Ghi chú nội bộ cho ca làm việc..."
               }
-              className={`w-full p-3 rounded-xl border text-base md:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors ${
-                isOtherReason && !note.trim()
-                  ? "border-rose-300 bg-rose-50/30 focus:border-rose-600"
-                  : "border-slate-200 bg-white focus:border-[#1B6B56]"
-              }`}
               data-testid="cancel-order-note-input"
             />
           </div>
@@ -359,8 +364,8 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
           <button
             type="button"
             disabled={isSubmitting}
-            onClick={onClose}
-            className="h-11 px-4 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors disabled:opacity-50 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+            onClick={handleAnimatedClose}
+            className="h-11 px-4 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors disabled:opacity-50 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             data-testid="cancel-order-back-button"
           >
             Quay lại

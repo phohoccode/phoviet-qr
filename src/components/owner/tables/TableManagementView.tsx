@@ -33,6 +33,7 @@ import { useTableManagementLifecycle } from "./use-table-management-lifecycle";
 import { useOwnerTableBill } from "./use-owner-table-bill";
 import { useOwnerTableCommands } from "./use-owner-table-commands";
 import { useOwnerTableRecovery } from "./use-owner-table-recovery";
+import { Input } from "@/components/ui";
 
 export interface TableManagementViewProps {
   tables: OwnerTable[];
@@ -271,9 +272,9 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col gap-4">
+    <div className="flex-1 h-full min-h-0 overflow-hidden flex flex-col gap-3 sm:gap-4">
       {/* 1. Header chính: Tiêu đề + Thống kê + CTA Thêm bàn */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+      <div className="shrink-0 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-lg md:text-xl font-bold tracking-tight text-slate-900">
@@ -296,10 +297,10 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
               onClick={onRefresh}
               disabled={isLoading}
               aria-label="Làm mới danh sách bàn"
-              className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 flex items-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+              className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 flex items-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             >
               <RefreshCw
-                className={`w-4 h-4 text-[#1B6B56] ${isLoading ? "animate-spin" : ""}`}
+                className={`w-4 h-4 text-[#35977D] ${isLoading ? "animate-spin" : ""}`}
                 aria-hidden="true"
               />
               <span>Làm mới</span>
@@ -309,7 +310,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}
-            className="flex-1 sm:flex-none h-10 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-none active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+            className="flex-1 sm:flex-none h-10 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-none active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Thêm bàn</span>
@@ -321,7 +322,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       {actionError && (
         <div
           role="alert"
-          className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2 animate-in fade-in"
+          className="shrink-0 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2 animate-in fade-in"
         >
           <span>{actionError}</span>
           <button
@@ -335,18 +336,30 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       )}
 
       {/* 2. Thanh công cụ tìm kiếm và lọc trạng thái bàn */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+      <div className="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         {/* Tìm kiếm */}
-        <div className="relative flex-1 max-w-sm h-10">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm theo tên bàn..."
-            className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-base md:text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15 transition-all shadow-none"
-          />
-        </div>
+        <Input
+          type="text"
+          containerClassName="flex-1 max-w-sm"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Tìm theo tên bàn..."
+          aria-label="Tìm theo tên bàn"
+          leftIcon={<Search className="w-4 h-4" aria-hidden="true" />}
+          rightIcon={
+            searchQuery ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all"
+                title="Xóa từ khóa"
+                aria-label="Xóa tìm kiếm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : undefined
+          }
+        />
 
         {/* Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -355,7 +368,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             onClick={() => setFilterMode("all")}
             className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "all"
-                ? "bg-[#1B6B56] text-white shadow-none"
+                ? "bg-[#35977D] text-white shadow-none"
                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
             }`}
           >
@@ -366,7 +379,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             onClick={() => setFilterMode("occupied")}
             className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "occupied"
-                ? "bg-[#1B6B56] text-white shadow-none"
+                ? "bg-[#35977D] text-white shadow-none"
                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
             }`}
           >
@@ -377,7 +390,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             onClick={() => setFilterMode("empty")}
             className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "empty"
-                ? "bg-[#1B6B56] text-white shadow-none"
+                ? "bg-[#35977D] text-white shadow-none"
                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
             }`}
           >
@@ -388,7 +401,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             onClick={() => setFilterMode("inactive")}
             className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "inactive"
-                ? "bg-[#1B6B56] text-white shadow-none"
+                ? "bg-[#35977D] text-white shadow-none"
                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
             }`}
           >
@@ -401,7 +414,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       {openSessionError && (
         <div
           role="alert"
-          className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2 animate-in fade-in"
+          className="shrink-0 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2 animate-in fade-in"
         >
           <span>{openSessionError.message}</span>
           <button
@@ -414,75 +427,78 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         </div>
       )}
 
-      {/* Lỗi nạp dữ liệu */}
-      {!isLoading && errorMessage && (
-        <OwnerErrorState
-          title="Không thể tải sơ đồ bàn"
-          description={errorMessage}
-          onRetry={onRefresh}
-        />
-      )}
-
-      {/* Danh sách rỗng */}
-      {!isLoading && !errorMessage && tables.length === 0 && (
-        <OwnerEmptyState
-          title="Chưa có bàn nào trong quán"
-          description="Hãy tạo bàn phục vụ đầu tiên để bắt đầu in mã QR và đón khách."
-        />
-      )}
-
-      {/* Không tìm thấy kết quả theo bộ lọc */}
-      {!isLoading &&
-        !errorMessage &&
-        tables.length > 0 &&
-        filteredTables.length === 0 && (
-          <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2">
-            <p className="text-xs font-semibold text-slate-900">
-              Không có bàn nào phù hợp
-            </p>
-            <p className="text-xs text-slate-500">
-              Thử thay đổi từ khóa tìm kiếm hoặc bỏ chọn bộ lọc.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setFilterMode("all");
-              }}
-              className="mt-2 h-8 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Đặt lại bộ lọc
-            </button>
-          </div>
+      {/* 3. Vùng cuộn riêng cho danh sách thẻ bàn & trạng thái nạp */}
+      <div className="flex-1 min-h-0 overflow-y-auto pr-1 pb-4 custom-scrollbar">
+        {/* Lỗi nạp dữ liệu */}
+        {!isLoading && errorMessage && (
+          <OwnerErrorState
+            title="Không thể tải sơ đồ bàn"
+            description={errorMessage}
+            onRetry={onRefresh}
+          />
         )}
 
-      {/* 3. Lưới các bàn phục vụ hoặc Skeleton */}
-      {isLoading ? (
-        <TablesGridSkeleton />
-      ) : !errorMessage && filteredTables.length > 0 ? (
-        <OwnerTableGrid
-          tables={filteredTables}
-          hasActiveQr={(id) => Boolean(resolveActiveTableQr(id))}
-          openingTableId={openingTableId}
-          togglingTableId={togglingTableId}
-          openMenuTableId={openMenuTableId}
-          onMenuChange={setOpenMenuTableId}
-          onEdit={setTableToEdit}
-          onViewQr={setSelectedTableForQr}
-          onToggleActive={handleToggleTableActive}
-          onTransfer={onTransferDevice ? handleOpenTransferDialog : undefined}
-          onEndEmptySession={(table) => {
-            setEndEmptySessionError(null);
-            setTableToEndEmptySession(table);
-          }}
-          onDelete={(table) => {
-            setDeleteTableError(null);
-            setTableToDelete(table);
-          }}
-          onOpenDetail={handleOpenTableDetail}
-          onOpenSession={handleOpenTableSession}
-        />
-      ) : null}
+        {/* Danh sách rỗng */}
+        {!isLoading && !errorMessage && tables.length === 0 && (
+          <OwnerEmptyState
+            title="Chưa có bàn nào trong quán"
+            description="Hãy tạo bàn phục vụ đầu tiên để bắt đầu in mã QR và đón khách."
+          />
+        )}
+
+        {/* Không tìm thấy kết quả theo bộ lọc */}
+        {!isLoading &&
+          !errorMessage &&
+          tables.length > 0 &&
+          filteredTables.length === 0 && (
+            <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2">
+              <p className="text-xs font-semibold text-slate-900">
+                Không có bàn nào phù hợp
+              </p>
+              <p className="text-xs text-slate-500">
+                Thử thay đổi từ khóa tìm kiếm hoặc bỏ chọn bộ lọc.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setFilterMode("all");
+                }}
+                className="mt-2 h-8 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Đặt lại bộ lọc
+              </button>
+            </div>
+          )}
+
+        {/* Lưới các bàn phục vụ hoặc Skeleton */}
+        {isLoading ? (
+          <TablesGridSkeleton />
+        ) : !errorMessage && filteredTables.length > 0 ? (
+          <OwnerTableGrid
+            tables={filteredTables}
+            hasActiveQr={(id) => Boolean(resolveActiveTableQr(id))}
+            openingTableId={openingTableId}
+            togglingTableId={togglingTableId}
+            openMenuTableId={openMenuTableId}
+            onMenuChange={setOpenMenuTableId}
+            onEdit={setTableToEdit}
+            onViewQr={setSelectedTableForQr}
+            onToggleActive={handleToggleTableActive}
+            onTransfer={onTransferDevice ? handleOpenTransferDialog : undefined}
+            onEndEmptySession={(table) => {
+              setEndEmptySessionError(null);
+              setTableToEndEmptySession(table);
+            }}
+            onDelete={(table) => {
+              setDeleteTableError(null);
+              setTableToDelete(table);
+            }}
+            onOpenDetail={handleOpenTableDetail}
+            onOpenSession={handleOpenTableSession}
+          />
+        ) : null}
+      </div>
 
       {/* =====================================================================
           HỘP THOẠI MODAL (Add / Edit / QR / Session Detail)

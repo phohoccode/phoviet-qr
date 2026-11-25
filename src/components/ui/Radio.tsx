@@ -4,9 +4,9 @@ import React, { forwardRef, useId } from "react";
 
 /* ==========================================================================
    RADIO DESIGN TOKENS & UTILITIES (Phở Việt Minimal Emerald POS)
-   - Checked: Emerald primary #1B6B56, inner white dot
-   - Unchecked: White background, 1.5px border #CBD5E1, hover border #1B6B56
-   - Focus: Ring 2px #1B6B56 with 2px white offset
+   - Checked: Emerald primary #35977D, inner white dot
+   - Unchecked: White background, 1.5px border #CBD5E1, hover border #35977D
+   - Focus: Ring 2px #35977D with 2px white offset
    - Radius: 9999px (rounded-full)
    ========================================================================== */
 
@@ -50,8 +50,8 @@ export const RadioIndicator: React.FC<RadioIndicatorProps> = ({
         disabled
           ? "bg-[#F1F5F9] border border-slate-200 opacity-50 cursor-not-allowed"
           : checked
-            ? "bg-[#1B6B56] border border-[#1B6B56] shadow-2xs"
-            : "bg-white border-[1.5px] border-[#CBD5E1] hover:border-[#1B6B56]"
+            ? "bg-[#35977D] border border-[#35977D] shadow-2xs"
+            : "bg-white border-[1.5px] border-[#CBD5E1] hover:border-[#35977D]"
       } ${className}`}
     >
       {checked && (
@@ -139,7 +139,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
           checked={isChecked}
           disabled={disabled}
           size={size}
-          className={`peer-focus-visible:ring-2 peer-focus-visible:ring-[#1B6B56] peer-focus-visible:ring-offset-2 peer-focus-visible:outline-none ${boxClassName}`}
+          className={`peer-focus-visible:ring-2 peer-focus-visible:ring-[#35977D] peer-focus-visible:ring-offset-2 peer-focus-visible:outline-none ${boxClassName}`}
         />
       </div>
     );
@@ -226,12 +226,12 @@ export const RadioCard: React.FC<RadioCardProps> = ({
       disabled={disabled}
       onClick={onSelect}
       aria-label={ariaLabel}
-      className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
+      className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
         disabled
           ? "bg-[#F1F5F9] border-slate-200 opacity-50 cursor-not-allowed"
           : checked
-            ? "bg-[#E8F5F0] border-[#1B6B56] text-slate-900 shadow-2xs"
-            : "bg-white border-slate-200 hover:border-[#BCE3D4] hover:bg-slate-50 text-slate-700"
+            ? "bg-[#E8F4F0] border-[#35977D] text-slate-900 shadow-2xs"
+            : "bg-white border-slate-200 hover:border-[#C6E7DC] hover:bg-slate-50 text-slate-700"
       } ${className}`}
     >
       <div className="flex items-center gap-2.5 min-w-0">

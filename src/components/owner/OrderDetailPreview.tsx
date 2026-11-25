@@ -125,7 +125,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
                       )}
                     </div>
                   </div>
-                  <span className="text-xs font-bold text-[#1B6B56]">
+                  <span className="text-xs font-bold text-[#35977D]">
                     {formattedLineTotal}
                   </span>
                 </div>
@@ -165,7 +165,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
           <button
             type="button"
             onClick={() => onMarkReady?.(order.id)}
-            className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] text-white rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+            className="w-full h-11 bg-[#35977D] hover:bg-[#2B836B] text-white rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
           >
             <Bell className="w-4 h-4" aria-hidden="true" />
             <span>Đánh dấu món đã sẵn sàng</span>
@@ -176,7 +176,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
           <button
             type="button"
             onClick={() => onComplete?.(order.id)}
-            className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] text-white rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+            className="w-full h-11 bg-[#35977D] hover:bg-[#2B836B] text-white rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
           >
             <PackageCheck className="w-4 h-4" aria-hidden="true" />
             <span>

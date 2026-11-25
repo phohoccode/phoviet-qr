@@ -76,7 +76,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
           <span
             className={`inline-flex items-center text-xs font-medium leading-none px-2.5 py-1 rounded-lg border-0 ${
               currentQr.active
-                ? "bg-emerald-500/10 text-[#1B6B56]"
+                ? "bg-emerald-500/10 text-[#35977D]"
                 : "bg-slate-100 text-slate-500"
             }`}
           >
@@ -108,12 +108,12 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
         {justRotated && (
           <div
             role="alert"
-            className="mb-4 p-3 bg-emerald-500/10 rounded-xl text-xs text-[#1B6B56] border-0 flex items-start gap-2"
+            className="mb-4 p-3 bg-emerald-500/10 rounded-xl text-xs text-[#35977D] border-0 flex items-start gap-2"
           >
-            <RefreshCw className="w-4 h-4 shrink-0 text-[#1B6B56] mt-0.5" aria-hidden="true" />
+            <RefreshCw className="w-4 h-4 shrink-0 text-[#35977D] mt-0.5" aria-hidden="true" />
             <div>
               <p className="font-bold">Đã đổi mã QR quầy mới!</p>
-              <p className="text-[11px] text-[#1B6B56]/80 mt-0.5">
+              <p className="text-[11px] text-[#35977D]/80 mt-0.5">
                 Hãy in lại phiếu dán tại quầy để khách quét đúng địa chỉ mới nhất.
               </p>
             </div>
@@ -145,7 +145,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
               type="button"
               disabled={isCreating}
               onClick={handleCreateTakeawayQr}
-              className="h-9 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-none"
+              className="h-9 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-none"
             >
               {isCreating ? (
                 <>
@@ -169,7 +169,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
               type="button"
               disabled={isCreating}
               onClick={handleCreateTakeawayQr}
-              className="h-9 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-none"
+              className="h-9 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-none"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Tạo lại mã QR mang đi</span>
@@ -190,7 +190,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
 
               <div className="flex-1 w-full min-w-0 space-y-2.5">
                 <div>
-                  <span className="text-[11px] font-bold text-[#1B6B56] uppercase tracking-wider block">
+                  <span className="text-[11px] font-bold text-[#35977D] uppercase tracking-wider block">
                     {storeName}
                   </span>
                   <p className="text-sm font-semibold text-slate-900">
@@ -205,7 +205,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="shrink-0 px-2 py-1 rounded hover:bg-slate-50 text-[#1B6B56] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                    className="shrink-0 px-2 py-1 rounded hover:bg-slate-50 text-[#35977D] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     {copiedLink ? (
                       <>
@@ -249,7 +249,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="h-10 px-3 rounded-xl bg-[#1B6B56] hover:bg-[#145343] text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-none"
+                className="h-10 px-3 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-none"
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
                 <span>{isPrinting ? "Đang mở in..." : "In phiếu"}</span>

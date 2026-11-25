@@ -91,7 +91,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
           {/* 1. Header bên trái & Controls Mobile bên phải (Khớp Image 4 & HTML reference) */}
           <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-[#1B6B56] overflow-hidden flex items-center justify-center text-white shadow-xs shrink-0 border border-emerald-600/30">
+              <div className="w-10 h-10 rounded-xl bg-[#35977D] overflow-hidden flex items-center justify-center text-white shadow-xs shrink-0 border border-emerald-600/30">
                 <Image
                   src="/brand/logo.png"
                   alt={storeName}
@@ -102,7 +102,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-bold tracking-wider text-[#1B6B56] uppercase leading-tight block">
+                <span className="text-[10px] font-bold tracking-wider text-[#35977D] uppercase leading-tight block">
                   QUẢN LÝ QUÁN
                 </span>
                 <h1 className="text-sm md:text-base font-extrabold text-slate-900 leading-tight truncate">
@@ -183,10 +183,10 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
           {/* 3. Khu vực tài khoản chủ quán bên phải (Desktop) */}
           <div className="hidden md:flex items-center gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-[#1B6B56] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[#35977D] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
                 {ownerName.charAt(0).toUpperCase()}
               </div>
-              <div className="text-right">
+              <div className="text-left">
                 <p className="text-xs font-bold text-slate-900 leading-tight">
                   {ownerName}
                 </p>

@@ -92,7 +92,7 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
       : null;
 
   const selectedCls = isSelected
-    ? "border-[#1B6B56] bg-[#E8F5F0]/50"
+    ? "border-[#35977D] bg-[#E8F4F0]/50"
     : "border-slate-200/80 bg-white hover:border-slate-300";
 
   return (

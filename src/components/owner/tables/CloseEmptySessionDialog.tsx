@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { AlertTriangle, Clock, Loader2, X, AlertCircle } from "lucide-react";
 import type { OwnerTable } from "@/types/contracts/table-qr";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
 
 export interface CloseEmptySessionDialogProps {
   isOpen: boolean;
@@ -30,18 +31,19 @@ export const CloseEmptySessionDialog: React.FC<
   onConfirm,
 }) => {
   useScrollLock(isOpen);
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
 
   // Bắt phím Escape để đóng modal an toàn
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !isSubmitting) {
-        onClose();
+        handleAnimatedClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isSubmitting, onClose]);
+  }, [isOpen, isSubmitting, handleAnimatedClose]);
 
   if (!isOpen || !table || !table.session) return null;
 
@@ -53,7 +55,9 @@ export const CloseEmptySessionDialog: React.FC<
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto ${
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
+      }`}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="close-empty-dialog-title"
@@ -62,11 +66,15 @@ export const CloseEmptySessionDialog: React.FC<
       {/* Backdrop click blocker */}
       <div
         className="fixed inset-0 -z-10"
-        onClick={() => !isSubmitting && onClose()}
+        onClick={() => !isSubmitting && handleAnimatedClose()}
         aria-hidden="true"
       />
 
-      <div className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-4 sm:p-6 space-y-4 animate-dialog-card-in overflow-hidden my-auto max-h-[calc(100dvh-1.5rem)]">
+      <div
+        className={`w-full max-w-md bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-4 sm:p-6 space-y-4 overflow-hidden my-auto max-h-[calc(100dvh-1.5rem)] ${
+          isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
+        }`}
+      >
         {/* Header với Icon nhận diện & Nút đóng */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -74,7 +82,7 @@ export const CloseEmptySessionDialog: React.FC<
               className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${
                 isExpired
                   ? "bg-amber-50 text-amber-700 border border-amber-200"
-                  : "bg-[#E8F5F0] text-[#1B6B56] border border-[#BCE3D4]"
+                  : "bg-[#E8F4F0] text-[#35977D] border border-[#C6E7DC]"
               }`}
             >
               {isExpired ? (
@@ -101,7 +109,7 @@ export const CloseEmptySessionDialog: React.FC<
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleAnimatedClose}
             disabled={isSubmitting}
             className="w-8 h-8 rounded-xl text-slate-500 hover:bg-slate-50 hover:text-slate-900 flex items-center justify-center transition-colors disabled:opacity-50"
             aria-label="Đóng hộp thoại"
@@ -149,9 +157,9 @@ export const CloseEmptySessionDialog: React.FC<
         <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-200">
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleAnimatedClose}
             disabled={isSubmitting}
-            className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50"
+            className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
           >
             Hủy bỏ
           </button>
@@ -163,7 +171,7 @@ export const CloseEmptySessionDialog: React.FC<
             className={`h-9 px-4 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-2 transition-all shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-60 ${
               isExpired
                 ? "bg-amber-600 hover:bg-amber-700 focus-visible:ring-amber-600"
-                : "bg-[#1B6B56] hover:bg-[#145343] focus-visible:ring-[#1B6B56]"
+                : "bg-[#35977D] hover:bg-[#2B836B] focus-visible:ring-[#35977D]"
             }`}
           >
             {isSubmitting ? (

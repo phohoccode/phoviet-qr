@@ -87,9 +87,9 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
             type="button"
             disabled={pendingType === "master"}
             onClick={() => handleToggleMaster(!masterGate)}
-            className={`h-9 px-3 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50 cursor-pointer ${
+            className={`h-9 px-3 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50 cursor-pointer ${
               masterGate
-                ? "bg-emerald-500/10 text-[#1B6B56] hover:bg-emerald-500/20 border-0"
+                ? "bg-emerald-500/10 text-[#35977D] hover:bg-emerald-500/20 border-0"
                 : "bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border-0"
             }`}
             title={
@@ -132,7 +132,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
           aria-live="polite"
           className={`mb-4 p-3 rounded-xl text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 ${
             statusFeedback.type === "success"
-              ? "bg-emerald-500/10 border-0 text-[#1B6B56]"
+              ? "bg-emerald-500/10 border-0 text-[#35977D]"
               : statusFeedback.type === "error"
                 ? "bg-rose-50 border-rose-200 text-rose-600"
                 : statusFeedback.type === "warning"
@@ -142,7 +142,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
         >
           <div className="flex items-center gap-2 flex-1">
             {statusFeedback.type === "success" && (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1B6B56]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#35977D]" />
             )}
             {statusFeedback.type === "error" && (
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />

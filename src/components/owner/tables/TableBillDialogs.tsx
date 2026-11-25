@@ -1,6 +1,7 @@
 import { CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import type { TablePaymentMethod } from "../../customer/bill/types";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
 
 interface TableSettlementDialogProps {
   tableLabel: string;
@@ -24,21 +25,26 @@ export function TableSettlementDialog({
   handleConfirmSettlement,
 }: TableSettlementDialogProps) {
   useScrollLock(true);
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
 
   return (
     <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto"
+      className={`fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto ${
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
+      }`}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="settle-dialog-title"
       aria-describedby="settle-dialog-desc"
-      onClick={() => !isSubmittingSettle && onClose()}
+      onClick={() => !isSubmittingSettle && handleAnimatedClose()}
     >
       <div
-        className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
+        className={`w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] ${
+          isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-11 h-11 rounded-2xl bg-[#E8F5F0] text-[#1B6B56] flex items-center justify-center">
+        <div className="w-11 h-11 rounded-2xl bg-[#E8F4F0] text-[#35977D] flex items-center justify-center">
           <CheckCircle2 className="w-6 h-6" />
         </div>
 
@@ -54,7 +60,7 @@ export function TableSettlementDialog({
             className="text-xs text-slate-500 mt-1.5 leading-relaxed"
           >
             Số tiền phải thu:{" "}
-            <span className="font-extrabold text-[#1B6B56] text-sm">
+            <span className="font-extrabold text-[#35977D] text-sm">
               {formattedTotal}
             </span>{" "}
             qua hình thức{" "}
@@ -87,7 +93,7 @@ export function TableSettlementDialog({
             type="button"
             disabled={isSubmittingSettle || !isAcknowledged}
             onClick={handleConfirmSettlement}
-            className="w-full h-11 rounded-xl text-xs sm:text-sm font-bold bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full h-11 rounded-xl text-xs sm:text-sm font-bold bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmittingSettle ? (
               <>
@@ -102,7 +108,7 @@ export function TableSettlementDialog({
           <button
             type="button"
             disabled={isSubmittingSettle}
-            onClick={onClose}
+            onClick={handleAnimatedClose}
             className="w-full h-11 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
           >
             Quay lại kiểm tra
@@ -129,18 +135,23 @@ export function TablePinRotationDialog({
   handleRotatePin,
 }: TablePinRotationDialogProps) {
   useScrollLock(true);
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
 
   return (
     <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto"
+      className={`fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto ${
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
+      }`}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="rotate-dialog-title"
       aria-describedby="rotate-dialog-desc"
-      onClick={() => !isRotating && onClose()}
+      onClick={() => !isRotating && handleAnimatedClose()}
     >
       <div
-        className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
+        className={`w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] ${
+          isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -190,7 +201,7 @@ export function TablePinRotationDialog({
           <button
             type="button"
             disabled={isRotating}
-            onClick={onClose}
+            onClick={handleAnimatedClose}
             className="w-full h-10 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
           >
             Hủy bỏ
@@ -217,21 +228,26 @@ export function TableReleaseDialog({
   handleCloseSession,
 }: TableReleaseDialogProps) {
   useScrollLock(true);
+  const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
 
   return (
     <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-dialog-backdrop-in overflow-y-auto"
+      className={`fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto ${
+        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
+      }`}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="close-dialog-title"
       aria-describedby="close-dialog-desc"
-      onClick={() => !isSubmittingClose && onClose()}
+      onClick={() => !isSubmittingClose && handleAnimatedClose()}
     >
       <div
-        className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
+        className={`w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] ${
+          isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-10 rounded-2xl bg-[#E8F5F0] text-[#1B6B56] flex items-center justify-center">
+        <div className="w-10 h-10 rounded-2xl bg-[#E8F4F0] text-[#35977D] flex items-center justify-center">
           <CheckCircle2 className="w-5 h-5" />
         </div>
 
@@ -262,7 +278,7 @@ export function TableReleaseDialog({
             type="button"
             disabled={isSubmittingClose}
             onClick={handleCloseSession}
-            className="w-full h-11 rounded-xl text-xs font-bold bg-[#1B6B56] hover:bg-[#145343] text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+            className="w-full h-11 rounded-xl text-xs font-bold bg-[#35977D] hover:bg-[#2B836B] text-white flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
           >
             {isSubmittingClose ? (
               <>
@@ -277,7 +293,7 @@ export function TableReleaseDialog({
           <button
             type="button"
             disabled={isSubmittingClose}
-            onClick={onClose}
+            onClick={handleAnimatedClose}
             className="w-full h-10 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
           >
             Quay lại

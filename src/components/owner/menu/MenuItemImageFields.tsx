@@ -80,12 +80,12 @@ export function MenuItemImageFields({ form }: { form: Props }) {
           }}
           className={`w-full p-5 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
             isDragging
-              ? "border-[#1B6B56] bg-[#E8F5F0]"
-              : "border-slate-300 bg-slate-50 hover:border-[#1B6B56] hover:bg-emerald-50/40"
+              ? "border-[#35977D] bg-[#E8F4F0]"
+              : "border-slate-300 bg-slate-50 hover:border-[#35977D] hover:bg-emerald-50/40"
           }`}
         >
           <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center mb-2 shadow-2xs">
-            <Upload className="w-5 h-5 text-[#1B6B56]" aria-hidden="true" />
+            <Upload className="w-5 h-5 text-[#35977D]" aria-hidden="true" />
           </div>
           <span className="text-xs font-bold text-slate-900">
             Chọn ảnh từ thiết bị
@@ -135,7 +135,7 @@ export function MenuItemImageFields({ form }: { form: Props }) {
                   type="button"
                   disabled={isSubmitting || uploadStatus === "uploading"}
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-xs font-semibold text-[#1B6B56] hover:text-[#145343] disabled:opacity-50 transition-colors"
+                  className="text-xs font-semibold text-[#35977D] hover:text-[#2B836B] disabled:opacity-50 transition-colors"
                 >
                   Thay ảnh
                 </button>
@@ -154,13 +154,13 @@ export function MenuItemImageFields({ form }: { form: Props }) {
             {/* Status badge */}
             <div className="shrink-0">
               {uploadStatus === "uploading" && (
-                <span className="text-xs text-[#1B6B56] font-medium flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
+                <span className="text-xs text-[#35977D] font-medium flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
                   <Loader2 className="w-3 h-3 animate-spin" />
                   <span>Đang tải...</span>
                 </span>
               )}
               {uploadStatus === "uploaded" && (
-                <span className="text-xs text-[#1B6B56] font-medium flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
+                <span className="text-xs text-[#35977D] font-medium flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
                   <CheckCircle2 className="w-3 h-3" />
                   <span>Đã tải lên</span>
                 </span>

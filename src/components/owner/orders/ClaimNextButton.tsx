@@ -31,7 +31,7 @@ export const ClaimNextButton: React.FC<ClaimNextButtonProps> = ({
         className={`bg-white border border-slate-200/80 rounded-xl px-3.5 py-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-none ${className}`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-slate-100 text-[#1B6B56] flex items-center justify-center shrink-0">
+          <span className="w-7 h-7 rounded-lg bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
             <ChefHat className="w-4 h-4" />
           </span>
           <p className="text-xs text-slate-900 truncate">
@@ -49,7 +49,7 @@ export const ClaimNextButton: React.FC<ClaimNextButtonProps> = ({
           type="button"
           disabled={isClaiming}
           onClick={onClaimNext}
-          className={`shrink-0 w-full sm:w-auto h-9 flex items-center justify-center gap-1.5 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] ${
+          className={`shrink-0 w-full sm:w-auto h-9 flex items-center justify-center gap-1.5 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
             isClaiming ? "opacity-70 cursor-not-allowed" : "cursor-pointer"
           }`}
           aria-label="Nhận đơn tiếp theo trong hàng đợi chế biến"

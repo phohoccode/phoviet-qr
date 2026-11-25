@@ -28,7 +28,7 @@ export const OwnerEmptyState: React.FC<OwnerEmptyStateProps> = ({
     <div
       className={`flex flex-col items-center justify-center p-8 text-center text-slate-500 bg-white rounded-2xl border border-slate-200/80 ${className}`}
     >
-      <div className="w-12 h-12 rounded-2xl bg-[#E8F5F0] flex items-center justify-center text-[#1B6B56] mb-3">
+      <div className="w-12 h-12 rounded-2xl bg-[#E8F4F0] flex items-center justify-center text-[#35977D] mb-3">
         <Icon className="w-6 h-6" aria-hidden="true" />
       </div>
       <h4 className="text-sm font-bold text-slate-900">{title}</h4>
@@ -41,7 +41,7 @@ export const OwnerEmptyState: React.FC<OwnerEmptyStateProps> = ({
         <button
           type="button"
           onClick={action.onClick}
-          className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1B6B56] text-white hover:bg-[#145343] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] shadow-xs cursor-pointer"
+          className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-[#35977D] text-white hover:bg-[#2B836B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] shadow-xs cursor-pointer"
         >
           {action.label}
         </button>

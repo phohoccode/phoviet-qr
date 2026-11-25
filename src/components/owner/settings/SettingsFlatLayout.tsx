@@ -133,9 +133,9 @@ export const SettingsSwitch: React.FC<SettingsSwitchProps> = ({
       onClick={onToggle}
       className={`
         relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent
-        transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56]
+        transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]
         disabled:opacity-50 disabled:cursor-not-allowed select-none
-        ${checked ? 'bg-[#1B6B56]' : 'bg-slate-300'}
+        ${checked ? 'bg-[#35977D]' : 'bg-slate-300'}
         ${className}
       `}
     >

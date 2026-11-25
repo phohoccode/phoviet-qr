@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import type { OwnerLoginActionState } from "@/features/owner/auth-actions";
+import { Input } from "@/components/ui";
 export type { OwnerLoginActionState };
 
 interface OwnerLoginFormProps {
@@ -32,7 +33,7 @@ interface OwnerLoginFormProps {
  * OwnerLoginForm — Form đăng nhập quản trị viên tối giản.
  * Tuân thủ hệ màu Minimal Emerald POS:
  * - Card trắng bo góc 24px trên canvas xám nhạt bg-slate-50
- * - Accent #1B6B56, CTA chữ trắng #1B6B56 (WCAG AAA)
+ * - Accent #35977D, CTA chữ trắng #35977D (WCAG AAA)
  * - Accessible: aria-describedby, aria-invalid, focus-visible
  * - Touch targets >= 44px trên toàn bộ nút và ô nhập liệu
  * - Tuyệt đối không có link đăng ký / bypass auth
@@ -120,7 +121,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
     >
       {/* 1. Brand Logo & Tiêu đề */}
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#E8F5F0] overflow-hidden text-[#1B6B56] mb-3 shadow-xs">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#E8F4F0] overflow-hidden text-[#35977D] mb-3 shadow-xs">
           <Image
             src="/brand/logo.png"
             alt="Phở Việt Logo"
@@ -160,10 +161,10 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
       {waitingNotice && (
         <div
           role="status"
-          className="mb-5 p-3.5 rounded-xl bg-[#E8F5F0] border border-[#BCE3D4] text-xs sm:text-sm text-[#1B6B56] flex items-start gap-2.5"
+          className="mb-5 p-3.5 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-xs sm:text-sm text-[#35977D] flex items-start gap-2.5"
         >
           <Info
-            className="w-4 h-4 shrink-0 mt-0.5 text-[#1B6B56]"
+            className="w-4 h-4 shrink-0 mt-0.5 text-[#35977D]"
             aria-hidden="true"
           />
           <div className="flex-1 font-medium leading-relaxed">
@@ -188,35 +189,26 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
           >
             Email quản trị viên
           </label>
-          <div className="relative">
-            <Mail
-              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              id={emailInputId}
-              name="email"
-              type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (clientErrors.email) {
-                  setClientErrors((prev) => ({ ...prev, email: undefined }));
-                }
-                if (waitingNotice) setWaitingNotice(null);
-              }}
-              autoComplete="username"
-              placeholder="owner@quan.vn"
-              disabled={isLoading}
-              aria-invalid={!!emailError}
-              aria-describedby={emailError ? emailErrorId : undefined}
-              className={`w-full h-12 pl-10 pr-4 bg-slate-50 border rounded-xl text-sm text-slate-900 placeholder-slate-400 transition-all focus:outline-none focus:ring-2 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed ${
-                emailError
-                  ? "border-rose-300 focus:ring-rose-500 bg-rose-50/30"
-                  : "border-slate-200 focus:ring-[#1B6B56]"
-              }`}
-            />
-          </div>
+          <Input
+            id={emailInputId}
+            name="email"
+            type="email"
+            controlSize="xl"
+            hasError={!!emailError}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (clientErrors.email) {
+                setClientErrors((prev) => ({ ...prev, email: undefined }));
+              }
+              if (waitingNotice) setWaitingNotice(null);
+            }}
+            autoComplete="username"
+            placeholder="owner@quan.vn"
+            disabled={isLoading}
+            aria-describedby={emailError ? emailErrorId : undefined}
+            leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
+          />
           {emailError && (
             <p
               id={emailErrorId}
@@ -236,50 +228,43 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
           >
             Mật khẩu
           </label>
-          <div className="relative">
-            <Lock
-              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              id={passwordInputId}
-              name="password"
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (clientErrors.password) {
-                  setClientErrors((prev) => ({ ...prev, password: undefined }));
-                }
-                if (waitingNotice) setWaitingNotice(null);
-              }}
-              autoComplete="current-password"
-              placeholder="••••••••"
-              disabled={isLoading}
-              aria-invalid={!!passwordError}
-              aria-describedby={passwordError ? passwordErrorId : undefined}
-              className={`w-full h-12 pl-10 pr-12 bg-slate-50 border rounded-xl text-sm text-slate-900 placeholder-slate-400 transition-all focus:outline-none focus:ring-2 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed ${
-                passwordError
-                  ? "border-rose-300 focus:ring-rose-500 bg-rose-50/30"
-                  : "border-slate-200 focus:ring-[#1B6B56]"
-              }`}
-            />
-            {/* Nút ẩn/hiện mật khẩu (Touch target >= 44x44px) */}
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              tabIndex={0}
-              disabled={isLoading}
-              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiển thị mật khẩu"}
-              className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] cursor-pointer"
-            >
-              {showPassword ? (
-                <EyeOff className="w-4 h-4" aria-hidden="true" />
-              ) : (
-                <Eye className="w-4 h-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
+          <Input
+            id={passwordInputId}
+            name="password"
+            type={showPassword ? "text" : "password"}
+            controlSize="xl"
+            hasError={!!passwordError}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (clientErrors.password) {
+                setClientErrors((prev) => ({ ...prev, password: undefined }));
+              }
+              if (waitingNotice) setWaitingNotice(null);
+            }}
+            autoComplete="current-password"
+            placeholder="••••••••"
+            disabled={isLoading}
+            aria-describedby={passwordError ? passwordErrorId : undefined}
+            leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
+            rightIconClassName="right-1"
+            rightIcon={
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                tabIndex={0}
+                disabled={isLoading}
+                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiển thị mật khẩu"}
+                className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] cursor-pointer"
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+            }
+          />
           {passwordError && (
             <p
               id={passwordErrorId}
@@ -296,10 +281,10 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className={`w-full h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] focus-visible:ring-offset-2 cursor-pointer ${
+            className={`w-full h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] focus-visible:ring-offset-2 cursor-pointer ${
               isLoading
-                ? "bg-[#1B6B56]/70 text-white cursor-not-allowed"
-                : "bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white"
+                ? "bg-[#35977D]/70 text-white cursor-not-allowed"
+                : "bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white"
             }`}
           >
             {isLoading ? (

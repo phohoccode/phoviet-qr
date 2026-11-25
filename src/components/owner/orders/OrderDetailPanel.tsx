@@ -51,7 +51,7 @@ export interface OrderDetailPanelProps {
  * OrderDetailPanel — Panel chi tiết đơn hàng chuẩn Modern Desktop POS:
  * - Header: Mã đơn #004, nhãn bàn/mang đi, thời gian nhận & phương thức thanh toán, status badge
  * - Body: Danh sách món với badge số lượng 1x, giá tiền, thẻ ghi chú amber nổi bật
- * - Footer: Tổng tiền lớn xanh emerald (#1B6B56) + các nút CTA nghiệp vụ an toàn (CTA chính + Nút Hủy đơn phụ)
+ * - Footer: Tổng tiền lớn xanh emerald (#35977D) + các nút CTA nghiệp vụ an toàn (CTA chính + Nút Hủy đơn phụ)
  */
 export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   order,
@@ -258,7 +258,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
           <span className="text-sm font-medium text-slate-600">
             Tổng tiền:
           </span>
-          <span className="text-2xl md:text-3xl font-bold tracking-tight text-[#1B6B56] tabular-nums">
+          <span className="text-2xl md:text-3xl font-bold tracking-tight text-[#35977D] tabular-nums">
             {formattedTotal}
           </span>
         </div>
@@ -316,7 +316,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   type="button"
                   disabled={isActionPending}
                   onClick={() => onMarkReady?.(order)}
-                  className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50"
+                  className="w-full h-11 bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
                   aria-label="Đánh dấu món đã làm xong và sẵn sàng phục vụ"
                   data-testid="order-detail-ready-button"
                 >
@@ -360,7 +360,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                   type="button"
                   disabled={isActionPending}
                   onClick={() => onComplete?.(order)}
-                  className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50"
+                  className="w-full h-11 bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
                   aria-label="Xác nhận đã phục vụ món ra bàn"
                 >
                   {isActionPending &&
@@ -402,7 +402,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                 type="button"
                 disabled={isActionPending}
                 onClick={() => onVerifyTakeawayPickup?.(order)}
-                className="w-full h-11 bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B56] disabled:opacity-50"
+                className="w-full h-11 bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
                 aria-label="Xác minh mã nhận món và hoàn tất giao món"
               >
                 <PackageCheck className="w-4 h-4" aria-hidden="true" />
@@ -412,8 +412,8 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
 
             {/* 4. Trạng thái COMPLETED: Read-only */}
             {order.status === "completed" && (
-              <div className="p-3.5 rounded-xl bg-emerald-500/10 text-[#1B6B56] text-xs font-bold text-center flex items-center justify-center gap-1.5 border-0">
-                <CheckCircle2 className="w-4 h-4 text-[#1B6B56]" />
+              <div className="p-3.5 rounded-xl bg-emerald-500/10 text-[#35977D] text-xs font-bold text-center flex items-center justify-center gap-1.5 border-0">
+                <CheckCircle2 className="w-4 h-4 text-[#35977D]" />
                 <span>Đơn hàng đã hoàn tất phục vụ</span>
               </div>
             )}
@@ -492,7 +492,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                       type="button"
                       disabled={isActionPending}
                       onClick={() => onOpenCashConfirm?.(order)}
-                      className="w-full mt-1.5 h-11 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#1B6B56]"
+                      className="w-full mt-1.5 h-11 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#35977D]"
                     >
                       <Banknote className="w-4 h-4" />
                       <span>Xác nhận đã nhận tiền mặt</span>

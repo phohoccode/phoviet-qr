@@ -30,7 +30,7 @@ export const OrderCardPreview: React.FC<OrderCardPreviewProps> = ({
       onClick={onSelect}
       className={`p-4 rounded-2xl border transition-all duration-150 cursor-pointer select-none ${
         isSelected
-          ? 'bg-[#E8F5F0]/50 border-[#1B6B56] shadow-none ring-1 ring-[#1B6B56]'
+          ? 'bg-[#E8F4F0]/50 border-[#35977D] shadow-none'
           : 'bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/60 shadow-none'
       } ${className}`}
       role="button"
@@ -84,7 +84,7 @@ export const OrderCardPreview: React.FC<OrderCardPreviewProps> = ({
           <Clock className="w-3.5 h-3.5" />
           <span>Vừa nhận</span>
         </div>
-        <span className="font-extrabold text-[#1B6B56]">{formattedTotal}</span>
+        <span className="font-extrabold text-[#35977D]">{formattedTotal}</span>
       </div>
     </article>
   );

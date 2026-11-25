@@ -71,7 +71,7 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
                 aria-expanded={!isCollapsed}
               >
                 <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-[#1B6B56] flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-[#35977D] flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <div>
@@ -126,7 +126,7 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="w-4 h-4 rounded bg-slate-50 border border-slate-200 text-[11px] font-semibold text-[#1B6B56] flex items-center justify-center shrink-0 tabular-nums">
+                          <span className="w-4 h-4 rounded bg-slate-50 border border-slate-200 text-[11px] font-semibold text-[#35977D] flex items-center justify-center shrink-0 tabular-nums">
                             {line.quantity}×
                           </span>
                           <span className="font-semibold text-slate-900 truncate">

@@ -31,14 +31,14 @@ describe("Unified Checkbox UI System — Minimal Emerald POS", () => {
       expect(html).not.toContain("lucide-check");
     });
 
-    it("renders checked state with brand emerald #1B6B56 background and check icon", () => {
+    it("renders checked state with brand emerald #35977D background and check icon", () => {
       const html = renderToStaticMarkup(
         React.createElement(CheckboxIndicator, { checked: true })
       );
 
       expect(html).toContain('data-state="checked"');
-      expect(html).toContain("bg-[#1B6B56]");
-      expect(html).toContain("border-[#1B6B56]");
+      expect(html).toContain("bg-[#35977D]");
+      expect(html).toContain("border-[#35977D]");
       expect(html).toContain("text-white");
       expect(html).toContain("lucide-check");
     });
@@ -86,7 +86,7 @@ describe("Unified Checkbox UI System — Minimal Emerald POS", () => {
       expect(html).toContain('name="terms"');
       expect(html).toContain('aria-label="Đồng ý điều khoản"');
       expect(html).toContain("peer sr-only");
-      expect(html).toContain("bg-[#1B6B56]");
+      expect(html).toContain("bg-[#35977D]");
     });
 
     it("renders label, description, and trailing content", () => {
@@ -106,20 +106,20 @@ describe("Unified Checkbox UI System — Minimal Emerald POS", () => {
   });
 
   describe("3. CheckboxCard component", () => {
-    it("renders active card with emerald border #1B6B56 and soft bg #E8F5F0", () => {
+    it("renders active card with emerald border #35977D and soft bg #E8F4F0", () => {
       const html = renderToStaticMarkup(
         React.createElement(CheckboxCard, {
           checked: true,
           onToggle: () => {},
           label: "Thêm cà phê",
-          trailing: React.createElement("span", { className: "text-[#1B6B56]" }, "+6.000 đ"),
+          trailing: React.createElement("span", { className: "text-[#35977D]" }, "+6.000 đ"),
         })
       );
 
       expect(html).toContain('role="checkbox"');
       expect(html).toContain('aria-checked="true"');
-      expect(html).toContain("border-[#1B6B56]");
-      expect(html).toContain("bg-[#E8F5F0]");
+      expect(html).toContain("border-[#35977D]");
+      expect(html).toContain("bg-[#E8F4F0]");
       expect(html).toContain("Thêm cà phê");
       expect(html).toContain("+6.000 đ");
     });

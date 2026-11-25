@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React from "react";
 import {
   MapPin,
   ShoppingBag,
@@ -14,6 +14,11 @@ import {
   List,
 } from "lucide-react";
 import type { OrderStatus } from "../../../../docs/contracts/types";
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+} from "@/components/ui";
 
 export type QueueViewType = "queue" | "history" | "exceptions";
 export type OrderTypeFilter = "all" | "dine_in" | "takeaway";
@@ -58,8 +63,6 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
   statusFilter,
   onStatusChange,
   totalOrders,
-  dineInCount,
-  takeawayCount,
   counts,
   exceptionCount = 0,
   isLoading = false,
@@ -67,28 +70,6 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
   onViewModeChange,
   className = "",
 }) => {
-  // Trạng thái mở / đóng dropdown lọc kênh bán trên mobile
-  const [isChannelDropdownOpen, setIsChannelDropdownOpen] = useState(false);
-  const channelDropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isChannelDropdownOpen) return;
-    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
-      if (
-        channelDropdownRef.current &&
-        !channelDropdownRef.current.contains(e.target as Node)
-      ) {
-        setIsChannelDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("touchstart", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
-    };
-  }, [isChannelDropdownOpen]);
-
   // Dữ liệu chip trạng thái theo từng chế độ view
   const queueTotal = counts
     ? counts.accepted + counts.preparing + counts.ready
@@ -195,7 +176,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
             }`}
           >
             {isLoading && view === "queue" ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1B6B56]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#35977D]" />
             ) : (
               <Layers className="w-3.5 h-3.5" />
             )}
@@ -217,7 +198,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
             }`}
           >
             {isLoading && view === "history" ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1B6B56]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#35977D]" />
             ) : (
               <History className="w-3.5 h-3.5" />
             )}
@@ -266,7 +247,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                   onClick={() => onStatusChange(chip.key as OrderStatusFilter)}
                   className={`shrink-0 h-9 px-3 rounded-xl border text-xs font-medium transition-all flex items-center gap-1.5 ${
                     isActive
-                      ? "bg-[#1B6B56] text-white border-[#1B6B56] shadow-none"
+                      ? "bg-[#35977D] text-white border-[#35977D] shadow-none"
                       : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
                   }`}
                 >
@@ -281,79 +262,67 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
 
           <div className="pointer-events-none absolute right-9 top-0 bottom-0 w-6 bg-gradient-to-l from-white to-transparent" />
 
-          <div className="relative shrink-0" ref={channelDropdownRef}>
-            <button
-              type="button"
-              onClick={() => setIsChannelDropdownOpen((prev) => !prev)}
-              aria-label="Lọc hình thức phục vụ"
-              aria-expanded={isChannelDropdownOpen}
-              className="h-9 flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-[#1B6B56] text-xs font-medium shadow-none transition-all"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#1B6B56]" />
-              {typeFilter !== "all" && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1B6B56]" />
-              )}
-            </button>
-
-            {isChannelDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl shadow-xl border border-slate-100 p-1.5 z-30 text-xs animate-in fade-in zoom-in-95 duration-100">
-                <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Hình thức phục vụ
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onTypeChange("all");
-                    setIsChannelDropdownOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors ${
-                    typeFilter === "all"
-                      ? "bg-slate-100 text-slate-900 font-semibold"
-                      : "text-slate-600 hover:bg-slate-50 font-medium"
-                  }`}
-                >
-                  <span>Tất cả đơn</span>
-                  {typeFilter === "all" && <Check className="w-3.5 h-3.5" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onTypeChange("dine_in");
-                    setIsChannelDropdownOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors mt-0.5 ${
-                    typeFilter === "dine_in"
-                      ? "bg-slate-100 text-slate-900 font-semibold"
-                      : "text-slate-600 hover:bg-slate-50 font-medium"
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Tại bàn</span>
-                  </span>
-                  {typeFilter === "dine_in" && <Check className="w-3.5 h-3.5" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onTypeChange("takeaway");
-                    setIsChannelDropdownOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors mt-0.5 ${
-                    typeFilter === "takeaway"
-                      ? "bg-slate-100 text-slate-900 font-semibold"
-                      : "text-slate-600 hover:bg-slate-50 font-medium"
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5">
-                    <ShoppingBag className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Mang đi</span>
-                  </span>
-                  {typeFilter === "takeaway" && <Check className="w-3.5 h-3.5" />}
-                </button>
-              </div>
+          <DropdownMenu
+            aria-label="Lọc hình thức phục vụ"
+            menuClassName="w-44"
+            trigger={({ open, onClick, ...triggerAria }) => (
+              <button
+                type="button"
+                onClick={onClick}
+                {...triggerAria}
+                aria-label="Lọc hình thức phục vụ"
+                className={`h-9 flex items-center gap-1.5 px-3 rounded-xl border bg-white text-slate-700 text-xs font-medium shadow-none transition-all cursor-pointer ${
+                  open
+                    ? "border-[#35977D] ring-2 ring-[#35977D]/15"
+                    : "border-slate-200 hover:border-[#35977D]"
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#35977D]" />
+                {typeFilter !== "all" && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#35977D]" />
+                )}
+              </button>
             )}
-          </div>
+          >
+            <DropdownMenuLabel>Hình thức phục vụ</DropdownMenuLabel>
+            <DropdownMenuItem
+              tone={typeFilter === "all" ? "active" : "default"}
+              onClick={() => onTypeChange("all")}
+              trailing={
+                typeFilter === "all" ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : undefined
+              }
+            >
+              Tất cả đơn
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              tone={typeFilter === "dine_in" ? "active" : "default"}
+              onClick={() => onTypeChange("dine_in")}
+              className="mt-0.5"
+              icon={<MapPin className="w-3.5 h-3.5 text-slate-400" />}
+              trailing={
+                typeFilter === "dine_in" ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : undefined
+              }
+            >
+              Tại bàn
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              tone={typeFilter === "takeaway" ? "active" : "default"}
+              onClick={() => onTypeChange("takeaway")}
+              className="mt-0.5"
+              icon={<ShoppingBag className="w-3.5 h-3.5 text-slate-400" />}
+              trailing={
+                typeFilter === "takeaway" ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : undefined
+              }
+            >
+              Mang đi
+            </DropdownMenuItem>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -368,7 +337,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
               const active = statusFilter === p.key;
               const isChipLoading = isLoading && statusFilter === p.key;
               const cls = active
-                ? "bg-[#1B6B56] text-white border-[#1B6B56] shadow-none"
+                ? "bg-[#35977D] text-white border-[#35977D] shadow-none"
                 : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50";
 
               return (
@@ -450,7 +419,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                   onClick={() => onViewModeChange("grid")}
                   className={`h-7 w-7 flex items-center justify-center rounded-lg transition-all ${
                     viewMode === "grid"
-                      ? "bg-white text-[#1B6B56] shadow-none"
+                      ? "bg-white text-[#35977D] shadow-none"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
                   title="Lưới 2 cột (Giờ cao điểm)"
@@ -462,7 +431,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                   onClick={() => onViewModeChange("list")}
                   className={`h-7 w-7 flex items-center justify-center rounded-lg transition-all ${
                     viewMode === "list"
-                      ? "bg-white text-[#1B6B56] shadow-none"
+                      ? "bg-white text-[#35977D] shadow-none"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
                   title="Danh sách 1 cột"
@@ -478,7 +447,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
       {/* Thanh tiến trình loading khi call API */}
       <div className="h-0.5 w-full bg-slate-200/60 rounded-full overflow-hidden">
         {isLoading && (
-          <div className="h-full w-2/5 bg-[#1B6B56] rounded-full animate-indeterminate-bar" />
+          <div className="h-full w-2/5 bg-[#35977D] rounded-full animate-indeterminate-bar" />
         )}
       </div>
     </div>

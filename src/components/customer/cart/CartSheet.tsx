@@ -34,6 +34,7 @@ import type {
   CartReadiness,
   CustomerCartItem,
 } from "./types";
+import { Drawer } from "@/components/ui";
 import { CartLineItem } from "./CartLineItem";
 import { PreCheckoutReview } from "./PreCheckoutReview";
 import { EditCartItemDialog } from "./EditCartItemDialog";
@@ -203,23 +204,15 @@ export const CartSheet: React.FC<CartSheetProps> = ({
     : null;
 
   return (
-    <div
-      className={`fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex sm:justify-end items-end sm:items-stretch ${
-        isClosing ? "animate-dialog-backdrop-out" : "animate-dialog-backdrop-in"
-      } ${className}`}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cart-sheet-title"
-      onClick={handleAnimatedClose}
-    >
-      {/* Khung nội dung: Mobile Bottom Sheet (bo góc trên) hoặc Desktop Slide-over Panel */}
-      <div
-        className={`w-full sm:max-w-md h-[90vh] sm:h-full bg-[#F5F6F5] rounded-t-3xl sm:rounded-none sm:rounded-l-3xl shadow-2xl border-t sm:border-t-0 sm:border-l border-[#E9ECEA] flex flex-col overflow-hidden pointer-events-auto ${
-          isClosing
-            ? "animate-sheet-slide-down sm:animate-drawer-out"
-            : "animate-sheet-slide-up sm:animate-drawer-in"
-        }`}
-        onClick={(e) => e.stopPropagation()}
+    <>
+      <Drawer
+        isClosing={isClosing}
+        onClose={handleAnimatedClose}
+        maxWidthClass="sm:max-w-md"
+        surfaceClass="bg-[#F5F6F5]"
+        borderColorClass="border-[#E9ECEA]"
+        className={className}
+        aria-labelledby="cart-sheet-title"
       >
         {currentStep === "review" ? (
           /* ===================================================================
@@ -256,7 +249,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
           /* ===================================================================
               BƯỚC 1: DANH SÁCH MÓN ĐÃ CHỌN TRONG GIỎ HÀNG
              =================================================================== */
-          <div className="flex flex-col h-full">
+          <div className="flex flex-col flex-1 min-h-0">
             {/* 1. Header Giỏ hàng */}
             <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
@@ -689,7 +682,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
             )}
           </div>
         )}
-      </div>
+      </Drawer>
 
       {/* Hộp thoại chỉnh sửa tùy chọn món */}
       <EditCartItemDialog
@@ -699,6 +692,6 @@ export const CartSheet: React.FC<CartSheetProps> = ({
         onClose={() => setEditingItem(null)}
         onSave={cartActions.editLine}
       />
-    </div>
+    </>
   );
 };

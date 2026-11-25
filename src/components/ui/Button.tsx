@@ -21,13 +21,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#1B6B56] hover:bg-[#145343] text-white font-bold border-transparent focus-visible:ring-2 focus-visible:ring-[#1B6B56]/15 shadow-none",
+    "bg-[#35977D] hover:bg-[#2B836B] text-white font-bold border-transparent focus-visible:ring-2 focus-visible:ring-[#35977D]/15 shadow-none",
   secondary:
-    "bg-[#E8F5F0] border border-[#BCE3D4] hover:bg-[#d9efe6] text-[#1B6B56] font-semibold focus-visible:ring-2 focus-visible:ring-[#1B6B56]/15 shadow-none",
+    "bg-[#E8F4F0] border border-[#C6E7DC] hover:bg-[#D3EDE4] text-[#35977D] font-semibold focus-visible:ring-2 focus-visible:ring-[#35977D]/15 shadow-none",
   outline:
-    "bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold focus-visible:ring-2 focus-visible:ring-[#1B6B56]/15 shadow-none",
+    "bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold focus-visible:ring-2 focus-visible:ring-[#35977D]/15 shadow-none",
   ghost:
-    "bg-transparent hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-semibold border-transparent focus-visible:ring-2 focus-visible:ring-[#1B6B56]/15 shadow-none",
+    "bg-transparent hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-semibold border-transparent focus-visible:ring-2 focus-visible:ring-[#35977D]/15 shadow-none",
   destructive:
     "bg-rose-600 hover:bg-rose-700 text-white font-bold border-transparent focus-visible:ring-2 focus-visible:ring-rose-600/15 shadow-none",
   danger:

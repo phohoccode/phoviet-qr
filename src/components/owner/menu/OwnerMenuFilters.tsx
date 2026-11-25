@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { OwnerMenuItem } from "../../../../docs/contracts/types";
 import type { CategoryItem, StatusFilter } from "./owner-menu-view-model";
+import { Input } from "@/components/ui";
 
 export interface OwnerMenuFiltersProps {
   searchQuery: string;
@@ -100,7 +101,7 @@ export function OwnerMenuFilters({
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl bg-[#1B6B56] hover:bg-[#145343] active:scale-95 text-white text-xs font-semibold shadow-none transition-all"
+              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl bg-[#35977D] hover:bg-[#2B836B] active:scale-95 text-white text-xs font-semibold shadow-none transition-all"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Thêm món</span>
@@ -109,28 +110,28 @@ export function OwnerMenuFilters({
         </div>
 
         {/* Hàng 2: Thanh tìm kiếm gọn kèm nút X xóa nhanh */}
-        <div className="relative h-9">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm theo tên món hoặc mô tả..."
-            className="w-full h-full pl-9 pr-8 rounded-xl bg-slate-100/90 border border-transparent focus:border-[#1B6B56] focus:bg-white text-base md:text-sm font-normal text-slate-900 placeholder:text-slate-400 outline-none transition-all shadow-none"
-            aria-label="Tìm kiếm món ăn"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-all"
-              title="Xóa từ khóa"
-              aria-label="Xóa tìm kiếm"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
+        <Input
+          type="text"
+          controlSize="sm"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Tìm theo tên món hoặc mô tả..."
+          aria-label="Tìm kiếm món ăn"
+          leftIcon={<Search className="w-4 h-4" aria-hidden="true" />}
+          rightIcon={
+            searchQuery ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all"
+                title="Xóa từ khóa"
+                aria-label="Xóa tìm kiếm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : undefined
+          }
+        />
 
         {/* Hàng 3: Segmented Filter Trạng thái (4 cột đều 100% kèm số lượng) */}
         <div className="grid grid-cols-4 p-1 bg-slate-100 rounded-xl text-[11px] font-semibold gap-0.5 h-9 items-center">
@@ -143,12 +144,12 @@ export function OwnerMenuFilters({
                 onClick={() => setStatusFilter(t.key)}
                 className={`h-7 px-1 rounded-lg transition-all truncate text-center flex items-center justify-center gap-0.5 ${
                   isActive
-                    ? "bg-white text-[#1B6B56] shadow-none font-bold"
+                    ? "bg-white text-[#35977D] shadow-none font-bold"
                     : "text-slate-500 hover:text-slate-800 font-medium"
                 }`}
               >
                 <span>{t.label}</span>{" "}
-                <span className={`tabular-nums ${isActive ? "text-[#1B6B56]" : "text-slate-400"}`}>
+                <span className={`tabular-nums ${isActive ? "text-[#35977D]" : "text-slate-400"}`}>
                   ({t.count})
                 </span>
               </button>
@@ -164,7 +165,7 @@ export function OwnerMenuFilters({
               onClick={() => setSelectedCategoryId("all")}
               className={`shrink-0 h-9 px-3 rounded-xl border text-xs font-medium transition-all ${
                 selectedCategoryId === "all"
-                  ? "bg-[#1B6B56] text-white border-[#1B6B56] shadow-none"
+                  ? "bg-[#35977D] text-white border-[#35977D] shadow-none"
                   : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
               }`}
             >
@@ -180,7 +181,7 @@ export function OwnerMenuFilters({
                   onClick={() => setSelectedCategoryId(cat.id)}
                   className={`shrink-0 h-9 px-3 rounded-xl border text-xs font-medium transition-all ${
                     isSelected
-                      ? "bg-[#1B6B56] text-white border-[#1B6B56] shadow-none"
+                      ? "bg-[#35977D] text-white border-[#35977D] shadow-none"
                       : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
                   }`}
                 >
@@ -194,9 +195,9 @@ export function OwnerMenuFilters({
             <button
               type="button"
               onClick={onOpenCategoryDialog}
-              className="shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-[#1B6B56] hover:text-[#1B6B56] active:scale-95 text-slate-700 text-xs font-semibold shadow-none transition-all"
+              className="shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-[#35977D] hover:text-[#35977D] active:scale-95 text-slate-700 text-xs font-semibold shadow-none transition-all"
             >
-              <FolderCog className="w-4 h-4 text-[#1B6B56]" />
+              <FolderCog className="w-4 h-4 text-[#35977D]" />
               <span>Danh mục</span>
             </button>
           )}
@@ -210,28 +211,29 @@ export function OwnerMenuFilters({
         {/* Trái: Ô tìm kiếm + Segmented Control lọc trạng thái */}
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
           {/* Ô tìm kiếm */}
-          <div className="relative w-64 h-10">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm theo tên món hoặc mô tả..."
-              className="w-full h-full pl-9 pr-8 rounded-xl bg-slate-50 border border-slate-200/80 focus:border-[#1B6B56] focus:bg-white text-base md:text-sm font-normal text-slate-900 placeholder:text-slate-400 outline-none transition-all shadow-none"
-              aria-label="Tìm kiếm món ăn"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-all"
-                title="Xóa từ khóa"
-                aria-label="Xóa tìm kiếm"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          <Input
+            type="text"
+            controlSize="md"
+            containerClassName="w-64"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Tìm theo tên món hoặc mô tả..."
+            aria-label="Tìm kiếm món ăn"
+            leftIcon={<Search className="w-4 h-4" aria-hidden="true" />}
+            rightIcon={
+              searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all"
+                  title="Xóa từ khóa"
+                  aria-label="Xóa tìm kiếm"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              ) : undefined
+            }
+          />
 
           {/* Segmented Control Trạng thái */}
           <div className="h-10 flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60 text-xs font-semibold overflow-x-auto max-w-full">
@@ -244,13 +246,13 @@ export function OwnerMenuFilters({
                   onClick={() => setStatusFilter(t.key)}
                   className={`h-full px-3 rounded-lg whitespace-nowrap transition-all flex items-center gap-1 ${
                     isActive
-                      ? "bg-white text-[#1B6B56] shadow-none font-bold"
+                      ? "bg-white text-[#35977D] shadow-none font-bold"
                       : "text-slate-500 hover:text-slate-800 font-medium"
                   }`}
                 >
                   <span>{t.label}</span>{" "}
                   <span
-                    className={`tabular-nums ${isActive ? "text-[#1B6B56]" : "text-slate-400"}`}
+                    className={`tabular-nums ${isActive ? "text-[#35977D]" : "text-slate-400"}`}
                   >
                     ({t.count})
                   </span>
@@ -273,7 +275,7 @@ export function OwnerMenuFilters({
                 onClick={() => setViewMode("table")}
                 className={`h-full px-2.5 rounded-lg transition-all flex items-center justify-center ${
                   viewMode === "table"
-                    ? "bg-white text-[#1B6B56] shadow-none font-semibold"
+                    ? "bg-white text-[#35977D] shadow-none font-semibold"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
                 title="Chế độ Bảng (Data Table)"
@@ -286,7 +288,7 @@ export function OwnerMenuFilters({
                 onClick={() => setViewMode("grid")}
                 className={`h-full px-2.5 rounded-lg transition-all flex items-center justify-center ${
                   viewMode === "grid"
-                    ? "bg-white text-[#1B6B56] shadow-none font-semibold"
+                    ? "bg-white text-[#35977D] shadow-none font-semibold"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
                 title="Chế độ Lưới (Grid View)"
@@ -302,7 +304,7 @@ export function OwnerMenuFilters({
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="h-10 inline-flex items-center gap-1.5 px-4 rounded-xl bg-[#1B6B56] hover:bg-[#145343] active:scale-[0.98] text-white text-xs font-semibold shadow-none transition-all"
+              className="h-10 inline-flex items-center gap-1.5 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.98] text-white text-xs font-semibold shadow-none transition-all"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Thêm món</span>

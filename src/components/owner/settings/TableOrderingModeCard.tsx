@@ -13,6 +13,8 @@ import {
 import type { TableEntryMode, OrderingSettingsView } from "@contracts";
 import { SettingsSection } from "./SettingsFlatLayout";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
+import { Input } from "@/components/ui";
 
 export interface TableOrderingModeCardProps {
   /** Supplied by the dashboard; null means it owns the read but has no snapshot. */
@@ -68,6 +70,11 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
 
   useScrollLock(showRiskModal);
 
+  const {
+    isClosing: isRiskModalClosing,
+    handleAnimatedClose: handleCloseRiskModal,
+  } = useAnimatedDialogClose(() => setShowRiskModal(false));
+
   return (
     <SettingsSection
       id="table-ordering-mode-heading"
@@ -80,7 +87,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
             className={`text-xs whitespace-nowrap font-medium px-2.5 py-1 rounded-lg border-0 ${
               currentMode === "PIN_REQUIRED"
                 ? "bg-slate-100 text-slate-600"
-                : "bg-emerald-500/10 text-[#1B6B56]"
+                : "bg-emerald-500/10 text-[#35977D]"
             }`}
           >
             {currentMode === "PIN_REQUIRED" ? "Mã PIN 6 số" : "QR Đặt nhanh"}
@@ -114,7 +121,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
           aria-live="polite"
           className={`mb-4 p-3 rounded-xl border text-xs flex items-center justify-between gap-2.5 ${
             statusFeedback.type === "success"
-              ? "bg-emerald-500/10 border-0 text-[#1B6B56]"
+              ? "bg-emerald-500/10 border-0 text-[#35977D]"
               : statusFeedback.type === "error"
                 ? "bg-rose-50 border-rose-200 text-rose-600"
                 : "bg-amber-50 border-amber-200 text-amber-800"
@@ -122,7 +129,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
         >
           <div className="flex items-center gap-2">
             {statusFeedback.type === "success" && (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#1B6B56]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#35977D]" />
             )}
             {statusFeedback.type === "error" && (
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
@@ -149,8 +156,8 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
           onClick={() => handleSelectMode("PIN_REQUIRED")}
           className={`block p-3.5 rounded-xl border cursor-pointer transition-all select-none ${
             currentMode === "PIN_REQUIRED"
-              ? "border-[#1B6B56] bg-emerald-50/40 ring-1 ring-[#1B6B56]"
-              : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+              ? "border-[#35977D] bg-[#E8F4F0]/50"
+              : "border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50"
           }`}
         >
           <div className="flex items-start gap-3">
@@ -172,7 +179,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                   An toàn cao
                 </span>
                 {currentMode === "PIN_REQUIRED" && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1B6B56] text-white">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#35977D] text-white">
                     Đang áp dụng
                   </span>
                 )}
@@ -191,8 +198,8 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
           onClick={() => handleSelectMode("QR_QUICK")}
           className={`block p-3.5 rounded-xl border cursor-pointer transition-all select-none ${
             currentMode === "QR_QUICK"
-              ? "border-[#1B6B56] bg-emerald-50/40 ring-1 ring-[#1B6B56]"
-              : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+              ? "border-[#35977D] bg-[#E8F4F0]/50"
+              : "border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50"
           }`}
         >
           <div className="flex items-start gap-3">
@@ -210,11 +217,11 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 <span className="text-xs sm:text-sm font-bold text-slate-900">
                   2. Quét QR và đặt món nhanh (Thích hợp giờ cao điểm / Tết)
                 </span>
-                <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#1B6B56] border-0">
+                <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#35977D] border-0">
                   0 PIN · Đặt nhanh
                 </span>
                 {currentMode === "QR_QUICK" && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1B6B56] text-white">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#35977D] text-white">
                     Đang áp dụng
                   </span>
                 )}
@@ -251,16 +258,24 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
       {/* MODAL XÁC NHẬN RỦI RO KHI CHUYỂN TỪ PIN SANG QR NHANH */}
       {showRiskModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-dialog-backdrop-in overflow-y-auto"
+          className={`fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto ${
+            isRiskModalClosing
+              ? "animate-dialog-backdrop-out"
+              : "animate-dialog-backdrop-in"
+          }`}
           role="dialog"
           aria-modal="true"
           aria-labelledby="risk-dialog-title"
-          onClick={() => !isSubmitting && setShowRiskModal(false)}
+          onClick={() => !isSubmitting && handleCloseRiskModal()}
         >
           <form
             onSubmit={handleConfirmRiskModal}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white rounded-2xl p-5 sm:p-6 shadow-lg border border-slate-200 space-y-4 animate-dialog-card-in my-auto max-h-[calc(100dvh-1.5rem)]"
+            className={`w-full max-w-md bg-white rounded-2xl p-5 sm:p-6 shadow-lg border border-slate-200 space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] ${
+              isRiskModalClosing
+                ? "animate-dialog-card-out"
+                : "animate-dialog-card-in"
+            }`}
           >
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
@@ -304,14 +319,13 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               >
                 Lý do chuyển chế độ (Bắt buộc, 5–500 ký tự)
               </label>
-              <input
+              <Input
                 id="risk-reason-input"
                 type="text"
                 value={riskReason}
                 onChange={(e) => setRiskReason(e.target.value)}
                 maxLength={500}
                 required
-                className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-base md:text-sm text-slate-900 focus:outline-none focus:border-[#1B6B56] focus:ring-2 focus:ring-[#1B6B56]/15 transition-all"
                 placeholder="Ví dụ: Giờ cao điểm phục vụ Tết, đông khách không kịp cấp mã PIN"
               />
             </div>
@@ -319,8 +333,8 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
             <label
               className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer select-none transition-colors ${
                 riskAcknowledged
-                  ? "bg-[#E8F5F0] border-[#1B6B56]"
-                  : "bg-white border-slate-200 hover:bg-slate-50"
+                  ? "bg-[#E8F4F0]/50 border-[#35977D]"
+                  : "bg-white border-slate-200/80 hover:bg-slate-50 hover:border-slate-300"
               }`}
             >
               <input
@@ -346,7 +360,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               <button
                 type="button"
                 disabled={isSubmitting}
-                onClick={() => setShowRiskModal(false)}
+                onClick={handleCloseRiskModal}
                 className="h-11 px-4 rounded-xl border border-slate-200 text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer"
               >
                 Hủy
@@ -358,7 +372,7 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                   !riskAcknowledged ||
                   riskReason.trim().length < 5
                 }
-                className="h-11 px-5 rounded-xl text-sm font-semibold bg-[#1B6B56] hover:bg-[#145343] text-white shadow-none flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="h-11 px-5 rounded-xl text-sm font-semibold bg-[#35977D] hover:bg-[#2B836B] text-white shadow-none flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

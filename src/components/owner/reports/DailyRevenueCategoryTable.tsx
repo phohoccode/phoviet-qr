@@ -48,9 +48,9 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
       return <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 ml-1 inline-block" />;
     }
     return sortDir === "desc" ? (
-      <ArrowDown className="w-3.5 h-3.5 text-[#1B6B56] ml-1 inline-block" />
+      <ArrowDown className="w-3.5 h-3.5 text-[#35977D] ml-1 inline-block" />
     ) : (
-      <ArrowUp className="w-3.5 h-3.5 text-[#1B6B56] ml-1 inline-block" />
+      <ArrowUp className="w-3.5 h-3.5 text-[#35977D] ml-1 inline-block" />
     );
   };
 
@@ -146,7 +146,7 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
                   <td className="py-3.5 px-3 sm:px-4 text-right text-slate-500 hidden sm:table-cell">
                     {formatVnd(cat.grossItemSales)}
                   </td>
-                  <td className="py-3.5 px-3 sm:px-4 text-right font-bold text-[#1B6B56]">
+                  <td className="py-3.5 px-3 sm:px-4 text-right font-bold text-[#35977D]">
                     {formatVnd(cat.attributedNet)}
                   </td>
                   <td className="py-3.5 px-4 sm:px-5 text-right">
@@ -160,7 +160,7 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
                         aria-valuemax={100}
                       >
                         <div
-                          className="h-full bg-[#1B6B56] rounded-full transition-all duration-300"
+                          className="h-full bg-[#35977D] rounded-full transition-all duration-300"
                           style={{ width: `${Math.min(100, Math.max(0, share))}%` }}
                         />
                       </div>
