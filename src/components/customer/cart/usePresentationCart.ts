@@ -76,9 +76,14 @@ export function usePresentationCart({
       const isUnavailable = line.issues.some(
         (i) => i.code === 'ITEM_UNAVAILABLE' || i.code === 'ITEM_NOT_FOUND'
       );
-      const priceChanged = line.issues.some(
-        (i) => i.code === 'PRICE_CHANGED' || i.code === 'MENU_CHANGED'
-      );
+      const snapshotUnitPriceVnd =
+        line.snapshot.basePriceVnd +
+        selectedOptions.reduce((sum, opt) => sum + (Number(opt.priceDeltaVnd) || 0), 0);
+      const priceChanged =
+        line.issues.some((i) => i.code === 'PRICE_CHANGED') &&
+        line.proposedUnitPriceVnd !== null &&
+        line.proposedUnitPriceVnd !== undefined &&
+        line.proposedUnitPriceVnd !== snapshotUnitPriceVnd;
       const invalidOptionIds = line.issues
         .filter((i) => i.code === 'INVALID_OPTION')
         .map((i) => i.lineKey || '');
@@ -98,7 +103,7 @@ export function usePresentationCart({
         priceChanged,
         invalidOptionIds,
         noteNeedsReview: line.noteNeedsReview,
-        proposedUnitPriceVnd: line.proposedUnitPriceVnd,
+        proposedUnitPriceVnd: priceChanged ? line.proposedUnitPriceVnd : null,
         estimatedLineTotalVnd: line.estimatedLineTotalVnd,
         issues: line.issues,
       };

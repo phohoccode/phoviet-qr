@@ -13,7 +13,9 @@ interface CheckoutStatusBannersProps {
   countdown: number;
   submitAvailability?: SubmitAvailability;
   admissionMessage?: string | null;
-  onBackToCart: () => void;
+  onBackToCart?: () => void;
+  onConfirmPriceChanges?: () => void;
+  canConfirmPriceChanges?: boolean;
   onGoToVerifyTable?: () => void;
   onShowAssistance: () => void;
 }
@@ -30,6 +32,8 @@ export function CheckoutStatusBanners({
   submitAvailability,
   admissionMessage,
   onBackToCart,
+  onConfirmPriceChanges,
+  canConfirmPriceChanges = false,
   onGoToVerifyTable,
   onShowAssistance,
 }: CheckoutStatusBannersProps) {
@@ -122,14 +126,25 @@ export function CheckoutStatusBanners({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onBackToCart}
-            className="w-full h-9 rounded-lg bg-[#D92D20] hover:bg-[#B42318] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
-          >
-            <span>Xem lại giỏ hàng</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          {onConfirmPriceChanges && canConfirmPriceChanges ? (
+            <button
+              type="button"
+              onClick={onConfirmPriceChanges}
+              className="w-full h-9 rounded-lg bg-[#D92D20] hover:bg-[#B42318] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+            >
+              <span>Cập nhật theo thực đơn mới</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          ) : onBackToCart ? (
+            <button
+              type="button"
+              onClick={onBackToCart}
+              className="w-full h-9 rounded-lg bg-[#D92D20] hover:bg-[#B42318] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+            >
+              <span>Xem lại giỏ hàng</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          ) : null}
         </div>
       )}
 
@@ -161,13 +176,15 @@ export function CheckoutStatusBanners({
           </div>
 
           <div className="pt-2 border-t border-[#F9DBAF]/60 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onBackToCart}
-              className="flex-1 h-9 rounded-xl bg-white hover:bg-[#F7F8F7] border border-[#F9DBAF] text-xs font-bold text-[#8A4D00] transition-colors"
-            >
-              Xem lại giỏ hàng (chỉ xem)
-            </button>
+            {onBackToCart && (
+              <button
+                type="button"
+                onClick={onBackToCart}
+                className="flex-1 h-9 rounded-xl bg-white hover:bg-[#F7F8F7] border border-[#F9DBAF] text-xs font-bold text-[#8A4D00] transition-colors"
+              >
+                Xem lại giỏ hàng (chỉ xem)
+              </button>
+            )}
             <button
               type="button"
               onClick={onShowAssistance}

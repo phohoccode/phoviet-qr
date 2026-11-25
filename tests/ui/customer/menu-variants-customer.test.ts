@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MenuItemPreviewCard } from '@/components/customer/MenuItemPreviewCard';
 import { ItemDetailSheet } from '@/components/customer/ItemDetailSheet';
 import { CartLineItem } from '@/components/customer/cart/CartLineItem';
-import { PreCheckoutReview } from '@/components/customer/cart/PreCheckoutReview';
+import { CartSheet } from '@/components/customer/cart/CartSheet';
 import type { CustomerCartItem } from '@/components/customer/cart/types';
 import type { MenuItem } from '../../../docs/contracts/types';
 
@@ -207,12 +207,25 @@ describe('MENU VARIANTS I01 — Customer Menu, Detail, Cart & Order UI Tests', (
       expect(htmlSpecial).toContain('Ít đá');
     });
 
-    it('hiển thị nhãn size trên bảng xem lại trước khi gọi món (PreCheckoutReview)', () => {
+    it('hiển thị nhãn size và xác nhận đặt món trực tiếp trong Giỏ hàng (CartSheet)', () => {
       const html = renderToStaticMarkup(
-        React.createElement(PreCheckoutReview, {
-          items: [cartItemRegular, cartItemSpecial],
-          subtotalVnd: 90000,
-          totalQuantity: 3,
+        React.createElement(CartSheet, {
+          isOpen: true,
+          onClose: () => {},
+          cartState: {
+            items: [cartItemRegular, cartItemSpecial],
+            totalQuantity: 3,
+            subtotalVnd: 90000,
+            isStorageAvailable: true,
+          },
+          cartActions: {
+            addLine: () => ({ ok: true, value: undefined }),
+            updateQuantity: () => ({ ok: true, value: undefined }),
+            setQuantity: () => ({ ok: true, value: undefined }),
+            removeLine: () => ({ ok: true, value: undefined }),
+            editLine: () => ({ ok: true, value: undefined }),
+            clearCart: () => ({ ok: true, value: undefined }),
+          },
           isTakeaway: false,
           tableLabel: 'Bàn 01',
           storeName: 'Phở Việt QR',
@@ -231,14 +244,16 @@ describe('MENU VARIANTS I01 — Customer Menu, Detail, Cart & Order UI Tests', (
             isEmpty: false,
             blockingReasons: [],
           },
-          onBackToCart: () => {},
         })
       );
 
       expect(html).toContain('Cà phê sữa');
-      expect(html).toContain('— Thường');
-      expect(html).toContain('— Đặc biệt');
+      expect(html).toContain('Thường');
+      expect(html).toContain('Đặc biệt');
       expect(html).toContain('90.000 đ');
+      expect(html).toContain('Dùng tại bàn · Bàn 01');
+      expect(html).toContain('Xác nhận đặt món');
+      expect(html).not.toContain('Xem lại trước khi gọi món');
     });
   });
 });

@@ -8,7 +8,6 @@ import {
   Minus,
   Check,
   Coffee,
-  Info,
   AlertCircle,
   ShoppingBag,
   Layers,
@@ -46,12 +45,32 @@ interface ItemDetailSheetProps {
   className?: string;
 }
 
+/** Sắp xếp size theo giá tăng dần (ví dụ: Vừa 20k -> Thường 30k -> Đặc biệt 40k). */
+export function sortVariantsAscending(variants: MenuVariant[]): MenuVariant[] {
+  return [...variants].sort(
+    (a, b) =>
+      a.priceVnd - b.priceVnd ||
+      a.sortOrder - b.sortOrder ||
+      a.name.localeCompare(b.name, "vi"),
+  );
+}
+
+/** Tìm size mặc định: ưu tiên isDefault & active, fallback "Thường", rồi active đầu tiên. */
+export function findDefaultVariant(variants: MenuVariant[]): MenuVariant | null {
+  const active = variants.filter((v) => v.isActive !== false);
+  return (
+    active.find((v) => v.isDefault) ||
+    active.find((v) => v.name.trim().toLowerCase() === "thường") ||
+    active[0] ||
+    null
+  );
+}
+
 /**
  * ItemDetailSheet — Khung trượt (Sheet / Dialog) hiển thị chi tiết món ăn và chọn size / tùy chọn.
  * Tuân thủ yêu cầu MENU VARIANTS I01:
  * - Nếu món có nhiều size (priceMode === 'variants'): bắt buộc chọn đúng 1 size trước khi thêm giỏ.
- *   Tự động pre-select size mặc định (isDefault). Giá preview hiển thị theo giá tuyệt đối của size
- *   cộng với phụ thu options: Vừa 25k + topping 5k * 2 = 60k (tuyệt đối không cộng thêm giá gốc).
+ *   Sắp xếp size theo giá tăng dần, giữ pre-select size mặc định (isDefault / "Thường").
  * - Nếu món là một giá cố định (priceMode === 'single'): giữ nguyên giao diện đơn giản không render bộ chọn size.
  */
 export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
@@ -71,14 +90,11 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
   const descId = useId();
 
   const isVariantsMode = item?.priceMode === "variants";
-  const variants: MenuVariant[] = item?.variants || [];
+  const variants: MenuVariant[] = sortVariantsAscending(item?.variants || []);
   const activeVariants = variants.filter((v) => v.isActive !== false);
 
-  // Tìm size mặc định ban đầu: ưu tiên isDefault & active, nếu không lấy active đầu tiên
-  const initialVariant =
-    variants.find((v) => v.isDefault && v.isActive !== false) ||
-    activeVariants[0] ||
-    null;
+  // Tìm size mặc định ban đầu: ưu tiên isDefault & active ("Thường")
+  const initialVariant = findDefaultVariant(variants);
 
   // State cục bộ cho sheet
   const [prevItemId, setPrevItemId] = useState<string | null>(null);
@@ -108,10 +124,8 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
   // Reset state khi đổi món theo mẫu chuẩn React mà không dùng setState trong effect
   if (item && item.id !== prevItemId) {
     setPrevItemId(item.id);
-    const defaultVar =
-      item.variants?.find((v) => v.isDefault && v.isActive !== false) ||
-      item.variants?.filter((v) => v.isActive !== false)[0] ||
-      null;
+    const sortedVars = sortVariantsAscending(item.variants || []);
+    const defaultVar = findDefaultVariant(sortedVars);
     setSelectedVariantId(defaultVar?.id || null);
     setQuantity(1);
     setSelectedOptionIds(new Set());
@@ -549,18 +563,6 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
             </div>
           </div>
 
-          {/* Chú thích giá tạm tính minh bạch */}
-          <div className="p-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2 text-[11px] text-[#727B77]">
-            <Info
-              className="w-3.5 h-3.5 text-[#35977D] shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <span>
-              Giá hiển thị là giá tạm tính tại thời điểm xem thực đơn. Giá chính
-              xác sẽ được kiểm tra lại khi bạn gửi đơn hàng.
-            </span>
-          </div>
-
           {/* Cảnh báo bàn chưa xác nhận nếu có */}
           {!isTableVerified && !isTakeaway && (
             <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2 text-xs text-[#8A4D00]">
@@ -576,7 +578,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
           )}
         </div>
 
-        {/* Footer: Tổng tiền tạm tính & Nút hành động */}
+        {/* Footer: Tổng cộng & Nút hành động */}
         <div className="p-4 bg-white border-t border-[#E9ECEA] space-y-2">
           {actionError && (
             <div className="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] flex items-center gap-2 text-xs text-[#B42318]">
@@ -589,7 +591,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
           )}
 
           <div className="flex items-center justify-between text-xs px-1">
-            <span className="text-[#727B77]">Tổng tạm tính:</span>
+            <span className="text-[#727B77]">Tổng cộng:</span>
             <span className="text-base font-bold text-[#1D2522]">
               {formatVndPrice(previewTotalVnd)}
             </span>

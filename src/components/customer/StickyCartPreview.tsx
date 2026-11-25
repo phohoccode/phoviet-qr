@@ -26,7 +26,7 @@ export const StickyCartPreview: React.FC<StickyCartPreviewProps> = ({
 
   const formattedTotal =
     totalVnd === null
-      ? "Vượt giới hạn tạm tính"
+      ? "Vượt giới hạn tổng cộng"
       : new Intl.NumberFormat("vi-VN").format(totalVnd) + " đ";
 
   return (
@@ -50,7 +50,7 @@ export const StickyCartPreview: React.FC<StickyCartPreviewProps> = ({
           </div>
           <div className="text-left">
             <p className="text-[11px] text-white/80 font-medium leading-none">
-              Tạm tính · {itemCount} món
+              Tổng cộng · {itemCount} món
             </p>
             <p className="text-sm font-bold tracking-tight text-white mt-1 leading-none">
               {formattedTotal}

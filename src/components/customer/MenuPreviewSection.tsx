@@ -41,6 +41,71 @@ function isPreviewItemActive(item: MenuItem): boolean {
   return item.available !== false;
 }
 
+const ADDON_ITEM_PATTERN =
+  /^(banh\s+(bun|pho)\b|quay(\s+gion)?\b|trung\s+(ga|vit|chan|op)\b|chen\s+trung\b|them\b|goi\s+them\b|nuoc\s+(beo|dung)\b|tiet\b|rau\s+them\b|gia\s+trung\b)/;
+
+const MAIN_DISH_PATTERNS: ReadonlyArray<RegExp> = [
+  /^pho\b/,
+  /^bun\b/,
+  /^(mi|mien|hu\s+tieu|banh\s+canh|com|chao|bo\s+kho)\b/,
+];
+
+/** Nhận diện món gọi thêm (Bánh bún, Bánh phở, Quẩy, Trứng...) để đẩy xuống cuối thực đơn. */
+export function isAddonMenuItem(itemName: string, categoryName?: string): boolean {
+  const normName = removeVietnameseDiacritics(itemName.trim());
+  if (ADDON_ITEM_PATTERN.test(normName)) return true;
+  if (categoryName) {
+    const normCat = removeVietnameseDiacritics(categoryName.trim());
+    if (/^(mon\s+)?(goi\s+them|an\s+them|mon\s+phu)\b/.test(normCat)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Ưu tiên các món chính (Phở -> Bún -> Mì...) lên đầu danh sách. */
+export function getMainDishPriority(itemName: string): number {
+  const normName = removeVietnameseDiacritics(itemName.trim());
+  for (let idx = 0; idx < MAIN_DISH_PATTERNS.length; idx++) {
+    if (MAIN_DISH_PATTERNS[idx].test(normName)) {
+      return idx;
+    }
+  }
+  return MAIN_DISH_PATTERNS.length;
+}
+
+/** Sắp xếp thực đơn: món chính lên đầu, giữ thứ tự danh mục, món gọi thêm xuống dưới. */
+export function sortMenuItemsForDisplay(
+  items: MenuItem[],
+  categories: MenuCategory[],
+): MenuItem[] {
+  const sortedCategories = [...categories].sort(
+    (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "vi"),
+  );
+  const categoryRank = new Map<string, number>();
+  const categoryNames = new Map<string, string>();
+  sortedCategories.forEach((cat, idx) => {
+    categoryRank.set(cat.id, idx);
+    categoryNames.set(cat.id, cat.name);
+  });
+
+  return [...items].sort((a, b) => {
+    const addonA = isAddonMenuItem(a.name, categoryNames.get(a.categoryId)) ? 1 : 0;
+    const addonB = isAddonMenuItem(b.name, categoryNames.get(b.categoryId)) ? 1 : 0;
+    if (addonA !== addonB) return addonA - addonB;
+
+    const catA = categoryRank.get(a.categoryId) ?? Number.MAX_SAFE_INTEGER;
+    const catB = categoryRank.get(b.categoryId) ?? Number.MAX_SAFE_INTEGER;
+    if (catA !== catB) return catA - catB;
+
+    const mainA = getMainDishPriority(a.name);
+    const mainB = getMainDishPriority(b.name);
+    if (mainA !== mainB) return mainA - mainB;
+
+    return a.name.localeCompare(b.name, "vi");
+  });
+}
+
 /**
  * MenuPreviewSkeleton — Khung xương nạp trước thực đơn
  */
@@ -179,16 +244,22 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
-  // 1. Memoize active items kèm chỉ mục chuỗi không dấu (chỉ normalize NFD đúng 1 lần khi tải thực đơn)
+  // 1. Memoize active items được sắp xếp ưu tiên món chính, kèm chỉ mục chuỗi không dấu
   const indexedActiveItems = useMemo(() => {
-    return items.filter(isPreviewItemActive).map((item) => ({
+    const activeSorted = sortMenuItemsForDisplay(
+      items.filter(isPreviewItemActive),
+      categories,
+    );
+    const catNameMap = new Map(categories.map((c) => [c.id, c.name]));
+    return activeSorted.map((item) => ({
       item,
+      isAddon: isAddonMenuItem(item.name, catNameMap.get(item.categoryId)),
       normalizedName: removeVietnameseDiacritics(item.name),
       normalizedDesc: item.description
         ? removeVietnameseDiacritics(item.description)
         : "",
     }));
-  }, [items]);
+  }, [items, categories]);
 
   // 2. Memoize normalized search query (deferred để ưu tiên độ mượt gõ phím INP)
   const normalizedQuery = useMemo(() => {
@@ -196,12 +267,9 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
   }, [deferredSearchQuery]);
 
   // 3. Memoize filtered items: so sánh chuỗi thuần O(N) trên chỉ mục đã chuẩn hóa sẵn
-  const filteredItems = useMemo(() => {
-    if (!normalizedQuery && activeCategoryId === "cat-all") {
-      return indexedActiveItems.map((entry) => entry.item);
-    }
-
-    const result: MenuItem[] = [];
+  const { filteredItems, regularItems, addonItems } = useMemo(() => {
+    const regular: MenuItem[] = [];
+    const addons: MenuItem[] = [];
     for (const entry of indexedActiveItems) {
       if (
         activeCategoryId !== "cat-all" &&
@@ -214,10 +282,18 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
         entry.normalizedName.includes(normalizedQuery) ||
         entry.normalizedDesc.includes(normalizedQuery)
       ) {
-        result.push(entry.item);
+        if (entry.isAddon) {
+          addons.push(entry.item);
+        } else {
+          regular.push(entry.item);
+        }
       }
     }
-    return result;
+    return {
+      filteredItems: [...regular, ...addons],
+      regularItems: regular,
+      addonItems: addons,
+    };
   }, [indexedActiveItems, activeCategoryId, normalizedQuery]);
 
   // Kiểm tra trạng thái tạm dừng riêng biệt cho từng chế độ:
@@ -339,16 +415,44 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
             isSearch={Boolean(searchQuery || activeCategoryId !== "cat-all")}
           />
         ) : (
-          <div className="flex flex-col gap-3">
-            {filteredItems.map((item) => (
-              <MenuItemPreviewCard
-                key={item.id}
-                item={item}
-                canAddToCart={canAddToCart}
-                onItemClick={onItemClick}
-                onAddClick={canAddToCart ? onItemClick || onItemAdd : undefined}
-              />
-            ))}
+          <div className="space-y-4">
+            {regularItems.length > 0 && (
+              <div className="flex flex-col gap-3">
+                {regularItems.map((item) => (
+                  <MenuItemPreviewCard
+                    key={item.id}
+                    item={item}
+                    canAddToCart={canAddToCart}
+                    onItemClick={onItemClick}
+                    onAddClick={canAddToCart ? onItemClick || onItemAdd : undefined}
+                  />
+                ))}
+              </div>
+            )}
+
+            {addonItems.length > 0 && (
+              <div className="space-y-2.5">
+                {regularItems.length > 0 && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <span className="text-[11px] font-bold text-[#727B77] uppercase tracking-wider shrink-0">
+                      Món gọi thêm ({addonItems.length})
+                    </span>
+                    <div className="h-px bg-[#E9ECEA] flex-1" />
+                  </div>
+                )}
+                <div className="flex flex-col gap-3">
+                  {addonItems.map((item) => (
+                    <MenuItemPreviewCard
+                      key={item.id}
+                      item={item}
+                      canAddToCart={canAddToCart}
+                      onItemClick={onItemClick}
+                      onAddClick={canAddToCart ? onItemClick || onItemAdd : undefined}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>

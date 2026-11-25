@@ -36,7 +36,7 @@ import { isOptimizableImageUrl } from "@/lib/format/image-url";
 interface CartLineItemProps {
   item: CustomerCartItem;
   onUpdateQuantity: (lineId: string, delta: number) => void;
-  onRemove: (lineId: string) => void;
+  onRemove?: (lineId: string) => void;
   onEdit?: (item: CustomerCartItem) => void;
   disabled?: boolean;
   className?: string;
@@ -45,7 +45,6 @@ interface CartLineItemProps {
 export const CartLineItem: React.FC<CartLineItemProps> = ({
   item,
   onUpdateQuantity,
-  onRemove,
   onEdit,
   disabled = false,
   className = "",
@@ -64,7 +63,11 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
   const formattedLineTotal = formatVndPrice(lineTotalVnd);
 
   const isUnavailable = !item.available;
-  const hasPriceChanged = !!item.priceChanged;
+  const hasActualPriceChange =
+    Boolean(item.priceChanged) &&
+    item.proposedUnitPriceVnd !== null &&
+    item.proposedUnitPriceVnd !== undefined &&
+    item.proposedUnitPriceVnd !== unitPriceVnd;
   const hasInvalidOptions = (item.invalidOptionIds?.length || 0) > 0;
 
   return (
@@ -72,7 +75,7 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
       className={`p-3.5 bg-white rounded-2xl border transition-all ${
         isUnavailable
           ? "border-[#FECDCA] bg-[#FEF3F2]/40"
-          : hasPriceChanged
+          : hasActualPriceChange
             ? "border-[#FEDF89] bg-[#FFFAEB]/30"
             : "border-[#E9ECEA] hover:border-[#C6E7DC]"
       } shadow-2xs ${className}`}
@@ -110,31 +113,18 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
 
         {/* Nội dung thông tin món */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <h4
-              className={`text-sm font-bold leading-tight ${
-                isUnavailable ? "text-[#727B77] line-through" : "text-[#1D2522]"
-              }`}
-            >
-              <span>{item.name}</span>
-              {item.variantName && (
-                <Badge variant="brand" size="xs" className="ml-1.5 align-middle">
-                  {item.variantName}
-                </Badge>
-              )}
-            </h4>
-
-            {/* Nút xóa nhanh */}
-            <button
-              type="button"
-              onClick={() => onRemove(item.lineId)}
-              className="w-8 h-8 rounded-lg text-[#A0A8A5] hover:text-[#B42318] hover:bg-[#FEF3F2] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318] shrink-0"
-              title={`Xóa ${item.name} khỏi giỏ hàng`}
-              aria-label={`Xóa món ${item.name} khỏi giỏ hàng`}
-            >
-              <Trash2 className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
+          <h4
+            className={`text-sm font-bold leading-tight ${
+              isUnavailable ? "text-[#727B77] line-through" : "text-[#1D2522]"
+            }`}
+          >
+            <span>{item.name}</span>
+            {item.variantName && (
+              <Badge variant="brand" size="xs" className="ml-1.5 align-middle">
+                {item.variantName}
+              </Badge>
+            )}
+          </h4>
 
           {/* Đơn vị giá 1 phần */}
           <p className="text-xs font-semibold text-[#1D725E] mt-0.5">
@@ -177,13 +167,15 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
             </div>
           )}
 
-          {hasPriceChanged && (
-            <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-[#B54708]">
+          {hasActualPriceChange && item.proposedUnitPriceVnd != null && (
+            <div className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-[#B54708]">
               <AlertTriangle
                 className="w-3.5 h-3.5 shrink-0"
                 aria-hidden="true"
               />
-              <span>Giá món đã thay đổi trên thực đơn mới nhất.</span>
+              <span>
+                Giá mới: {formatVndPrice(item.proposedUnitPriceVnd)}
+              </span>
             </div>
           )}
 
