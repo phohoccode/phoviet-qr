@@ -189,6 +189,8 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     expect(html).toContain('In hóa đơn sau khi xác nhận');
     expect(html).toContain('K80');
     expect(html).toContain('K58');
+    expect(html).toContain('aria-label="In tạm tính" class="hidden md:flex');
+    expect(html).toContain('class="hidden md:flex items-center justify-between gap-2 px-0.5"');
     expect(html).toContain('Xác nhận đã thu tiền mặt &amp; Giải phóng bàn');
     expect(html).toContain('Thu tiền nhưng giữ bàn');
     expect(html).toContain('Hủy chốt / Mở lại gọi món');
@@ -224,6 +226,7 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
 
     expect(html).toContain('Đã thu tiền (30.000 đ) · Đang giữ bàn');
     expect(html).toContain('Hoàn tất &amp; Giải phóng bàn');
+    expect(html).toContain('class="hidden md:flex w-full h-9');
   });
 
   it('6. Modal cảnh báo hiển thị đầy đủ lý do cần lưu ý và nhãn nút tương ứng ý định thao tác', () => {
@@ -384,6 +387,7 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
       }),
     );
     expect(closedHtml).toContain('In lại hóa đơn');
+    expect(closedHtml).toContain('class="hidden md:flex h-11 px-4');
 
     const finalReceipt = buildPrintableReceiptData({
       bill: closedBill,
@@ -407,6 +411,7 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     expect(settingsHtml).toContain('In hóa đơn nhiệt (K80 / K58)');
     expect(settingsHtml).toContain('K80 (80mm)');
     expect(settingsHtml).toContain('K58 (58mm)');
+    expect(settingsHtml).toMatch(/id="receipt-print-settings-section"[^>]*class="[^"]*hidden md:block/);
   });
 
   it('10. Bàn mở phiên trống (orderCount = 0) không render số 0 lạc trên header', () => {

@@ -36,7 +36,7 @@ export const ReceiptPrintSettingsCard: React.FC<{ className?: string }> = ({
   return (
     <SettingsSection
       id="receipt-print-settings-section"
-      className={className}
+      className={`hidden md:block ${className}`.trim()}
       title={
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-base font-semibold text-slate-900">

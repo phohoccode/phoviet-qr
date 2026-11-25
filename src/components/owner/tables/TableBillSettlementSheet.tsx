@@ -209,6 +209,13 @@ export const TableBillSettlementSheet: React.FC<
     handleAnimatedClose,
     onSettledSuccess: (settledBill, method) => {
       if (!printSettings.autoPrintAfterSettle) return;
+      if (
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        !window.matchMedia("(min-width: 768px)").matches
+      ) {
+        return;
+      }
       const receipt = buildPrintableReceiptData({
         bill: settledBill,
         kind: "final",
@@ -504,7 +511,7 @@ export const TableBillSettlementSheet: React.FC<
                   disabled={isLoadingBill}
                   title={isPaid ? "In lại hóa đơn" : "In tạm tính"}
                   aria-label={isPaid ? "In lại hóa đơn" : "In tạm tính"}
-                  className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl hover:bg-slate-50 text-slate-500 hover:text-[#35977D] flex items-center justify-center transition-colors disabled:opacity-50"
+                  className="hidden md:flex w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl hover:bg-slate-50 text-slate-500 hover:text-[#35977D] items-center justify-center transition-colors disabled:opacity-50"
                 >
                   <Printer className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -768,7 +775,7 @@ export const TableBillSettlementSheet: React.FC<
                     <button
                       type="button"
                       onClick={() => handlePrintCurrentBill("final")}
-                      className="h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition-colors shrink-0"
+                      className="hidden md:flex h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 items-center justify-center gap-1.5 transition-colors shrink-0"
                     >
                       <Printer className="w-4 h-4" aria-hidden="true" />
                       <span>In lại hóa đơn</span>
@@ -806,7 +813,7 @@ export const TableBillSettlementSheet: React.FC<
                     <button
                       type="button"
                       onClick={() => handlePrintCurrentBill("final")}
-                      className="w-full h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition-colors"
+                      className="hidden md:flex w-full h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 items-center justify-center gap-1.5 transition-colors"
                     >
                       <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>In lại hóa đơn</span>
@@ -815,7 +822,7 @@ export const TableBillSettlementSheet: React.FC<
                 </div>
               ) : isCheckoutPending ? (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 px-0.5">
+                  <div className="hidden md:flex items-center justify-between gap-2 px-0.5">
                     <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
                       <input
                         type="checkbox"
@@ -858,7 +865,7 @@ export const TableBillSettlementSheet: React.FC<
                       isLoadingBill
                     }
                     onClick={() => handleRequestConfirm("confirm_and_release")}
-                    className={`w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all ${
+                    className={`w-full h-10 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all ${
                       !canSettleBackend || isLoadingBill
                         ? "bg-slate-100 text-slate-400 cursor-not-allowed"
                         : "bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white"
