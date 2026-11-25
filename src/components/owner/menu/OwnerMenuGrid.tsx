@@ -156,11 +156,11 @@ export function OwnerMenuGrid({
   }
 
   return (
-    <div className="w-full">
+    <div className="w-full flex-1 min-h-0 flex flex-col overflow-hidden">
       {/* ========================================================== */}
       {/* 1. MOBILE COMPACT HORIZONTAL LIST VIEW (< lg)              */}
       {/* ========================================================== */}
-      <div className="lg:hidden space-y-2">
+      <div className="lg:hidden flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-2 pr-0.5 pb-2">
         {filteredItems.map((item) => {
           const isItemMutating = mutatingItemId === item.id;
           const categoryName =
@@ -265,19 +265,19 @@ export function OwnerMenuGrid({
       {/* ========================================================== */}
       {/* 2. DESKTOP VIEW (DATA TABLE HOẶC GRID) (>= lg)            */}
       {/* ========================================================== */}
-      <div className="hidden lg:block">
+      <div className="hidden lg:flex lg:flex-col flex-1 min-h-0 overflow-hidden">
         {viewMode === "table" ? (
           /* DATA TABLE VIEW (Flat UI: 1 lớp bề mặt, không đổ bóng) */
-          <div className="bg-white rounded-xl border border-slate-200/75 shadow-none overflow-hidden">
-            <div className="overflow-x-auto">
+          <div className="bg-white rounded-xl border border-slate-200/75 shadow-none overflow-hidden flex flex-col max-h-full">
+            <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
               <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="py-3 pl-5 pr-3">Món ăn</th>
-                    <th className="py-3 px-3">Danh mục</th>
-                    <th className="py-3 px-3 text-right">Giá bán</th>
-                    <th className="py-3 px-4">Trạng thái</th>
-                    <th className="py-3 pl-3 pr-5 text-right">Thao tác</th>
+                <thead className="sticky top-0 z-10 bg-slate-50">
+                  <tr className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="py-3 pl-5 pr-3 bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Món ăn</th>
+                    <th className="py-3 px-3 bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Danh mục</th>
+                    <th className="py-3 px-3 text-right bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Giá bán</th>
+                    <th className="py-3 px-4 bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Trạng thái</th>
+                    <th className="py-3 pl-3 pr-5 text-right bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -419,7 +419,7 @@ export function OwnerMenuGrid({
             </div>
 
             {/* Chân bảng */}
-            <div className="px-5 py-3 bg-slate-50/60 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <div className="shrink-0 px-5 py-3 bg-slate-50/60 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span>
                 Đang hiển thị{" "}
                 <strong className="text-slate-800">{filteredItems.length}</strong>
@@ -432,7 +432,8 @@ export function OwnerMenuGrid({
           </div>
         ) : (
           /* GRID VIEW */
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 pb-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredItems.map((item) => {
               const isItemMutating = mutatingItemId === item.id;
               const categoryName =
@@ -545,6 +546,7 @@ export function OwnerMenuGrid({
                 </div>
               );
             })}
+            </div>
           </div>
         )}
       </div>

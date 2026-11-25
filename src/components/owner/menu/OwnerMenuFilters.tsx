@@ -82,7 +82,7 @@ export function OwnerMenuFilters({
   ];
 
   return (
-    <div className="w-full">
+    <div className="w-full shrink-0">
       {/* ========================================================== */}
       {/* 1. MOBILE TOP STICKY BLOCK (< lg)                          */}
       {/* ========================================================== */}

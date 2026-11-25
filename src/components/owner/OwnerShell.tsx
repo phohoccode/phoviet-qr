@@ -137,7 +137,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
       {/* 2. Nội dung các Tab */}
       <main
         className={`flex-1 w-full max-w-[1440px] mx-auto px-4 pt-3 pb-24 md:px-6 md:py-5 min-h-0 flex flex-col ${
-          activeTab === "orders" || activeTab === "tables"
+          activeTab === "orders" || activeTab === "tables" || activeTab === "menu"
             ? "overflow-hidden"
             : "overflow-y-auto"
         }`}

@@ -159,11 +159,11 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   };
 
   return (
-    <div className="flex-1 w-full max-w-[1440px] mx-auto space-y-3.5">
+    <div className="flex-1 h-full min-h-0 w-full max-w-[1440px] mx-auto flex flex-col gap-3.5 overflow-hidden">
       {/* Thông báo toast nhanh */}
       {notification && (
         <div
-          className={`p-3 rounded-xl text-xs flex items-center gap-2 animate-in fade-in duration-200 ${
+          className={`shrink-0 p-3 rounded-xl text-xs flex items-center gap-2 animate-in fade-in duration-200 ${
             notification.type === "success"
               ? "bg-[#E8F4F0] text-[#35977D] border border-[#C6E7DC]"
               : "bg-rose-50 text-rose-800 border border-rose-200"
@@ -197,13 +197,13 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
       />
 
       {/* KHỐI NỘI DUNG 2 CỘT: CỘT TRÁI (DANH MỤC) & CỘT PHẢI (MÓN ĂN) BẮT ĐẦU NGANG BẰNG NHAU */}
-      <div className="flex flex-col lg:flex-row items-start gap-5">
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row items-stretch gap-5 overflow-hidden">
         {/* ========================================================== */}
         {/* 1. CỘT TRÁI: SIDEBAR DANH MỤC (250PX TRÊN DESKTOP) (>= lg)  */}
         {/* ========================================================== */}
-        <aside className="hidden lg:block w-[250px] shrink-0 bg-white rounded-xl border border-slate-200/75 p-3.5 sticky top-0 self-start shadow-none">
+        <aside className="hidden lg:flex lg:flex-col w-[250px] shrink-0 bg-white rounded-xl border border-slate-200/75 p-3.5 self-start max-h-full shadow-none overflow-hidden">
         {/* Header Sidebar */}
-        <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
+        <div className="shrink-0 flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
             <FolderOpen className="w-4 h-4 text-[#35977D]" />
             <span>Danh mục</span>
@@ -222,7 +222,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         </div>
 
         {/* Danh sách danh mục dọc */}
-        <ul className="space-y-1">
+        <ul className="space-y-1 overflow-y-auto custom-scrollbar min-h-0 pr-0.5">
           {/* Tất cả món */}
           <li>
             <button
@@ -318,7 +318,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
       {/* ========================================================== */}
       {/* 2. CỘT PHẢI: KHU VỰC CHÍNH QUẢN LÝ MÓN ĂN                  */}
       {/* ========================================================== */}
-      <main className="flex-1 min-w-0 w-full">
+      <main className="flex-1 min-w-0 min-h-0 w-full flex flex-col overflow-hidden">
         {/* NỘI DUNG HIỂN THỊ MÓN ĂN (TABLE / GRID / MOBILE LIST) */}
         <OwnerMenuGrid
           isLoading={isLoading}
