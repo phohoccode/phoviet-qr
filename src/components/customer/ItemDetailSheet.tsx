@@ -20,7 +20,7 @@ import type {
 } from "../../../docs/contracts/types";
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
 import type { CartResult } from "../../features/cart/types";
-import { CheckboxIndicator } from "@/components/ui";
+import { Badge, CheckboxIndicator } from "@/components/ui";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 export interface SelectedItemPayload {
@@ -287,11 +287,11 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
             {/* Badge hết hàng nếu có */}
             {!isAvailableOverall && (
               <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center">
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#B42318] text-white uppercase tracking-wider shadow-sm">
+                <Badge variant="error" size="md" className="uppercase tracking-wider">
                   {isVariantsMode && activeVariants.length === 0
                     ? "Tạm hết các cỡ hôm nay"
                     : "Tạm hết món hôm nay"}
-                </span>
+                </Badge>
               </div>
             )}
           </div>
@@ -334,9 +334,9 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                     Chọn size <span className="text-[#B42318]">*</span>
                   </h3>
                 </div>
-                <span className="text-[11px] font-semibold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-md">
+                <Badge variant="brand" size="sm">
                   Bắt buộc chọn 1 size
-                </span>
+                </Badge>
               </div>
 
               {activeVariants.length === 0 ? (
@@ -408,9 +408,9 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                             {formattedVariantPrice}
                           </span>
                           {!isVarActive && (
-                            <span className="text-[10px] text-[#B42318] bg-[#FEF3F2] px-1.5 py-0.5 rounded font-medium">
+                            <Badge variant="error" size="xs">
                               Hết cỡ
-                            </span>
+                            </Badge>
                           )}
                         </div>
                       </button>
@@ -474,9 +474,9 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                             : "Miễn phí"}
                         </span>
                         {!isOptAvailable && (
-                          <span className="text-[10px] text-[#B42318] bg-[#FEF3F2] px-1.5 py-0.5 rounded">
+                          <Badge variant="error" size="xs">
                             Hết
-                          </span>
+                          </Badge>
                         )}
                       </div>
                     </button>

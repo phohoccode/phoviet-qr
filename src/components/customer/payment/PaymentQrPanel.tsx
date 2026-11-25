@@ -25,6 +25,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { PaymentQrPanelProps } from "./types";
+import { Badge } from "@/components/ui";
 
 export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
   amountVnd,
@@ -79,26 +80,26 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
         {expiresAt && (
           <div className="mb-4">
             {isTimeOver ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FEF3F2] text-[#D92D20] border border-[#FECDCA]">
-                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Mã thanh toán đã hết hạn</span>
-              </span>
-            ) : (
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
-                  isLowTime
-                    ? "bg-[#FEF6EE] text-[#B54708] border-[#F9DBAF] animate-pulse"
-                    : "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]"
-                }`}
+              <Badge
+                variant="error"
+                size="md"
+                icon={<Clock className="w-3.5 h-3.5" aria-hidden="true" />}
+                className="gap-1.5"
               >
-                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>
-                  Thời gian còn hiệu lực:{" "}
-                  {remainingSeconds !== null
-                    ? formatCountdown(remainingSeconds)
-                    : "--:--"}
-                </span>
-              </span>
+                Mã thanh toán đã hết hạn
+              </Badge>
+            ) : (
+              <Badge
+                variant={isLowTime ? "warning" : "brand"}
+                size="md"
+                icon={<Clock className="w-3.5 h-3.5" aria-hidden="true" />}
+                className={`gap-1.5 ${isLowTime ? "animate-pulse" : ""}`}
+              >
+                Thời gian còn hiệu lực:{" "}
+                {remainingSeconds !== null
+                  ? formatCountdown(remainingSeconds)
+                  : "--:--"}
+              </Badge>
             )}
           </div>
         )}

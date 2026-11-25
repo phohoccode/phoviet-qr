@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle2, Loader2, RotateCcw, Upload } from "lucide-react";
 import Image from "next/image";
 import type { useOwnerMenuItemForm } from "./use-owner-menu-item-form";
+import { Badge } from "@/components/ui";
 
 type Props = Pick<ReturnType<typeof useOwnerMenuItemForm>,
   | "fileInputRef"
@@ -154,16 +155,24 @@ export function MenuItemImageFields({ form }: { form: Props }) {
             {/* Status badge */}
             <div className="shrink-0">
               {uploadStatus === "uploading" && (
-                <span className="text-xs text-[#35977D] font-medium flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                  <span>Đang tải...</span>
-                </span>
+                <Badge
+                  variant="brand"
+                  size="md"
+                  icon={<Loader2 className="w-3 h-3 animate-spin" />}
+                  className="gap-1.5"
+                >
+                  Đang tải...
+                </Badge>
               )}
               {uploadStatus === "uploaded" && (
-                <span className="text-xs text-[#35977D] font-medium flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
-                  <CheckCircle2 className="w-3 h-3" />
-                  <span>Đã tải lên</span>
-                </span>
+                <Badge
+                  variant="brand"
+                  size="md"
+                  icon={<CheckCircle2 className="w-3 h-3" />}
+                  className="gap-1.5"
+                >
+                  Đã tải lên
+                </Badge>
               )}
               {uploadStatus === "failed" && (
                 <button

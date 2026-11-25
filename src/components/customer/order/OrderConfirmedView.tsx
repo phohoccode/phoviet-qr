@@ -24,6 +24,7 @@ import {
 import type { OrderDetail } from "../../../../docs/contracts/types";
 import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
+import { Badge } from "@/components/ui";
 import {
   saveActiveOrderSummary,
   type ActiveOrderSummary,
@@ -133,13 +134,14 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
             </div>
 
             <div className="text-right">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
-                <Clock
-                  className="w-3.5 h-3.5 animate-pulse"
-                  aria-hidden="true"
-                />
-                <span>{statusText}</span>
-              </span>
+              <Badge
+                variant="brand"
+                size="md"
+                icon={<Clock className="w-3.5 h-3.5 animate-pulse" aria-hidden="true" />}
+                className="gap-1.5"
+              >
+                {statusText}
+              </Badge>
               {formattedTime && (
                 <p className="text-[11px] text-[#727B77] mt-1">
                   {formattedTime}

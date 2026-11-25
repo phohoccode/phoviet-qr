@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, UtensilsCrossed } from "lucide-react";
 import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
+import { Badge } from "@/components/ui";
 import type { TableBillOrder, TableBillView } from "./types";
 
 interface TableBillOpenOrdersProps {
@@ -38,9 +39,9 @@ export function TableBillOpenOrders({
             Các lượt gọi món ({bill.orders.length})
           </span>
           {bill.outstandingOrders > 0 && (
-            <span className="text-[11px] font-semibold text-[#B54708] bg-[#FEF6EE] px-2 py-0.5 rounded-full border border-[#F9DBAF]">
+            <Badge variant="warning" size="sm">
               Còn {bill.outstandingOrders} đơn đang làm
-            </span>
+            </Badge>
           )}
         </div>
 
@@ -92,19 +93,20 @@ export function TableBillOpenOrders({
                       <span className="text-xs font-bold text-[#1D2522]">
                         Lượt gọi {ticketText}
                       </span>
-                      <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                      <Badge
+                        variant={
                           isCancelled
-                            ? "bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]"
+                            ? "error"
                             : isCompleted
-                              ? "bg-[#ECFDF3] text-[#027A48] border-[#ABEFC6]"
+                              ? "success"
                               : isReady
-                                ? "bg-[#EFF8FF] text-[#175CD3] border-[#B2DDFF]"
-                                : "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]"
-                        }`}
+                                ? "info"
+                                : "brand"
+                        }
+                        size="xs"
                       >
                         {statusLabel}
-                      </span>
+                      </Badge>
                     </div>
                     {formattedTime && (
                       <span className="text-[11px] text-[#727B77] block mt-0.5">

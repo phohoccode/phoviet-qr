@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { OrderDetail } from "../../../docs/contracts/types";
 import { OwnerStatusBadge } from "./OwnerStatusBadge";
+import { Badge } from "@/components/ui";
 
 interface OrderDetailPreviewProps {
   order: OrderDetail | null;
@@ -68,15 +69,21 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
                 : "Đơn mới"}
             </h3>
             {isDineIn ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border-0">
-                <MapPin className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                <span>{order.table?.label || "Tại bàn"}</span>
-              </span>
+              <Badge
+                variant="neutral"
+                size="md"
+                icon={<MapPin className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />}
+              >
+                {order.table?.label || "Tại bàn"}
+              </Badge>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border-0">
-                <ShoppingBag className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                <span>Mang đi</span>
-              </span>
+              <Badge
+                variant="neutral"
+                size="md"
+                icon={<ShoppingBag className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />}
+              >
+                Mang đi
+              </Badge>
             )}
           </div>
           <OwnerStatusBadge status={order.status} />

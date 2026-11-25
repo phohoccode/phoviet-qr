@@ -11,6 +11,7 @@ import {
 import type { OrderDetail } from '../../../../docs/contracts/types';
 import { useScrollLock } from '@/hooks/use-scroll-lock';
 import { useAnimatedDialogClose } from '../use-animated-dialog-close';
+import { Badge } from '@/components/ui';
 
 export interface TakeawayCashConfirmDialogProps {
   order: OrderDetail | null;
@@ -147,10 +148,14 @@ const TakeawayCashConfirmModalContent: React.FC<ModalContentProps> = ({
               ?
             </p>
             {'cashPaymentRequested' in order && order.cashPaymentRequested && (
-              <span className="inline-flex items-center gap-1.5 mt-1 px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-emerald-500/10 text-[#35977D] border-0">
-                <CheckCircle2 className="w-3 h-3" />
-                <span>Khách đã yêu cầu thanh toán tiền mặt</span>
-              </span>
+              <Badge
+                variant="brand"
+                size="md"
+                icon={<CheckCircle2 className="w-3 h-3" />}
+                className="mt-1 gap-1.5"
+              >
+                Khách đã yêu cầu thanh toán tiền mặt
+              </Badge>
             )}
           </div>
 

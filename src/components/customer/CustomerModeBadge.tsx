@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin, ShoppingBag, Lock, CheckCircle2 } from 'lucide-react';
 import type { OrderType, TableOrderingAccess, TableEntryMode } from '../../../docs/contracts/types';
+import { Badge } from '@/components/ui';
 
 interface CustomerModeBadgeProps {
   mode: OrderType;
@@ -11,7 +12,7 @@ interface CustomerModeBadgeProps {
 }
 
 /**
- * CustomerModeBadge — Hiển thị ngữ cảnh vị trí rõ ràng của khách hàng.
+ * CustomerModeBadge — Hiển thị ngữ cảnh vị trí của khách hàng dùng Badge chuẩn Neo-Brutalism nhẹ.
  * Phân định rạch ròi giữa Tại bàn (Dine-in) và Mang đi (Takeaway).
  */
 export const CustomerModeBadge: React.FC<CustomerModeBadgeProps> = ({
@@ -25,50 +26,58 @@ export const CustomerModeBadge: React.FC<CustomerModeBadgeProps> = ({
 
     if (orderingAccess === 'table_in_use') {
       return (
-        <span
-          className={`inline-flex items-center whitespace-nowrap gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FEF6EE] text-[#B54708] border border-[#F9DBAF] ${className}`}
+        <Badge
+          variant="warning"
+          size="md"
+          icon={<Lock className="w-3.5 h-3.5" aria-hidden="true" />}
+          className={`gap-1.5 ${className}`}
           role="status"
           aria-label={`Ngữ cảnh gọi món: ${rawLabel} đang có khách sử dụng`}
         >
-          <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{rawLabel}</span>
-        </span>
+          {rawLabel}
+        </Badge>
       );
     }
 
     if (orderingAccess === 'claimed_by_me') {
       return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] ${className}`}
+        <Badge
+          variant="brand"
+          size="md"
+          icon={<CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
+          className={`gap-1.5 ${className}`}
           role="status"
           aria-label={`Ngữ cảnh gọi món: Bạn đang gọi món tại ${rawLabel}`}
         >
-          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{rawLabel}</span>
-        </span>
+          {rawLabel}
+        </Badge>
       );
     }
 
     return (
-      <span
-        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] ${className}`}
+      <Badge
+        variant="brand"
+        size="md"
+        icon={<MapPin className="w-3.5 h-3.5" aria-hidden="true" />}
+        className={`gap-1.5 ${className}`}
         role="status"
         aria-label={`Ngữ cảnh gọi món: ${rawLabel}`}
       >
-        <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{rawLabel}</span>
-      </span>
+        {rawLabel}
+      </Badge>
     );
   }
 
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F1F3F2] text-[#55605C] border border-[#DDE2E0] ${className}`}
+    <Badge
+      variant="neutral"
+      size="md"
+      icon={<ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />}
+      className={`gap-1.5 ${className}`}
       role="status"
       aria-label="Ngữ cảnh gọi món: Mua mang đi"
     >
-      <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-      <span className='whitespace-nowrap'>Mang đi</span>
-    </span>
+      Mang đi
+    </Badge>
   );
 };

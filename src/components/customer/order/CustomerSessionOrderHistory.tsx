@@ -4,7 +4,7 @@ import { ChevronDown, Clock3, Receipt, UtensilsCrossed, X } from 'lucide-react';
 import type { CustomerSessionOrderHistory as SessionHistory } from '@contracts';
 import { useScrollLock } from '@/hooks/use-scroll-lock';
 import { useAnimatedDialogClose } from '@/hooks/use-animated-dialog-close';
-import { Drawer } from '@/components/ui';
+import { Badge, Drawer, type BadgeVariant } from '@/components/ui';
 
 const statusLabels: Record<SessionHistory['orders'][number]['status'], string> = {
   pending_payment: 'Chờ thanh toán',
@@ -15,14 +15,14 @@ const statusLabels: Record<SessionHistory['orders'][number]['status'], string> =
   cancelled: 'Đã hủy',
   payment_exception: 'Cần đối soát thanh toán',
 };
-const statusClasses: Record<SessionHistory['orders'][number]['status'], string> = {
-  pending_payment: 'border-[#FEDF89] bg-[#FFFAEB] text-[#B54708]',
-  accepted: 'border-[#C6E7DC] bg-[#E8F4F0] text-[#1D725E]',
-  preparing: 'border-[#F9DBAF] bg-[#FEF6EE] text-[#B54708]',
-  ready: 'border-[#B2DDFF] bg-[#EFF8FF] text-[#175CD3]',
-  completed: 'border-[#ABEFC6] bg-[#ECFDF3] text-[#027A48]',
-  cancelled: 'border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]',
-  payment_exception: 'border-[#FEDF89] bg-[#FFFAEB] text-[#B54708]',
+const statusVariants: Record<SessionHistory['orders'][number]['status'], BadgeVariant> = {
+  pending_payment: 'warning',
+  accepted: 'brand',
+  preparing: 'warning',
+  ready: 'info',
+  completed: 'success',
+  cancelled: 'error',
+  payment_exception: 'warning',
 };
 
 export function CustomerSessionOrderHistory({
@@ -114,11 +114,9 @@ export function CustomerSessionOrderHistory({
                         ? `Lượt #${String(order.ticketNo).padStart(3, '0')}`
                         : 'Lượt gọi món'}
                     </span>
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusClasses[order.status]}`}
-                    >
+                    <Badge variant={statusVariants[order.status]} size="xs">
                       {statusLabels[order.status]}
-                    </span>
+                    </Badge>
                   </div>
                   <span className="mt-1 flex items-center gap-1 text-[11px] text-[#727B77]">
                     <Clock3 className="h-3 w-3" aria-hidden="true" />
@@ -211,9 +209,9 @@ export function CustomerSessionOrderHistory({
                     Các lượt gọi món trong phiên
                   </h2>
                   {history?.sessionStatus === 'closed' && (
-                    <span className="shrink-0 rounded-full border border-[#ABEFC6] bg-[#ECFDF3] px-2 py-0.5 text-[10px] font-bold text-[#027A48]">
+                    <Badge variant="success" size="xs" className="shrink-0">
                       Đã kết thúc
-                    </span>
+                    </Badge>
                   )}
                 </div>
                 <p className="text-[11px] text-[#727B77] mt-0.5 truncate">
@@ -295,9 +293,9 @@ export function CustomerSessionOrderHistory({
             </div>
           </div>
           {history.sessionStatus === 'closed' && (
-            <span className="shrink-0 rounded-full border border-[#ABEFC6] bg-[#ECFDF3] px-2 py-0.5 text-[10px] font-bold text-[#027A48]">
+            <Badge variant="success" size="xs" className="shrink-0">
               Đã kết thúc
-            </span>
+            </Badge>
           )}
         </div>
 

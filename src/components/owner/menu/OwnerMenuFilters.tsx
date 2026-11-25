@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import type { OwnerMenuItem } from "../../../../docs/contracts/types";
 import type { CategoryItem, StatusFilter } from "./owner-menu-view-model";
-import { Input } from "@/components/ui";
+import { Badge, Input } from "@/components/ui";
 
 export interface OwnerMenuFiltersProps {
   searchQuery: string;
@@ -93,9 +93,9 @@ export function OwnerMenuFilters({
             <h2 className="text-lg font-bold tracking-tight text-slate-900 leading-none">
               Thực đơn
             </h2>
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium leading-none tabular-nums">
+            <Badge variant="neutral" size="sm" className="tabular-nums">
               {items.length} món
-            </span>
+            </Badge>
           </div>
           {handleOpenCreate && (
             <button

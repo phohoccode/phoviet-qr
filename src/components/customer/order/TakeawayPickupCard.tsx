@@ -25,6 +25,7 @@ import {
   PackageCheck,
 } from "lucide-react";
 import type { OrderStatus } from "../../../../docs/contracts/types";
+import { Badge } from "@/components/ui";
 
 export interface TakeawayPickupCardProps {
   ticketNo: number | null;
@@ -109,9 +110,9 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
             </div>
           </div>
 
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-[#EAF5EA] text-[#1E561E] border border-[#C2E4C2]">
+          <Badge variant="success" size="sm">
             Đã giao
-          </span>
+          </Badge>
         </div>
 
         {/* Mã đã sử dụng bị mask */}
@@ -121,9 +122,9 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
             <span className="font-mono text-sm tracking-widest text-[#A0A8A5] select-none">
               ••••••
             </span>
-            <span className="text-[10px] font-semibold text-[#727B77] bg-[#F1F3F2] px-1.5 py-0.5 rounded">
+            <Badge variant="neutral" size="xs">
               Đã sử dụng
-            </span>
+            </Badge>
           </div>
         </div>
       </section>
@@ -145,10 +146,9 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-[#D1E9FF] text-[#175CD3]">
-                <Sparkles className="w-3 h-3" />
+              <Badge variant="info" size="sm" icon={<Sparkles className="w-3 h-3" />}>
                 Sẵn sàng
-              </span>
+              </Badge>
               {ticketDisplay && (
                 <span className="text-xs font-bold text-[#175CD3]">
                   Số phiếu {ticketDisplay}
@@ -253,9 +253,9 @@ export const TakeawayPickupCard: React.FC<TakeawayPickupCardProps> = ({
         </div>
 
         {ticketDisplay && (
-          <span className="whitespace-nowrap text-xs font-extrabold text-[#1D725E] bg-[#E8F4F0] px-2.5 py-1 rounded-lg border border-[#C6E7DC]">
+          <Badge variant="brand" size="md">
             Số phiếu {ticketDisplay}
-          </span>
+          </Badge>
         )}
       </div>
 

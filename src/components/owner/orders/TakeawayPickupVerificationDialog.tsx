@@ -21,7 +21,7 @@
 import React from "react";
 import { usePickupVerification } from "./use-pickup-verification";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
-import { Input } from "@/components/ui";
+import { Badge, Input } from "@/components/ui";
 import {
   X,
   PackageCheck,
@@ -156,16 +156,23 @@ const TakeawayPickupModalContent: React.FC<ModalContentProps> = ({
                 <span className="text-sm md:text-base font-semibold text-slate-900 tabular-nums">
                   {ticketDisplay}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-slate-100 text-slate-600 border-0">
-                  <ShoppingBag className="w-3 h-3" />
-                  <span className="whitespace-nowrap">Mang đi</span>
-                </span>
+                <Badge
+                  variant="neutral"
+                  size="md"
+                  icon={<ShoppingBag className="w-3 h-3" />}
+                >
+                  Mang đi
+                </Badge>
               </div>
 
-              <div className="flex items-center gap-1.5 text-xs font-medium leading-none text-[#35977D] bg-emerald-500/10 px-2.5 py-1 rounded-lg border-0">
-                <CheckCircle2 className="w-3 h-3" />
-                <span>Đã thanh toán · Sẵn sàng</span>
-              </div>
+              <Badge
+                variant="brand"
+                size="md"
+                icon={<CheckCircle2 className="w-3 h-3" />}
+                className="gap-1.5"
+              >
+                Đã thanh toán · Sẵn sàng
+              </Badge>
             </div>
 
             {/* Danh sách món tóm tắt */}

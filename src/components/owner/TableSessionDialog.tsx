@@ -27,6 +27,7 @@ import type {
 import { useOwnerSessionPin } from "./tables/use-owner-session-pin";
 import { useAnimatedDialogClose } from "./use-animated-dialog-close";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { Badge } from "@/components/ui";
 
 import {
   formatTablePin,
@@ -134,9 +135,7 @@ export const TableSessionOpenedDialog: React.FC<
               >
                 Mở phiên {openedView.table.label}
               </h3>
-              <p className="text-xs text-slate-500">
-                Bàn đã sẵn sàng nhận đơn
-              </p>
+              <p className="text-xs text-slate-500">Bàn đã sẵn sàng nhận đơn</p>
             </div>
           </div>
           <button
@@ -193,29 +192,12 @@ export const TableSessionOpenedDialog: React.FC<
                   className="w-4 h-4 text-[#35977D] shrink-0"
                   aria-hidden="true"
                 />
-                <span className="text-slate-500">QR bàn:</span>
+                <span className="text-slate-500 whitespace-nowrap">QR bàn:</span>
                 <span className="font-mono text-slate-900 truncate">
                   {qrCode.path}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleCopyQrLink}
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-900 flex items-center gap-1 transition-colors"
-                >
-                  {copiedQrLink ? (
-                    <>
-                      <Check className="w-3 h-3 text-[#35977D]" aria-hidden="true" />
-                      <span>Đã chép link</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3 h-3 text-slate-600" aria-hidden="true" />
-                      <span>Chép link QR</span>
-                    </>
-                  )}
-                </button>
                 <a
                   href={qrCode.path}
                   target="_blank"
@@ -409,20 +391,12 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                     <span className="text-xs font-semibold text-slate-700">
                       Trạng thái phiên
                     </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border-0 ${
-                        isCheckoutPending
-                          ? "bg-rose-500/10 text-rose-600"
-                          : "bg-[#35977D]/10 text-[#35977D]"
-                      }`}
+                    <Badge
+                      variant={isCheckoutPending ? "error" : "brand"}
+                      size="md"
                     >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                          isCheckoutPending ? "bg-rose-500" : "bg-[#35977D]"
-                        }`}
-                      />
                       {isCheckoutPending ? "Chờ thanh toán" : "Đang phục vụ"}
-                    </span>
+                    </Badge>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 pt-1 border-t border-slate-100">
@@ -530,9 +504,9 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                         Mã xác nhận bàn (PIN)
                       </span>
                       {revealedPin && (
-                        <span className="text-xs font-medium text-[#35977D] bg-[#35977D]/10 px-2.5 py-1 rounded-lg border-0">
+                        <Badge variant="brand" size="md">
                           Đang hiển thị
-                        </span>
+                        </Badge>
                       )}
                     </div>
 

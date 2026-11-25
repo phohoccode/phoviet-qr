@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Coffee, Plus, ChevronRight, Layers } from "lucide-react";
 import type { MenuItem } from "../../../docs/contracts/types";
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
+import { Badge } from "@/components/ui";
 
 interface MenuItemPreviewCardProps {
   item: MenuItem;
@@ -88,11 +89,11 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
         {/* Badge hết hàng đè lên ảnh nếu không khả dụng */}
         {!isAvailable && (
           <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-1 text-center">
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#B42318] text-white uppercase tracking-wider">
+            <Badge variant="error" size="xs" className="uppercase tracking-wider">
               {priceInfo.isVariants && !priceInfo.hasActiveVariants
                 ? "Hết size"
                 : "Hết hàng"}
-            </span>
+            </Badge>
           </div>
         )}
       </div>
@@ -119,24 +120,23 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
           </span>
 
           {isVariants && priceInfo.hasActiveVariants && (
-            <span className="text-[10px] font-semibold text-[#1D725E] bg-[#E8F4F0] border border-[#C6E7DC] px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
-              <Layers className="w-2.5 h-2.5" />
-              <span>{priceInfo.countActiveVariants} size</span>
-            </span>
+            <Badge variant="brand" size="xs" icon={<Layers className="w-2.5 h-2.5" />}>
+              {priceInfo.countActiveVariants} size
+            </Badge>
           )}
 
           {item.options && item.options.length > 0 && (
-            <span className="text-[10px] text-[#1D725E] font-medium bg-[#E8F4F0] px-1.5 py-0.5 rounded-md">
+            <Badge variant="brand" size="xs">
               +{item.options.length} tùy chọn
-            </span>
+            </Badge>
           )}
 
           {!isAvailable && (
-            <span className="text-[10px] font-semibold text-[#B42318] bg-[#FEF3F2] px-1.5 py-0.5 rounded-md">
+            <Badge variant="error" size="xs">
               {priceInfo.isVariants && !priceInfo.hasActiveVariants
                 ? "Chưa có size bán"
                 : "Tạm ngưng phục vụ"}
-            </span>
+            </Badge>
           )}
         </div>
       </div>

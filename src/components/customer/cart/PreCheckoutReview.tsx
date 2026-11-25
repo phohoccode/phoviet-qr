@@ -18,6 +18,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Badge } from "@/components/ui";
 import {
   ArrowLeft,
   UtensilsCrossed,
@@ -335,15 +336,21 @@ export const PreCheckoutReview: React.FC<PreCheckoutReviewProps> = ({
               </div>
 
               {isTableVerified ? (
-                <span className="text-[11px] font-semibold text-[#1D725E] bg-white px-2 py-0.5 rounded-full border border-[#C6E7DC] flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-[#1D725E]" />
-                  <span>Đã xác thực bàn</span>
-                </span>
+                <Badge
+                  variant="brand"
+                  size="sm"
+                  icon={<CheckCircle2 className="w-3 h-3" />}
+                >
+                  Đã xác thực bàn
+                </Badge>
               ) : (
-                <span className="text-[11px] font-semibold text-[#B54708] bg-[#FEF6EE] px-2 py-0.5 rounded-full border border-[#F9DBAF] flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3 text-[#B54708]" />
-                  <span>Chưa xác thực</span>
-                </span>
+                <Badge
+                  variant="warning"
+                  size="sm"
+                  icon={<AlertCircle className="w-3 h-3" />}
+                >
+                  Chưa xác thực
+                </Badge>
               )}
             </div>
 

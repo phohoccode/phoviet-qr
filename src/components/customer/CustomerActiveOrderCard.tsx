@@ -1,4 +1,5 @@
 import { Bell, CheckCircle2, ChefHat, ChevronRight } from "lucide-react";
+import { Badge } from "@/components/ui";
 import {
   getOrderStatusBadgeConfig,
   getOrderStatusSubtitle,
@@ -70,11 +71,13 @@ export function CustomerActiveOrderCard({
                     ? `Đơn #${String(activeOrder.ticketNo).padStart(3, "0")}`
                     : `Đơn #${activeOrder.id.slice(0, 6).toUpperCase()}`}
               </span>
-              <span
-                className={`text-[10px] whitespace-nowrap font-semibold px-2 py-0.5 rounded-full border ${statusConfig.badgeClass}`}
+              <Badge
+                variant={statusConfig.variant}
+                size="xs"
+                className={statusConfig.badgeClass}
               >
                 {statusConfig.label}
-              </span>
+              </Badge>
             </div>
             <p className="text-[11px] text-[#55605C] truncate mt-0.5">
               {isMultiOrder

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { VietQrPaymentSkeleton } from "../OwnerTabSkeletons";
 import { SettingsSection, SettingsRow } from "./SettingsFlatLayout";
+import { Badge } from "@/components/ui";
 
 export interface VietQrPaymentSettingsCardProps {
   isLoading?: boolean;
@@ -77,9 +78,9 @@ export const VietQrPaymentSettingsCard: React.FC<
           <span className="text-base font-semibold text-slate-900">
             3. Cổng thanh toán VietQR (Tự động chuyển khoản)
           </span>
-          <span className="inline-flex items-center text-xs font-medium leading-none px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#35977D] border-0">
+          <Badge variant="brand" size="md">
             Đang hoạt động
-          </span>
+          </Badge>
         </div>
       }
       description="Hệ thống tự động sinh mã VietQR động NAPAS 247 cho từng đơn hàng và kiểm tra tiền về an toàn."
@@ -108,9 +109,9 @@ export const VietQrPaymentSettingsCard: React.FC<
           label="Nhà cung cấp cổng"
           description="VietQR · PayOS Gateway · Chuẩn NAPAS 247 · Liên kết 50+ ngân hàng Việt Nam và ví điện tử"
           control={
-            <span className="text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border-0">
+            <Badge variant="neutral" size="md">
               VietQR · PayOS Gateway
-            </span>
+            </Badge>
           }
         />
 
@@ -131,9 +132,9 @@ export const VietQrPaymentSettingsCard: React.FC<
             <span className="text-xs sm:text-sm font-semibold text-slate-900">
               Địa chỉ Webhook nhận thông báo chuyển khoản tự động
             </span>
-            <span className="text-xs font-mono font-medium leading-none px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0">
+            <Badge variant="neutral" size="md" className="font-mono">
               POST Webhook Endpoint
-            </span>
+            </Badge>
           </div>
 
           <div className="flex items-center gap-2">

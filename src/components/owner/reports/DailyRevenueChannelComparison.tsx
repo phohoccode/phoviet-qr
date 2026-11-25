@@ -4,6 +4,7 @@ import React from "react";
 import { Utensils, ShoppingBag } from "lucide-react";
 import type { DailyRevenueChannelItem } from "@contracts";
 import { formatVnd } from "./date-utils";
+import { Badge } from "@/components/ui";
 
 interface DailyRevenueChannelComparisonProps {
   channels: DailyRevenueChannelItem[];
@@ -58,9 +59,9 @@ export const DailyRevenueChannelComparison: React.FC<DailyRevenueChannelComparis
                     {ch.channelName || ch.channelLabel || (isDineIn ? "Tại bàn" : "Mang đi")}
                   </span>
                 </div>
-                <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                <Badge variant="neutral" size="sm">
                   {share}%
-                </span>
+                </Badge>
               </div>
 
               <div className="space-y-1 mt-1">

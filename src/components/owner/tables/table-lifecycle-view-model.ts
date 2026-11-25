@@ -1,4 +1,9 @@
 import type { OwnerTable } from "@/types/contracts/table-qr";
+import {
+  BADGE_SURFACE_CLASS,
+  BADGE_VARIANT_STYLES,
+  type BadgeVariant,
+} from "@/components/ui/Badge";
 import { MenuApiError } from "@/features/customer/api-client";
 
 /**
@@ -58,6 +63,7 @@ export type TableBadgeIcon =
 export interface TableStatusBadgeConfig {
   status: TableAuthoritativeStatus;
   label: string;
+  badgeVariant: BadgeVariant;
   badgeClass: string;
   textClass: string;
   borderClass: string;
@@ -73,7 +79,7 @@ export interface TableStatusBadgeConfig {
 
 /**
  * Trả về cấu hình hiển thị UI badge, màu sắc, icon và phân quyền hành động
- * tuân theo thiết kế Emerald theme (#35977D) và phong cách tối giản.
+ * tuân theo thiết kế Emerald theme (#35977D) và Neo-Brutalism / Hard-Shadow nhẹ.
  */
 export function getTableStatusBadgeConfig(
   status: TableAuthoritativeStatus,
@@ -84,7 +90,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Ngưng dùng",
-        badgeClass: "bg-slate-100 text-slate-500 border-slate-200",
+        badgeVariant: "neutral",
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.neutral}`,
         textClass: "text-slate-400",
         borderClass: "border-slate-200",
         iconName: "Power",
@@ -101,7 +108,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Bàn trống",
-        badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
+        badgeVariant: "neutral",
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.neutral}`,
         textClass: "text-slate-500",
         borderClass: "border-slate-200",
         iconName: "UtensilsCrossed",
@@ -118,7 +126,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Đã đóng · Sẵn sàng mở phiên",
-        badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
+        badgeVariant: "neutral",
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.neutral}`,
         textClass: "text-slate-600",
         borderClass: "border-slate-200",
         iconName: "CheckCircle2",
@@ -135,7 +144,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Đã thanh toán · Chờ giải phóng",
-        badgeClass: "bg-[#E8F4F0] text-[#35977D] border-[#C6E7DC]",
+        badgeVariant: "brand",
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.brand}`,
         textClass: "text-[#35977D]",
         borderClass: "border-[#C6E7DC]",
         iconName: "Clock",
@@ -153,7 +163,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Đang thanh toán / Chờ thanh toán",
-        badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+        badgeVariant: "warning",
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.warning}`,
         textClass: "text-amber-700",
         borderClass: "border-amber-200",
         iconName: "Clock",
@@ -171,7 +182,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Phiên đã hết hạn · 0 món",
-        badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+        badgeVariant: "warning",
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.warning}`,
         textClass: "text-amber-700",
         borderClass: "border-amber-200",
         iconName: "AlertTriangle",
@@ -189,7 +201,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Phiên đã hết hạn · Chưa thanh toán",
-        badgeClass: "bg-rose-50 text-rose-600 border-rose-200",
+        badgeVariant: "error",
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.error}`,
         textClass: "text-rose-600",
         borderClass: "border-rose-200",
         iconName: "AlertCircle",
@@ -207,7 +220,8 @@ export function getTableStatusBadgeConfig(
       return {
         status,
         label: "Đang phục vụ · Có khách (0 món)",
-        badgeClass: "bg-[#E8F4F0] text-[#35977D] border-[#C6E7DC]",
+        badgeVariant: "brand",
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.brand}`,
         textClass: "text-[#35977D]",
         borderClass: "border-slate-200/80",
         iconName: "UtensilsCrossed",
@@ -229,7 +243,8 @@ export function getTableStatusBadgeConfig(
           orderCount && orderCount > 0
             ? `Đang phục vụ (${orderCount} món)`
             : "Đang phục vụ",
-        badgeClass: "bg-[#E8F4F0] text-[#35977D] border-[#C6E7DC]",
+        badgeVariant: "brand",
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.brand}`,
         textClass: "text-[#35977D]",
         borderClass: "border-[#35977D]",
         iconName: "UtensilsCrossed",

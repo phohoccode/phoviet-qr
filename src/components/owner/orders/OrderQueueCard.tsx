@@ -13,6 +13,7 @@ import type {
   OrderDetail,
 } from "../../../../docs/contracts/types";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
+import { Badge } from "@/components/ui";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
 import { formatReceivedAt } from "./order-time";
 
@@ -133,25 +134,30 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
             </span>
           )}
 
-          {/* Huy hiệu loại đơn: Bàn hoặc Mang đi — Nhãn phụ trung tính xám nhẹ không viền */}
+          {/* Huy hiệu loại đơn: Bàn hoặc Mang đi */}
           {isDineIn ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0 text-[11px] font-medium leading-none">
-              <MapPin className="w-3 h-3 text-slate-400" aria-hidden="true" />
-              <span className="truncate">
-                {order.table?.label || "Tại bàn"}
-              </span>
-            </span>
+            <Badge
+              variant="neutral"
+              size="sm"
+              icon={<MapPin className="w-3 h-3 text-slate-500" aria-hidden="true" />}
+              className="max-w-full"
+            >
+              <span className="truncate">{order.table?.label || "Tại bàn"}</span>
+            </Badge>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0 text-[11px] font-medium leading-none">
-              <ShoppingBag className="w-3 h-3 text-slate-400" aria-hidden="true" />
-              <span>Mang đi</span>
-            </span>
+            <Badge
+              variant="neutral"
+              size="sm"
+              icon={<ShoppingBag className="w-3 h-3 text-slate-500" aria-hidden="true" />}
+            >
+              Mang đi
+            </Badge>
           )}
 
           {"cashPaymentRequested" in order && order.cashPaymentRequested && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium leading-none bg-slate-100 text-slate-600 border-0">
-              <span className="whitespace-nowrap">Tiền mặt</span>
-            </span>
+            <Badge variant="neutral" size="sm">
+              Tiền mặt
+            </Badge>
           )}
         </div>
 
@@ -160,13 +166,13 @@ export const OrderQueueCard: React.FC<OrderQueueCardProps> = ({
           {isHeld &&
             order.status !== "payment_exception" &&
             (order.status as string) !== "exception" && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium leading-none bg-rose-50 text-rose-600 border-0">
-                <AlertTriangle
-                  className="w-3 h-3 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Cần đối soát</span>
-              </span>
+              <Badge
+                variant="error"
+                size="sm"
+                icon={<AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />}
+              >
+                Cần đối soát
+              </Badge>
             )}
           <OwnerStatusBadge status={order.status} />
         </div>

@@ -4,6 +4,7 @@ import React, { useState, useMemo } from "react";
 import { ArrowUpDown, ArrowDown, ArrowUp, Tag, HelpCircle } from "lucide-react";
 import type { DailyRevenueCategoryItem } from "@contracts";
 import { formatVnd } from "./date-utils";
+import { Badge } from "@/components/ui";
 
 export interface DailyRevenueCategoryTableProps {
   categories: DailyRevenueCategoryItem[];
@@ -133,9 +134,9 @@ export const DailyRevenueCategoryTable: React.FC<DailyRevenueCategoryTableProps>
                     <div className="flex items-center gap-2">
                       <span className="font-semibold">{cat.categoryName || "Chưa phân loại"}</span>
                       {isUncategorized && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                        <Badge variant="neutral" size="xs">
                           Chưa phân loại
-                        </span>
+                        </Badge>
                       )}
                     </div>
                   </td>

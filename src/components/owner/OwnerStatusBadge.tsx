@@ -13,126 +13,98 @@ import {
   Check,
 } from 'lucide-react';
 import type { OrderStatus, PaymentStatus } from '../../../docs/contracts/types';
+import { Badge, type BadgeVariant } from '@/components/ui';
 
 interface OwnerStatusBadgeProps {
   status: OrderStatus | PaymentStatus;
   className?: string;
 }
 
+const STATUS_BADGE_MAP: Record<
+  string,
+  { variant: BadgeVariant; label: string; icon: React.ReactNode }
+> = {
+  pending_payment: {
+    variant: 'warning',
+    label: 'Chờ thanh toán',
+    icon: <Clock className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  pending: {
+    variant: 'warning',
+    label: 'Chờ thanh toán',
+    icon: <Clock className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  accepted: {
+    variant: 'neutral',
+    label: 'Chờ làm',
+    icon: <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  preparing: {
+    variant: 'info',
+    label: 'Đang làm',
+    icon: <ChefHat className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  ready: {
+    variant: 'success',
+    label: 'Sẵn sàng',
+    icon: <Bell className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  completed: {
+    variant: 'brand',
+    label: 'Đã giao',
+    icon: <PackageCheck className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  cancelled: {
+    variant: 'error',
+    label: 'Đã hủy',
+    icon: <XCircle className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  payment_exception: {
+    variant: 'warning',
+    label: 'Cần đối soát',
+    icon: <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  exception: {
+    variant: 'warning',
+    label: 'Cần đối soát',
+    icon: <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  paid: {
+    variant: 'brand',
+    label: 'Đã trả tiền',
+    icon: <Check className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  unpaid: {
+    variant: 'neutral',
+    label: 'Chưa thanh toán',
+    icon: <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+};
+
 /**
- * OwnerStatusBadge — Huy hiệu trạng thái dành cho Dashboard chủ quán.
- * Tuân thủ nguyên tắc phân định màu sắc ngữ nghĩa tách biệt khỏi màu brand:
- * - Chờ làm: Xám trung tính
- * - Đang làm: Xanh dương Info
- * - Sẵn sàng: Xanh ngọc Success
- * - Chờ thanh toán / Ngoại lệ: Hổ phách Warning
- * - Đã giao: Xanh lá đậm
- * - Đã hủy: Đỏ Danger
+ * OwnerStatusBadge — Huy hiệu trạng thái dùng chung Badge chuẩn Neo-Brutalism / Hard-Shadow nhẹ.
  */
 export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
   status,
   className = '',
 }) => {
-  switch (status) {
-    case 'pending_payment':
-    case 'pending':
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-700 border-0 ${className}`}
-        >
-          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className='whitespace-nowrap'>Chờ thanh toán</span>
-        </span>
-      );
-
-    case 'accepted':
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border-0 ${className}`}
-        >
-          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className='whitespace-nowrap'>Chờ làm</span>
-        </span>
-      );
-
-    case 'preparing':
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-500/10 text-sky-700 border-0 ${className}`}
-        >
-          <ChefHat className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className='whitespace-nowrap'>Đang làm</span>
-        </span>
-      );
-
-    case 'ready':
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-700 border-0 ${className}`}
-        >
-          <Bell className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className='whitespace-nowrap'>Sẵn sàng</span>
-        </span>
-      );
-
-    case 'completed':
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#35977D]/10 text-[#35977D] border-0 ${className}`}
-        >
-          <PackageCheck className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className='whitespace-nowrap'>Đã giao</span>
-        </span>
-      );
-
-    case 'cancelled':
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/10 text-rose-600 border-0 ${className}`}
-        >
-          <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className='whitespace-nowrap'>Đã hủy</span>
-        </span>
-      );
-
-    case 'payment_exception':
-    case 'exception':
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-700 border-0 ${className}`}
-        >
-          <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className='whitespace-nowrap'>Cần đối soát</span>
-        </span>
-      );
-
-    case 'paid':
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#35977D]/10 text-[#35977D] border-0 ${className}`}
-        >
-          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className='whitespace-nowrap'>Đã trả tiền</span>
-        </span>
-      );
-
-    case 'unpaid':
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border-0 ${className}`}
-        >
-          <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className='whitespace-nowrap'>Chưa thanh toán</span>
-        </span>
-      );
-
-    default:
-      return (
-        <span
-          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border-0 ${className}`}
-        >
-          <span className='whitespace-nowrap'>{String(status)}</span>
-        </span>
-      );
+  const config = STATUS_BADGE_MAP[String(status)];
+  if (!config) {
+    return (
+      <Badge variant="neutral" size="md" className={className}>
+        {String(status)}
+      </Badge>
+    );
   }
+
+  return (
+    <Badge
+      variant={config.variant}
+      size="md"
+      icon={config.icon}
+      className={`gap-1.5 ${className}`}
+    >
+      {config.label}
+    </Badge>
+  );
 };

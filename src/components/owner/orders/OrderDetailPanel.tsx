@@ -19,6 +19,7 @@ import {
 import type { OrderDetail } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
+import { Badge } from "@/components/ui";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
 import { formatReceivedAt } from "./order-time";
 import {
@@ -135,15 +136,21 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
               {ticketDisplay}
             </h3>
             {isDineIn ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0 text-[11px] font-medium leading-none">
-                <MapPin className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                <span>{order.table?.label || "Tại bàn"}</span>
-              </span>
+              <Badge
+                variant="neutral"
+                size="sm"
+                icon={<MapPin className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />}
+              >
+                {order.table?.label || "Tại bàn"}
+              </Badge>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0 text-[11px] font-medium leading-none">
-                <ShoppingBag className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                <span>Mang đi</span>
-              </span>
+              <Badge
+                variant="neutral"
+                size="sm"
+                icon={<ShoppingBag className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />}
+              >
+                Mang đi
+              </Badge>
             )}
           </div>
 
@@ -152,13 +159,13 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
             {isHeld &&
               order.status !== "payment_exception" &&
               (order.status as string) !== "exception" && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium leading-none bg-rose-50 text-rose-600 border-0">
-                  <AlertCircle
-                    className="w-3.5 h-3.5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>Cần đối soát</span>
-                </span>
+                <Badge
+                  variant="error"
+                  size="sm"
+                  icon={<AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                >
+                  Cần đối soát
+                </Badge>
               )}
             <OwnerStatusBadge status={order.status} />
           </div>

@@ -14,7 +14,7 @@ import type { TableEntryMode, OrderingSettingsView } from "@contracts";
 import { SettingsSection } from "./SettingsFlatLayout";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
-import { Input } from "@/components/ui";
+import { Badge, Input } from "@/components/ui";
 
 export interface TableOrderingModeCardProps {
   /** Supplied by the dashboard; null means it owns the read but has no snapshot. */
@@ -83,15 +83,12 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
           <span className="text-sm sm:text-base font-bold text-slate-900">
             Quy trình đặt món tại bàn
           </span>
-          <span
-            className={`text-xs whitespace-nowrap font-medium px-2.5 py-1 rounded-lg border-0 ${
-              currentMode === "PIN_REQUIRED"
-                ? "bg-slate-100 text-slate-600"
-                : "bg-emerald-500/10 text-[#35977D]"
-            }`}
+          <Badge
+            variant={currentMode === "PIN_REQUIRED" ? "neutral" : "brand"}
+            size="md"
           >
             {currentMode === "PIN_REQUIRED" ? "Mã PIN 6 số" : "QR Đặt nhanh"}
-          </span>
+          </Badge>
         </div>
       }
       description="Chọn cách khách vào thực đơn khi quét mã QR bàn. Dịp lễ Tết hoặc giờ cao điểm có thể bật đặt nhanh để giảm tải phục vụ."
@@ -175,13 +172,13 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 <span className="text-xs sm:text-sm font-bold text-slate-900">
                   1. Yêu cầu mã PIN 6 số (Khuyên dùng ngày thường)
                 </span>
-                <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border-0">
+                <Badge variant="neutral" size="sm">
                   An toàn cao
-                </span>
+                </Badge>
                 {currentMode === "PIN_REQUIRED" && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#35977D] text-white">
+                  <Badge variant="brand" size="xs">
                     Đang áp dụng
-                  </span>
+                  </Badge>
                 )}
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -217,13 +214,13 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 <span className="text-xs sm:text-sm font-bold text-slate-900">
                   2. Quét QR và đặt món nhanh (Thích hợp giờ cao điểm / Tết)
                 </span>
-                <span className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#35977D] border-0">
+                <Badge variant="brand" size="sm">
                   0 PIN · Đặt nhanh
-                </span>
+                </Badge>
                 {currentMode === "QR_QUICK" && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#35977D] text-white">
+                  <Badge variant="brand" size="xs">
                     Đang áp dụng
-                  </span>
+                  </Badge>
                 )}
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">

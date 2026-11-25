@@ -3,6 +3,7 @@ import {
 } from "lucide-react";
 import type { OwnerTableBillSettlementProps } from "./billing-types";
 import { formatTablePin } from "./table-pin-format";
+import { Badge } from "@/components/ui";
 
 interface TableBillPinPanelProps {
   isOccupied: boolean;
@@ -41,9 +42,9 @@ export function TableBillPinPanel({
                 Mã xác nhận bàn (PIN)
               </span>
               {revealedPin && (
-                <span className="text-[11px] font-semibold text-[#35977D] bg-[#E8F4F0] px-2 py-0.5 rounded-md">
+                <Badge variant="brand" size="sm">
                   Đang hiển thị
-                </span>
+                </Badge>
               )}
             </div>
 

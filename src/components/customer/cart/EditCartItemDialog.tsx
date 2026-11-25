@@ -15,6 +15,7 @@ import type { MenuItem } from '../../../../docs/contracts/types';
 import type { CustomerCartItem } from './types';
 import { calculateLineTotalVnd } from './types';
 import type { CartResult } from '@/features/cart';
+import { Badge } from '@/components/ui';
 
 interface EditCartItemDialogProps {
   item: CustomerCartItem | null;
@@ -161,9 +162,9 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="text-xs text-[#1D725E] font-medium">{item.name}</span>
               {item.variantName && (
-                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]">
+                <Badge variant="brand" size="xs">
                   {item.variantName}
-                </span>
+                </Badge>
               )}
             </div>
           </div>

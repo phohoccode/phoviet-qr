@@ -29,6 +29,7 @@ import {
   calculateLineTotalVnd,
   calculateUnitPriceVnd,
 } from "./types";
+import { Badge } from "@/components/ui";
 
 interface CartLineItemProps {
   item: CustomerCartItem;
@@ -98,9 +99,9 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
           {/* Badge hết hàng chèn trên ảnh */}
           {isUnavailable && (
             <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-0.5">
-              <span className="text-[9px] font-bold text-white bg-[#B42318] px-1 py-0.5 rounded leading-none text-center">
+              <Badge variant="error" size="xs" className="px-1 py-0.5 text-[9px]">
                 Hết hàng
-              </span>
+              </Badge>
             </div>
           )}
         </div>
@@ -115,9 +116,9 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
             >
               <span>{item.name}</span>
               {item.variantName && (
-                <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] align-middle">
+                <Badge variant="brand" size="xs" className="ml-1.5 align-middle">
                   {item.variantName}
-                </span>
+                </Badge>
               )}
             </h4>
 
@@ -142,19 +143,16 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
           {item.selectedOptions.length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1">
               {item.selectedOptions.map((opt) => (
-                <span
-                  key={opt.id}
-                  className="text-[11px] text-[#55605C] bg-[#F7F8F7] border border-[#E9ECEA] px-1.5 py-0.5 rounded-md inline-flex items-center gap-1"
-                >
+                <Badge key={opt.id} variant="neutral" size="xs">
                   <span>{opt.name}</span>
                   {opt.priceDeltaVnd > 0 && (
-                    <span className="text-[#1D725E] font-medium">
+                    <span className="text-[#1D725E] font-medium ml-1">
                       +
                       {new Intl.NumberFormat("vi-VN").format(opt.priceDeltaVnd)}{" "}
                       đ
                     </span>
                   )}
-                </span>
+                </Badge>
               ))}
             </div>
           )}

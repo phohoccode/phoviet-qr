@@ -6,6 +6,7 @@ import type { OwnerTable } from "@/types/contracts/table-qr";
 import { canDeleteOwnerTable } from "./table-management-view-model";
 import { getTableAuthoritativeStatus, getTableStatusBadgeConfig } from "./table-lifecycle-view-model";
 import {
+  Badge,
   DropdownMenu,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -205,45 +206,49 @@ export function OwnerTableGrid({
                 </DropdownMenu>
               </div>
 
-              {/* Badges trạng thái bàn: Chữ + Icon + Màu (Đồng bộ 100% dạng pill rounded-full) */}
+              {/* Badges trạng thái bàn: Chữ + Icon + Màu (Dùng chung Badge Neo-Brutalism nhẹ) */}
               <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                <span
-                  className={`text-[10px] sm:text-[11px] font-medium leading-none px-2 py-0.5 rounded-full border flex items-center gap-1 shrink-0 ${badgeConfig.badgeClass}`}
+                <Badge
+                  variant={badgeConfig.badgeVariant}
+                  size="xs"
+                  icon={
+                    <>
+                      {badgeConfig.iconName === "Power" && (
+                        <Power className="w-2.5 h-2.5 shrink-0" />
+                      )}
+                      {badgeConfig.iconName === "UtensilsCrossed" && (
+                        <UtensilsCrossed className="w-2.5 h-2.5 shrink-0" />
+                      )}
+                      {badgeConfig.iconName === "Clock" && (
+                        <Clock className="w-2.5 h-2.5 shrink-0" />
+                      )}
+                      {badgeConfig.iconName === "CheckCircle2" && (
+                        <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />
+                      )}
+                      {badgeConfig.iconName === "AlertTriangle" && (
+                        <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
+                      )}
+                      {badgeConfig.iconName === "AlertCircle" && (
+                        <AlertCircle className="w-2.5 h-2.5 shrink-0" />
+                      )}
+                    </>
+                  }
+                  className="shrink-0"
                 >
-                  {badgeConfig.iconName === "Power" && (
-                    <Power className="w-2.5 h-2.5 shrink-0" />
-                  )}
-                  {badgeConfig.iconName === "UtensilsCrossed" && (
-                    <UtensilsCrossed className="w-2.5 h-2.5 shrink-0" />
-                  )}
-                  {badgeConfig.iconName === "Clock" && (
-                    <Clock className="w-2.5 h-2.5 shrink-0" />
-                  )}
-                  {badgeConfig.iconName === "CheckCircle2" && (
-                    <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />
-                  )}
-                  {badgeConfig.iconName === "AlertTriangle" && (
-                    <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
-                  )}
-                  {badgeConfig.iconName === "AlertCircle" && (
-                    <AlertCircle className="w-2.5 h-2.5 shrink-0" />
-                  )}
-                  <span>
-                    {authStatus === "active_empty"
-                      ? "Có khách (0 món)"
-                      : badgeConfig.label}
-                  </span>
-                </span>
+                  {authStatus === "active_empty"
+                    ? "Có khách (0 món)"
+                    : badgeConfig.label}
+                </Badge>
 
-                {/* QR badge đồng bộ dạng pill */}
+                {/* QR badge đồng bộ */}
                 {matchedQr ? (
-                  <span className="text-[10px] sm:text-[11px] font-medium leading-none text-[#2B836B] bg-[#E8F4F0] border border-[#C6E7DC] px-2 py-0.5 rounded-full shrink-0">
+                  <Badge variant="brand" size="xs" className="shrink-0">
                     QR active
-                  </span>
+                  </Badge>
                 ) : (
-                  <span className="text-[10px] sm:text-[11px] font-medium leading-none text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full shrink-0">
+                  <Badge variant="error" size="xs" className="shrink-0">
                     Chưa có QR
-                  </span>
+                  </Badge>
                 )}
               </div>
             </div>

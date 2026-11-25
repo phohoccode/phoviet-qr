@@ -14,6 +14,7 @@ import {
 import { getMenuItemPriceDisplay } from "../../../types/contracts/menu-variants";
 import type { OwnerMenuItem } from "../../../../docs/contracts/types";
 import type { CategoryItem, StatusFilter } from "./owner-menu-view-model";
+import { Badge } from "@/components/ui";
 
 const OwnerMenuSkeleton: React.FC = () => (
   <div className="space-y-4 animate-pulse">
@@ -203,16 +204,16 @@ export function OwnerMenuGrid({
                 {/* Badge đè nếu hết hoặc ẩn */}
                 {isOut && (
                   <div className="absolute inset-0 bg-slate-900/55 flex items-center justify-center">
-                    <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[11px] font-medium leading-none tracking-wide">
+                    <Badge variant="error" size="xs">
                       Hết
-                    </span>
+                    </Badge>
                   </div>
                 )}
                 {isHidden && (
                   <div className="absolute inset-0 bg-slate-900/55 flex items-center justify-center">
-                    <span className="px-1.5 py-0.5 rounded bg-slate-700 text-white text-[11px] font-medium leading-none tracking-wide">
+                    <Badge variant="neutral" size="xs">
                       Ẩn
-                    </span>
+                    </Badge>
                   </div>
                 )}
               </div>
@@ -222,9 +223,9 @@ export function OwnerMenuGrid({
                 <h3 className="text-sm font-semibold text-slate-900 leading-snug truncate">
                   {item.name}
                 </h3>
-                <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-medium leading-none">
+                <Badge variant="neutral" size="xs" className="mt-1">
                   {categoryName}
-                </span>
+                </Badge>
                 <p className="text-sm font-bold text-[#35977D] tabular-nums leading-tight mt-1">
                   {priceInfo.displayPrice}
                 </p>
@@ -297,9 +298,9 @@ export function OwnerMenuGrid({
                     const statusLabelHtml = isActive ? (
                       <span className="text-xs font-semibold text-[#35977D]">Còn hàng</span>
                     ) : isHidden ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                      <Badge variant="neutral" size="xs">
                         Đã ẩn
-                      </span>
+                      </Badge>
                     ) : (
                       <span className="text-xs font-semibold text-amber-700">Hết hàng</span>
                     );
@@ -346,9 +347,9 @@ export function OwnerMenuGrid({
 
                         {/* 2. Danh mục */}
                         <td className="py-3 px-3 whitespace-nowrap">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium">
+                          <Badge variant="neutral" size="sm">
                             {categoryName}
-                          </span>
+                          </Badge>
                         </td>
 
                         {/* 3. Giá bán */}
@@ -450,9 +451,9 @@ export function OwnerMenuGrid({
               const badgeHtml = isActive ? (
                 <span className="text-[11px] font-semibold text-[#35977D]">Còn hàng</span>
               ) : isHidden ? (
-                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                <Badge variant="neutral" size="xs">
                   Đã ẩn
-                </span>
+                </Badge>
               ) : (
                 <span className="text-[11px] font-semibold text-amber-700">Hết hàng</span>
               );
@@ -481,9 +482,9 @@ export function OwnerMenuGrid({
                       <h3 className="text-sm font-semibold text-slate-900 leading-snug truncate">
                         {item.name}
                       </h3>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium leading-none">
+                      <Badge variant="neutral" size="xs" className="mt-1">
                         {categoryName}
-                      </span>
+                      </Badge>
                       <p className="text-sm font-bold text-[#35977D] tabular-nums mt-1">
                         {priceInfo.displayPrice}
                       </p>

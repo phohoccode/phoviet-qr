@@ -4,6 +4,7 @@ import React from 'react';
 import { Clock, ShoppingBag, MapPin } from 'lucide-react';
 import type { OrderDetail } from '../../../docs/contracts/types';
 import { OwnerStatusBadge } from './OwnerStatusBadge';
+import { Badge } from '@/components/ui';
 
 interface OrderCardPreviewProps {
   order: OrderDetail;
@@ -53,17 +54,23 @@ export const OrderCardPreview: React.FC<OrderCardPreviewProps> = ({
             {order.ticketNo ? `#${String(order.ticketNo).padStart(3, '0')}` : 'Chưa có ticket'}
           </span>
 
-          {/* Huy hiệu loại đơn — Nhãn phụ xám nhẹ không viền */}
+          {/* Huy hiệu loại đơn */}
           {isDineIn ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-600 border-0">
-              <MapPin className="w-3 h-3 text-slate-400" />
-              <span>{order.table?.label || 'Tại bàn'}</span>
-            </span>
+            <Badge
+              variant="neutral"
+              size="sm"
+              icon={<MapPin className="w-3 h-3 text-slate-500" aria-hidden="true" />}
+            >
+              {order.table?.label || 'Tại bàn'}
+            </Badge>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-600 border-0">
-              <ShoppingBag className="w-3 h-3 text-slate-400" />
-              <span>Mang đi</span>
-            </span>
+            <Badge
+              variant="neutral"
+              size="sm"
+              icon={<ShoppingBag className="w-3 h-3 text-slate-500" aria-hidden="true" />}
+            >
+              Mang đi
+            </Badge>
           )}
         </div>
 

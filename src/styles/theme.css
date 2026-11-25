@@ -408,7 +408,7 @@
   transform: scale(0.99);
 }
 
-/* Badge chuẩn hóa (loại bỏ dot ngoài trước, border mảnh, font 11px chuẩn) */
+/* Badge chuẩn hóa (Neo-Brutalism / Hard-Shadow nhẹ đồng bộ với Badge.tsx) */
 .qr-badge {
   display: inline-flex;
   align-items: center;
@@ -416,40 +416,42 @@
   font-size: 0.6875rem; /* 11px */
   font-weight: 600;
   padding: 0.125rem 0.625rem; /* py-0.5 px-2.5 */
-  border-radius: 9999px; /* rounded-full */
+  border-radius: 0.5rem; /* rounded-lg */
   line-height: 1.25rem;
   white-space: nowrap;
   border-width: 1px;
   border-style: solid;
+  border-color: rgba(30, 41, 59, 0.75);
+  box-shadow: 2px 2px 0px rgba(30, 41, 59, 0.55);
   letter-spacing: 0.01em;
 }
 
 .qr-badge-success {
-  background-color: #e8f4f0;
-  color: #35977d;
-  border-color: #c6e7dc;
+  background-color: #ecfdf3;
+  color: #027a48;
+  border-color: rgba(30, 41, 59, 0.75);
 }
 
 .qr-badge-info {
-  background-color: #f0f9ff;
-  color: #0369a1;
-  border-color: #bae6fd;
+  background-color: #eff8ff;
+  color: #175cd3;
+  border-color: rgba(30, 41, 59, 0.75);
 }
 
 .qr-badge-warning {
-  background-color: #fffbeb;
-  color: #92400e;
-  border-color: #fde68a;
+  background-color: #fffaeb;
+  color: #b54708;
+  border-color: rgba(30, 41, 59, 0.75);
 }
 
 .qr-badge-error {
-  background-color: #fff1f2;
-  color: #e11d48;
-  border-color: #fecdd3;
+  background-color: #fef3f2;
+  color: #b42318;
+  border-color: rgba(30, 41, 59, 0.75);
 }
 
 .qr-badge-neutral {
   background-color: #f1f5f9;
-  color: #64748b;
-  border-color: #e2e8f0;
+  color: #334155;
+  border-color: rgba(30, 41, 59, 0.65);
 }

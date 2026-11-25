@@ -1,4 +1,5 @@
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
+import { Badge } from "@/components/ui";
 import type { TableBillOrder, TableBillView } from "./types";
 
 function formatPaymentMethod(method?: string | null): string {
@@ -28,9 +29,9 @@ export function TableBillPaidReceipt({
           <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
             HÓA ĐƠN {displayTable.toUpperCase()}
           </span>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]">
+          <Badge variant="success" size="sm">
             Đã thanh toán
-          </span>
+          </Badge>
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-xs pt-1 text-[#55605C]">

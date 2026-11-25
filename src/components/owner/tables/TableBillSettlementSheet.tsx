@@ -33,7 +33,7 @@ import { TableBillOrderBreakdown } from "./TableBillOrderBreakdown";
 import { TableBillPinPanel } from "./TableBillPinPanel";
 import { TablePinRotationDialog, TableReleaseDialog, TableSettlementDialog } from "./TableBillDialogs";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
-import { Drawer } from "@/components/ui";
+import { Badge, Drawer } from "@/components/ui";
 
 /**
  * TableBillSettlementSheet — Hộp thoại Hóa đơn & Chốt tiền Bàn cho Chủ quán (Phase 5).
@@ -284,48 +284,66 @@ export const TableBillSettlementSheet: React.FC<
                       {table.label}
                     </h2>
                     {isClosed ? (
-                      <span className="px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-slate-100 text-slate-600 border-0">
+                      <Badge variant="neutral" size="md">
                         Đã đóng phiên
-                      </span>
+                      </Badge>
                     ) : isPaid ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-emerald-500/10 text-[#35977D] border-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#35977D] shrink-0" />
+                      <Badge
+                        variant="brand"
+                        size="md"
+                        icon={<CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
+                      >
                         Đã thanh toán · Chờ giải phóng
-                      </span>
+                      </Badge>
                     ) : isCheckoutPending ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-rose-500/10 text-rose-600 border-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                      <Badge
+                        variant="error"
+                        size="md"
+                        icon={<Clock className="w-3.5 h-3.5" aria-hidden="true" />}
+                      >
                         Đang thanh toán
-                      </span>
+                      </Badge>
                     ) : isOccupied ? (
                       (localBill?.session.pinState ?? session?.pinState) ===
                       "expired" ? (
                         hasOrders ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-rose-500/10 text-rose-600 border-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                          <Badge
+                            variant="error"
+                            size="md"
+                            icon={<AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />}
+                          >
                             Phiên đã hết hạn · Chưa thanh toán
-                          </span>
+                          </Badge>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-amber-500/10 text-amber-700 border-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                          <Badge
+                            variant="warning"
+                            size="md"
+                            icon={<AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />}
+                          >
                             Phiên đã hết hạn · 0 món
-                          </span>
+                          </Badge>
                         )
                       ) : !hasOrders ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-amber-500/10 text-amber-700 border-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                        <Badge
+                          variant="warning"
+                          size="md"
+                          icon={<Clock className="w-3.5 h-3.5" aria-hidden="true" />}
+                        >
                           Đang mở · Chưa có món
-                        </span>
+                        </Badge>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-[#35977D]/10 text-[#35977D] border-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#35977D] shrink-0" />
+                        <Badge
+                          variant="brand"
+                          size="md"
+                          icon={<UtensilsCrossed className="w-3.5 h-3.5" aria-hidden="true" />}
+                        >
                           Đang phục vụ
-                        </span>
+                        </Badge>
                       )
                     ) : (
-                      <span className="px-2.5 py-1 rounded-lg text-xs font-medium leading-none bg-slate-100 text-slate-500 border-0">
+                      <Badge variant="neutral" size="md">
                         Bàn trống
-                      </span>
+                      </Badge>
                     )}
                   </div>
                   <p className="text-xs font-normal text-slate-500 mt-0.5">

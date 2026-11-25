@@ -34,7 +34,7 @@ import type {
   CartReadiness,
   CustomerCartItem,
 } from "./types";
-import { Drawer } from "@/components/ui";
+import { Badge, Drawer } from "@/components/ui";
 import { CartLineItem } from "./CartLineItem";
 import { PreCheckoutReview } from "./PreCheckoutReview";
 import { EditCartItemDialog } from "./EditCartItemDialog";
@@ -264,21 +264,21 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     >
                       Giỏ hàng
                     </h3>
-                    <span className="text-xs font-semibold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-full">
+                    <Badge variant="brand" size="md">
                       {totalQuantity} món
-                    </span>
+                    </Badge>
                   </div>
 
                   {/* Mode Badge (Bàn / Mang đi) */}
-                  <div className="flex items-center gap-1.5 mt-0.5">
+                  <div className="flex items-center gap-1.5 mt-1">
                     {isTakeaway ? (
-                      <span className="text-[11px] font-medium text-[#026AA2] bg-[#F0F9FF] px-1.5 py-0.2 rounded border border-[#B9E6FE]">
+                      <Badge variant="info" size="xs">
                         Mang đi
-                      </span>
+                      </Badge>
                     ) : (
-                      <span className="text-[11px] font-medium text-[#1D725E] bg-[#E8F4F0] px-1.5 py-0.2 rounded border border-[#C6E7DC]">
+                      <Badge variant="brand" size="xs">
                         Dùng tại bàn · {tableLabel}
-                      </span>
+                      </Badge>
                     )}
                   </div>
                 </div>
@@ -449,11 +449,13 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                                 Đơn #
                                 {String(activeOrder.ticketNo).padStart(3, "0")}
                               </span>
-                              <span
-                                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusConfig.badgeClass}`}
+                              <Badge
+                                variant={statusConfig.variant}
+                                size="xs"
+                                className={statusConfig.badgeClass}
                               >
                                 {statusConfig.label}
-                              </span>
+                              </Badge>
                             </div>
                             <p className="text-[11px] text-[#55605C]">
                               {getOrderStatusSubtitle(activeOrder, false)}

@@ -20,6 +20,7 @@ import type {
 } from "@/features/owner/web-push-types";
 import { useOwnerWebPush } from "./use-owner-web-push";
 import { SettingsSection, SettingsRow } from "./SettingsFlatLayout";
+import { Badge } from "@/components/ui";
 
 export interface OwnerWebPushCardProps {
   adapter?: OwnerWebPushAdapter;
@@ -62,69 +63,76 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
     switch (status) {
       case "active":
         return (
-          <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-[#35977D] border-0"
+          <Badge
+            variant="brand"
+            size="md"
             data-testid="push-status-badge-active"
           >
             Đang bật trên thiết bị này
-          </span>
+          </Badge>
         );
       case "subscribing":
         return (
-          <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-[#35977D] border-0"
+          <Badge
+            variant="brand"
+            size="md"
+            icon={<Loader2 className="w-3 h-3 animate-spin" />}
             data-testid="push-status-badge-subscribing"
           >
-            <Loader2 className="w-3 h-3 animate-spin" />
             Đang thiết lập...
-          </span>
+          </Badge>
         );
       case "denied":
         return (
-          <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/10 text-rose-600 border-0"
+          <Badge
+            variant="error"
+            size="md"
+            icon={<XCircle className="w-3.5 h-3.5" />}
             data-testid="push-status-badge-denied"
           >
-            <XCircle className="w-3.5 h-3.5" />
             Đã chặn quyền
-          </span>
+          </Badge>
         );
       case "ios_not_standalone":
         return (
-          <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-700 border-0"
+          <Badge
+            variant="warning"
+            size="md"
+            icon={<Smartphone className="w-3.5 h-3.5 shrink-0" />}
             data-testid="push-status-badge-ios"
           >
-            <Smartphone className="w-3.5 h-3.5 shrink-0" />
             Cần thêm vào MH chính
-          </span>
+          </Badge>
         );
       case "unsupported":
         return (
-          <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-500 border-0"
+          <Badge
+            variant="neutral"
+            size="md"
             data-testid="push-status-badge-unsupported"
           >
             Chưa hỗ trợ
-          </span>
+          </Badge>
         );
       case "error":
         return (
-          <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/10 text-rose-600 border-0"
+          <Badge
+            variant="error"
+            size="md"
             data-testid="push-status-badge-error"
           >
             Lỗi kết nối
-          </span>
+          </Badge>
         );
       default:
         return (
-          <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-500 border-0"
+          <Badge
+            variant="neutral"
+            size="md"
             data-testid="push-status-badge-default"
           >
             Chưa bật
-          </span>
+          </Badge>
         );
     }
   };

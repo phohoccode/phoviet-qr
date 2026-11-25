@@ -33,7 +33,7 @@ import { useTableManagementLifecycle } from "./use-table-management-lifecycle";
 import { useOwnerTableBill } from "./use-owner-table-bill";
 import { useOwnerTableCommands } from "./use-owner-table-commands";
 import { useOwnerTableRecovery } from "./use-owner-table-recovery";
-import { Input } from "@/components/ui";
+import { Badge, Input } from "@/components/ui";
 
 export interface TableManagementViewProps {
   tables: OwnerTable[];
@@ -280,9 +280,9 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             <h3 className="text-lg md:text-xl font-bold tracking-tight text-slate-900">
               Quản lý bàn
             </h3>
-            <span className="text-[11px] font-medium px-2.5 py-0.5 bg-slate-100 text-slate-600 rounded-full tabular-nums border-0">
+            <Badge variant="neutral" size="sm" className="tabular-nums">
               {tables.length} bàn
-            </span>
+            </Badge>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
             Quản lý nhãn bàn, xem và tải mã QR công khai, mở phiên phục vụ

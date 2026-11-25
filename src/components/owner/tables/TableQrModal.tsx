@@ -18,6 +18,7 @@ import type { OwnerTable, OwnerQrCode } from "@/types/contracts/table-qr";
 import { QrCodeView } from "../qr/QrCodeView";
 import { PrintQrVoucher } from "../qr/PrintQrVoucher";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { Badge } from "@/components/ui";
 export interface TableQrModalProps {
   table: OwnerTable;
   qrCode?: OwnerQrCode | null;
@@ -106,20 +107,17 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
           <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider bg-slate-100 px-2.5 py-1 rounded-lg border-0">
+                <Badge variant="neutral" size="sm" className="uppercase tracking-wider">
                   {storeName}
-                </span>
-                <span
-                  className={`text-xs font-medium leading-none whitespace-nowrap px-2.5 py-1 rounded-lg border-0 ${
-                    currentQr?.active !== false
-                      ? "bg-emerald-500/10 text-emerald-700"
-                      : "bg-rose-500/10 text-rose-600"
-                  }`}
+                </Badge>
+                <Badge
+                  variant={currentQr?.active !== false ? "success" : "error"}
+                  size="md"
                 >
                   {currentQr?.active !== false
                     ? "QR Đang hoạt động"
                     : "QR Đã khóa"}
-                </span>
+                </Badge>
               </div>
               <h3
                 id="qr-dialog-title"

@@ -1,6 +1,6 @@
 import { Info, Layers, Plus, Tag, Trash2 } from "lucide-react";
 import type { useOwnerMenuItemForm } from "./use-owner-menu-item-form";
-import { Input, RadioIndicator } from "@/components/ui";
+import { Badge, Input, RadioIndicator } from "@/components/ui";
 
 type Props = Pick<ReturnType<typeof useOwnerMenuItemForm>,
   | "priceMode"
@@ -167,9 +167,9 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <span>Danh sách size</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold tabular-nums">
+              <Badge variant="neutral" size="xs" className="tabular-nums">
                 {variants.length}
-              </span>
+              </Badge>
             </span>
 
             <div className="flex items-center gap-1.5">

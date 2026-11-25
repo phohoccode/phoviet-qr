@@ -33,6 +33,7 @@ import { PaymentQrPanel } from "./PaymentQrPanel";
 import { PaymentStatusPanel } from "./PaymentStatusPanel";
 import type { TakeawayPaymentViewProps } from "./types";
 import { requestTakeawayCashPayment } from "@/features/orders/api-client";
+import { Badge } from "@/components/ui";
 
 export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   order: initialOrder,
@@ -175,10 +176,13 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             </div>
           </div>
 
-          <span className="text-xs font-bold text-[#026AA2] bg-[#F0F9FF] px-2.5 py-1 rounded-full border border-[#B9E6FE] flex items-center gap-1">
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span className="whitespace-nowrap">Mang đi</span>
-          </span>
+          <Badge
+            variant="info"
+            size="md"
+            icon={<ShoppingBag className="w-3.5 h-3.5" />}
+          >
+            Mang đi
+          </Badge>
         </header>
 
         {/* ===================================================================

@@ -1,4 +1,5 @@
 import { CheckCircle2, PlusCircle, Receipt, RefreshCw } from "lucide-react";
+import { Badge } from "@/components/ui";
 import { formatSettledTime } from "./bill";
 
 interface CustomerSettledTableCardProps {
@@ -23,9 +24,9 @@ export function CustomerSettledTableCard({
       </div>
 
       <div className="space-y-1">
-        <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]">
+        <Badge variant="success" size="sm">
           Đã hoàn tất thanh toán
-        </span>
+        </Badge>
         <h3 className="text-lg font-bold text-[#1D2522]">
           Thanh toán thành công
         </h3>

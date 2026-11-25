@@ -1,6 +1,11 @@
 'use client';
 
 import { ORDER_STATUS_LABELS, type OrderStatus } from '../../../../docs/contracts/types';
+import {
+  BADGE_SURFACE_CLASS,
+  BADGE_VARIANT_STYLES,
+  type BadgeVariant,
+} from '@/components/ui/Badge';
 
 export interface ActiveOrderSummary {
   id: string;
@@ -137,12 +142,13 @@ export const isTerminalOrderStatus = (status: string): boolean => {
 };
 
 /**
- * Trả về cấu hình hiển thị Badge trạng thái chuẩn hóa
+ * Trả về cấu hình hiển thị Badge trạng thái chuẩn hóa dùng chung phong cách Neo-Brutalism nhẹ
  */
 export const getOrderStatusBadgeConfig = (
   status: string
 ): {
   label: string;
+  variant: BadgeVariant;
   badgeClass: string;
   isCompleted: boolean;
   isCancelled: boolean;
@@ -154,42 +160,48 @@ export const getOrderStatusBadgeConfig = (
     case 'completed':
       return {
         label: canonicalLabel, // 'Đã giao'
-        badgeClass: 'bg-[#ECFDF3] text-[#027A48] border-[#ABEFC6]',
+        variant: 'success',
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.success}`,
         isCompleted: true,
         isCancelled: false,
       };
     case 'ready':
       return {
         label: canonicalLabel, // 'Sẵn sàng'
-        badgeClass: 'bg-[#EFF8FF] text-[#175CD3] border-[#B2DDFF]',
+        variant: 'info',
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.info}`,
         isCompleted: false,
         isCancelled: false,
       };
     case 'preparing':
       return {
         label: canonicalLabel, // 'Đang làm'
-        badgeClass: 'bg-[#FEF6EE] text-[#B54708] border-[#F9DBAF]',
+        variant: 'warning',
+        badgeClass: `${BADGE_SURFACE_CLASS} bg-[#FEF6EE] text-[#B54708] border-slate-800/75`,
         isCompleted: false,
         isCancelled: false,
       };
     case 'cancelled':
       return {
         label: canonicalLabel, // 'Đã hủy'
-        badgeClass: 'bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]',
+        variant: 'error',
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.error}`,
         isCompleted: false,
         isCancelled: true,
       };
     case 'pending_payment':
       return {
         label: canonicalLabel, // 'Chờ thanh toán'
-        badgeClass: 'bg-[#F0F9FF] text-[#026AA2] border-[#B9E6FE]',
+        variant: 'info',
+        badgeClass: `${BADGE_SURFACE_CLASS} bg-[#F0F9FF] text-[#026AA2] border-slate-800/75`,
         isCompleted: false,
         isCancelled: false,
       };
     case 'payment_exception':
       return {
         label: canonicalLabel, // 'Cần đối soát thanh toán'
-        badgeClass: 'bg-[#FFFAEB] text-[#B54708] border-[#FEDF89]',
+        variant: 'warning',
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.warning}`,
         isCompleted: false,
         isCancelled: false,
       };
@@ -197,7 +209,8 @@ export const getOrderStatusBadgeConfig = (
     default:
       return {
         label: canonicalLabel, // 'Chờ làm'
-        badgeClass: 'bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]',
+        variant: 'brand',
+        badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.brand}`,
         isCompleted: false,
         isCancelled: false,
       };

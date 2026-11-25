@@ -28,6 +28,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import type { PaymentStatusPanelProps } from "./types";
+import { Badge } from "@/components/ui";
 
 export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
   status,
@@ -63,9 +64,9 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
                 </div>
               </div>
 
-              <span className="text-[11px] whitespace-nowrap font-semibold text-[#1D725E] bg-white px-2.5 py-1 rounded-full border border-[#C6E7DC]">
+              <Badge variant="brand" size="sm">
                 Tiền mặt
-              </span>
+              </Badge>
             </div>
 
             <p className="text-xs text-[#1D725E] leading-relaxed">
@@ -94,9 +95,9 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               </div>
             </div>
 
-            <span className="text-[11px] font-semibold text-[#026AA2] bg-white px-2.5 py-1 rounded-full border border-[#B9E6FE]">
+            <Badge variant="info" size="sm">
               VietQR
-            </span>
+            </Badge>
           </div>
 
           <p className="text-xs text-[#026AA2] leading-relaxed">

@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import type { TableBillOrder, TableBillView } from "../../customer/bill/types";
 import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
+import { Badge } from "@/components/ui";
 
 interface TableBillOrderBreakdownProps {
   bill: TableBillView | null;
@@ -79,19 +80,18 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
                       <span className="text-sm font-semibold text-slate-900 tabular-nums">
                         Lượt gọi {ticketText}
                       </span>
-                      <span
-                        className={`text-[11px] font-medium leading-none px-2 py-0.5 rounded-full border ${
+                      <Badge
+                        variant={
                           isCancelled
-                            ? "bg-rose-50 text-rose-600 border-rose-200"
-                            : isCompleted
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                              : isReady
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : "bg-sky-50 text-sky-700 border-sky-200"
-                        }`}
+                            ? "error"
+                            : isCompleted || isReady
+                              ? "success"
+                              : "info"
+                        }
+                        size="xs"
                       >
                         {statusLabel}
-                      </span>
+                      </Badge>
                     </div>
                     {formattedTime && (
                       <span className="text-xs font-normal text-slate-500 block mt-0.5">

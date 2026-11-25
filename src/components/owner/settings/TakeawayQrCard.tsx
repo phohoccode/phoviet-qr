@@ -20,6 +20,7 @@ import { PrintQrVoucher } from "../qr/PrintQrVoucher";
 import { TakeawayQrSkeleton } from "../OwnerTabSkeletons";
 import { publicQrUrl } from "../qr/qr-view-model";
 import { SettingsSection } from "./SettingsFlatLayout";
+import { Badge } from "@/components/ui";
 
 export interface TakeawayQrCardProps {
   storeName?: string;
@@ -73,15 +74,12 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
       className={className}
       headerAction={
         currentQr && (
-          <span
-            className={`inline-flex items-center text-xs font-medium leading-none px-2.5 py-1 rounded-lg border-0 ${
-              currentQr.active
-                ? "bg-emerald-500/10 text-[#35977D]"
-                : "bg-slate-100 text-slate-500"
-            }`}
+          <Badge
+            variant={currentQr.active ? "brand" : "neutral"}
+            size="md"
           >
-            <span>{currentQr.active ? "Đang hoạt động" : "Đã vô hiệu"}</span>
-          </span>
+            {currentQr.active ? "Đang hoạt động" : "Đã vô hiệu"}
+          </Badge>
         )
       }
     >

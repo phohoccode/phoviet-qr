@@ -19,7 +19,7 @@ import type { ConnectionViewState } from "@/components/realtime";
 import { TableBillOpenOrders } from "./TableBillOpenOrders";
 import { TableBillPaidReceipt } from "./TableBillPaidReceipt";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
-import { Drawer } from "@/components/ui";
+import { Badge, Drawer } from "@/components/ui";
 
 export interface TableBillSheetProps {
   isOpen: boolean;
@@ -198,20 +198,32 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   </h2>
                   {/* Badge trạng thái phiên */}
                   {isPaid ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6] flex items-center gap-1 shrink-0 whitespace-nowrap">
-                      <CheckCircle2 className="w-3 h-3" />
-                      <span>Đã thanh toán</span>
-                    </span>
+                    <Badge
+                      variant="success"
+                      size="xs"
+                      icon={<CheckCircle2 className="w-3 h-3" />}
+                      className="shrink-0"
+                    >
+                      Đã thanh toán
+                    </Badge>
                   ) : isCheckoutPending ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF6EE] text-[#B54708] border border-[#F9DBAF] flex items-center gap-1 animate-pulse shrink-0 whitespace-nowrap">
-                      <Clock className="w-3 h-3" />
-                      <span>Đang thanh toán</span>
-                    </span>
+                    <Badge
+                      variant="warning"
+                      size="xs"
+                      icon={<Clock className="w-3 h-3" />}
+                      className="animate-pulse shrink-0"
+                    >
+                      Đang thanh toán
+                    </Badge>
                   ) : (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC] flex items-center gap-1 shrink-0 whitespace-nowrap">
-                      <UtensilsCrossed className="w-3 h-3" />
-                      <span>Đang phục vụ</span>
-                    </span>
+                    <Badge
+                      variant="brand"
+                      size="xs"
+                      icon={<UtensilsCrossed className="w-3 h-3" />}
+                      className="shrink-0"
+                    >
+                      Đang phục vụ
+                    </Badge>
                   )}
                 </div>
                 <p className="text-[11px] text-[#727B77] mt-0.5 truncate">

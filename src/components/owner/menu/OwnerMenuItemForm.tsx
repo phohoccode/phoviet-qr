@@ -16,7 +16,7 @@ import { MenuItemPricingFields } from "./MenuItemPricingFields";
 import { MenuItemImageFields } from "./MenuItemImageFields";
 import { MenuItemOptionsFields } from "./MenuItemOptionsFields";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
-import { Input, Select, Textarea, Drawer } from "@/components/ui";
+import { Badge, Input, Select, Textarea, Drawer } from "@/components/ui";
 import { useAnimatedDialogClose } from "../use-animated-dialog-close";
 
 interface OwnerMenuItemFormProps {
@@ -234,15 +234,9 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 <span className="text-xs font-bold text-slate-800">
                   Tình trạng món
                 </span>
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-medium border-0 ${
-                    isAvailable
-                      ? "bg-emerald-500/10 text-[#35977D]"
-                      : "bg-amber-500/10 text-amber-700"
-                  }`}
-                >
+                <Badge variant={isAvailable ? "brand" : "warning"} size="xs">
                   {isAvailable ? "Còn phục vụ" : "Tạm hết món"}
-                </span>
+                </Badge>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5">
                 Gạt tắt khi quán tạm hết nguyên liệu chế biến
@@ -273,15 +267,9 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 <span className="text-xs font-bold text-slate-800">
                   Hiển thị trong thực đơn
                 </span>
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-medium border-0 ${
-                    isActive
-                      ? "bg-emerald-500/10 text-[#35977D]"
-                      : "bg-slate-100 text-slate-600"
-                  }`}
-                >
+                <Badge variant={isActive ? "brand" : "neutral"} size="xs">
                   {isActive ? "Đang hiển thị" : "Đã ẩn"}
-                </span>
+                </Badge>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5">
                 Hiển thị món ăn cho khách khi quét mã QR

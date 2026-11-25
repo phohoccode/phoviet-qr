@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { ConnectionViewState } from "@/components/realtime";
 import type { QueueViewType } from "./OrderFilters";
+import { Badge } from "@/components/ui";
 
 export interface QueueHeaderProps {
   view?: QueueViewType;
@@ -61,15 +62,15 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
 
         {!onViewChange && (
           <div className="flex items-center gap-1.5 text-xs">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium">
+            <Badge variant="neutral" size="md">
               Chờ: <strong className="font-semibold text-slate-900 tabular-nums">{counts.accepted}</strong>
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-medium">
+            </Badge>
+            <Badge variant="info" size="md">
               Đang làm: <strong className="font-semibold text-sky-900 tabular-nums">{counts.preparing}</strong>
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-[#35977D] font-medium border-0">
-              Sẵn sàng: <strong className="font-semibold text-[#35977D] tabular-nums">{counts.ready}</strong>
-            </span>
+            </Badge>
+            <Badge variant="brand" size="md">
+              Sẵn sàng: <strong className="font-semibold text-[#1D725E] tabular-nums">{counts.ready}</strong>
+            </Badge>
           </div>
         )}
 

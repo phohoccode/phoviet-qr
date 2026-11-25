@@ -6,6 +6,7 @@ import type { MenuCategory, MenuItem } from "../../../docs/contracts/types";
 import type { OrderAdmissionView } from "../shared/admission-types";
 import { CategoryChips } from "./CategoryChips";
 import { MenuItemPreviewCard } from "./MenuItemPreviewCard";
+import { Badge } from "@/components/ui";
 
 interface MenuPreviewSectionProps {
   categories: MenuCategory[];
@@ -318,9 +319,9 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
             ({filteredItems.length} món)
           </h3>
           {!canAddToCart && (
-            <span className="text-[11px] font-medium text-[#8A4D00] bg-[#FEF6EE] px-2 py-0.5 rounded-md">
+            <Badge variant="warning" size="sm">
               {isPausedForMode ? "Tạm dừng nhận đơn" : "Chế độ xem trước"}
-            </span>
+            </Badge>
           )}
         </div>
 
