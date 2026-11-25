@@ -26,14 +26,24 @@ import type { OwnerTableBillSettlementProps } from "./billing-types";
 import type { TableBillView } from "../../customer/bill/types";
 import { CloseEmptySessionDialog } from "./CloseEmptySessionDialog";
 import { selectOwnerBill } from "./owner-bill-selector";
+import {
+  describeExternalBillUpdate,
+  getBillSnapshotSignature,
+  type BillSnapshotSignature,
+} from "./table-settlement-caution";
 import { useTableCheckoutActions } from "./use-table-checkout-actions";
 import { useTablePinActions } from "./use-table-pin-actions";
 import { useTableSessionCloseActions } from "./use-table-session-close-actions";
 import { TableBillOrderBreakdown } from "./TableBillOrderBreakdown";
 import { TableBillPinPanel } from "./TableBillPinPanel";
-import { TablePinRotationDialog, TableReleaseDialog, TableSettlementDialog } from "./TableBillDialogs";
+import {
+  TablePinRotationDialog,
+  TableReleaseDialog,
+  TableSettlementDialog,
+} from "./TableBillDialogs";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { Badge, Drawer } from "@/components/ui";
+import { iosToast } from "@/components/ui/Toast";
 
 /**
  * TableBillSettlementSheet — Hộp thoại Hóa đơn & Chốt tiền Bàn cho Chủ quán (Phase 5).
@@ -70,6 +80,7 @@ export const TableBillSettlementSheet: React.FC<
   onSessionUpdated,
   onTableSessionClosed,
   onEndEmptySession,
+  onNotify,
   initialTab = "billing",
 }) => {
   // Khóa cuộn trang khi mở TableBillSettlementSheet (Drawer)
@@ -86,6 +97,16 @@ export const TableBillSettlementSheet: React.FC<
 
   // Local bill state sau khi thực hiện action (begin/cancel/settle)
   const [actionBill, setActionBill] = useState<TableBillView | null>(null);
+  const [prevBillSnapshot, setPrevBillSnapshot] =
+    useState<BillSnapshotSignature | null>(null);
+  const [acknowledgedLocalSig, setAcknowledgedLocalSig] = useState<
+    string | null
+  >(null);
+  const [liveUpdateNotice, setLiveUpdateNotice] = useState<{
+    key: string;
+    message: string;
+  } | null>(null);
+  const lastNotifiedNoticeKeyRef = useRef<string | null>(null);
 
   // Ưu tiên snapshot mới nhất: Nếu billProp từ GET có version cao hơn hoặc có cập nhật hoàn tất món
   const localBill = useMemo(
@@ -93,30 +114,16 @@ export const TableBillSettlementSheet: React.FC<
     [actionBill, billProp, session?.id],
   );
 
-  const {
-    selectedMethod,
-    setSelectedMethod,
-    showConfirmSettlement,
-    setShowConfirmSettlement,
-    isAcknowledged,
-    setIsAcknowledged,
-    isSubmittingCheckout,
-    isSubmittingCancel,
-    isSubmittingSettle,
-    actionError,
-    setActionError,
-    handleBeginCheckout,
-    handleCancelCheckout,
-    handleConfirmSettlement,
-  } = useTableCheckoutActions({
-    table,
-    localBill,
-    setActionBill,
-    onBeginCheckout,
-    onCancelCheckout,
-    onConfirmSettlement,
-    onRefreshBill,
-  });
+  const handleLocalBillMutation = useCallback((mutatedBill: TableBillView) => {
+    const sig = getBillSnapshotSignature(mutatedBill);
+    if (sig) {
+      setAcknowledgedLocalSig(JSON.stringify(sig));
+    }
+    setLiveUpdateNotice(null);
+  }, []);
+
+  const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const {
     revealedPin,
     setRevealedPin,
@@ -132,13 +139,11 @@ export const TableBillSettlementSheet: React.FC<
     handleRotatePin,
   } = useTablePinActions({ table, onRevealPin, onRotatePin, onSessionUpdated });
 
-  const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
-
   const handleAnimatedClose = useCallback(() => {
     if (isClosing) return;
     setRevealedPin(null);
     setActionBill(null);
-    setIsAcknowledged(false);
+    setLiveUpdateNotice(null);
     setIsClosing(true);
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     closeTimerRef.current = setTimeout(() => {
@@ -146,7 +151,40 @@ export const TableBillSettlementSheet: React.FC<
       setIsClosing(false);
       closeTimerRef.current = null;
     }, 180);
-  }, [isClosing, onClose, setRevealedPin, setIsAcknowledged]);
+  }, [isClosing, onClose, setRevealedPin]);
+
+  const {
+    selectedMethod,
+    setSelectedMethod,
+    settlementIntent,
+    cautionReasons,
+    showConfirmSettlement,
+    setShowConfirmSettlement,
+    isAcknowledged,
+    setIsAcknowledged,
+    isSubmittingCheckout,
+    isSubmittingCancel,
+    isSubmittingSettle,
+    actionError,
+    setActionError,
+    handleBeginCheckout,
+    handleCancelCheckout,
+    handleRequestConfirm,
+    handleConfirmSettlement,
+  } = useTableCheckoutActions({
+    table,
+    localBill,
+    setActionBill,
+    onBeginCheckout,
+    onCancelCheckout,
+    onConfirmSettlement,
+    onCloseSession,
+    onTableSessionClosed,
+    onRefreshBill,
+    onNotify,
+    onLocalBillMutation: handleLocalBillMutation,
+    handleAnimatedClose,
+  });
 
   const {
     showConfirmEndEmpty,
@@ -169,7 +207,53 @@ export const TableBillSettlementSheet: React.FC<
     onEndEmptySession,
     onTableSessionClosed,
     onRefreshBill,
+    onNotify,
+    onLocalBillMutation: handleLocalBillMutation,
   });
+
+  // Phát hiện cập nhật từ phía khách hoặc bếp khi đang mở phiếu để làm mới dữ liệu sạch sẽ và tránh bấm nhầm.
+  const currentBillSig = useMemo(
+    () => getBillSnapshotSignature(localBill),
+    [localBill],
+  );
+  const currentBillSigKey = currentBillSig
+    ? JSON.stringify(currentBillSig)
+    : null;
+  const prevBillSigKey = prevBillSnapshot
+    ? JSON.stringify(prevBillSnapshot)
+    : null;
+
+  if (currentBillSig && currentBillSigKey && currentBillSigKey !== prevBillSigKey) {
+    setPrevBillSnapshot(currentBillSig);
+    if (
+      prevBillSnapshot &&
+      prevBillSnapshot.sessionId === currentBillSig.sessionId &&
+      acknowledgedLocalSig !== currentBillSigKey
+    ) {
+      const notice = describeExternalBillUpdate(prevBillSnapshot, localBill);
+      if (notice) {
+        setLiveUpdateNotice({ key: currentBillSigKey, message: notice });
+        setShowConfirmSettlement(false);
+        setShowConfirmClose(false);
+        setIsAcknowledged(false);
+        setActionError(null);
+      }
+    }
+  } else if (!localBill && prevBillSnapshot) {
+    setPrevBillSnapshot(null);
+    setLiveUpdateNotice(null);
+  }
+
+  useEffect(() => {
+    if (!liveUpdateNotice) return;
+    if (lastNotifiedNoticeKeyRef.current === liveUpdateNotice.key) return;
+    lastNotifiedNoticeKeyRef.current = liveUpdateNotice.key;
+    if (onNotify) {
+      onNotify("info", liveUpdateNotice.message);
+    } else {
+      iosToast.info(liveUpdateNotice.message);
+    }
+  }, [liveUpdateNotice, onNotify]);
 
   // Dọn sạch PIN khỏi RAM khi đóng hoặc unmount
   useEffect(() => {
@@ -245,7 +329,7 @@ export const TableBillSettlementSheet: React.FC<
   const canSettleBackend = localBill
     ? localBill.session.status === "checkout_pending" &&
       localBill.session.paymentStatus !== "paid"
-    : true;
+    : false;
 
   const totalVnd = localBill?.totalVnd ?? session?.totalVnd ?? 0;
   const formattedTotal = new Intl.NumberFormat("vi-VN").format(totalVnd) + " đ";
@@ -270,486 +354,547 @@ export const TableBillSettlementSheet: React.FC<
         {/* ===================================================================
             1. Header Chi Tiết Bàn & Pill Navigation
            =================================================================== */}
-          <div className="p-4 md:p-5 bg-white border-b border-slate-100 shrink-0 z-20 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0 shadow-none">
-                  <UtensilsCrossed className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="flex items-center sm:gap-2 flex-wrap gap-1">
-                    <h2
-                      id="owner-table-bill-title"
-                      className="text-base font-semibold text-slate-900"
+        <div className="p-4 md:p-5 bg-white border-b border-slate-100 shrink-0 z-20 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0 shadow-none">
+                <UtensilsCrossed className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div>
+                <div className="flex items-center sm:gap-2 flex-wrap gap-1">
+                  <h2
+                    id="owner-table-bill-title"
+                    className="text-base font-semibold text-slate-900"
+                  >
+                    {table.label}
+                  </h2>
+                  {isClosed ? (
+                    <Badge variant="neutral" size="md">
+                      Đã đóng phiên
+                    </Badge>
+                  ) : isPaid ? (
+                    <Badge
+                      variant="brand"
+                      size="md"
+                      icon={
+                        <CheckCircle2
+                          className="w-3.5 h-3.5"
+                          aria-hidden="true"
+                        />
+                      }
                     >
-                      {table.label}
-                    </h2>
-                    {isClosed ? (
-                      <Badge variant="neutral" size="md">
-                        Đã đóng phiên
-                      </Badge>
-                    ) : isPaid ? (
-                      <Badge
-                        variant="brand"
-                        size="md"
-                        icon={<CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
-                      >
-                        Đã thanh toán · Chờ giải phóng
-                      </Badge>
-                    ) : isCheckoutPending ? (
-                      <Badge
-                        variant="error"
-                        size="md"
-                        icon={<Clock className="w-3.5 h-3.5" aria-hidden="true" />}
-                      >
-                        Đang thanh toán
-                      </Badge>
-                    ) : isOccupied ? (
-                      (localBill?.session.pinState ?? session?.pinState) ===
-                      "expired" ? (
-                        hasOrders ? (
-                          <Badge
-                            variant="error"
-                            size="md"
-                            icon={<AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />}
-                          >
-                            Phiên đã hết hạn · Chưa thanh toán
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="warning"
-                            size="md"
-                            icon={<AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />}
-                          >
-                            Phiên đã hết hạn · 0 món
-                          </Badge>
-                        )
-                      ) : !hasOrders ? (
+                      Đã thanh toán · Chờ giải phóng
+                    </Badge>
+                  ) : isCheckoutPending ? (
+                    <Badge
+                      variant="error"
+                      size="md"
+                      icon={
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                      }
+                    >
+                      Đang thanh toán
+                    </Badge>
+                  ) : isOccupied ? (
+                    (localBill?.session.pinState ?? session?.pinState) ===
+                    "expired" ? (
+                      hasOrders ? (
+                        <Badge
+                          variant="error"
+                          size="md"
+                          icon={
+                            <AlertCircle
+                              className="w-3.5 h-3.5"
+                              aria-hidden="true"
+                            />
+                          }
+                        >
+                          Phiên đã hết hạn · Chưa thanh toán
+                        </Badge>
+                      ) : (
                         <Badge
                           variant="warning"
                           size="md"
-                          icon={<Clock className="w-3.5 h-3.5" aria-hidden="true" />}
+                          icon={
+                            <AlertTriangle
+                              className="w-3.5 h-3.5"
+                              aria-hidden="true"
+                            />
+                          }
                         >
-                          Đang mở · Chưa có món
-                        </Badge>
-                      ) : (
-                        <Badge
-                          variant="brand"
-                          size="md"
-                          icon={<UtensilsCrossed className="w-3.5 h-3.5" aria-hidden="true" />}
-                        >
-                          Đang phục vụ
+                          Phiên đã hết hạn · 0 món
                         </Badge>
                       )
-                    ) : (
-                      <Badge variant="neutral" size="md">
-                        Bàn trống
+                    ) : !hasOrders ? (
+                      <Badge
+                        variant="warning"
+                        size="md"
+                        icon={
+                          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        }
+                      >
+                        Đang mở · Chưa có món
                       </Badge>
-                    )}
-                  </div>
-                  <p className="text-xs font-normal text-slate-500 mt-0.5">
-                    Mở lúc {formattedOpenedAt} · Mã bàn: {table.id.slice(0, 8)}
-                  </p>
+                    ) : (
+                      <Badge
+                        variant="brand"
+                        size="md"
+                        icon={
+                          <UtensilsCrossed
+                            className="w-3.5 h-3.5"
+                            aria-hidden="true"
+                          />
+                        }
+                      >
+                        Đang phục vụ
+                      </Badge>
+                    )
+                  ) : (
+                    <Badge variant="neutral" size="md">
+                      Bàn trống
+                    </Badge>
+                  )}
                 </div>
-              </div>
-
-              <div className="flex items-center gap-1">
-                {onRefreshBill && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActionBill(null);
-                      void onRefreshBill();
-                    }}
-                    disabled={isLoadingBill}
-                    className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl hover:bg-slate-50 text-slate-500 flex items-center justify-center transition-colors disabled:opacity-50"
-                    aria-label="Tải lại hóa đơn"
-                  >
-                    <RefreshCw
-                      className={`w-4 h-4 ${isLoadingBill ? "animate-spin text-[#35977D]" : ""}`}
-                    />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleAnimatedClose}
-                  className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl hover:bg-slate-50 text-slate-500 flex items-center justify-center transition-colors"
-                  aria-label="Đóng chi tiết bàn"
-                >
-                  <X className="w-5 h-5" aria-hidden="true" />
-                </button>
+                <p className="text-xs font-normal text-slate-500 mt-0.5">
+                  Mở lúc {formattedOpenedAt} · Mã bàn: {table.id.slice(0, 8)}
+                </p>
               </div>
             </div>
 
-            {/* Pill Navigation chuyển đổi giữa Hóa đơn và Mã PIN/QR */}
-            <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200/60 gap-1">
+            <div className="flex items-center gap-1">
+              {onRefreshBill && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionBill(null);
+                    setLiveUpdateNotice(null);
+                    void onRefreshBill();
+                  }}
+                  disabled={isLoadingBill}
+                  className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl hover:bg-slate-50 text-slate-500 flex items-center justify-center transition-colors disabled:opacity-50"
+                  aria-label="Tải lại hóa đơn"
+                >
+                  <RefreshCw
+                    className={`w-4 h-4 ${isLoadingBill ? "animate-spin text-[#35977D]" : ""}`}
+                  />
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setActiveTab("billing")}
-                className={`flex-1 h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                  activeTab === "billing"
-                    ? "bg-white text-[#35977D] font-semibold shadow-none"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
+                onClick={handleAnimatedClose}
+                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl hover:bg-slate-50 text-slate-500 flex items-center justify-center transition-colors"
+                aria-label="Đóng chi tiết bàn"
               >
-                <Receipt className="w-3.5 h-3.5" />
-                <span>Hóa đơn & Chốt tiền</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("pin")}
-                className={`flex-1 h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                  activeTab === "pin"
-                    ? "bg-white text-[#35977D] font-semibold shadow-none"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>Mã PIN & QR Bàn</span>
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* ===================================================================
+          {/* Pill Navigation chuyển đổi giữa Hóa đơn và Mã PIN/QR */}
+          <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200/60 gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab("billing")}
+              className={`flex-1 h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
+                activeTab === "billing"
+                  ? "bg-white text-[#35977D] font-semibold shadow-none"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Receipt className="w-3.5 h-3.5" />
+              <span>Hóa đơn & Chốt tiền</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("pin")}
+              className={`flex-1 h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
+                activeTab === "pin"
+                  ? "bg-white text-[#35977D] font-semibold shadow-none"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>Mã PIN & QR Bàn</span>
+            </button>
+          </div>
+        </div>
+
+        {/* ===================================================================
               2. Vùng Cuộn Nội Dung Chính (Scrollable Body)
              =================================================================== */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 overscroll-contain">
-            {activeTab === "billing" ? (
-              <>
-                {/* Lỗi tải hóa đơn bàn nếu có */}
-                {billErrorMessage && (
-                  <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-600 flex items-start gap-2.5 animate-dialog-card-in">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 overscroll-contain">
+          {activeTab === "billing" ? (
+            <>
+              {/* Lỗi tải hóa đơn bàn nếu có */}
+              {billErrorMessage && (
+                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-600 flex items-start gap-2.5 animate-dialog-card-in">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-bold">Lỗi tải hóa đơn bàn</p>
+                    <p className="text-[11px] mt-0.5 leading-relaxed">
+                      {billErrorMessage}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Thông báo lỗi thao tác nếu có */}
+              {actionError && (
+                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-600 flex items-start justify-between gap-2.5 animate-dialog-card-in">
+                  <div className="flex items-start gap-2.5 flex-1 min-w-0">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <div className="flex-1">
-                      <p className="font-bold">Lỗi tải hóa đơn bàn</p>
+                    <div>
+                      <p className="font-bold">Lưu ý thao tác</p>
                       <p className="text-[11px] mt-0.5 leading-relaxed">
-                        {billErrorMessage}
+                        {actionError}
                       </p>
                     </div>
                   </div>
-                )}
+                  {onRefreshBill && (
+                    <button
+                      type="button"
+                      onClick={onRefreshBill}
+                      className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold shrink-0 transition-colors shadow-2xs"
+                    >
+                      Tải lại
+                    </button>
+                  )}
+                </div>
+              )}
 
-                {/* Thông báo lỗi thao tác nếu có */}
-                {actionError && (
-                  <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-600 flex items-start justify-between gap-2.5 animate-dialog-card-in">
-                    <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-bold">Lưu ý thao tác</p>
-                        <p className="text-[11px] mt-0.5 leading-relaxed">
-                          {actionError}
-                        </p>
-                      </div>
+              {/* Banner khi phiên đã thanh toán nhưng chưa giải phóng bàn */}
+              {isPaid && !isClosed && (
+                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 animate-dialog-card-in">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <h4 className="text-xs font-bold text-emerald-700">
+                      Đã thu tiền ({formattedTotal}) · Đang giữ bàn
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-slate-700 leading-relaxed pl-6">
+                    Khách đã thanh toán đầy đủ. Bấm &quot;Hoàn tất &amp; Giải
+                    phóng bàn&quot; khi khách rời đi để đón lượt khách mới.
+                  </p>
+                </div>
+              )}
+
+              {/* Banner cảnh báo khi phiên đang ở trạng thái checkout_pending nhưng chưa thanh toán */}
+              {isCheckoutPending && !isPaid && (
+                <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5 animate-dialog-card-in">
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-xs font-bold text-rose-600">
+                      Bàn đang trong quá trình thanh toán
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-slate-700 leading-relaxed">
+                    Thiết bị của khách đã bị khóa gọi thêm món. Kiểm tra các
+                    lượt gọi, chọn phương thức bên dưới rồi xác nhận thu tiền.
+                  </p>
+                </div>
+              )}
+
+              {/* Banner khi phiên đã thanh toán hoàn tất */}
+              {isClosed && (
+                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 animate-dialog-card-in">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <h4 className="text-xs font-bold text-emerald-700">
+                      Phiên bàn đã thanh toán thành công
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-slate-700 leading-relaxed pl-6">
+                    {localBill?.settledAt
+                      ? `Xác nhận lúc ${new Date(localBill.settledAt).toLocaleTimeString("vi-VN")} qua hình thức ${
+                          localBill.paymentMethod === "bank_transfer"
+                            ? "Chuyển khoản"
+                            : "Tiền mặt"
+                        }.`
+                      : "Bàn đã đóng phiên phục vụ."}
+                  </p>
+                </div>
+              )}
+
+              {/* Thông báo tự động hoàn tất món đang làm trên Kitchen khi thu ngân thanh toán bàn */}
+              {outstandingCount > 0 && !isClosed && (
+                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2 animate-dialog-card-in">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-amber-700 shrink-0" />
+                      <h4 className="text-xs font-bold text-amber-700">
+                        Còn {outstandingCount} đơn chưa hoàn tất tại Bếp
+                      </h4>
                     </div>
-                    {onRefreshBill && (
+                    {onNavigateToOrders && (
                       <button
                         type="button"
-                        onClick={onRefreshBill}
-                        className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold shrink-0 transition-colors shadow-2xs"
+                        onClick={() => {
+                          handleAnimatedClose();
+                          onNavigateToOrders();
+                        }}
+                        className="text-[11px] font-bold text-[#35977D] hover:underline flex items-center gap-1"
                       >
-                        Tải lại
+                        <span>Xem tab Đơn</span>
+                        <ArrowRight className="w-3 h-3" />
                       </button>
                     )}
                   </div>
-                )}
+                  <p className="text-[11px] text-amber-800 leading-relaxed pl-6">
+                    {isCheckoutPending
+                      ? 'Khi xác nhận thu tiền, hệ thống sẽ hiện cảnh báo kiểm tra và tự chuyển các món còn lại sang "Đã lên món".'
+                      : "Vẫn có thể chốt hóa đơn để khóa gọi thêm. Hệ thống sẽ nhắc kiểm tra lại khi xác nhận thu tiền."}
+                  </p>
+                </div>
+              )}
 
-                {/* Banner khi phiên đã thanh toán nhưng chưa giải phóng bàn */}
-                {isPaid && !isClosed && (
-                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2 animate-dialog-card-in">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                      <h4 className="text-xs font-bold text-emerald-700">
-                        Đã xác nhận thu tiền thành công
-                      </h4>
-                    </div>
-                    <p className="text-[11px] text-slate-700 leading-relaxed pl-6">
-                      Đã xác nhận thu tiền ({formattedTotal}). Bàn vẫn đang được
-                      giữ cho phiên này. Bấm &quot;Giải phóng bàn (Đóng
-                      phiên)&quot; khi khách rời bàn để mở cho lượt khách tiếp
-                      theo.
-                    </p>
-                  </div>
-                )}
+              <TableBillOrderBreakdown
+                bill={localBill}
+                isOccupied={isOccupied}
+                isLoadingBill={isLoadingBill}
+                sessionId={session?.id ?? null}
+                expectedOrderCount={session?.orderCount ?? 0}
+                collapsedTickets={collapsedTickets}
+                toggleTicketCollapse={toggleTicketCollapse}
+              />
 
-                {/* Banner cảnh báo khi phiên đang ở trạng thái checkout_pending nhưng chưa thanh toán */}
-                {isCheckoutPending && !isPaid && (
-                  <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-2 animate-dialog-card-in">
-                    <div className="flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                      <h4 className="text-xs font-bold text-rose-600">
-                        Bàn đang trong quá trình thanh toán
-                      </h4>
-                    </div>
-                    <p className="text-[11px] text-slate-700 leading-relaxed pl-6">
-                      Thiết bị của khách đã bị khóa gọi thêm món. Hãy kiểm tra
-                      các món đã phục vụ đủ và xác nhận phương thức thu tiền bên
-                      dưới.
-                    </p>
-                  </div>
-                )}
-
-                {/* Banner khi phiên đã thanh toán hoàn tất */}
-                {isClosed && (
-                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 animate-dialog-card-in">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                      <h4 className="text-xs font-bold text-emerald-700">
-                        Phiên bàn đã thanh toán thành công
-                      </h4>
-                    </div>
-                    <p className="text-[11px] text-slate-700 leading-relaxed pl-6">
-                      {localBill?.settledAt
-                        ? `Xác nhận lúc ${new Date(localBill.settledAt).toLocaleTimeString("vi-VN")} qua hình thức ${
-                            localBill.paymentMethod === "bank_transfer"
-                              ? "Chuyển khoản"
-                              : "Tiền mặt"
-                          }.`
-                        : "Bàn đã đóng phiên phục vụ."}
-                    </p>
-                  </div>
-                )}
-
-                {/* Thông báo tự động hoàn tất món đang làm trên Kitchen khi thu ngân thanh toán bàn */}
-                {outstandingCount > 0 && !isClosed && (
-                  <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2 animate-dialog-card-in">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-amber-700 shrink-0" />
-                        <h4 className="text-xs font-bold text-amber-700">
-                          Đang có {outstandingCount} đơn hiển thị tại Bếp
-                        </h4>
-                      </div>
-                      {onNavigateToOrders && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            handleAnimatedClose();
-                            onNavigateToOrders();
-                          }}
-                          className="text-[11px] font-bold text-[#35977D] hover:underline flex items-center gap-1"
-                        >
-                          <span>Xem tab Đơn</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-amber-800 leading-relaxed pl-6">
-                      Thu ngân vẫn có thể chốt hóa đơn và thanh toán ngay. Khi
-                      xác nhận đã thu tiền, các đơn còn lại của bàn sẽ tự động
-                      chuyển sang &quot;Đã lên món&quot; và ẩn khỏi màn hình
-                      Kitchen ngay lập tức.
-                    </p>
-                  </div>
-                )}
-
-                <TableBillOrderBreakdown
-                  bill={localBill}
-                  isOccupied={isOccupied}
-                  collapsedTickets={collapsedTickets}
-                  toggleTicketCollapse={toggleTicketCollapse}
-                />
-
-                {/* ===================================================================
+              {/* ===================================================================
                     Thẻ Tổng Tiền Hóa Đơn & Phương Thức Thu Tiền
                    =================================================================== */}
-                {isOccupied && (
-                  <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-4 shadow-none">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
-                          Tổng hóa đơn phải thu
-                        </span>
-                        <span className="text-xs font-normal text-slate-400 mt-0.5 block">
-                          Dựa trên hóa đơn từ hệ thống
-                        </span>
-                      </div>
-                      <span className="text-2xl md:text-3xl font-bold tracking-tight text-[#35977D] leading-tight tabular-nums">
-                        {formattedTotal}
+              {isOccupied && (
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-4 shadow-none">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+                        Tổng hóa đơn phải thu
+                      </span>
+                      <span className="text-xs font-normal text-slate-400 mt-0.5 block">
+                        Dựa trên hóa đơn từ hệ thống
                       </span>
                     </div>
-
-                    {/* Lựa chọn phương thức thanh toán khi đang checkout_pending và chưa paid */}
-                    {isCheckoutPending && !isPaid && (
-                      <div className="pt-3 border-t border-slate-200/70 space-y-2">
-                        <span className="text-xs font-semibold text-slate-900 block">
-                          Phương thức thanh toán đã nhận:
-                        </span>
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedMethod("cash")}
-                            className={`h-11 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
-                              selectedMethod === "cash"
-                                ? "bg-[#E8F4F0]/50 border-[#35977D] text-[#35977D] shadow-none"
-                                : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
-                            }`}
-                          >
-                            <Banknote className="w-4 h-4" />
-                            <span>Tiền mặt</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setSelectedMethod("bank_transfer")}
-                            className={`h-11 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
-                              selectedMethod === "bank_transfer"
-                                ? "bg-[#E8F4F0]/50 border-[#35977D] text-[#35977D] shadow-none"
-                                : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
-                            }`}
-                          >
-                            <Building2 className="w-4 h-4" />
-                            <span>Chuyển khoản</span>
-                          </button>
-                        </div>
-                        <p className="text-xs font-normal text-slate-500 italic leading-tight">
-                          * Lưu ý: Chủ quán tự kiểm tra thực tế đã nhận tiền
-                          trước khi xác nhận.
-                        </p>
-                      </div>
-                    )}
+                    <span className="text-2xl md:text-3xl font-bold tracking-tight text-[#35977D] leading-tight tabular-nums">
+                      {formattedTotal}
+                    </span>
                   </div>
-                )}
-              </>
-            ) : (
-              <TableBillPinPanel
-                isOccupied={isOccupied}
-                isCheckoutPending={isCheckoutPending}
-                revealedPin={revealedPin}
-                isRevealing={isRevealing}
-                revealError={revealError}
-                copiedPin={copiedPin}
-                qrCode={qrCode}
-                handleRevealPin={handleRevealPin}
-                handleCopyPin={handleCopyPin}
-                onHidePin={() => setRevealedPin(null)}
-                onRequestPinRotation={() => setShowRotateConfirm(true)}
-              />
-            )}
-          </div>
 
-          {/* ===================================================================
+                  {/* Lựa chọn phương thức thanh toán khi đang checkout_pending và chưa paid */}
+                  {isCheckoutPending && !isPaid && (
+                    <div className="pt-3 border-t border-slate-200/70 space-y-2">
+                      <span className="text-xs font-semibold text-slate-900 block">
+                        Phương thức thanh toán đã nhận:
+                      </span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedMethod("cash")}
+                          className={`h-11 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
+                            selectedMethod === "cash"
+                              ? "bg-[#E8F4F0]/50 border-[#35977D] text-[#35977D] shadow-none"
+                              : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                          }`}
+                        >
+                          <Banknote className="w-4 h-4" />
+                          <span>Tiền mặt</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedMethod("bank_transfer")}
+                          className={`h-11 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
+                            selectedMethod === "bank_transfer"
+                              ? "bg-[#E8F4F0]/50 border-[#35977D] text-[#35977D] shadow-none"
+                              : "bg-white border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                          }`}
+                        >
+                          <Building2 className="w-4 h-4" />
+                          <span>Chuyển khoản</span>
+                        </button>
+                      </div>
+                      <p className="text-xs font-normal text-slate-500 italic leading-tight">
+                        * Kiểm tra thực tế đã nhận tiền trước khi bấm xác nhận.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          ) : (
+            <TableBillPinPanel
+              isOccupied={isOccupied}
+              isCheckoutPending={isCheckoutPending}
+              revealedPin={revealedPin}
+              isRevealing={isRevealing}
+              revealError={revealError}
+              copiedPin={copiedPin}
+              qrCode={qrCode}
+              handleRevealPin={handleRevealPin}
+              handleCopyPin={handleCopyPin}
+              onHidePin={() => setRevealedPin(null)}
+              onRequestPinRotation={() => setShowRotateConfirm(true)}
+            />
+          )}
+        </div>
+
+        {/* ===================================================================
               3. Footer Cố Định Chứa Các Nút Hành Động Chốt Tiền
              =================================================================== */}
-          <div className="p-4 bg-white border-t border-slate-200 space-y-2 shrink-0 z-20 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
-            {activeTab === "billing" ? (
-              <>
-                {isClosed ? (
+        <div className="p-4 bg-white border-t border-slate-200 space-y-2 shrink-0 z-20 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+          {activeTab === "billing" ? (
+            <>
+              {isClosed ? (
+                <button
+                  type="button"
+                  onClick={handleAnimatedClose}
+                  className="w-full h-11 rounded-xl text-sm font-semibold bg-[#35977D] hover:bg-[#2B836B] text-white flex items-center justify-center gap-2 shadow-none transition-all"
+                >
+                  <span>Hoàn tất & Đóng</span>
+                </button>
+              ) : isPaid ? (
+                <div className="space-y-2">
                   <button
                     type="button"
-                    onClick={handleAnimatedClose}
-                    className="w-full h-11 rounded-xl text-sm font-semibold bg-[#35977D] hover:bg-[#2B836B] text-white flex items-center justify-center gap-2 shadow-none transition-all"
+                    disabled={isSubmittingClose}
+                    onClick={handleCloseSession}
+                    className="w-full h-11 rounded-xl text-sm font-semibold bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white flex items-center justify-center gap-2 shadow-none transition-all disabled:opacity-50"
                   >
-                    <span>Hoàn tất & Đóng</span>
+                    {isSubmittingClose ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Đang giải phóng bàn...</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Hoàn tất & Giải phóng bàn</span>
+                      </>
+                    )}
                   </button>
-                ) : isPaid ? (
-                  <div className="space-y-2">
+                </div>
+              ) : isCheckoutPending ? (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    disabled={
+                      isSubmittingSettle ||
+                      isSubmittingCancel ||
+                      !canSettleBackend ||
+                      isLoadingBill
+                    }
+                    onClick={() => handleRequestConfirm("confirm_and_release")}
+                    className={`w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all ${
+                      !canSettleBackend || isLoadingBill
+                        ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                        : "bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white"
+                    }`}
+                  >
+                    {isSubmittingSettle &&
+                    settlementIntent === "confirm_and_release" ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Đang thu tiền & giải phóng bàn...</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Xác nhận đã thu & Giải phóng bàn</span>
+                      </>
+                    )}
+                  </button>
+
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      disabled={isSubmittingClose}
-                      onClick={() => setShowConfirmClose(true)}
-                      className="w-full h-11 rounded-xl text-sm font-semibold bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white flex items-center justify-center gap-2 shadow-none transition-all disabled:opacity-50"
+                      disabled={
+                        isSubmittingSettle ||
+                        isSubmittingCancel ||
+                        !canSettleBackend ||
+                        isLoadingBill
+                      }
+                      onClick={() => handleRequestConfirm("confirm_only")}
+                      className="h-10 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
                     >
-                      {isSubmittingClose ? (
+                      {isSubmittingSettle &&
+                      settlementIntent === "confirm_only" ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Đang giải phóng bàn...</span>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Đang thu...</span>
                         </>
                       ) : (
-                        <>
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Hoàn tất & Giải phóng bàn</span>
-                        </>
+                        <span>Thu tiền nhưng giữ bàn</span>
                       )}
-                    </button>
-                  </div>
-                ) : isCheckoutPending ? (
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      disabled={isSubmittingSettle || !canSettleBackend}
-                      onClick={() => setShowConfirmSettlement(true)}
-                      className={`w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all ${
-                        !canSettleBackend
-                          ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-                          : "bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white"
-                      }`}
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>Xác nhận đã thu {formattedTotal}</span>
                     </button>
 
                     <button
                       type="button"
-                      disabled={isSubmittingCancel}
+                      disabled={isSubmittingCancel || isSubmittingSettle}
                       onClick={handleCancelCheckout}
-                      className="w-full h-11 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+                      className="h-10 px-2 rounded-xl border border-rose-200/80 bg-rose-50/40 hover:bg-rose-50 text-xs font-semibold text-rose-600 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
                     >
                       {isSubmittingCancel ? (
                         <>
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Đang hủy chốt...</span>
+                          <span>Đang mở lại...</span>
                         </>
                       ) : (
-                        <span>Tiếp tục nhận món / Hủy chốt</span>
+                        <span>Hủy chốt / Mở lại gọi món</span>
                       )}
                     </button>
                   </div>
-                ) : isOccupied ? (
-                  !hasOrders ? (
-                    <div className="space-y-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEndEmptyError(null);
-                          setShowConfirmEndEmpty(true);
-                        }}
-                        className="w-full h-11 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white flex items-center justify-center gap-2 shadow-none transition-all"
-                      >
-                        <Clock className="w-4 h-4" />
-                        <span>
-                          {(localBill?.session.pinState ??
-                            session?.pinState) === "expired"
-                            ? "Kết thúc phiên hết hạn (0 món)"
-                            : "Kết thúc phiên trống (0 món)"}
-                        </span>
-                      </button>
-                      <p className="text-[11px] text-center text-slate-500 italic">
-                        Bàn chưa phát sinh đơn. Kết thúc phiên để thu hồi PIN và
-                        mở phiên mới mà không cần thanh toán giả.
-                      </p>
-                    </div>
-                  ) : (
+                </div>
+              ) : isOccupied ? (
+                !hasOrders ? (
+                  <div className="space-y-2">
                     <button
                       type="button"
-                      disabled={isSubmittingCheckout}
-                      onClick={handleBeginCheckout}
-                      className="w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white disabled:opacity-50"
+                      onClick={() => {
+                        setEndEmptyError(null);
+                        setShowConfirmEndEmpty(true);
+                      }}
+                      className="w-full h-11 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white flex items-center justify-center gap-2 shadow-none transition-all"
                     >
-                      {isSubmittingCheckout ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Đang chốt hóa đơn...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Receipt className="w-4 h-4" />
-                          <span>Chốt hóa đơn (Khóa gọi thêm)</span>
-                        </>
-                      )}
+                      <Clock className="w-4 h-4" />
+                      <span>
+                        {(localBill?.session.pinState ?? session?.pinState) ===
+                        "expired"
+                          ? "Kết thúc phiên hết hạn (0 món)"
+                          : "Kết thúc phiên trống (0 món)"}
+                      </span>
                     </button>
-                  )
-                ) : null}
-              </>
-            ) : null}
+                    <p className="text-[11px] text-center text-slate-500 italic">
+                      Bàn chưa phát sinh đơn. Kết thúc phiên để thu hồi PIN và
+                      mở phiên mới mà không cần thanh toán giả.
+                    </p>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isSubmittingCheckout}
+                    onClick={handleBeginCheckout}
+                    className="w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white disabled:opacity-50"
+                  >
+                    {isSubmittingCheckout ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Đang chốt hóa đơn...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Receipt className="w-4 h-4" />
+                        <span>Chốt hóa đơn (Khóa gọi thêm)</span>
+                      </>
+                    )}
+                  </button>
+                )
+              ) : null}
+            </>
+          ) : null}
 
-            <button
-              type="button"
-              onClick={handleAnimatedClose}
-              className="w-full h-10 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-            >
-              Đóng
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleAnimatedClose}
+            className="w-full h-10 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            Đóng
+          </button>
+        </div>
       </Drawer>
 
       {/* =======================================================================
@@ -763,6 +908,8 @@ export const TableBillSettlementSheet: React.FC<
           selectedMethod={selectedMethod}
           isAcknowledged={isAcknowledged}
           setIsAcknowledged={setIsAcknowledged}
+          cautionReasons={cautionReasons}
+          settlementIntent={settlementIntent}
           onClose={() => setShowConfirmSettlement(false)}
           handleConfirmSettlement={handleConfirmSettlement}
         />

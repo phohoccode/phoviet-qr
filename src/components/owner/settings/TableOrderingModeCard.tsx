@@ -3,7 +3,6 @@
 import React from "react";
 import { useTableOrderingMode } from "./use-table-ordering-mode";
 import {
-  CheckCircle2,
   AlertTriangle,
   AlertCircle,
   Loader2,
@@ -49,8 +48,6 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
   const {
     currentMode,
     isSubmitting,
-    statusFeedback,
-    setStatusFeedback,
     showRiskModal,
     setShowRiskModal,
     riskReason,
@@ -108,41 +105,6 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               thể gửi đơn.
             </span>
           </div>
-        </div>
-      )}
-
-      {/* Thông báo phản hồi kết quả thao tác */}
-      {statusFeedback && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`mb-4 p-3 rounded-xl border text-xs flex items-center justify-between gap-2.5 ${
-            statusFeedback.type === "success"
-              ? "bg-emerald-500/10 border-0 text-[#35977D]"
-              : statusFeedback.type === "error"
-                ? "bg-rose-50 border-rose-200 text-rose-600"
-                : "bg-amber-50 border-amber-200 text-amber-800"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {statusFeedback.type === "success" && (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#35977D]" />
-            )}
-            {statusFeedback.type === "error" && (
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-            )}
-            {statusFeedback.type === "warning" && (
-              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-            )}
-            <span>{statusFeedback.message}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setStatusFeedback(null)}
-            className="text-[11px] font-bold underline px-1 py-0.5 shrink-0"
-          >
-            Đóng
-          </button>
         </div>
       )}
 

@@ -3,7 +3,6 @@
 import React from "react";
 import { useStoreAdmission } from "./use-store-admission";
 import {
-  CheckCircle2,
   AlertCircle,
   AlertTriangle,
   RefreshCw,
@@ -12,7 +11,11 @@ import {
 import type { OrderAdmissionType } from "../../shared/admission-types";
 import type { OrderingSettingsView } from "@contracts";
 import { StoreAdmissionSkeleton } from "../OwnerTabSkeletons";
-import { SettingsSection, SettingsRow, SettingsSwitch } from "./SettingsFlatLayout";
+import {
+  SettingsSection,
+  SettingsRow,
+  SettingsSwitch,
+} from "./SettingsFlatLayout";
 
 export interface StoreAdmissionControlCardProps {
   /** Supplied by the dashboard; null means it owns the read but has no snapshot. */
@@ -36,7 +39,9 @@ export interface StoreAdmissionControlCardProps {
  * - Điều khiển trực tiếp bằng Switch và hàng cài đặt tối giản.
  * - Bảo toàn 100% logic FIFO, effective availability (masterGate && typeFlag), idempotency replay.
  */
-export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps> = ({
+export const StoreAdmissionControlCard: React.FC<
+  StoreAdmissionControlCardProps
+> = ({
   ordering,
   onSettingsUpdated,
   masterAccepting = ordering?.acceptingOrders ?? true,
@@ -112,7 +117,6 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
           role="status"
           className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2.5"
         >
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <div className="flex-1 leading-relaxed">
             <span className="font-bold text-amber-700">
               Quán đang tạm ngừng nhận đơn.{" "}
@@ -125,55 +129,45 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
         </div>
       )}
 
-      {/* THÔNG BÁO PHẢN HỒI KÈM NÚT RETRY CHO UNCERTAIN MUTATIONS */}
-      {statusFeedback && (
+      {/* CHỈ HIỂN THỊ INLINE KHI LỆNH BỊ GIÁN ĐOẠN CẦN NÚT "THỬ LẠI" IDEMPOTENT; THÔNG BÁO THƯỜNG DÙNG TOAST */}
+      {statusFeedback?.canRetry && uncertainCommand && (
         <div
           role="status"
           aria-live="polite"
           className={`mb-4 p-3 rounded-xl text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 ${
-            statusFeedback.type === "success"
-              ? "bg-emerald-500/10 border-0 text-[#35977D]"
-              : statusFeedback.type === "error"
-                ? "bg-rose-50 border-rose-200 text-rose-600"
-                : statusFeedback.type === "warning"
-                  ? "bg-amber-50 border-amber-200 text-amber-800"
-                  : "bg-sky-50 border-sky-200 text-sky-700"
+            statusFeedback.type === "error"
+              ? "bg-rose-50 border border-rose-200 text-rose-600"
+              : "bg-amber-50 border border-amber-200 text-amber-800"
           }`}
         >
           <div className="flex items-center gap-2 flex-1">
-            {statusFeedback.type === "success" && (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#35977D]" />
-            )}
-            {statusFeedback.type === "error" && (
+            {statusFeedback.type === "error" ? (
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-            )}
-            {statusFeedback.type === "warning" && (
+            ) : (
               <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
             )}
             <span>{statusFeedback.text}</span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-            {statusFeedback.canRetry && uncertainCommand && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (uncertainCommand.type === "master") {
-                    handleToggleMaster(uncertainCommand.targetState, true);
-                  } else {
-                    handleToggleChannel(
-                      uncertainCommand.type,
-                      uncertainCommand.targetState,
-                      true,
-                    );
-                  }
-                }}
-                className="h-8 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
-              >
-                <RefreshCw className="w-3 h-3" />
-                <span>Thử lại</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (uncertainCommand.type === "master") {
+                  handleToggleMaster(uncertainCommand.targetState, true);
+                } else {
+                  handleToggleChannel(
+                    uncertainCommand.type,
+                    uncertainCommand.targetState,
+                    true,
+                  );
+                }
+              }}
+              className="h-8 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Thử lại</span>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -250,7 +244,9 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
                     ? "Tạm dừng nhận đơn mang đi"
                     : "Mở lại nhận đơn mang đi"
                 }
-                onToggle={() => handleToggleChannel("takeaway", !isTakeawayOpen)}
+                onToggle={() =>
+                  handleToggleChannel("takeaway", !isTakeawayOpen)
+                }
               />
             </div>
           }

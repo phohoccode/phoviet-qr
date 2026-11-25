@@ -5,7 +5,6 @@ import {
   X,
   Loader2,
   AlertCircle,
-  CheckCircle2,
 } from "lucide-react";
 import type {
   OwnerMenuItem,
@@ -75,7 +74,6 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
     uploadStatus,
     isSubmitting,
     serverError,
-    successMessage,
     isClosing,
     handleAnimatedClose,
     handleConfirmSwitchToSingle,
@@ -132,16 +130,6 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               aria-hidden="true"
             />
             <span>{serverError}</span>
-          </div>
-        )}
-
-        {successMessage && (
-          <div
-            className="p-3 rounded-xl bg-emerald-500/10 text-[#35977D] border-0 text-xs flex items-center gap-2"
-            role="status"
-          >
-            <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{successMessage}</span>
           </div>
         )}
 

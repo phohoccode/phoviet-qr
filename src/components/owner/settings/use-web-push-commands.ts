@@ -68,17 +68,19 @@ export function useWebPushCommands({
           setSuccessMessage("Đã kết nối thông báo");
           iosToast.success("Đã kết nối thông báo");
         } else {
-          setErrorMessage(
+          const message =
             config.isBlockedNotice ||
-              "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.",
-          );
+            "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.";
+          setErrorMessage(message);
+          iosToast.error(message);
         }
       } catch {
         if (current()) {
+          const message =
+            "Không thể tải cấu hình thông báo. Vui lòng thử lại.";
           setStatus("error");
-          setErrorMessage(
-            "Không thể tải cấu hình thông báo. Vui lòng thử lại.",
-          );
+          setErrorMessage(message);
+          iosToast.error(message);
         }
       } finally {
         workRef.current.mutating = false;
@@ -90,11 +92,12 @@ export function useWebPushCommands({
       return;
     }
     if (!enabledConfig(cached.value)) {
-      setStatus("error");
-      setErrorMessage(
+      const message =
         cached.value.isBlockedNotice ||
-          "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.",
-      );
+        "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.";
+      setStatus("error");
+      setErrorMessage(message);
+      iosToast.error(message);
       return;
     }
     workRef.current.mutating = true;
@@ -200,12 +203,13 @@ export function useWebPushCommands({
     } catch (error) {
       if (current()) {
         workRef.current.activeSubscription = null;
-        setStatus("error");
-        setErrorMessage(
+        const message =
           error instanceof Error
             ? error.message
-            : "Không thể bật thông báo. Vui lòng thử lại.",
-        );
+            : "Không thể bật thông báo. Vui lòng thử lại.";
+        setStatus("error");
+        setErrorMessage(message);
+        iosToast.error(message);
       }
     } finally {
       workRef.current.mutating = false;
@@ -268,12 +272,13 @@ export function useWebPushCommands({
       iosToast.info("Đã tắt thông báo");
     } catch (error) {
       if (current()) {
-        setStatus("error");
-        setErrorMessage(
+        const message =
           error instanceof Error
             ? error.message
-            : "Không thể tắt thông báo. Vui lòng thử lại.",
-        );
+            : "Không thể tắt thông báo. Vui lòng thử lại.";
+        setStatus("error");
+        setErrorMessage(message);
+        iosToast.error(message);
       }
     } finally {
       workRef.current.mutating = false;
@@ -291,9 +296,10 @@ export function useWebPushCommands({
     if (testInFlightRef.current || workRef.current.mutating) return;
     clearMessages();
     if (!workRef.current.activeSubscription || workRef.current.disabled) {
-      setErrorMessage(
-        "Vui lòng bật và xác minh thông báo trên thiết bị trước khi gửi thử.",
-      );
+      const message =
+        "Vui lòng bật và xác minh thông báo trên thiết bị trước khi gửi thử.";
+      setErrorMessage(message);
+      iosToast.error(message);
       return;
     }
     testInFlightRef.current = true;
@@ -309,10 +315,16 @@ export function useWebPushCommands({
         testRequestIdRef.current = null;
         setSuccessMessage("Đã gửi thử nghiệm");
         iosToast.success("Đã gửi thử nghiệm");
-      } else setErrorMessage(result.message);
+      } else {
+        setErrorMessage(result.message);
+        iosToast.error(result.message);
+      }
     } catch {
-      if (current())
-        setErrorMessage("Không thể gửi thông báo thử. Vui lòng thử lại sau.");
+      if (current()) {
+        const message = "Không thể gửi thông báo thử. Vui lòng thử lại sau.";
+        setErrorMessage(message);
+        iosToast.error(message);
+      }
     } finally {
       testInFlightRef.current = false;
       if (workRef.current.mounted) setIsTesting(false);
@@ -341,13 +353,18 @@ export function useWebPushCommands({
           setPreferences(result.deviceState.preferences);
           setSuccessMessage("Đã lưu tùy chọn");
           iosToast.success("Đã lưu tùy chọn");
-        } else
-          setErrorMessage(
-            result.message || "Không thể cập nhật tùy chọn thông báo.",
-          );
+        } else {
+          const message =
+            result.message || "Không thể cập nhật tùy chọn thông báo.";
+          setErrorMessage(message);
+          iosToast.error(message);
+        }
       } catch {
-        if (current())
-          setErrorMessage("Không thể cập nhật tùy chọn thông báo.");
+        if (current()) {
+          const message = "Không thể cập nhật tùy chọn thông báo.";
+          setErrorMessage(message);
+          iosToast.error(message);
+        }
       } finally {
         workRef.current.mutating = false;
         if (workRef.current.mounted) {

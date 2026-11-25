@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, type FormEvent } from 'react';
 import type { TableEntryMode, OrderingSettingsView, PatchOrderingSettingsInput } from '@contracts';
 import { fetchOrderingSettings, patchOrderingSettings, MenuApiError } from '@/features/owner/api-client';
 import type { TableOrderingModeCardProps } from './TableOrderingModeCard';
+import { iosToast } from '@/components/ui/Toast';
 
 const generateRequestId = () => {
   if (
@@ -119,10 +120,10 @@ export function useTableOrderingMode({
             ? "Quét QR nhanh kèm vị trí GPS"
             : "Yêu cầu mã PIN 6 số";
 
-      setStatusFeedback({
-        type: "success",
-        message: `Đã chuyển sang chế độ "${modeName}". Chế độ mới sẽ áp dụng cho tất cả các phiên bàn được mở tiếp theo.`,
-      });
+      iosToast.success(
+        `Đã chuyển sang chế độ "${modeName}".`,
+        "Áp dụng cho các phiên bàn được mở tiếp theo.",
+      );
     } catch (err: unknown) {
       if (err instanceof MenuApiError) {
         if (
@@ -139,13 +140,13 @@ export function useTableOrderingMode({
           }
           const msg =
             "Cài đặt quán vừa được cập nhật ở nơi khác. Đã tải lại dữ liệu mới nhất, vui lòng thử lại.";
-          setStatusFeedback({ type: "error", message: msg });
           setModalError(msg);
+          iosToast.error(msg);
         } else if (err.status === 429) {
           const waitTime = err.retryAfterSeconds || 60;
           const msg = `Thao tác quá nhanh. Vui lòng thử lại sau ${waitTime} giây.`;
-          setStatusFeedback({ type: "warning", message: msg });
           setModalError(msg);
+          iosToast.warning(msg);
         } else if (
           err.status === 400 ||
           err.error?.code === "VALIDATION_ERROR"
@@ -153,19 +154,19 @@ export function useTableOrderingMode({
           const msg =
             err.error.message ||
             "Dữ liệu yêu cầu không hợp lệ. Vui lòng kiểm tra lại lý do xác nhận.";
-          setStatusFeedback({ type: "error", message: msg });
           setModalError(msg);
+          iosToast.error(msg);
         } else {
           const msg =
             "Chế độ đặt món nhanh chưa sẵn sàng. Vui lòng kiểm tra cấu hình hệ thống.";
-          setStatusFeedback({ type: "error", message: msg });
           setModalError(msg);
+          iosToast.error(msg);
         }
       } else {
         const msg =
           "Không thể cập nhật quy trình bàn. Vui lòng thử lại.";
-        setStatusFeedback({ type: "error", message: msg });
         setModalError(msg);
+        iosToast.error(msg);
       }
     } finally {
       setIsSubmitting(false);

@@ -16,48 +16,8 @@ import { getMenuItemPriceDisplay } from "../../../types/contracts/menu-variants"
 import { isOptimizableImageUrl } from "@/lib/format/image-url";
 import type { OwnerMenuItem } from "../../../../docs/contracts/types";
 import type { CategoryItem, StatusFilter } from "./owner-menu-view-model";
+import { OwnerMenuListSkeleton } from "../OwnerTabSkeletons";
 import { Badge } from "@/components/ui";
-
-const OwnerMenuSkeleton: React.FC = () => (
-  <div className="space-y-4 animate-pulse">
-    {/* Skeleton Mobile List */}
-    <div className="lg:hidden space-y-2">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <div
-          key={i}
-          className="rounded-2xl border border-slate-200/80 p-2.5 flex items-center gap-3 bg-white"
-        >
-          <div className="w-16 h-16 rounded-xl bg-slate-100 shrink-0" />
-          <div className="flex-1 space-y-2">
-            <div className="w-2/3 h-4 bg-slate-100 rounded" />
-            <div className="w-1/3 h-3 bg-slate-100 rounded" />
-            <div className="w-1/4 h-4 bg-slate-100 rounded" />
-          </div>
-          <div className="w-10 h-6 bg-slate-100 rounded-full shrink-0" />
-        </div>
-      ))}
-    </div>
-
-    {/* Skeleton Desktop Table */}
-    <div className="hidden lg:block bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
-      {[1, 2, 3, 4, 5, 6].map((i) => (
-        <div key={i} className="flex items-center justify-between py-2.5 border-b border-slate-100">
-          <div className="flex items-center gap-3 w-1/3">
-            <div className="w-11 h-11 rounded-xl bg-slate-100 shrink-0" />
-            <div className="space-y-1.5 flex-1">
-              <div className="w-3/4 h-4 bg-slate-100 rounded" />
-              <div className="w-1/2 h-3 bg-slate-100 rounded" />
-            </div>
-          </div>
-          <div className="w-20 h-6 bg-slate-100 rounded-full" />
-          <div className="w-24 h-5 bg-slate-100 rounded" />
-          <div className="w-28 h-6 bg-slate-100 rounded-full" />
-          <div className="w-20 h-8 bg-slate-100 rounded-lg" />
-        </div>
-      ))}
-    </div>
-  </div>
-);
 
 export interface OwnerMenuGridProps {
   isLoading: boolean;
@@ -97,7 +57,7 @@ export function OwnerMenuGrid({
   totalCount,
 }: OwnerMenuGridProps) {
   if (isLoading) {
-    return <OwnerMenuSkeleton />;
+    return <OwnerMenuListSkeleton viewMode={viewMode} />;
   }
 
   if (errorMessage) {

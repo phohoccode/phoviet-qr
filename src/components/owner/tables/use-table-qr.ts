@@ -3,6 +3,7 @@ import type { OwnerQrCode } from '@/types/contracts/table-qr';
 import { rotateOwnerQrCode, MenuApiError } from '@/features/owner/api-client';
 import type { TableQrModalProps } from './TableQrModal';
 import { publicQrUrl } from '../qr/qr-view-model';
+import { iosToast } from '@/components/ui/Toast';
 
 /** QR command controller; server rejects rotation of occupied tables. */
 export function useTableQr({ table, qrCode: initialQrCode, onQrRotated }: TableQrModalProps) {
@@ -43,15 +44,18 @@ export function useTableQr({ table, qrCode: initialQrCode, onQrRotated }: TableQ
 
   const handleRotateQr = async () => {
     if (!currentQr?.id) {
-      setRotateError("Bàn chưa có mã QR active để thực hiện đổi mã.");
+      const message = "Bàn chưa có mã QR active để thực hiện đổi mã.";
+      setRotateError(message);
+      iosToast.error(message);
       return;
     }
 
     if (hasActiveSession) {
-      setRotateError(
-        "Không thể đổi mã QR khi bàn đang có phiên hoạt động hoặc chờ thanh toán. Vui lòng đóng hoặc kết thúc phiên bàn trước.",
-      );
+      const message =
+        "Không thể đổi mã QR khi bàn đang có phiên hoạt động hoặc chờ thanh toán. Vui lòng đóng hoặc kết thúc phiên bàn trước.";
+      setRotateError(message);
       setShowRotateConfirm(false);
+      iosToast.warning(message);
       return;
     }
 
@@ -77,6 +81,9 @@ export function useTableQr({ table, qrCode: initialQrCode, onQrRotated }: TableQ
       setOverrideQr(newQrData);
       setJustRotated(true);
       setShowRotateConfirm(false);
+      iosToast.success(
+        "Đã đổi mã QR mới! Mã QR cũ đã mất hiệu lực, vui lòng in và dán lại mã mới.",
+      );
       onQrRotated?.(newQrData);
     } catch (err: unknown) {
       if (commandGeneration !== generation.current) return;
@@ -84,36 +91,35 @@ export function useTableQr({ table, qrCode: initialQrCode, onQrRotated }: TableQ
         const field = err.error.details?.field;
         const code = err.error.code;
 
+        let message: string;
         if (code === "INVALID_STATE_TRANSITION" && field === "activeSession") {
           rotateRequestIdRef.current = null;
-          setRotateError(
-            "Đổi mã QR bị chặn vì bàn đang có phiên hoạt động hoặc chờ thanh toán.",
-          );
+          message =
+            "Đổi mã QR bị chặn vì bàn đang có phiên hoạt động hoặc chờ thanh toán.";
         } else if (
           code === "INVALID_STATE_TRANSITION" &&
           field === "expectedUpdatedAt"
         ) {
           rotateRequestIdRef.current = null;
-          setRotateError(
-            "Mã QR đã được cập nhật bởi một thao tác khác. Vui lòng tải lại trang.",
-          );
+          message =
+            "Mã QR đã được cập nhật bởi một thao tác khác. Vui lòng tải lại trang.";
         } else if (
           code === "INVALID_STATE_TRANSITION" &&
           (field === "rotation" || field === "retiredQr")
         ) {
           rotateRequestIdRef.current = null;
-          setRotateError(
-            "Mã QR hiện tại không hợp lệ hoặc đã ngừng hoạt động để đổi mã.",
-          );
+          message =
+            "Mã QR hiện tại không hợp lệ hoặc đã ngừng hoạt động để đổi mã.";
         } else {
-          setRotateError(
-            err.error.message || "Không thể đổi mã QR của bàn này.",
-          );
+          message = err.error.message || "Không thể đổi mã QR của bàn này.";
         }
+        setRotateError(message);
+        iosToast.error(message);
       } else {
-        setRotateError(
-          "Lỗi mạng khi yêu cầu đổi mã QR bàn. Bấm thử lại để gửi lại yêu cầu.",
-        );
+        const message =
+          "Lỗi mạng khi yêu cầu đổi mã QR bàn. Bấm thử lại để gửi lại yêu cầu.";
+        setRotateError(message);
+        iosToast.error(message);
       }
     } finally {
       if (commandGeneration === generation.current) setIsRotating(false);

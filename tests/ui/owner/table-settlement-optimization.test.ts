@@ -1,0 +1,260 @@
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { TableBillView } from '@/components/customer/bill/types';
+import type { OwnerTable } from '@/types/contracts/table-qr';
+import { TableBillSettlementSheet } from '@/components/owner/tables/TableBillSettlementSheet';
+import { TableSettlementDialog } from '@/components/owner/tables/TableBillDialogs';
+import {
+  HIGH_VALUE_BILL_THRESHOLD_VND,
+  describeExternalBillUpdate,
+  getBillSnapshotSignature,
+  getSettlementCautionReasons,
+} from '@/components/owner/tables/table-settlement-caution';
+
+const makeBill = (overrides: Partial<TableBillView> = {}): TableBillView => ({
+  table: { id: '301dd5ea-0000-4000-8000-000000000001', label: 'Bàn 02' },
+  session: {
+    id: '8bdede11-0000-4000-8000-000000000002',
+    status: 'checkout_pending',
+    openedAt: '2026-11-25T08:54:00Z',
+    closedAt: null,
+    orderCount: 1,
+    totalVnd: 30000,
+    paymentStatus: 'unpaid',
+    version: 2,
+    pinState: 'active',
+  },
+  orders: [
+    {
+      id: 'ord-1',
+      storeId: 'store-1',
+      type: 'dine_in',
+      tableSessionId: '8bdede11-0000-4000-8000-000000000002',
+      table: { id: '301dd5ea-0000-4000-8000-000000000001', label: 'Bàn 02' },
+      paymentStatus: 'unpaid',
+      ticketNo: 11,
+      serviceDate: '2026-11-25',
+      acceptedAt: '2026-11-25T11:50:00Z',
+      createdAt: '2026-11-25T11:50:00Z',
+      updatedAt: '2026-11-25T11:55:00Z',
+      version: 2,
+      status: 'completed',
+      statusLabel: 'Đã giao',
+      fulfillmentStatus: 'served',
+      itemCount: 1,
+      totalVnd: 30000,
+      note: null,
+      lines: [
+        {
+          id: 'line-1',
+          menuItemId: 'item-1',
+          name: 'Mì (Nước phở)',
+          variantName: 'Thường',
+          baseUnitPriceVnd: 30000,
+          unitPriceVnd: 30000,
+          quantity: 1,
+          lineTotalVnd: 30000,
+          options: [{ id: 'opt-1', name: 'Tái, Nạm', priceDeltaVnd: 0 }],
+          note: null,
+        },
+      ],
+      payment: {
+        kind: 'table_session',
+        tableSessionId: '8bdede11-0000-4000-8000-000000000002',
+        intentId: null,
+        intentStatus: null,
+        reconciliationRequired: false,
+        amountVnd: 30000,
+        currency: 'VND',
+        updatedAt: '2026-11-25T11:50:00Z',
+        status: 'unpaid',
+        statusLabel: 'Chưa thanh toán',
+      },
+    },
+  ],
+  totalVnd: 30000,
+  billVersion: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  outstandingOrders: 0,
+  canAcceptMoreOrders: false,
+  canSettle: true,
+  settledAt: null,
+  paymentMethod: null,
+  ...overrides,
+});
+
+describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () => {
+  it('1. Đơn bình thường (đủ món, không hủy/sửa, dưới ngưỡng cao) -> không yêu cầu modal xác nhận phụ', () => {
+    const normalBill = makeBill();
+    const reasons = getSettlementCautionReasons(normalBill, {
+      checkoutBillVersion: normalBill.billVersion,
+    });
+    expect(reasons).toEqual([]);
+  });
+
+  it('2. Bắt đúng các tình huống cần lưu ý để bật modal cảnh báo', () => {
+    const outstandingBill = makeBill({ outstandingOrders: 1, canSettle: false });
+    expect(getSettlementCautionReasons(outstandingBill).map((r) => r.code)).toContain(
+      'outstanding_orders',
+    );
+
+    const cancelledBill = makeBill({
+      orders: [{ ...makeBill().orders[0], status: 'cancelled', statusLabel: 'Đã hủy', fulfillmentStatus: 'cancelled' }],
+    });
+    expect(getSettlementCautionReasons(cancelledBill).map((r) => r.code)).toContain(
+      'cancelled_orders',
+    );
+
+    const changedAfterCheckout = makeBill({ billVersion: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' });
+    expect(
+      getSettlementCautionReasons(changedAfterCheckout, {
+        checkoutBillVersion: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      }).map((r) => r.code),
+    ).toContain('bill_changed_after_checkout');
+
+    const highBill = makeBill({ totalVnd: HIGH_VALUE_BILL_THRESHOLD_VND });
+    expect(getSettlementCautionReasons(highBill).map((r) => r.code)).toContain(
+      'high_bill_amount',
+    );
+  });
+
+  it('3. Phát hiện chính xác cập nhật từ khách hoặc bếp để thông báo ngắn gọn', () => {
+    const base = makeBill();
+    const prevSig = getBillSnapshotSignature(base);
+
+    expect(describeExternalBillUpdate(prevSig, base)).toBeNull();
+
+    const withNewOrder = makeBill({
+      orders: [...base.orders, { ...base.orders[0], id: 'ord-2', ticketNo: 12 }],
+      totalVnd: 60000,
+      billVersion: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    });
+    expect(describeExternalBillUpdate(prevSig, withNewOrder)).toBe(
+      'Khách vừa gọi thêm món — hóa đơn đã được cập nhật.',
+    );
+
+    const kitchenUpdated = makeBill({
+      orders: [{ ...base.orders[0], status: 'ready', statusLabel: 'Sẵn sàng', fulfillmentStatus: 'ready' }],
+      outstandingOrders: 1,
+    });
+    const kitchenSig = getBillSnapshotSignature(kitchenUpdated);
+    expect(describeExternalBillUpdate(kitchenSig, base)).toBe(
+      'Bếp vừa cập nhật trạng thái món — dữ liệu đã được làm mới.',
+    );
+
+    const cancelled = makeBill({
+      orders: [{ ...base.orders[0], status: 'cancelled', statusLabel: 'Đã hủy', fulfillmentStatus: 'cancelled' }],
+      totalVnd: 0,
+      billVersion: 'cccccccccccccccccccccccccccccccc',
+    });
+    expect(describeExternalBillUpdate(prevSig, cancelled)).toBe(
+      'Đơn món vừa được điều chỉnh — vui lòng kiểm tra lại tổng tiền.',
+    );
+  });
+
+  it('4. Phiếu thanh toán hiển thị nút chính gộp thu tiền & giải phóng bàn, tùy chọn giữ bàn và nút mở lại gọi món', () => {
+    const bill = makeBill();
+    const table: OwnerTable = {
+      id: bill.table.id,
+      label: bill.table.label,
+      active: true,
+      updatedAt: '2026-11-25T11:50:00Z',
+      qr: null,
+      session: bill.session,
+    };
+
+    const html = renderToStaticMarkup(
+      React.createElement(TableBillSettlementSheet, {
+        table,
+        bill,
+        isOpen: true,
+        onClose: vi.fn(),
+      }),
+    );
+
+    expect(html).toContain('Bàn 02');
+    expect(html).toContain('Mã phiên: 8bdede11');
+    expect(html).toContain('Tiền mặt');
+    expect(html).toContain('Chuyển khoản');
+    expect(html).toContain('Xác nhận đã thu &amp; Giải phóng bàn');
+    expect(html).toContain('Thu tiền nhưng giữ bàn');
+    expect(html).toContain('Hủy chốt / Mở lại gọi món');
+  });
+
+  it('5. Khi chọn giữ bàn sau thu tiền, sheet hiển thị trạng thái Đang giữ bàn và nút Hoàn tất & Giải phóng bàn', () => {
+    const paidBill = makeBill({
+      session: {
+        ...makeBill().session,
+        paymentStatus: 'paid',
+      },
+      settledAt: '2026-11-25T11:56:00Z',
+      paymentMethod: 'cash',
+      canSettle: false,
+    });
+    const table: OwnerTable = {
+      id: paidBill.table.id,
+      label: paidBill.table.label,
+      active: true,
+      updatedAt: '2026-11-25T11:56:00Z',
+      qr: null,
+      session: paidBill.session,
+    };
+
+    const html = renderToStaticMarkup(
+      React.createElement(TableBillSettlementSheet, {
+        table,
+        bill: paidBill,
+        isOpen: true,
+        onClose: vi.fn(),
+      }),
+    );
+
+    expect(html).toContain('Đã thu tiền (30.000 đ) · Đang giữ bàn');
+    expect(html).toContain('Hoàn tất &amp; Giải phóng bàn');
+  });
+
+  it('6. Modal cảnh báo hiển thị đầy đủ lý do cần lưu ý và nhãn nút tương ứng ý định thao tác', () => {
+    const reasons = getSettlementCautionReasons(
+      makeBill({ outstandingOrders: 2, totalVnd: 650000 }),
+    );
+
+    const htmlRelease = renderToStaticMarkup(
+      React.createElement(TableSettlementDialog, {
+        tableLabel: 'Bàn 02',
+        isSubmittingSettle: false,
+        formattedTotal: '650.000 đ',
+        selectedMethod: 'bank_transfer',
+        isAcknowledged: false,
+        setIsAcknowledged: vi.fn(),
+        cautionReasons: reasons,
+        settlementIntent: 'confirm_and_release',
+        onClose: vi.fn(),
+        handleConfirmSettlement: vi.fn(),
+      }),
+    );
+
+    expect(htmlRelease).toContain('Xác nhận thu tiền &amp; giải phóng Bàn 02?');
+    expect(htmlRelease).toContain('Lưu ý cần kiểm tra trước khi xác nhận:');
+    expect(htmlRelease).toContain('Còn 2 lượt gọi chưa giao xong');
+    expect(htmlRelease).toContain('Hóa đơn giá trị cao (650.000 đ)');
+    expect(htmlRelease).toContain('Xác nhận đã thu &amp; Giải phóng bàn');
+
+    const htmlHold = renderToStaticMarkup(
+      React.createElement(TableSettlementDialog, {
+        tableLabel: 'Bàn 02',
+        isSubmittingSettle: false,
+        formattedTotal: '650.000 đ',
+        selectedMethod: 'cash',
+        isAcknowledged: false,
+        setIsAcknowledged: vi.fn(),
+        cautionReasons: reasons,
+        settlementIntent: 'confirm_only',
+        onClose: vi.fn(),
+        handleConfirmSettlement: vi.fn(),
+      }),
+    );
+
+    expect(htmlHold).toContain('Xác nhận thu tiền &amp; giữ Bàn 02?');
+    expect(htmlHold).toContain('Xác nhận thu tiền &amp; Giữ bàn');
+  });
+});

@@ -4,6 +4,7 @@ import type {
   QRCodeView,
 } from '../../../../docs/contracts/types';
 import type { TableBillView, TablePaymentMethod } from '../../customer/bill/types';
+import type { ToastVariant } from '@/components/ui/Toast';
 
 export interface OwnerTableBillSettlementProps {
   table: TableSummary;
@@ -52,4 +53,9 @@ export interface OwnerTableBillSettlementProps {
     sessionId: string,
     expectedVersion: number,
   ) => Promise<void>;
+  onNotify?: (
+    type: ToastVariant,
+    message: string,
+    description?: string,
+  ) => void;
 }

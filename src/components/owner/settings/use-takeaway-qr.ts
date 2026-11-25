@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { writeOwnerQrCode, rotateOwnerQrCode, MenuApiError } from '@/features/owner/api-client';
 import type { TakeawayQrCardProps } from './TakeawayQrCard';
+import { iosToast } from '@/components/ui/Toast';
 
 /** Mutates the dashboard's takeaway QR with retry identity. */
 export function useTakeawayQr({ qrCode, onReloadQr, onQrUpdated }: Pick<TakeawayQrCardProps, 'qrCode' | 'onReloadQr' | 'onQrUpdated'>) {
@@ -40,6 +41,7 @@ export function useTakeawayQr({ qrCode, onReloadQr, onQrUpdated }: Pick<Takeaway
       // Thành công -> xóa requestId chờ
       if (!mounted.current) return;
       createRequestIdRef.current = null;
+      iosToast.success("Đã tạo mã QR mang đi mới!");
       onQrUpdated(createdQr);
     } catch (err: unknown) {
       if (!mounted.current) return;
@@ -47,17 +49,19 @@ export function useTakeawayQr({ qrCode, onReloadQr, onQrUpdated }: Pick<Takeaway
         if (err.error.details?.field === "activeQr") {
           // Quán đã có active QR -> refetch để đồng bộ ngay (UI-01)
           createRequestIdRef.current = null;
-          setErrorMessage(
-            "Quán đã có mã QR mang đi đang hoạt động. Đang tải mã mới nhất.",
-          );
+          const msg = "Quán đã có mã QR mang đi đang hoạt động. Đang tải mã mới nhất.";
+          setErrorMessage(msg);
+          iosToast.info(msg);
           await onReloadQr();
           return;
         }
-        setErrorMessage(err.error.message || "Không thể tạo mã QR mang đi.");
+        const msg = err.error.message || "Không thể tạo mã QR mang đi.";
+        setErrorMessage(msg);
+        iosToast.error(msg);
       } else {
-        setErrorMessage(
-          "Lỗi mạng khi tạo mã QR mang đi. Vui lòng bấm thử lại.",
-        );
+        const msg = "Lỗi mạng khi tạo mã QR mang đi. Vui lòng bấm thử lại.";
+        setErrorMessage(msg);
+        iosToast.error(msg);
       }
     } finally {
       if (mounted.current) setIsCreating(false);
@@ -67,7 +71,9 @@ export function useTakeawayQr({ qrCode, onReloadQr, onQrUpdated }: Pick<Takeaway
   // Đổi mã QR mang đi qua POST /api/owner/qr-codes/:id/rotate
   const handleRotateTakeawayQr = async () => {
     if (!qrCode?.id) {
-      setErrorMessage("Chưa có mã QR mang đi để thực hiện đổi mã.");
+      const msg = "Chưa có mã QR mang đi để thực hiện đổi mã.";
+      setErrorMessage(msg);
+      iosToast.warning(msg);
       return;
     }
 
@@ -91,6 +97,10 @@ export function useTakeawayQr({ qrCode, onReloadQr, onQrUpdated }: Pick<Takeaway
       rotateRequestIdRef.current = null;
       setJustRotated(true);
       setShowRotateConfirm(false);
+      iosToast.success(
+        "Đã đổi mã QR quầy mới!",
+        "Hãy in lại phiếu dán tại quầy để khách quét đúng địa chỉ mới nhất.",
+      );
       onQrUpdated(newQr);
     } catch (err: unknown) {
       if (!mounted.current) return;
@@ -98,21 +108,25 @@ export function useTakeawayQr({ qrCode, onReloadQr, onQrUpdated }: Pick<Takeaway
         const field = err.error.details?.field;
         if (field === "expectedUpdatedAt") {
           rotateRequestIdRef.current = null;
-          setErrorMessage(
-            "Mã QR quầy đã bị cập nhật bởi thao tác khác. Đang làm mới dữ liệu...",
-          );
+          const msg = "Mã QR quầy đã bị cập nhật bởi thao tác khác. Đang làm mới dữ liệu...";
+          setErrorMessage(msg);
+          iosToast.warning(msg);
           await onReloadQr();
         } else if (field === "rotation" || field === "retiredQr") {
           rotateRequestIdRef.current = null;
-          setErrorMessage("Mã QR quầy không hợp lệ hoặc đã ngừng hoạt động.");
+          const msg = "Mã QR quầy không hợp lệ hoặc đã ngừng hoạt động.";
+          setErrorMessage(msg);
+          iosToast.error(msg);
           await onReloadQr();
         } else {
-          setErrorMessage(err.error.message || "Không thể đổi mã QR quầy.");
+          const msg = err.error.message || "Không thể đổi mã QR quầy.";
+          setErrorMessage(msg);
+          iosToast.error(msg);
         }
       } else {
-        setErrorMessage(
-          "Lỗi mạng khi yêu cầu đổi mã QR quầy. Bấm thử lại để gửi lại yêu cầu.",
-        );
+        const msg = "Lỗi mạng khi yêu cầu đổi mã QR quầy. Bấm thử lại để gửi lại yêu cầu.";
+        setErrorMessage(msg);
+        iosToast.error(msg);
       }
     } finally {
       if (mounted.current) setIsRotating(false);

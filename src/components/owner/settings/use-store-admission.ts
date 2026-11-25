@@ -1,8 +1,16 @@
-import { useState, useEffect, useCallback } from 'react';
-import type { OrderingSettingsView, PatchOrderingSettingsInput } from '@contracts';
-import type { OrderAdmissionType } from '../../shared/admission-types';
-import { fetchOrderingSettings, patchOrderingSettings, MenuApiError } from '@/features/owner/api-client';
-import type { StoreAdmissionControlCardProps } from './StoreAdmissionControlCard';
+import { useState, useEffect, useCallback } from "react";
+import type {
+  OrderingSettingsView,
+  PatchOrderingSettingsInput,
+} from "@contracts";
+import type { OrderAdmissionType } from "../../shared/admission-types";
+import {
+  fetchOrderingSettings,
+  patchOrderingSettings,
+  MenuApiError,
+} from "@/features/owner/api-client";
+import type { StoreAdmissionControlCardProps } from "./StoreAdmissionControlCard";
+import { iosToast } from "@/components/ui/Toast";
 
 interface UncertainCommand {
   requestId: string;
@@ -30,11 +38,13 @@ const generateRequestId = () => {
 
 /** Owns confirmed admission commands and immutable ambiguous-retry payloads. */
 export function useStoreAdmission({
-  ordering, onSettingsUpdated,
+  ordering,
+  onSettingsUpdated,
   masterAccepting = ordering?.acceptingOrders ?? true,
   dineInAccepting = ordering?.acceptDineIn ?? true,
   takeawayAccepting = ordering?.acceptTakeaway ?? true,
-  initialVersion = ordering?.version ?? 1, onToggleAdmission,
+  initialVersion = ordering?.version ?? 1,
+  onToggleAdmission,
 }: StoreAdmissionControlCardProps) {
   const [masterGate, setMasterGate] = useState<boolean>(masterAccepting);
   const [rawDineIn, setRawDineIn] = useState<boolean>(dineInAccepting);
@@ -78,8 +88,12 @@ export function useStoreAdmission({
     if (ordering !== undefined) {
       if (!ordering) return;
       let cancelled = false;
-      queueMicrotask(() => { if (!cancelled) syncSettings(ordering); });
-      return () => { cancelled = true; };
+      queueMicrotask(() => {
+        if (!cancelled) syncSettings(ordering);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
     let cancelled = false;
     fetchOrderingSettings()
@@ -139,17 +153,15 @@ export function useStoreAdmission({
           if (type === "dine_in") setRawDineIn(targetState);
           if (type === "takeaway") setRawTakeaway(targetState);
           if (targetState && !masterGate) setMasterGate(true);
-          setStatusFeedback({
-            type: "success",
-            text: targetState
-              ? `Đã mở nhận đơn ${type === "dine_in" ? "tại bàn" : "mang đi"}.`
-              : `Đã tạm dừng nhận đơn ${type === "dine_in" ? "tại bàn" : "mang đi"}.`,
-          });
+          const text = targetState
+            ? `Đã mở nhận đơn ${type === "dine_in" ? "tại bàn" : "mang đi"}.`
+            : `Đã tạm dừng nhận đơn ${type === "dine_in" ? "tại bàn" : "mang đi"}.`;
+          setStatusFeedback({ type: "success", text });
+          iosToast.success(text);
         } else {
-          setStatusFeedback({
-            type: "error",
-            text: "Không thể thay đổi trạng thái nhận đơn. Vui lòng thử lại.",
-          });
+          const text = "Không thể thay đổi trạng thái nhận đơn. Vui lòng thử lại.";
+          setStatusFeedback({ type: "error", text });
+          iosToast.error(text);
         }
       } else {
         const payload: PatchOrderingSettingsInput = {
@@ -172,23 +184,20 @@ export function useStoreAdmission({
         setUncertainCommand(null);
         syncSettings(result);
         onSettingsUpdated?.(result);
-        setStatusFeedback({
-          type: "success",
-          text: targetState
-            ? `Đã mở nhận đơn ${type === "dine_in" ? "tại bàn" : "mang đi"}.`
-            : `Đã tạm dừng nhận đơn ${type === "dine_in" ? "tại bàn" : "mang đi"}.`,
-        });
+        const text = targetState
+          ? `Đã mở nhận đơn ${type === "dine_in" ? "tại bàn" : "mang đi"}.`
+          : `Đã tạm dừng nhận đơn ${type === "dine_in" ? "tại bàn" : "mang đi"}.`;
+        setStatusFeedback({ type: "success", text });
+        iosToast.success(text);
       }
     } catch (err: unknown) {
       if (err instanceof MenuApiError) {
         if (err.status === 429) {
           // Bị giới hạn tần suất -> lưu cmd để chủ quán thử lại sau khoảng thời gian này
           setUncertainCommand(cmd);
-          setStatusFeedback({
-            type: "error",
-            text: `Thao tác quá nhanh. Vui lòng thử lại sau ${err.retryAfterSeconds || 60} giây.`,
-            canRetry: true,
-          });
+          const text = `Thao tác quá nhanh. Vui lòng thử lại sau ${err.retryAfterSeconds || 60} giây.`;
+          setStatusFeedback({ type: "error", text, canRetry: true });
+          iosToast.warning(text);
         } else if (
           err.error?.code === "INVALID_STATE_TRANSITION" ||
           err.status === 409
@@ -202,10 +211,9 @@ export function useStoreAdmission({
           } catch {
             // bỏ qua lỗi fetch lại
           }
-          setStatusFeedback({
-            type: "error",
-            text: "Cài đặt quán vừa được cập nhật ở nơi khác. Đã tải lại dữ liệu mới nhất, vui lòng thử lại.",
-          });
+          const text = "Cài đặt quán vừa được cập nhật ở nơi khác. Đã tải lại dữ liệu mới nhất, vui lòng thử lại.";
+          setStatusFeedback({ type: "error", text });
+          iosToast.error(text);
         } else if (err.status >= 500 || err.error?.code === "INTERNAL_ERROR") {
           // 5xx / Lỗi máy chủ -> UNCERTAIN: lưu cmd và cho phép retry với cùng requestId
           setUncertainCommand(cmd);
@@ -216,12 +224,11 @@ export function useStoreAdmission({
           });
         } else {
           setUncertainCommand(null);
-          setStatusFeedback({
-            type: "error",
-            text:
-              err.message ||
-              "Không thể thay đổi trạng thái nhận đơn. Vui lòng thử lại.",
-          });
+          const text =
+            err.message ||
+            "Không thể thay đổi trạng thái nhận đơn. Vui lòng thử lại.";
+          setStatusFeedback({ type: "error", text });
+          iosToast.error(text);
         }
       } else {
         // Lỗi mạng client (TypeError: Failed to fetch) -> UNCERTAIN
@@ -267,12 +274,11 @@ export function useStoreAdmission({
         if (success) {
           setUncertainCommand(null);
           setMasterGate(targetState);
-          setStatusFeedback({
-            type: "success",
-            text: targetState
-              ? "Đã bật công tắc nhận đơn tổng của quán."
-              : "Đã tạm dừng công tắc nhận đơn tổng (toàn bộ quán ngưng nhận đơn).",
-          });
+          const text = targetState
+            ? "Quán đã mở nhận đơn trở lại."
+            : "Quán đã tạm ngưng nhận đơn.";
+          setStatusFeedback({ type: "success", text });
+          iosToast.success(text);
         }
       } else {
         const result = await patchOrderingSettings({
@@ -283,12 +289,11 @@ export function useStoreAdmission({
         setUncertainCommand(null);
         syncSettings(result);
         onSettingsUpdated?.(result);
-        setStatusFeedback({
-          type: "success",
-          text: targetState
-            ? "Đã bật công tắc nhận đơn tổng của quán."
-            : "Đã tạm dừng công tắc nhận đơn tổng (toàn bộ quán ngưng nhận đơn).",
-        });
+        const text = targetState
+          ? "Quán đã mở nhận đơn trở lại."
+          : "Quán đã tạm ngưng nhận đơn.";
+        setStatusFeedback({ type: "success", text });
+        iosToast.success(text);
       }
     } catch (err: unknown) {
       if (
@@ -310,15 +315,13 @@ export function useStoreAdmission({
         } catch {
           // ignore
         }
-        setStatusFeedback({
-          type: "error",
-          text: "Phiên bản cài đặt đã thay đổi. Đã tải lại dữ liệu mới nhất.",
-        });
+        const text = "Phiên bản cài đặt đã thay đổi. Đã tải lại dữ liệu mới nhất.";
+        setStatusFeedback({ type: "error", text });
+        iosToast.error(text);
       } else {
-        setStatusFeedback({
-          type: "error",
-          text: "Không thể cập nhật công tắc nhận đơn tổng.",
-        });
+        const text = "Không thể cập nhật công tắc nhận đơn tổng.";
+        setStatusFeedback({ type: "error", text });
+        iosToast.error(text);
       }
     } finally {
       setPendingType(null);
@@ -326,8 +329,17 @@ export function useStoreAdmission({
   };
 
   return {
-    masterGate, rawDineIn, rawTakeaway, pendingType, uncertainCommand,
-    statusFeedback, setStatusFeedback, setUncertainCommand,
-    isDineInOpen, isTakeawayOpen, handleToggleChannel, handleToggleMaster,
+    masterGate,
+    rawDineIn,
+    rawTakeaway,
+    pendingType,
+    uncertainCommand,
+    statusFeedback,
+    setStatusFeedback,
+    setUncertainCommand,
+    isDineInOpen,
+    isTakeawayOpen,
+    handleToggleChannel,
+    handleToggleMaster,
   };
 }

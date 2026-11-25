@@ -5,8 +5,8 @@ import { requireOwnerCached } from "@/server/auth/require-owner";
 export const metadata: Metadata = {
   manifest: "/admin.webmanifest",
   icons: {
-    icon: [{ url: "/icons/admin-192.png", sizes: "192x192", type: "image/png" }],
-    apple: "/icons/admin-apple.png",
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: "/icons/apple-touch-icon.png",
   },
 };
 

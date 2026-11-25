@@ -10,7 +10,6 @@ import {
   Check,
   RefreshCw,
   Plus,
-  AlertTriangle,
   Loader2,
   ChevronDown,
 } from "lucide-react";
@@ -49,10 +48,8 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
   const {
     isCreating,
     isRotating,
-    errorMessage,
     showRotateConfirm,
     setShowRotateConfirm,
-    justRotated,
     handleCreateTakeawayQr,
     handleRotateTakeawayQr,
   } = useTakeawayQr({ qrCode: currentQr, onReloadQr, onQrUpdated });
@@ -93,31 +90,6 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
           subtitle="Đặt món mang đi nhanh tại quầy thu ngân"
         />
       </div>
-        {errorMessage && (
-          <div
-            role="alert"
-            className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-start gap-2"
-          >
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        {justRotated && (
-          <div
-            role="alert"
-            className="mb-4 p-3 bg-emerald-500/10 rounded-xl text-xs text-[#35977D] border-0 flex items-start gap-2"
-          >
-            <RefreshCw className="w-4 h-4 shrink-0 text-[#35977D] mt-0.5" aria-hidden="true" />
-            <div>
-              <p className="font-bold">Đã đổi mã QR quầy mới!</p>
-              <p className="text-[11px] text-[#35977D]/80 mt-0.5">
-                Hãy in lại phiếu dán tại quầy để khách quét đúng địa chỉ mới nhất.
-              </p>
-            </div>
-          </div>
-        )}
-
         {!fullPublicUrl && loadState === "loading" ? (
           <TakeawayQrSkeleton />
         ) : !fullPublicUrl && loadState === "error" ? (

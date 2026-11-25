@@ -113,23 +113,20 @@ export function useOwnerTableCommands({
       if (err instanceof MenuApiError) {
         if (err.status === 409) {
           delete pendingOpenSessionRequestIdsRef.current[table.id];
-          setOpenSessionError({
-            tableId: table.id,
-            message: "Bàn đã có phiên đang mở hoặc xung đột yêu cầu.",
-          });
+          const message = "Bàn đã có phiên đang mở hoặc xung đột yêu cầu.";
+          setOpenSessionError({ tableId: table.id, message });
+          showToast("warning", message);
           onRefresh?.();
           return;
         }
-        setOpenSessionError({
-          tableId: table.id,
-          message: err.error.message || "Không thể mở phiên bàn.",
-        });
+        const message = err.error.message || "Không thể mở phiên bàn.";
+        setOpenSessionError({ tableId: table.id, message });
+        showToast("error", message);
       } else {
         // Giữ lại requestId khi lỗi mạng để thử lại an toàn (UI-02)
-        setOpenSessionError({
-          tableId: table.id,
-          message: "Lỗi mạng khi mở phiên bàn. Vui lòng bấm thử lại.",
-        });
+        const message = "Lỗi mạng khi mở phiên bàn. Vui lòng bấm thử lại.";
+        setOpenSessionError({ tableId: table.id, message });
+        showToast("error", message);
       }
     } finally {
       setOpeningTableId(null);
@@ -139,9 +136,9 @@ export function useOwnerTableCommands({
   // Bật / tắt bàn (PATCH /api/owner/tables/:id với expectedUpdatedAt nguyên bản từ DB)
   const handleToggleTableActive = async (table: OwnerTable) => {
     if (table.session !== null) {
-      setActionError(
-        `Không thể ngưng sử dụng ${table.label} khi bàn đang có phiên hoạt động hoặc chờ thanh toán.`,
-      );
+      const message = `Không thể ngưng sử dụng ${table.label} khi bàn đang có phiên hoạt động hoặc chờ thanh toán.`;
+      setActionError(message);
+      showToast("warning", message);
       return;
     }
 
@@ -165,6 +162,12 @@ export function useOwnerTableCommands({
       // Thành công -> xóa requestId chờ
       delete pendingToggleRequestIdsRef.current[table.id];
       onTableUpdated?.(updatedTable);
+      showToast(
+        "success",
+        nextActive
+          ? `Đã mở sử dụng ${table.label}`
+          : `Đã ngưng sử dụng ${table.label}`,
+      );
     } catch (err: unknown) {
       if (err instanceof MenuApiError) {
         delete pendingToggleRequestIdsRef.current[table.id];
@@ -172,27 +175,31 @@ export function useOwnerTableCommands({
         const code = err.error.code;
 
         if (code === "INVALID_STATE_TRANSITION" && field === "activeSession") {
-          setActionError(
-            "Không thể thay đổi trạng thái khi bàn đang có phiên mở hoặc chờ thanh toán.",
-          );
+          const message =
+            "Không thể thay đổi trạng thái khi bàn đang có phiên mở hoặc chờ thanh toán.";
+          setActionError(message);
+          showToast("warning", message);
         } else if (
           code === "INVALID_STATE_TRANSITION" &&
           field === "expectedUpdatedAt"
         ) {
-          setActionError(
-            "Dữ liệu bàn đã bị thay đổi bởi phiên khác. Đang làm mới...",
-          );
+          const message =
+            "Dữ liệu bàn đã bị thay đổi bởi phiên khác. Đang làm mới...";
+          setActionError(message);
+          showToast("warning", message);
           onRefresh?.();
         } else {
-          setActionError(
-            err.error.message || "Không thể thay đổi trạng thái bàn.",
-          );
+          const message =
+            err.error.message || "Không thể thay đổi trạng thái bàn.";
+          setActionError(message);
+          showToast("error", message);
         }
       } else {
         // Giữ lại requestId khi lỗi mạng để thử lại an toàn (UI-02)
-        setActionError(
-          "Lỗi mạng khi thay đổi trạng thái bàn. Vui lòng thử lại.",
-        );
+        const message =
+          "Lỗi mạng khi thay đổi trạng thái bàn. Vui lòng thử lại.";
+        setActionError(message);
+        showToast("error", message);
       }
     } finally {
       setTogglingTableId(null);

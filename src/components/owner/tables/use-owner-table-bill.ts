@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
 import type { TableBillView } from '../../customer/bill/types';
 import type { OwnerTableBillSettlementProps } from './billing-types';
@@ -23,6 +23,11 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
   const billSession = selectedTableForDetail?.session?.id;
   const readGeneration = useRef(0);
   const manualRefresh = useRef(false);
+  const selfClosedSessionIdsRef = useRef<Set<string>>(new Set());
+  const isSessionClosedLocally = useCallback(
+    (sessionId: string) => selfClosedSessionIdsRef.current.has(sessionId),
+    [],
+  );
   useEffect(() => {
     readGeneration.current += 1;
     return () => { readGeneration.current += 1; };
@@ -72,6 +77,21 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
   };
 
   const projectSession = (sessionId: string, bill: TableBillView) => {
+    setTableBill(bill);
+    setSelectedTableForDetail((prev) => {
+      if (!prev || prev.session?.id !== sessionId) return prev;
+      return {
+        ...prev,
+        session: {
+          ...prev.session,
+          version: bill.session.version,
+          status: bill.session.status,
+          paymentStatus: bill.session.paymentStatus,
+          orderCount: bill.session.orderCount,
+          totalVnd: bill.session.totalVnd,
+        },
+      };
+    });
     const target = tables.find((table) => table.session?.id === sessionId);
     if (target?.session) onTableUpdated?.({
       ...target,
@@ -80,6 +100,8 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
         version: bill.session.version,
         status: bill.session.status,
         paymentStatus: bill.session.paymentStatus,
+        orderCount: bill.session.orderCount,
+        totalVnd: bill.session.totalVnd,
       },
     });
   };
@@ -115,6 +137,8 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
     const result = await settleOwnerSession(sessionId, {
       requestId: requestId || crypto.randomUUID(), action: 'close', expectedVersion: Number(expectedVersion), confirm: true,
     });
+    selfClosedSessionIdsRef.current.add(sessionId);
+    setTableBill(result.bill);
     const target = tables.find((table) => table.session?.id === sessionId);
     if (target) onTableUpdated?.({ ...target, session: null });
     await onRefresh?.();
@@ -126,6 +150,7 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
       requestId: crypto.randomUUID(), expectedVersion: version,
       reason: target?.session?.pinState === 'expired' ? 'expired' : 'empty', confirm: true,
     });
+    selfClosedSessionIdsRef.current.add(sessionId);
     if (target) onTableUpdated?.({ ...target, session: null });
     await onRefresh?.();
   };
@@ -136,6 +161,7 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
   };
   const tableSessionClosed = (tableId: string) => {
     const target = tables.find((table) => table.id === tableId);
+    if (target?.session?.id) selfClosedSessionIdsRef.current.add(target.session.id);
     if (target) onTableUpdated?.({ ...target, session: null });
     onRefresh?.();
   };
@@ -144,6 +170,6 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
     selectedTableForDetail, setSelectedTableForDetail, tableBill, setTableBill,
     isLoadingTableBill, tableBillError, setTableBillError, handleOpenTableDetail,
     refreshBill, beginCheckout, cancelCheckout, confirmSettlement, closeSession,
-    endEmptySession, sessionUpdated, tableSessionClosed,
+    endEmptySession, sessionUpdated, tableSessionClosed, isSessionClosedLocally,
   };
 }

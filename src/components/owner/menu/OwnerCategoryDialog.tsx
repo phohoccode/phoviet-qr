@@ -7,7 +7,6 @@ import {
   FolderPlus,
   Loader2,
   AlertCircle,
-  CheckCircle2,
 } from "lucide-react";
 import type { OwnerMenuCategory } from "../../../../docs/contracts/types";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
@@ -44,7 +43,6 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
     fieldError,
     setFieldError,
     serverError,
-    successMessage,
     isClosing,
     handleAnimatedClose,
     handleSubmit,
@@ -123,16 +121,6 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
                 aria-hidden="true"
               />
               <span>{serverError}</span>
-            </div>
-          )}
-
-          {successMessage && (
-            <div
-              className="p-3 rounded-xl bg-emerald-500/10 text-[#35977D] border-0 text-xs flex items-center gap-2"
-              role="status"
-            >
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
-              <span>{successMessage}</span>
             </div>
           )}
 

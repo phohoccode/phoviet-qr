@@ -7,7 +7,6 @@ import {
   Loader2,
   RefreshCw,
   Send,
-  AlertTriangle,
   XCircle,
   Smartphone,
   BellOff,
@@ -45,13 +44,11 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
     preferences,
     isLoading,
     isTesting,
-    errorMessage,
     enablePush,
     disablePush,
     sendTestPush,
     updatePreferences,
     resyncStatus,
-    clearMessages,
   } = useOwnerWebPush({ adapter, mockDeviceInfo, mockStatus });
 
   const [isIosGuideOpen, setIsIosGuideOpen] = useState<boolean>(true);
@@ -144,26 +141,6 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
       description={`Nhận thông báo về đơn mới và yêu cầu thu tiền ngay cả khi không mở trang quản lý (tùy thiết bị${deviceInfo.isIos ? " · iOS" : ""}).`}
       headerAction={renderStatusBadge()}
     >
-        {/* Lỗi thiết lập / quyền trình duyệt */}
-        {errorMessage && (
-          <div
-            className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center justify-between gap-2"
-            role="alert"
-          >
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
-              <span>{errorMessage}</span>
-            </div>
-            <button
-              type="button"
-              onClick={clearMessages}
-              className="text-rose-700 hover:underline text-[11px]"
-            >
-              Đóng
-            </button>
-          </div>
-        )}
-
         {/* THIẾT LẬP THÔNG BÁO THEO TRẠNG THÁI */}
         <div className="divide-y divide-slate-100">
           {/* CASE 1: ACTIVE STATE */}

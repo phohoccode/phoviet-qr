@@ -15,6 +15,8 @@ interface UseTableManagementLifecycleInput {
   setSelectedTableForDetail: Dispatch<SetStateAction<OwnerTable | null>>;
   setTableBill: Dispatch<SetStateAction<TableBillView | null>>;
   onRefresh?: () => void | Promise<void>;
+  onRefreshBill?: () => void | Promise<void>;
+  isSessionClosedLocally?: (sessionId: string) => boolean;
   onToast: (type: ToastVariant, message: string, description?: string) => void;
   onTableUpdated?: (table: OwnerTable) => void;
   onEndEmptySession?: (
@@ -35,6 +37,8 @@ export function useTableManagementLifecycle({
   setSelectedTableForDetail,
   setTableBill,
   onRefresh,
+  onRefreshBill,
+  isSessionClosedLocally,
   onToast,
   onTableUpdated,
   onEndEmptySession,
@@ -52,19 +56,55 @@ export function useTableManagementLifecycle({
       selectedTableForDetail.session?.version,
       latestTable,
     );
-    if (!staleResult.isStale) return;
+
+    if (staleResult.isStale) {
+      const activeSessionId = selectedTableForDetail.session?.id;
+      const closedBySelf =
+        (staleResult.reason === "session_closed" || staleResult.reason === "table_missing") &&
+        Boolean(activeSessionId && isSessionClosedLocally?.(activeSessionId));
+
+      const timer = window.setTimeout(() => {
+        if (!closedBySelf) {
+          onToast("info", "Bàn vừa thay đổi");
+        }
+        if (staleResult.reason === "session_closed" || staleResult.reason === "table_missing") {
+          setSelectedTableForDetail(null);
+          setTableBill(null);
+        } else if (latestTable) {
+          setSelectedTableForDetail(latestTable);
+          void onRefreshBill?.();
+        }
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+
+    const prevSession = selectedTableForDetail.session;
+    const nextSession = latestTable?.session;
+    const hasSessionSummaryChanged =
+      Boolean(prevSession && nextSession) &&
+      (prevSession!.orderCount !== nextSession!.orderCount ||
+        prevSession!.totalVnd !== nextSession!.totalVnd ||
+        prevSession!.status !== nextSession!.status ||
+        prevSession!.paymentStatus !== nextSession!.paymentStatus ||
+        selectedTableForDetail.sessionLifecycle?.outstandingOrderCount !==
+          latestTable?.sessionLifecycle?.outstandingOrderCount);
+
+    if (!hasSessionSummaryChanged || !latestTable) return;
 
     const timer = window.setTimeout(() => {
-      onToast("info", "Bàn vừa thay đổi");
-      if (staleResult.reason === "session_closed" || staleResult.reason === "table_missing") {
-        setSelectedTableForDetail(null);
-        setTableBill(null);
-      } else if (latestTable) {
-        setSelectedTableForDetail(latestTable);
-      }
+      setSelectedTableForDetail(latestTable);
+      void onRefreshBill?.();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [onToast, selectedTableForDetail, setSelectedTableForDetail, setTableBill, tables]);
+  }, [
+    isSessionClosedLocally,
+    onRefreshBill,
+    onToast,
+    selectedTableForDetail,
+    setSelectedTableForDetail,
+    setTableBill,
+    tables,
+  ]);
 
   useEffect(() => {
     if (!onRefresh) return;

@@ -1,5 +1,9 @@
-import { CheckCircle2, Loader2, RotateCcw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import type { TablePaymentMethod } from "../../customer/bill/types";
+import type {
+  SettlementCautionReason,
+  SettlementIntent,
+} from "./table-settlement-caution";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
 
@@ -12,6 +16,8 @@ interface TableSettlementDialogProps {
   setIsAcknowledged: (checked: boolean) => void;
   onClose: () => void;
   handleConfirmSettlement: () => void;
+  cautionReasons?: SettlementCautionReason[];
+  settlementIntent?: SettlementIntent;
 }
 
 export function TableSettlementDialog({
@@ -23,9 +29,13 @@ export function TableSettlementDialog({
   setIsAcknowledged,
   onClose,
   handleConfirmSettlement,
+  cautionReasons = [],
+  settlementIntent = "confirm_and_release",
 }: TableSettlementDialogProps) {
   useScrollLock(true);
   const { isClosing, handleAnimatedClose } = useAnimatedDialogClose(onClose);
+  const hasCautions = cautionReasons.length > 0;
+  const isHoldOnly = settlementIntent === "confirm_only";
 
   return (
     <div
@@ -39,13 +49,23 @@ export function TableSettlementDialog({
       onClick={() => !isSubmittingSettle && handleAnimatedClose()}
     >
       <div
-        className={`w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] ${
+        className={`w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto ${
           isClosing ? "animate-dialog-card-out" : "animate-dialog-card-in"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-11 h-11 rounded-2xl bg-[#E8F4F0] text-[#35977D] flex items-center justify-center">
-          <CheckCircle2 className="w-6 h-6" />
+        <div
+          className={`w-11 h-11 rounded-2xl flex items-center justify-center ${
+            hasCautions
+              ? "bg-amber-50 text-amber-600"
+              : "bg-[#E8F4F0] text-[#35977D]"
+          }`}
+        >
+          {hasCautions ? (
+            <AlertTriangle className="w-6 h-6" />
+          ) : (
+            <CheckCircle2 className="w-6 h-6" />
+          )}
         </div>
 
         <div>
@@ -53,7 +73,9 @@ export function TableSettlementDialog({
             id="settle-dialog-title"
             className="text-base font-bold text-slate-900"
           >
-            Xác nhận đã thu tiền {tableLabel}?
+            {isHoldOnly
+              ? `Xác nhận thu tiền & giữ ${tableLabel}?`
+              : `Xác nhận thu tiền & giải phóng ${tableLabel}?`}
           </h4>
           <p
             id="settle-dialog-desc"
@@ -71,7 +93,23 @@ export function TableSettlementDialog({
           </p>
         </div>
 
-        <label className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-700 flex items-start gap-2.5 cursor-pointer select-none transition-all hover:bg-amber-100/50">
+        {hasCautions && (
+          <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 space-y-1.5">
+            <p className="text-xs font-bold text-amber-800">
+              Lưu ý cần kiểm tra trước khi xác nhận:
+            </p>
+            <ul className="space-y-1.5">
+              {cautionReasons.map((reason) => (
+                <li key={reason.code} className="text-[11px] text-amber-800 leading-relaxed">
+                  <span className="font-semibold">• {reason.title}:</span>{" "}
+                  <span className="text-amber-700">{reason.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <label className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 flex items-start gap-2.5 cursor-pointer select-none transition-all hover:bg-slate-100/70">
           <input
             type="checkbox"
             checked={isAcknowledged}
@@ -79,8 +117,8 @@ export function TableSettlementDialog({
             className="qr-checkbox mt-0.5"
           />
           <span className="font-medium leading-relaxed">
-            Tôi xác nhận đã nhận đủ{" "}
-            <strong className="text-amber-700">{formattedTotal}</strong> qua{" "}
+            {hasCautions ? "Tôi đã kiểm tra các lưu ý trên và xác nhận đã nhận đủ " : "Tôi xác nhận đã nhận đủ "}
+            <strong className="text-slate-900">{formattedTotal}</strong> qua{" "}
             <strong>
               {selectedMethod === "cash" ? "tiền mặt" : "chuyển khoản"}
             </strong>{" "}
@@ -98,10 +136,18 @@ export function TableSettlementDialog({
             {isSubmittingSettle ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Đang hoàn tất thanh toán...</span>
+                <span>
+                  {isHoldOnly
+                    ? "Đang xác nhận thu tiền..."
+                    : "Đang thu tiền & giải phóng bàn..."}
+                </span>
               </>
             ) : (
-              <span>Xác nhận đã thu tiền</span>
+              <span>
+                {isHoldOnly
+                  ? "Xác nhận thu tiền & Giữ bàn"
+                  : "Xác nhận đã thu & Giải phóng bàn"}
+              </span>
             )}
           </button>
 

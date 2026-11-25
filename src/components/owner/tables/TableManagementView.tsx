@@ -27,17 +27,14 @@ import { useOwnerTableCommands } from "./use-owner-table-commands";
 import { useOwnerTableRecovery } from "./use-owner-table-recovery";
 import { Badge, Input, Toast, useToastState } from "@/components/ui";
 
+import { TableQrModal } from "./TableQrModal";
+import { TableBillSettlementSheet } from "./TableBillSettlementSheet";
+
 const AddEditTableDialog = dynamic(() =>
   import("./AddEditTableDialog").then((m) => m.AddEditTableDialog),
 );
-const TableQrModal = dynamic(() =>
-  import("./TableQrModal").then((m) => m.TableQrModal),
-);
 const TableSessionOpenedDialog = dynamic(() =>
   import("../TableSessionDialog").then((m) => m.TableSessionOpenedDialog),
-);
-const TableBillSettlementSheet = dynamic(() =>
-  import("./TableBillSettlementSheet").then((m) => m.TableBillSettlementSheet),
 );
 const DeleteTableDialog = dynamic(() =>
   import("./DeleteTableDialog").then((m) => m.DeleteTableDialog),
@@ -56,6 +53,7 @@ export interface TableManagementViewProps {
   qrCodes: OwnerQrCode[];
   storeName?: string;
   isLoading?: boolean;
+  isRefreshing?: boolean;
   errorMessage?: string | null;
   onRefresh?: () => void;
   onTableCreated?: (table: OwnerTable, createdQrPath?: string | null) => void;
@@ -129,6 +127,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   qrCodes,
   storeName = "PHỞ VIỆT QR",
   isLoading = false,
+  isRefreshing = false,
   errorMessage = null,
   onRefresh,
   onTableCreated,
@@ -176,6 +175,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     endEmptySession,
     sessionUpdated,
     tableSessionClosed,
+    isSessionClosedLocally,
   } = useOwnerTableBill({
     tables,
     resolveActiveTableQr,
@@ -211,11 +211,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     openingTableId,
     openedSessionView,
     setOpenedSessionView,
-    openSessionError,
-    setOpenSessionError,
     togglingTableId,
-    actionError,
-    setActionError,
     tableToDelete,
     setTableToDelete,
     isDeletingTable,
@@ -247,6 +243,8 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     setSelectedTableForDetail,
     setTableBill,
     onRefresh,
+    onRefreshBill: refreshBill,
+    isSessionClosedLocally,
     onToast: showToast,
     onTableUpdated,
     onEndEmptySession,
@@ -265,6 +263,9 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     setTransferConfirmed(false);
     setTableToTransfer(table);
   };
+
+  const showInitialSkeleton = isLoading && tables.length === 0;
+  const isRefreshPending = isLoading || isRefreshing;
 
   return (
     <div className="flex-1 h-full min-h-0 overflow-hidden flex flex-col gap-3 sm:gap-4">
@@ -290,12 +291,12 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             <button
               type="button"
               onClick={onRefresh}
-              disabled={isLoading}
+              disabled={isRefreshPending}
               aria-label="Làm mới danh sách bàn"
               className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 flex items-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             >
               <RefreshCw
-                className={`w-4 h-4 text-[#35977D] ${isLoading ? "animate-spin" : ""}`}
+                className={`w-4 h-4 text-[#35977D] ${isRefreshPending ? "animate-spin" : ""}`}
                 aria-hidden="true"
               />
               <span>Làm mới</span>
@@ -312,23 +313,6 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           </button>
         </div>
       </div>
-
-      {/* Thông báo lỗi thao tác chung */}
-      {actionError && (
-        <div
-          role="alert"
-          className="shrink-0 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2 animate-in fade-in"
-        >
-          <span>{actionError}</span>
-          <button
-            type="button"
-            onClick={() => setActionError(null)}
-            className="text-rose-700 hover:underline font-semibold shrink-0"
-          >
-            Đóng
-          </button>
-        </div>
-      )}
 
       {/* 2. Thanh công cụ tìm kiếm và lọc trạng thái bàn */}
       <div className="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 min-w-0">
@@ -405,27 +389,10 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         </div>
       </div>
 
-      {/* Thông báo lỗi mở phiên bàn */}
-      {openSessionError && (
-        <div
-          role="alert"
-          className="shrink-0 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2 animate-in fade-in"
-        >
-          <span>{openSessionError.message}</span>
-          <button
-            type="button"
-            onClick={() => setOpenSessionError(null)}
-            className="text-rose-700 hover:underline font-semibold shrink-0"
-          >
-            Đóng
-          </button>
-        </div>
-      )}
-
       {/* 3. Vùng cuộn riêng cho danh sách thẻ bàn & trạng thái nạp */}
       <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-x-none pr-1 pb-4 custom-scrollbar">
         {/* Lỗi nạp dữ liệu */}
-        {!isLoading && errorMessage && (
+        {!showInitialSkeleton && errorMessage && tables.length === 0 && (
           <OwnerErrorState
             title="Không thể tải sơ đồ bàn"
             description={errorMessage}
@@ -433,8 +400,26 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           />
         )}
 
+        {!showInitialSkeleton && errorMessage && tables.length > 0 && (
+          <div
+            role="alert"
+            className="mb-3 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2"
+          >
+            <span>{errorMessage}</span>
+            {onRefresh && (
+              <button
+                type="button"
+                onClick={onRefresh}
+                className="text-rose-700 hover:underline font-semibold shrink-0"
+              >
+                Thử lại
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Danh sách rỗng */}
-        {!isLoading && !errorMessage && tables.length === 0 && (
+        {!showInitialSkeleton && !errorMessage && tables.length === 0 && (
           <OwnerEmptyState
             title="Chưa có bàn nào trong quán"
             description="Hãy tạo bàn phục vụ đầu tiên để bắt đầu in mã QR và đón khách."
@@ -442,8 +427,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         )}
 
         {/* Không tìm thấy kết quả theo bộ lọc */}
-        {!isLoading &&
-          !errorMessage &&
+        {!showInitialSkeleton &&
           tables.length > 0 &&
           filteredTables.length === 0 && (
             <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2">
@@ -466,10 +450,10 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             </div>
           )}
 
-        {/* Lưới các bàn phục vụ hoặc Skeleton */}
-        {isLoading ? (
+        {/* Lưới các bàn phục vụ hoặc Skeleton (chỉ hiện skeleton khi chưa có dữ liệu bàn ban đầu) */}
+        {showInitialSkeleton ? (
           <TablesGridSkeleton />
-        ) : !errorMessage && filteredTables.length > 0 ? (
+        ) : filteredTables.length > 0 ? (
           <OwnerTableGrid
             tables={filteredTables}
             hasActiveQr={(id) => Boolean(resolveActiveTableQr(id))}
@@ -589,6 +573,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           onEndEmptySession={onEndEmptySession || endEmptySession}
           onSessionUpdated={sessionUpdated}
           onTableSessionClosed={tableSessionClosed}
+          onNotify={showToast}
         />
       )}
 

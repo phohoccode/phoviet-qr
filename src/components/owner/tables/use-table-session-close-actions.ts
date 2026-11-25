@@ -5,18 +5,19 @@ import { closeEmptyOwnerSession, MenuApiError } from '@/features/owner/api-clien
 import { getLifecycleErrorMessage, isStaleLifecycleError } from './table-lifecycle-view-model';
 
 type Input = Pick<OwnerTableBillSettlementProps,
-  'table' | 'onCloseSession' | 'onEndEmptySession' | 'onTableSessionClosed' | 'onRefreshBill'
+  'table' | 'onCloseSession' | 'onEndEmptySession' | 'onTableSessionClosed' | 'onRefreshBill' | 'onNotify'
 > & {
   localBill: TableBillView | null;
   setActionBill: Dispatch<SetStateAction<TableBillView | null>>;
   setActionError: Dispatch<SetStateAction<string | null>>;
   handleAnimatedClose: () => void;
+  onLocalBillMutation?: (bill: TableBillView) => void;
 };
 
 /** Explicit paid/empty close commands. All eligibility checks remain on the server. */
 export function useTableSessionCloseActions({
   table, localBill, setActionBill, setActionError, handleAnimatedClose,
-  onCloseSession, onEndEmptySession, onTableSessionClosed, onRefreshBill,
+  onCloseSession, onEndEmptySession, onTableSessionClosed, onRefreshBill, onNotify, onLocalBillMutation,
 }: Input) {
   const session = table.session;
   const [showConfirmEndEmpty, setShowConfirmEndEmpty] = useState(false);
@@ -41,11 +42,13 @@ export function useTableSessionCloseActions({
       }
       const res = await onCloseSession(session.id, version, requestId);
       if (res) {
+        onLocalBillMutation?.(res);
         setActionBill(res);
         closeRequestIdRef.current = null;
       }
       setShowConfirmClose(false);
       onTableSessionClosed?.(table.id);
+      onNotify?.('success', `Đã giải phóng ${table.label}`);
       await onRefreshBill?.();
       handleAnimatedClose();
     } catch (err: unknown) {

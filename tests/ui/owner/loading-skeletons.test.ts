@@ -6,7 +6,7 @@ import { OrderQueueCard } from '@/components/owner/orders/OrderQueueCard';
 import { StoreAdmissionControlCard } from '@/components/owner/settings/StoreAdmissionControlCard';
 import { TakeawayQrCard } from '@/components/owner/settings/TakeawayQrCard';
 import { VietQrPaymentSettingsCard } from '@/components/owner/settings/VietQrPaymentSettingsCard';
-import { SettingsTabSkeleton } from '@/components/owner/OwnerTabSkeletons';
+import { MenuGridSkeleton, OwnerMenuListSkeleton, SettingsTabSkeleton } from '@/components/owner/OwnerTabSkeletons';
 import { TableManagementView } from '@/components/owner/tables/TableManagementView';
 import type { OrderDetail, OrderSummary } from '@contracts';
 
@@ -172,7 +172,7 @@ describe('Loading Skeletons — Chuyển đơn hàng & Tab Cài đặt khi Call 
       expect(html).toContain('aria-label="Đang tải cấu hình cổng thanh toán VietQR..."');
     });
 
-    it('TableManagementView hiển thị TablesGridSkeleton khi isLoading = true', () => {
+    it('TableManagementView hiển thị TablesGridSkeleton khi isLoading = true và chưa có dữ liệu bàn', () => {
       const html = renderToStaticMarkup(
         React.createElement(TableManagementView, {
           tables: [],
@@ -184,6 +184,51 @@ describe('Loading Skeletons — Chuyển đơn hàng & Tab Cài đặt khi Call 
       expect(html).toContain('role="status"');
       expect(html).toContain('aria-label="Đang tải sơ đồ bàn..."');
       expect(html).toContain('animate-pulse');
+    });
+
+    it('TableManagementView giữ nguyên danh sách bàn (không bật skeleton) khi đang làm mới dữ liệu đã có', () => {
+      const html = renderToStaticMarkup(
+        React.createElement(TableManagementView, {
+          tables: [
+            {
+              id: 'tbl-01',
+              label: 'Bàn 01',
+              active: true,
+              updatedAt: '2026-11-25T10:00:00Z',
+              qr: null,
+              session: null,
+            },
+          ],
+          qrCodes: [],
+          isLoading: true,
+          isRefreshing: true,
+        })
+      );
+
+      expect(html).toContain('Bàn 01');
+      expect(html).toContain('Xem QR');
+      expect(html).not.toContain('aria-label="Đang tải sơ đồ bàn..."');
+    });
+
+    it('MenuGridSkeleton khớp với layout mới (toolbar + sidebar 250px + bảng 5 cột & mobile list)', () => {
+      const html = renderToStaticMarkup(React.createElement(MenuGridSkeleton));
+
+      expect(html).toContain('aria-label="Đang tải danh mục món..."');
+      expect(html).toContain('w-[250px]');
+      expect(html).toContain('grid-cols-[minmax(220px,2fr)_1fr_1fr_1fr_120px]');
+      expect(html).toContain('animate-pulse');
+    });
+
+    it('OwnerMenuListSkeleton hỗ trợ cả chế độ Bảng (table) và Lưới 3 cột (grid)', () => {
+      const tableHtml = renderToStaticMarkup(
+        React.createElement(OwnerMenuListSkeleton, { viewMode: 'table' })
+      );
+      expect(tableHtml).toContain('grid-cols-[minmax(220px,2fr)_1fr_1fr_1fr_120px]');
+
+      const gridHtml = renderToStaticMarkup(
+        React.createElement(OwnerMenuListSkeleton, { viewMode: 'grid' })
+      );
+      expect(gridHtml).toContain('xl:grid-cols-3');
     });
   });
 });

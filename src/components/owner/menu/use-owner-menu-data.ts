@@ -8,25 +8,37 @@ export function useOwnerMenuData() {
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [items, setItems] = useState<OwnerMenuItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const requestVersion = useRef(0);
+  const hasLoadedRef = useRef(false);
 
   const loadMenu = useCallback(async () => {
     const version = ++requestVersion.current;
-    setIsLoading(true);
+    if (hasLoadedRef.current) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
     setErrorMessage(null);
     try {
       const menu = await fetchOwnerMenu(true);
       if (version !== requestVersion.current) return;
       setItems(menu.items);
       setCategories(menu.categories);
+      hasLoadedRef.current = true;
     } catch {
       if (version !== requestVersion.current) return;
-      setCategories([]);
-      setItems([]);
-      setErrorMessage('Không thể tải thực đơn của quán.');
+      if (!hasLoadedRef.current) {
+        setCategories([]);
+        setItems([]);
+        setErrorMessage('Không thể tải thực đơn của quán.');
+      }
     } finally {
-      if (version === requestVersion.current) setIsLoading(false);
+      if (version === requestVersion.current) {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
     }
   }, []);
 
@@ -36,5 +48,14 @@ export function useOwnerMenuData() {
     return () => { mounted = false; requestVersion.current += 1; };
   }, [loadMenu]);
 
-  return { categories, setCategories, items, setItems, isLoading, errorMessage, loadMenu };
+  return {
+    categories,
+    setCategories,
+    items,
+    setItems,
+    isLoading,
+    isRefreshing,
+    errorMessage,
+    loadMenu,
+  };
 }

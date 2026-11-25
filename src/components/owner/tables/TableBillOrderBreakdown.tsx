@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import type { TableBillOrder, TableBillView } from "../../customer/bill/types";
 import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
@@ -11,6 +11,9 @@ import { formatVndPrice } from "@/lib/format/currency";
 interface TableBillOrderBreakdownProps {
   bill: TableBillView | null;
   isOccupied: boolean;
+  isLoadingBill?: boolean;
+  sessionId?: string | null;
+  expectedOrderCount?: number;
   collapsedTickets: Record<string, boolean>;
   toggleTicketCollapse: (orderId: string) => void;
 }
@@ -18,6 +21,9 @@ interface TableBillOrderBreakdownProps {
 export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = ({
   bill,
   isOccupied,
+  isLoadingBill = false,
+  sessionId = null,
+  expectedOrderCount = 0,
   collapsedTickets,
   toggleTicketCollapse,
 }) => (
@@ -169,6 +175,18 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
         Mở phiên bàn để nhận khách và cấp mã PIN.
       </p>
     </div>
+  ) : isLoadingBill && expectedOrderCount > 0 ? (
+    <div className="p-6 bg-white rounded-2xl border border-slate-200 text-center space-y-2">
+      <div className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-700">
+        <Loader2 className="w-4 h-4 animate-spin text-[#35977D]" aria-hidden="true" />
+        <span>Đang tải danh sách lượt gọi...</span>
+      </div>
+      {sessionId && (
+        <p className="text-[11px] font-medium text-slate-400">
+          Mã phiên: {sessionId.slice(0, 8)}
+        </p>
+      )}
+    </div>
   ) : (
     <div className="p-8 bg-white rounded-2xl border border-slate-200 text-center space-y-2">
       <p className="text-sm font-bold text-slate-900">
@@ -177,6 +195,11 @@ export const TableBillOrderBreakdown: React.FC<TableBillOrderBreakdownProps> = (
       <p className="text-xs text-slate-500">
         Khách chưa gửi đơn nào trong phiên này.
       </p>
+      {(bill?.session.id || sessionId) && (
+        <p className="text-[11px] font-medium text-slate-400">
+          Mã phiên: {(bill?.session.id || sessionId)!.slice(0, 8)}
+        </p>
+      )}
     </div>
   )
 );

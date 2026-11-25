@@ -83,6 +83,8 @@ import { useOwnerSessionPin } from '@/components/owner/tables/use-owner-session-
 import { useOwnerDashboardData } from '@/components/owner/use-owner-dashboard-data';
 import { selectOwnerBill } from '@/components/owner/tables/owner-bill-selector';
 import { useOwnerTableBill } from '@/components/owner/tables/use-owner-table-bill';
+import { useOwnerMenuData } from '@/components/owner/menu/use-owner-menu-data';
+import { iosToast } from '@/components/ui/Toast';
 
 function render<T>(hook: () => T): T {
   let result: T;
@@ -209,6 +211,106 @@ it('refetches on a stale bill and never projects payment success after 409', asy
   expect(refresh).toHaveBeenCalledOnce();
   expect(setActionBill).not.toHaveBeenCalled();
   expect(render(Harness).actionError).toContain('Hóa đơn đã thay đổi');
+});
+
+it('settles and releases directly without modal on a normal bill, and supports hold-only option', async () => {
+  const paidBill: TableBillView = {
+    ...bill,
+    session: { ...bill.session, version: 3, paymentStatus: 'paid' },
+    settledAt: '2026-10-28T03:05:00Z',
+    paymentMethod: 'cash',
+    canSettle: false,
+  };
+  const closedBill: TableBillView = {
+    ...paidBill,
+    session: { ...paidBill.session, status: 'closed', version: 4, closedAt: '2026-10-28T03:05:01Z' },
+  };
+  const confirm = vi.fn().mockResolvedValue(paidBill);
+  const close = vi.fn().mockResolvedValue(closedBill);
+  const onClosed = vi.fn();
+  const onNotify = vi.fn();
+  const onAnimatedClose = vi.fn();
+  const refresh = vi.fn();
+  const setActionBill = vi.fn();
+
+  const ReleaseHarness = () =>
+    useTableCheckoutActions({
+      table,
+      localBill: bill,
+      setActionBill,
+      onConfirmSettlement: confirm,
+      onCloseSession: close,
+      onTableSessionClosed: onClosed,
+      onRefreshBill: refresh,
+      onNotify,
+      handleAnimatedClose: onAnimatedClose,
+    });
+
+  expect(render(ReleaseHarness).requiresCautionModal).toBe(false);
+  await render(ReleaseHarness).handleRequestConfirm('confirm_and_release');
+  expect(render(ReleaseHarness).showConfirmSettlement).toBe(false);
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(close).toHaveBeenCalledWith('session', 3, expect.any(String));
+  expect(onClosed).toHaveBeenCalledWith('table');
+  expect(onAnimatedClose).toHaveBeenCalledOnce();
+  expect(onNotify).toHaveBeenCalledWith('success', expect.stringContaining('giải phóng Table 1'));
+
+  confirm.mockClear();
+  close.mockClear();
+  onClosed.mockClear();
+  onNotify.mockClear();
+  onAnimatedClose.mockClear();
+
+  await render(ReleaseHarness).handleRequestConfirm('confirm_only');
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(close).not.toHaveBeenCalled();
+  expect(onClosed).not.toHaveBeenCalled();
+  expect(onAnimatedClose).not.toHaveBeenCalled();
+  expect(onNotify).toHaveBeenCalledWith('success', expect.stringContaining('45.000'), expect.stringContaining('giữ cho khách'));
+});
+
+it('opens caution modal when bill has outstanding orders or high amount, and preserves paid state if close fails', async () => {
+  const highBill: TableBillView = {
+    ...bill,
+    totalVnd: 650000,
+    outstandingOrders: 1,
+  };
+  const paidHighBill: TableBillView = {
+    ...highBill,
+    session: { ...highBill.session, version: 3, paymentStatus: 'paid' },
+    settledAt: '2026-10-28T03:05:00Z',
+    paymentMethod: 'cash',
+    canSettle: false,
+  };
+  const confirm = vi.fn().mockResolvedValue(paidHighBill);
+  const close = vi.fn().mockRejectedValue(new Error('Network close failed'));
+  const refresh = vi.fn();
+  const setActionBill = vi.fn();
+  const onAnimatedClose = vi.fn();
+
+  const CautionHarness = () =>
+    useTableCheckoutActions({
+      table,
+      localBill: highBill,
+      setActionBill,
+      onConfirmSettlement: confirm,
+      onCloseSession: close,
+      onRefreshBill: refresh,
+      handleAnimatedClose: onAnimatedClose,
+    });
+
+  expect(render(CautionHarness).requiresCautionModal).toBe(true);
+  await render(CautionHarness).handleRequestConfirm('confirm_and_release');
+  expect(render(CautionHarness).showConfirmSettlement).toBe(true);
+  expect(confirm).not.toHaveBeenCalled();
+
+  render(CautionHarness).setIsAcknowledged(true);
+  await render(CautionHarness).handleConfirmSettlement();
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(setActionBill).toHaveBeenCalledWith(paidHighBill);
+  expect(close).toHaveBeenCalledOnce();
+  expect(onAnimatedClose).not.toHaveBeenCalled();
+  expect(render(CautionHarness).actionError).toContain('Hoàn tất & Giải phóng bàn');
 });
 
 it('coalesces focus/visibility polling and aborts a pending read when the customer leaves', async () => {
@@ -574,4 +676,81 @@ it('refreshes the owner bill through its scoped scheduler and preserves a newer 
   options.onSnapshot(newer);
   options.onSnapshot(bill);
   expect(render(Harness).tableBill).toBe(newer);
+});
+
+it('only shows initial menu skeleton once; subsequent refreshes keep existing items without flashing skeleton', async () => {
+  const firstMenu = {
+    categories: [{ id: 'cat-1', name: 'Cà phê', sortOrder: 1, active: true, updatedAt: '2026-11-25T10:00:00Z' }],
+    items: [{
+      id: 'item-1', name: 'Cà phê muối', categoryId: 'cat-1', description: null,
+      priceVnd: 35000, priceMode: 'single' as const, variants: [], imageUrl: null,
+      available: true, active: true, options: [], updatedAt: '2026-11-25T10:00:00Z',
+    }],
+    menuRevision: 'rev-1',
+    serverTime: '2026-11-25T10:00:00Z',
+  };
+  const pendingRefresh = Promise.withResolvers<typeof firstMenu>();
+  vi.spyOn(ownerApi, 'fetchOwnerMenu')
+    .mockResolvedValueOnce(firstMenu)
+    .mockReturnValueOnce(pendingRefresh.promise);
+
+  const Harness = () => useOwnerMenuData();
+  render(Harness);
+  expect(render(Harness).isLoading).toBe(true);
+
+  await flush();
+  expect(render(Harness).isLoading).toBe(false);
+  expect(render(Harness).items).toHaveLength(1);
+
+  const refreshPromise = render(Harness).loadMenu();
+  expect(render(Harness).isLoading).toBe(false);
+  expect(render(Harness).isRefreshing).toBe(true);
+  expect(render(Harness).items).toHaveLength(1);
+
+  pendingRefresh.reject(new Error('Network blip'));
+  await refreshPromise;
+  expect(render(Harness).isLoading).toBe(false);
+  expect(render(Harness).isRefreshing).toBe(false);
+  expect(render(Harness).items).toHaveLength(1);
+});
+
+it('dispatches iosToast notifications for store admission updates', async () => {
+  const successSpy = vi.spyOn(iosToast, 'success').mockImplementation(() => '');
+  vi.spyOn(ownerApi, 'fetchOrderingSettings').mockResolvedValue(settings);
+  vi.spyOn(ownerApi, 'patchOrderingSettings').mockResolvedValue({
+    ...settings,
+    version: 8,
+    acceptTakeaway: false,
+  });
+
+  const AdmissionHarness = () => useStoreAdmission({});
+  render(AdmissionHarness);
+  await flush();
+  await render(AdmissionHarness).handleToggleChannel('takeaway', false);
+  expect(successSpy).toHaveBeenCalledTimes(1);
+});
+
+it('dispatches iosToast notifications for table ordering mode updates', async () => {
+  const successSpy = vi.spyOn(iosToast, 'success').mockImplementation(() => '');
+  vi.spyOn(ownerApi, 'patchOrderingSettings').mockResolvedValue({
+    ...settings,
+    version: 9,
+    tableEntryMode: 'QR_QUICK',
+  });
+
+  const ModeHarness = () => useTableOrderingMode({ ordering: settings });
+  render(ModeHarness);
+  render(ModeHarness).handleSelectMode('QR_QUICK');
+  render(ModeHarness).setRiskAcknowledged(true);
+  await render(ModeHarness).handleConfirmRiskModal({ preventDefault: vi.fn() } as never);
+  expect(successSpy).toHaveBeenCalledTimes(1);
+});
+
+it('dispatches iosToast notifications on table QR rotation error', async () => {
+  const errorSpy = vi.spyOn(iosToast, 'error').mockImplementation(() => '');
+  vi.spyOn(ownerApi, 'rotateOwnerQrCode').mockRejectedValueOnce(new Error('network fail'));
+
+  const QrHarness = () => useTableQr({ table: { ...table, session: null, qr }, isOpen: true, onClose: vi.fn() });
+  await render(QrHarness).handleRotateQr();
+  expect(errorSpy).toHaveBeenCalledTimes(1);
 });

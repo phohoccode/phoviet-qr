@@ -8,7 +8,6 @@ import {
   Printer,
   ExternalLink,
   RefreshCw,
-  AlertTriangle,
   ShieldAlert,
   Loader2,
   ChevronDown,
@@ -52,10 +51,8 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
   const {
     currentQr,
     isRotating,
-    rotateError,
     showRotateConfirm,
     setShowRotateConfirm,
-    justRotated,
     isValidPublicUrl,
     fullPublicUrl,
     hasActiveSession,
@@ -137,40 +134,6 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
           </div>
 
           <div className="p-4 md:p-5 space-y-3.5 overflow-y-auto overscroll-contain flex-1 min-h-0">
-            {/* Thông báo vừa rotate */}
-            {justRotated && (
-              <div
-                role="alert"
-                className="p-3 bg-[#E8F4F0] border border-[#C6E7DC] rounded-2xl text-xs text-[#35977D] flex items-start gap-2 animate-in fade-in"
-              >
-                <RefreshCw
-                  className="w-4 h-4 shrink-0 text-[#35977D] mt-0.5"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-bold">Đã đổi mã QR mới thành công!</p>
-                  <p className="text-[11px] text-[#35977D]/80 mt-0.5">
-                    Mã QR cũ đã mất hiệu lực. Vui lòng in và dán lại mã mới lên
-                    bàn cho khách quét.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Thông báo lỗi nếu có */}
-            {rotateError && (
-              <div
-                role="alert"
-                className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-600 flex items-start gap-2"
-              >
-                <AlertTriangle
-                  className="w-4 h-4 shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <span>{rotateError}</span>
-              </div>
-            )}
-
             {/* QR Code trung tâm */}
             {!isValidPublicUrl ? (
               <div className="flex flex-col items-center justify-center p-6 sm:p-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-center space-y-2">

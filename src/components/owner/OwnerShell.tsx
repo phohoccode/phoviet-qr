@@ -194,9 +194,9 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
             storeName={storeName}
             isLoading={
               isTablesLoading ||
-              isFetchingTables ||
-              currentTablesState === "loading"
+              (currentTablesState === "loading" && tablesList.length === 0)
             }
+            isRefreshing={isFetchingTables}
             errorMessage={tablesErrorMessage}
             onRefresh={fetchTablesAndQRs}
             onTableCreated={handleTableCreated}
