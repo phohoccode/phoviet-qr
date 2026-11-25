@@ -81,7 +81,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
       ? [
           { key: "all", label: `Tất cả (${queueTotal})` },
           { key: "preparing", label: `Đang làm (${counts?.preparing ?? 0})` },
-          ...(typeFilter !== "dine_in" || (counts?.accepted ?? 0) > 0 || statusFilter === "accepted"
+          ...((counts?.accepted ?? 0) > 0 || statusFilter === "accepted"
             ? [{ key: "accepted", label: `Chờ xác nhận (${counts?.accepted ?? 0})` }]
             : []),
           ...(typeFilter === "takeaway" || (counts?.ready ?? 0) > 0 || statusFilter === "ready"
@@ -113,7 +113,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
             count: counts?.preparing ?? 0,
             dot: "bg-blue-500",
           },
-          ...(typeFilter !== "dine_in" || (counts?.accepted ?? 0) > 0 || statusFilter === "accepted"
+          ...((counts?.accepted ?? 0) > 0 || statusFilter === "accepted"
             ? [
                 {
                   key: "accepted",

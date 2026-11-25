@@ -52,7 +52,6 @@ export interface OrderDetailPanelProps {
     order: OrderDetail,
     target: { itemIds?: string[]; station?: KitchenStation },
   ) => Promise<void>;
-  onVerifyTakeawayPickup?: (order: OrderDetail) => void;
   onOpenCashConfirm?: (order: OrderDetail) => void;
   onOpenCancel?: (order: OrderDetail) => void | Promise<void>;
   onCloseMobile?: () => void;
@@ -68,7 +67,6 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   pendingActionOrderId = null,
   onMarkReady,
   onComplete,
-  onVerifyTakeawayPickup,
   onOpenCashConfirm,
   onOpenCancel,
   className = "",
@@ -475,17 +473,32 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
               </button>
             )}
 
-            {/* Takeaway Ready: Kích hoạt CTA Xác minh mã & Giao món */}
+            {/* Takeaway Ready: Giao món trực tiếp không cần nhập mã */}
             {order.status === "ready" && !isDineIn && (
               <button
                 type="button"
                 disabled={isActionPending}
-                onClick={() => onVerifyTakeawayPickup?.(order)}
+                onClick={() => onComplete?.(order)}
                 className="w-full h-11 bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
-                aria-label="Xác minh mã nhận món và hoàn tất giao món"
+                aria-label="Xác nhận đã giao đơn mang đi"
+                data-testid="order-detail-complete-takeaway-button"
               >
-                <PackageCheck className="w-4 h-4" aria-hidden="true" />
-                <span>Xác minh nhận món & Giao đơn</span>
+                {isActionPending &&
+                pendingActionType === "complete" &&
+                (!pendingActionOrderId || pendingActionOrderId === order.id) ? (
+                  <>
+                    <Loader2
+                      className="w-4 h-4 animate-spin text-white"
+                      aria-hidden="true"
+                    />
+                    <span>Đang cập nhật...</span>
+                  </>
+                ) : (
+                  <>
+                    <PackageCheck className="w-4 h-4" aria-hidden="true" />
+                    <span>Xác nhận đã giao đơn</span>
+                  </>
+                )}
               </button>
             )}
 

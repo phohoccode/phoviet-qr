@@ -2,8 +2,6 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { validatePinConfiguration } = await import("./server/table-sessions/pin-crypto");
-    const { validateQuickPinConfiguration } = await import("./server/pickup/quick-pin");
     validatePinConfiguration();
-    validateQuickPinConfiguration();
   }
 }

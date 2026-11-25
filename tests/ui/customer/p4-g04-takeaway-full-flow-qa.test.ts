@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { formatPickupCodeDisplay } from '@/components/customer/order/TakeawayPickupCard';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { TakeawayPickupCard } from '@/components/customer/order/TakeawayPickupCard';
 import type {
   OrderDetail,
   TakeawayPaymentViewState,
@@ -108,34 +110,22 @@ describe('P4-G04 Full Flow QA: Takeaway Checkout & Payment State Machine', () =>
     expect(retryAdvice).toContain('kiểm tra lại');
   });
 
-  it('8. paid + accepted state transition exposes true server ticketNo and triggers tracking view', () => {
-    const serverOrder: OrderDetail = {
+  it('8. paid takeaway admits straight into FIFO preparing state with server ticketNo', () => {
+    const serverOrder: Partial<OrderDetail> = {
       id: 'ord_confirmed_001',
       storeId: 'store_001',
       type: 'takeaway',
-      status: 'accepted',
+      status: 'preparing',
       ticketNo: 28,
       itemCount: 2,
       totalVnd: 78000,
       createdAt: '2026-10-24T09:40:00Z',
       updatedAt: '2026-10-24T09:40:00Z',
-      statusLabel: 'Đã nhận đơn',
+      statusLabel: 'Đang làm',
       paymentStatus: 'paid',
-      lines: [
-        {
-          id: 'line_1',
-          menuItemId: 'item_pho_bo',
-          name: 'Phở bò tái nạm',
-          quantity: 2,
-          unitPriceVnd: 39000,
-          totalPriceVnd: 78000,
-          options: [],
-          note: null,
-        },
-      ],
     };
 
-    expect(serverOrder.status).toBe('accepted');
+    expect(serverOrder.status).toBe('preparing');
     expect(serverOrder.ticketNo).toBe(28);
     expect(serverOrder.paymentStatus).toBe('paid');
     const ticketFormatted = `#${String(serverOrder.ticketNo).padStart(3, '0')}`;
@@ -143,19 +133,20 @@ describe('P4-G04 Full Flow QA: Takeaway Checkout & Payment State Machine', () =>
   });
 });
 
-describe('P4-G04 Full Flow QA: Tracking & Pickup Delivery Presentation', () => {
-  it('9. strictly preserves leading zeros in 6-digit pickup code across display and copy', () => {
-    const codeWithLeadingZero = '004207';
-    const formatted = formatPickupCodeDisplay(codeWithLeadingZero);
-    expect(formatted).toBe('004 207');
-
-    const copiedRaw = formatted.replace(/\D/g, '');
-    expect(copiedRaw).toBe('004207');
-    expect(copiedRaw.length).toBe(6);
-    expect(copiedRaw.startsWith('00')).toBe(true);
+describe('P4-G04 Full Flow QA: Tracking Presentation Without Pickup Code', () => {
+  it('9. renders ticket display without any 6-digit pickup code on ready state', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(TakeawayPickupCard, {
+        ticketNo: 28,
+        orderStatus: 'ready',
+      }),
+    );
+    expect(html).toContain('Số phiếu #028');
+    expect(html).toContain('Món của bạn đã sẵn sàng!');
+    expect(html).not.toContain('Mã nhận món');
   });
 
-  it('10. ready state displays high-priority pickup readiness notice and prompt to visit counter', () => {
+  it('10. ready state displays high-priority pickup readiness notice without code prompt', () => {
     const readyTakeaway: Partial<OrderDetail> = {
       type: 'takeaway',
       status: 'ready',
@@ -164,23 +155,27 @@ describe('P4-G04 Full Flow QA: Tracking & Pickup Delivery Presentation', () => {
 
     const isReadyTakeaway = readyTakeaway.type === 'takeaway' && readyTakeaway.status === 'ready';
     expect(isReadyTakeaway).toBe(true);
-    const readyPrompt = 'Món của bạn đã sẵn sàng! Vui lòng đến quầy nhận món và xuất trình mã dưới đây';
-    expect(readyPrompt).toContain('đến quầy nhận món');
+    const html = renderToStaticMarkup(
+      React.createElement(TakeawayPickupCard, {
+        ticketNo: 28,
+        orderStatus: 'ready',
+      }),
+    );
+    expect(html).toContain('Vui lòng đến quầy nhận món (#028)');
+    expect(html).not.toContain('xuất trình mã');
   });
 
-  it('11. completed state masks pickup code to prevent reuse and ceases counter urgency', () => {
-    const completedTakeaway: Partial<OrderDetail> = {
-      type: 'takeaway',
-      status: 'completed',
-      ticketNo: 28,
-      updatedAt: '2026-10-24T09:55:00Z',
-    };
+  it('11. completed state shows completion note without masked code placeholders', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(TakeawayPickupCard, {
+        ticketNo: 28,
+        orderStatus: 'completed',
+        completedAt: '2026-10-24T09:55:00Z',
+      }),
+    );
 
-    expect(completedTakeaway.status).toBe('completed');
-    const maskedCode = '••••••';
-    const statusNote = 'Đã nhận món tại quầy';
-    expect(maskedCode).toBe('••••••');
-    expect(statusNote).toBe('Đã nhận món tại quầy');
+    expect(html).toContain('Đã nhận món tại quầy');
+    expect(html).not.toContain('••••••');
   });
 
   it('12. dine-in ready order displays table delivery notice and never shows pickup code', () => {
@@ -224,27 +219,26 @@ describe('P4-G04 Full Flow QA: Owner Orders Dashboard & Verification Modal', () 
     expect(exceptionOrders.some((o) => isKitchenEligible(o.status))).toBe(false);
   });
 
-  it('15. owner verification dialog enables confirmation CTA only when exactly 6 digits are input', () => {
-    const isValid = (code: string) => /^[0-9]{6}$/.test(code);
-
-    expect(isValid('')).toBe(false);
-    expect(isValid('12345')).toBe(false);
-    expect(isValid('012345')).toBe(true);
-    expect(isValid('000042')).toBe(true);
-    expect(isValid('1234567')).toBe(false);
-    expect(isValid('01234a')).toBe(false);
-  });
-
-  it('16. takeaway completion payload complies with CompleteOrderInput discriminated union', () => {
+  it('15. takeaway completion no longer requires 6-digit code input', () => {
     const takeawayPayload: CompleteOrderInput = {
       type: 'takeaway',
-      pickupCode: '000042',
       requestId: 'req_qa_uuid_001',
       expectedVersion: 4,
     };
 
     expect(takeawayPayload.type).toBe('takeaway');
-    expect(takeawayPayload.pickupCode).toBe('000042');
+    expect('pickupCode' in takeawayPayload).toBe(false);
+    expect(takeawayPayload.expectedVersion).toBe(4);
+  });
+
+  it('16. takeaway completion payload complies with CompleteOrderInput discriminated union', () => {
+    const takeawayPayload: CompleteOrderInput = {
+      type: 'takeaway',
+      requestId: 'req_qa_uuid_001',
+      expectedVersion: 4,
+    };
+
+    expect(takeawayPayload.type).toBe('takeaway');
     expect(takeawayPayload.expectedVersion).toBe(4);
   });
 

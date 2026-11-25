@@ -181,12 +181,6 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
               />
             </span>
           )}
-
-          {"cashPaymentRequested" in order && order.cashPaymentRequested && (
-            <Badge variant="neutral" size="sm">
-              Tiền mặt
-            </Badge>
-          )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">

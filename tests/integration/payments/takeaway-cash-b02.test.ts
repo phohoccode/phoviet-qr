@@ -6,9 +6,8 @@ import { createCustomerOrder, getCustomerPayment, getTakeawayOrder, receivePayos
 import { requestTakeawayCash, confirmTakeawayCash } from "@/server/payments/takeaway-cash";
 import { PayosGateway } from "@/server/payments/payos";
 import { paymentDatabase, paymentRpc } from "@/server/payments/database";
-import { getOwnerOrders, syncOwnerOrders, claimNextOrder, markOwnerOrderReady, completeOwnerOrder } from "@/server/orders/owner-service";
+import { getOwnerOrders, syncOwnerOrders, markOwnerOrderReady, completeOwnerOrder } from "@/server/orders/owner-service";
 import { getDailyRevenue } from "@/server/reports/daily-revenue";
-import { getPrivateTakeawayTracking, recoverPickupCredentials } from "@/server/pickup/service";
 import { hashSecret } from "@/server/security/crypto";
 import { paymentUiFromOrder } from "@/features/realtime/payment-snapshot";
 import type { GuestRequestContext } from "@/server/security/request-context";
@@ -83,7 +82,7 @@ it("persists cash request on the same pending order; reload/private reads preser
   await provisionPayment(intentId); expect(prepareSpy).not.toHaveBeenCalled();
 });
 
-it("owner confirms same order, existing paid view, queue, code pickup, pending owner list and revenue once", async () => {
+it("owner confirms same order, admits straight into FIFO preparing queue, completes without 6-digit code and records revenue once", async () => {
   const { order, g, intentId } = await pending(), key = command();
   const before = await getOwnerOrders(owner, { view: "exceptions", orderId: order.id });
   expect(before.detail).toMatchObject({ canConfirmCash: true, status: "pending_payment" });
@@ -92,21 +91,23 @@ it("owner confirms same order, existing paid view, queue, code pickup, pending o
   expect(refreshedWindow.removedIds).toContain(order.id);
   expect(refreshedWindow.orders.some(o => o.id === order.id)).toBe(false);
   expect(refreshedWindow.total).toBe(before.total - 1);
-  expect(paid).toMatchObject({ id: order.id, status: "accepted", paymentStatus: "paid", paymentMethod: "cash", payment: { kind: "takeaway", intentId, status: "paid", intentStatus: "succeeded" } });
+  expect(paid).toMatchObject({ id: order.id, status: "preparing", statusLabel: "Đang làm", paymentStatus: "paid", paymentMethod: "cash", payment: { kind: "takeaway", intentId, status: "paid", intentStatus: "succeeded" } });
   expect(paymentUiFromOrder(paid)).toBe("paid");
   expect(await getCustomerPayment(intentId, g)).toMatchObject({ status: "paid", paymentMethod: "cash" });
-  expect(await getTakeawayOrder(order.id, g, false)).toMatchObject({ id: order.id, paymentStatus: "paid", ticketNo: paid.ticketNo });
+  expect(await getTakeawayOrder(order.id, g, false)).toMatchObject({ id: order.id, status: "preparing", paymentStatus: "paid", ticketNo: paid.ticketNo });
   expect((await getOwnerOrders(owner, { view: "exceptions" })).orders.some(o => o.id === order.id)).toBe(false);
+  expect((await getOwnerOrders(owner, { view: "queue", status: "preparing" })).orders.some(o => o.id === order.id)).toBe(true);
+  expect((await getOwnerOrders(owner, { view: "queue", status: "accepted" })).orders.some(o => o.id === order.id)).toBe(false);
   expect(count("cash_receipts", order.id)).toBe(1);
   expect(sql(`select count(*) from public.payments where intent_id='${intentId}'`)).toBe("0");
+  expect(sql(`select count(*) from public.order_events where order_id='${order.id}' and event_type='order.preparing'`)).toBe("1");
   expect(sql(`select count(*) from public.outbox_events where aggregate_id='${order.id}' and topic='order.accepted'`)).toBe("1");
+  expect(sql(`select count(*) from public.outbox_events where aggregate_id='${order.id}' and topic='order.preparing'`)).toBe("1");
   expect(sql(`select count(*) from public.outbox_events where aggregate_id='${intentId}' and topic='payment.updated'`)).toBe("1");
-  const privateView = await getPrivateTakeawayTracking(order.id, g);
-  expect(privateView.pickup?.code).toMatch(/^\d{6}$/);
-  const claimed = await claimNextOrder(owner, { requestId: randomUUID() }); expect(claimed?.id).toBe(order.id);
-  const ready = await markOwnerOrderReady(owner, order.id, { requestId: randomUUID(), expectedVersion: claimed!.version });
+  expect(sql(`select count(*) from public.pickup_credentials where order_id='${order.id}'`)).toBe("0");
+  const ready = await markOwnerOrderReady(owner, order.id, { requestId: randomUUID(), expectedVersion: paid.version });
   await expect(completeOwnerOrder(owner, order.id, { type: "owner_cash", requestId: randomUUID(), expectedVersion: ready.version })).rejects.toMatchObject({ code: "INVALID_STATE_TRANSITION" });
-  const completed = await completeOwnerOrder(owner, order.id, { type: "takeaway", requestId: randomUUID(), expectedVersion: ready.version, pickupCode: privateView.pickup!.code });
+  const completed = await completeOwnerOrder(owner, order.id, { type: "takeaway", requestId: randomUUID(), expectedVersion: ready.version });
   expect(completed.status).toBe("completed");
   expect(await confirmTakeawayCash(order.id, key, owner)).toEqual(paid);
   await expect(confirmTakeawayCash(order.id, command(), owner)).rejects.toMatchObject({ code: "INVALID_STATE_TRANSITION" });
@@ -248,12 +249,45 @@ it("existing pending order settles after store/channel pause as payOS does; no n
   } finally { sql(`update public.stores set accepting_orders=true,accept_takeaway=true where id='${store}'`); }
 });
 
-it("pickup recovery failure does not misreport committed cash; retry recovery restores existing code flow", async () => {
-  const { order, g } = await pending(); const saved = process.env.PICKUP_ENCRYPTION_KEYS;
-  vi.stubEnv("PICKUP_ENCRYPTION_KEYS", "{}");
-  try { expect(await confirmTakeawayCash(order.id, command(), owner)).toMatchObject({ paymentStatus: "paid" }); }
-  finally { vi.stubEnv("PICKUP_ENCRYPTION_KEYS", saved!); }
-  await recoverPickupCredentials(); expect((await getPrivateTakeawayTracking(order.id, g)).pickup?.code).toMatch(/^\d{6}$/);
+it("dine-in and takeaway cash orders interleave uniformly in preparing FIFO queue", async () => {
+  const table = randomUUID(), session = randomUUID(), tableQr = randomUUID(), dineId = randomUUID(), access = randomUUID(), br = "d".repeat(64);
+  const { order: tk1 } = await pending();
+  const tk1Paid = await confirmTakeawayCash(tk1.id, command(), owner);
+  sql(`begin;
+   insert into public.guest_browser_contexts(token_hash) values('${br}');
+   insert into public.dining_tables(id,store_id,label) values('${table}','${store}','FIFO B02');
+   insert into public.qr_codes(store_id,type,table_id,public_code) values('${store}','table','${table}','${tableQr}');
+   insert into public.table_sessions(id,store_id,table_id,code_hash,code_expires_at) values('${session}','${store}','${table}','${"a".repeat(64)}',clock_timestamp()+interval '1 hour');
+   insert into public.guest_access(id,store_id,scope_id,token_hash,browser_context_hash,expires_at) values('${access}','${store}','${session}','${"e".repeat(64)}','${br}',clock_timestamp()+interval '1 hour');
+   update public.table_sessions set claimed_by_guest_access_id='${access}',claimed_at=clock_timestamp(),claim_version=1 where id='${session}';
+   insert into public.orders(id,store_id,type,table_session_id,table_id,table_label_snapshot,status,client_request_id,ticket_no,service_date,accepted_at,total_vnd,item_count)
+    values('${dineId}','${store}','dine_in','${session}','${table}','FIFO B02','preparing','${randomUUID()}',public.p3_next_ticket('${store}',public.p3_service_date(clock_timestamp(),'Asia/Ho_Chi_Minh')),public.p3_service_date(clock_timestamp(),'Asia/Ho_Chi_Minh'),clock_timestamp(),25000,1);
+   insert into public.order_requests(store_id,client_request_id,browser_context_hash,guest_access_id,order_id,request_fingerprint,result_json)
+    values('${store}','${randomUUID()}','${br}','${access}','${dineId}','${"f".repeat(64)}','{}');
+   insert into public.order_items(store_id,order_id,ordinal,item_id,name_snapshot,base_unit_price_vnd,options_snapshot,unit_price_vnd,qty,line_total_vnd)
+    values('${store}','${dineId}',1,'${item}','B02 dine-in',25000,'[]',25000,1,25000); commit;`);
+  const { order: tk2 } = await pending();
+  const tk2Paid = await confirmTakeawayCash(tk2.id, command(), owner);
+  try {
+    const queue = await getOwnerOrders(owner, { view: "queue", status: "preparing" });
+    const fifoIds = queue.orders.filter(o => [tk1.id, dineId, tk2.id].includes(o.id)).map(o => o.id);
+    expect(fifoIds).toEqual([tk1.id, dineId, tk2.id]);
+    expect(tk2Paid.ticketNo!).toBeGreaterThan(tk1Paid.ticketNo!);
+  } finally {
+    sql(`begin; set local session_replication_role=replica;
+     delete from public.outbox_events where aggregate_id in('${tk1.id}','${tk2.id}','${dineId}');
+     delete from public.order_events where order_id in('${tk1.id}','${tk2.id}','${dineId}');
+     delete from public.operation_requests where store_id='${store}' and operation like 'owner_order.%';
+     delete from public.order_items where order_id='${dineId}';
+     delete from public.order_requests where order_id='${dineId}';
+     delete from public.orders where id='${dineId}';
+     delete from public.guest_access where id='${access}';
+     delete from public.guest_browser_contexts where token_hash='${br}';
+     delete from public.table_sessions where id='${session}';
+     delete from public.qr_codes where store_id='${store}' and table_id='${table}';
+     delete from public.dining_tables where id='${table}';
+     commit;`);
+  }
 });
 
 it("cash/payOS daily totals aggregate each receipt/payment once; bank reconciliation is not another sale", async () => {

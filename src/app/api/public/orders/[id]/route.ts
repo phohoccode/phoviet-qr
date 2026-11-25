@@ -12,10 +12,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     try {
       const entries = [...request.nextUrl.searchParams];
       if (new Set(entries.map(([key]) => key)).size !== entries.length) throw new ApiFault("VALIDATION_ERROR");
-      const { includePickup } = validate(orderTrackingQuery, Object.fromEntries(entries));
+      validate(orderTrackingQuery, Object.fromEntries(entries));
       const context = guestRequestContext(request, false);
       const id = (await params).id;
-      return apiSuccess(await getTakeawayOrder(id, context, includePickup) ?? await getGuestOrder(id, context, includePickup));
+      return apiSuccess(await getTakeawayOrder(id, context, false) ?? await getGuestOrder(id, context));
     } catch (error) { return orderFailure(error); }
   });
 }

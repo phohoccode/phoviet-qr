@@ -22,7 +22,6 @@ import type { ConnectionViewState } from "@/components/realtime";
 import { useOwnerOrdersQuery } from "./use-owner-orders-query";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { Drawer, Toast, useToastState } from "@/components/ui";
-import { TakeawayPickupVerificationDialog } from "./TakeawayPickupVerificationDialog";
 import { TakeawayCashConfirmDialog } from "./TakeawayCashConfirmDialog";
 import { DineInCancelOrderDialog } from "./DineInCancelOrderDialog";
 
@@ -144,8 +143,6 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     isActionPending,
     pendingActionType,
     pendingActionOrderId,
-    takeawayVerifyingOrder,
-    setTakeawayVerifyingOrder,
     cashConfirmingOrder,
     setCashConfirmingOrder,
     cancellingOrder,
@@ -154,8 +151,6 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     handleMarkReady,
     handleComplete,
     handleServeItems,
-    handleVerifyTakeawayPickup,
-    handleConfirmTakeawayPickup,
     handleOpenCashConfirm,
     handleConfirmCashPayment,
     handleOpenCancelOrder,
@@ -456,7 +451,6 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
               onMarkReady={handleMarkReady}
               onComplete={handleComplete}
               onServeItems={handleServeItems}
-              onVerifyTakeawayPickup={handleVerifyTakeawayPickup}
               onOpenCashConfirm={handleOpenCashConfirm}
               onOpenCancel={handleOpenCancelOrder}
             />
@@ -503,25 +497,11 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
               onMarkReady={handleMarkReady}
               onComplete={handleComplete}
               onServeItems={handleServeItems}
-              onVerifyTakeawayPickup={handleVerifyTakeawayPickup}
               onOpenCashConfirm={handleOpenCashConfirm}
               onOpenCancel={handleOpenCancelOrder}
             />
           </div>
         </Drawer>
-      )}
-
-      {/* =====================================================================
-          DIALOG XÁC MINH MÃ NHẬN MÓN MANG ĐI (P4-G03)
-         ===================================================================== */}
-      {takeawayVerifyingOrder && (
-        <TakeawayPickupVerificationDialog
-          order={takeawayVerifyingOrder}
-          isOpen={true}
-          onClose={() => setTakeawayVerifyingOrder(null)}
-          onConfirmPickup={handleConfirmTakeawayPickup}
-          onRefreshOrders={() => loadOrders(false)}
-        />
       )}
 
       {/* =====================================================================

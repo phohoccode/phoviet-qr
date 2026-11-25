@@ -20,7 +20,7 @@ async function executeOwnerRpc(name: string, args: Record<string, unknown>): Pro
     if (data.error) {
       switch (data.error) {
         case "PAYMENT_REVIEW_REQUIRED": throw new ApiFault("PAYMENT_REVIEW_REQUIRED");
-        case 'ORDER_ALREADY_CANCELLED': case 'ORDER_VERSION_CONFLICT': case 'SESSION_EXPIRED': case 'SESSION_CHECKOUT_PENDING': throw new ApiFault(data.error);
+        case 'ORDER_ALREADY_CANCELLED': case 'ORDER_ALREADY_COMPLETED': case 'ORDER_VERSION_CONFLICT': case 'SESSION_EXPIRED': case 'SESSION_CHECKOUT_PENDING': throw new ApiFault(data.error);
         case "VALIDATION_ERROR": throw new ApiFault("VALIDATION_ERROR");
         case "FORBIDDEN": case "ORDER_NOT_FOUND": case "DUPLICATE_REQUEST_CONFLICT": case "INVALID_STATE_TRANSITION":
           throw new OrderFault(data.error);

@@ -15,7 +15,7 @@ export const serveOrderItemsInput = readyOrderInput.extend({
 export const completeOrderInput = z.discriminatedUnion("type", [
   readyOrderInput.extend({ type: z.literal("dine_in") }),
   readyOrderInput.extend({ type: z.literal("owner_cash") }),
-  readyOrderInput.extend({ type: z.literal("takeaway"), pickupCode: z.string().regex(/^[0-9]{6}$/) }),
+  readyOrderInput.extend({ type: z.literal("takeaway") }),
 ]);
 const filters = {
   view: z.enum(["queue", "exceptions", "history"]).default("queue"),

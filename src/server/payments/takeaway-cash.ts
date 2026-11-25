@@ -9,8 +9,6 @@ import { orderId, orderResponse } from "@/lib/validations/orders";
 import { confirmTakeawayCashInput, requestTakeawayCashInput } from "@/lib/validations/takeaway-cash";
 import { paymentRpc } from "./database";
 import { PayosGateway, paymentConfig } from "./payos";
-import { ensurePickupCredential } from "@/server/pickup/service";
-import { traceEvent } from "@/server/security/trace";
 
 export async function requestTakeawayCash(id: string, input: unknown, guest: GuestRequestContext): Promise<OrderDetail> {
   return validate(orderResponse, await paymentRpc("b02_cash_execute", {
@@ -41,9 +39,5 @@ export async function confirmTakeawayCash(id: string, input: unknown, owner: Own
     prepared = validate(preparation, await paymentRpc("b02_cash_execute", { action: "clear", input: { ...command, attempts: prepared.attempts } }));
   }
   const result = "order" in prepared ? prepared : validate(z.object({ order: orderResponse }), await paymentRpc("b02_cash_execute", { action: "confirm", input: command }));
-  // Same recoverable credential path as payOS. Payment commit is not undone or
-  // misreported if encryption/publication temporarily fails after acceptance.
-  try { await ensurePickupCredential(result.order.id); }
-  catch { traceEvent("pickup.recovery_pending"); }
   return result.order;
 }

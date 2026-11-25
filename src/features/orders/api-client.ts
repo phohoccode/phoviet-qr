@@ -1,11 +1,10 @@
-import type { CreateOrderV1Input, OrderDetail, PrivateOrderTrackingView, TakeawayPaymentViewState } from "@contracts";
+import type { CreateOrderV1Input, OrderDetail, TakeawayPaymentViewState } from "@contracts";
 import { menuRequest } from "@/features/customer/api-client";
 export { MenuApiError as OrderApiError } from "@/features/customer/api-client";
 
 /** Input/key belong to the caller's immutable submit intent. Never retry with a new key here. */
 export const submitCustomerOrder = (input: CreateOrderV1Input): Promise<OrderDetail> => menuRequest("/api/public/orders", "POST", input);
 export const getCustomerOrderTracking = (id: string, signal?: AbortSignal): Promise<OrderDetail> => menuRequest(`/api/public/orders/${encodeURIComponent(id)}`, "GET", undefined, signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000));
-export const getPrivateOrderTracking = (id: string, signal?: AbortSignal): Promise<PrivateOrderTrackingView> => menuRequest(`/api/public/orders/${encodeURIComponent(id)}?includePickup=true`, "GET", undefined, signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000));
 export const renewCustomerPayment = (intentId: string, signal?: AbortSignal): Promise<OrderDetail> =>
   menuRequest(`/api/public/payments/${encodeURIComponent(intentId)}/renew`, "POST", undefined,
     signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000));

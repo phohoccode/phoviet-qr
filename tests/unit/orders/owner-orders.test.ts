@@ -15,8 +15,8 @@ it("requires safe positive versions and discriminate complete body without dine-
   const cmd = { requestId: randomUUID(), expectedVersion: 2 };
   expect(completeOrderInput.safeParse({ ...cmd, type: "dine_in" }).success).toBe(true);
   expect(completeOrderInput.safeParse({ ...cmd, type: "dine_in", pickupCode: "secret" }).success).toBe(false);
-  expect(completeOrderInput.safeParse({ ...cmd, type: "takeaway" }).success).toBe(false);
-  expect(completeOrderInput.safeParse({ ...cmd, type: "takeaway", pickupCode: "000042" }).success).toBe(true);
+  expect(completeOrderInput.safeParse({ ...cmd, type: "takeaway" }).success).toBe(true);
+  expect(completeOrderInput.safeParse({ ...cmd, type: "takeaway", pickupCode: "000042" }).success).toBe(false);
 });
 it("enforces bounded filters, view/status pairings and rejects literal all", () => {
   expect(ownerOrdersQuery.parse({})).toEqual({ view: "queue", limit: 50 });

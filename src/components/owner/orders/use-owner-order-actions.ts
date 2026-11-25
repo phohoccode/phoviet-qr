@@ -29,9 +29,8 @@ export function useOwnerOrderActions({
     showToast,
     loadOrders,
   });
-  const { handleVerifyTakeawayPickup } = dialogActions;
 
-  // Stable UUID ref cho claim FIFO (dành cho đơn Mua mang đi Chờ xác nhận)
+  // Stable UUID ref cho claim FIFO (dành cho đơn cũ còn ở trạng thái Chờ xác nhận)
   const claimRequestIdRef = useRef<string | null>(null);
 
   // Immutable transition intent ref
@@ -40,7 +39,7 @@ export function useOwnerOrderActions({
     orderId: string;
     expectedVersion: number;
     requestId: string;
-    type?: 'dine_in' | 'takeaway';
+    type?: 'dine_in' | 'owner_cash' | 'takeaway';
     targetKey?: string;
   } | null>(null);
 
@@ -165,18 +164,18 @@ export function useOwnerOrderActions({
   );
 
   // =========================================================================
-  // ĐÁNH DẤU ĐÃ LÊN MÓN 1 CHẠM (Toàn đơn Tại bàn: preparing -> completed)
+  // HOÀN TẤT / GIAO ĐƠN 1 CHẠM (Tại bàn & Mang đi)
   // =========================================================================
   const handleComplete = useCallback(
     async (order: OrderSummary | OrderDetail) => {
       if (isActionPending) return;
 
-      if (order.type !== 'dine_in') {
-        if ('payment' in order && Array.isArray(order.lines)) {
-          handleVerifyTakeawayPickup(order);
-        }
-        return;
-      }
+      const completeType: 'dine_in' | 'owner_cash' | 'takeaway' =
+        order.type === 'dine_in'
+          ? 'dine_in'
+          : 'payment' in order && order.payment.kind === 'owner_cash'
+            ? 'owner_cash'
+            : 'takeaway';
 
       let intent = pendingTransitionRef.current;
       if (intent) {
@@ -190,7 +189,7 @@ export function useOwnerOrderActions({
           orderId: order.id,
           expectedVersion: order.version,
           requestId: crypto.randomUUID(),
-          type: 'dine_in',
+          type: completeType,
         };
         pendingTransitionRef.current = intent;
       }
@@ -203,7 +202,7 @@ export function useOwnerOrderActions({
         const updatedOrder = await completeOrder(intent.orderId, {
           requestId: intent.requestId,
           expectedVersion: intent.expectedVersion,
-          type: 'dine_in',
+          type: intent.type ?? completeType,
         });
 
         pendingTransitionRef.current = null;
@@ -213,7 +212,10 @@ export function useOwnerOrderActions({
         const ticketStr = updatedOrder.ticketNo
           ? `#${String(updatedOrder.ticketNo).padStart(3, '0')}`
           : `#${updatedOrder.id.slice(0, 6)}`;
-        showToast('success', `Đã lên món ${ticketStr}`);
+        showToast(
+          'success',
+          order.type === 'dine_in' ? `Đã lên món ${ticketStr}` : `Đã giao đơn ${ticketStr}`,
+        );
         await loadOrders(false);
       } catch (err: unknown) {
         if (err instanceof MenuApiError) {
@@ -236,7 +238,7 @@ export function useOwnerOrderActions({
         setPendingActionOrderId(null);
       }
     },
-    [handleVerifyTakeawayPickup, isActionPending, loadOrders, selectedOrderIdRef, showToast, setSelectedOrder]
+    [isActionPending, loadOrders, selectedOrderIdRef, showToast, setSelectedOrder]
   );
 
   // =========================================================================

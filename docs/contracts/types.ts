@@ -353,7 +353,7 @@ export interface ServeOrderItemsInput extends OrderTransitionInput {
 export type CompleteOrderInput = OrderTransitionInput & (
   | { type: 'dine_in' }
   | { type: 'owner_cash' }
-  | { type: 'takeaway'; pickupCode: string } // exactly six ASCII digits; transient, redact logs/results
+  | { type: 'takeaway' }
 );
 export interface OwnerOrdersQuery {
   view?: 'queue' | 'exceptions' | 'history';
@@ -424,11 +424,6 @@ export interface OwnerTablePinView {
   expiresAt: IsoTimestamp;
 }
 export interface RotateTablePinInput extends RequestCommand { expectedVersion: number; confirm: true }
-/** PRIVATE buyer-only projection, explicitly requested; never an owner/list DTO. */
-export interface PrivateOrderTrackingView {
-  order: OrderDetail;
-  pickup: { code: string; expiresAt: IsoTimestamp } | null; // six ASCII digits, only buyer scope
-}
 export type SettleSessionInput = RequestCommand & (
   | { action: 'begin_checkout'; expectedVersion: number; expectedBillVersion: string }
   | { action: 'cancel_checkout'; expectedVersion: number }

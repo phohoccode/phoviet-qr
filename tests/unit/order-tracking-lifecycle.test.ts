@@ -8,7 +8,7 @@ const host = vi.hoisted(() => ({
   slots: [] as { value?: unknown; deps?: unknown[]; cleanup?: () => void }[],
   index: 0,
   effects: [] as (() => void)[],
-  privateGet: vi.fn(), publicGet: vi.fn(), paymentGet: vi.fn(), paymentRenew: vi.fn(),
+  publicGet: vi.fn(), paymentGet: vi.fn(), paymentRenew: vi.fn(),
 }));
 vi.mock("react", async original => {
   const actual = await original<typeof import("react")>();
@@ -37,7 +37,7 @@ vi.mock("react", async original => {
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("../../src/features/orders/api-client", async original => ({
   ...await original<typeof import("../../src/features/orders/api-client")>(),
-  getPrivateOrderTracking: host.privateGet, getCustomerOrderTracking: host.publicGet, getCustomerPayment: host.paymentGet,
+  getCustomerOrderTracking: host.publicGet, getCustomerPayment: host.paymentGet,
   renewCustomerPayment: host.paymentRenew,
 }));
 vi.mock("../../src/components/customer/order/active-order-storage", () => ({ saveActiveOrderSummary: vi.fn() }));
@@ -76,7 +76,7 @@ const refresh = async () => {
 };
 beforeEach(() => {
   host.slots = []; host.effects = []; host.index = 0;
-  host.privateGet.mockReset(); host.publicGet.mockReset(); host.paymentGet.mockReset();
+  host.publicGet.mockReset(); host.paymentGet.mockReset();
   host.paymentRenew.mockReset();
   vi.useFakeTimers();
   vi.stubGlobal("document", { visibilityState: "visible", addEventListener: vi.fn(), removeEventListener: vi.fn() });
@@ -87,89 +87,62 @@ afterEach(() => {
   host.slots.forEach(s => s.cleanup?.());
   vi.useRealTimers(); vi.unstubAllGlobals();
 });
-it("does not hide private ORDER_NOT_FOUND behind a successful order as endless loading; caps private retries and allows manual recovery", async () => {
-  host.privateGet.mockRejectedValue(new OrderApiError(404, { code: "ORDER_NOT_FOUND", message: "Not found" }));
-  host.publicGet.mockResolvedValue(order);
+it("polls public order tracking without 6-digit pickup requests and renders ready ticket cleanly", async () => {
+  host.publicGet.mockResolvedValue({ ...order, status: "preparing", version: 2 });
   render(); await vi.advanceTimersByTimeAsync(0);
-  expect(card()).toMatchObject({ isLoadingPickup: false, pickupCode: null, pickupMessage: expect.stringContaining("Bấm Làm mới") });
-  await vi.advanceTimersByTimeAsync(60000);
-  expect(host.privateGet).toHaveBeenCalledTimes(5);
-  expect(host.publicGet.mock.calls.length).toBeGreaterThan(5); // Order progress still polls.
-  host.privateGet.mockResolvedValue({ order, pickup: { code: "000042", expiresAt: "2026-10-25T00:00:00Z" } });
-  await refresh();
-  expect(card()).toMatchObject({ isLoadingPickup: false, pickupCode: "000042", pickupMessage: null });
-});
-it("missing credential is explicit pending and later recovery displays a stable code; an auth failure clears it", async () => {
-  host.privateGet.mockResolvedValue({ order, pickup: null });
-  render(); await vi.advanceTimersByTimeAsync(0);
-  expect(card().pickupMessage).toContain("chưa sẵn sàng");
-  host.privateGet.mockResolvedValue({ order, pickup: { code: "012345" } });
+  expect(card()).toMatchObject({ ticketNo: 6, orderStatus: "preparing" });
+  expect("pickupCode" in card()).toBe(false);
+  host.publicGet.mockResolvedValue({ ...order, status: "ready", version: 3 });
   await vi.advanceTimersByTimeAsync(6000);
-  expect(card().pickupCode).toBe("012345");
+  expect(card()).toMatchObject({ ticketNo: 6, orderStatus: "ready" });
+  host.publicGet.mockResolvedValue({ ...order, status: "completed", version: 4 });
   await vi.advanceTimersByTimeAsync(6000);
-  expect(card().pickupCode).toBe("012345");
-  host.privateGet.mockRejectedValue(new Error("TEST ONLY private outage")); host.publicGet.mockResolvedValue(order);
-  await vi.advanceTimersByTimeAsync(6000);
-  expect(card().pickupCode).toBeNull();
-  expect(card().pickupMessage).toContain("Bấm Làm mới");
+  expect(card()).toMatchObject({ ticketNo: 6, orderStatus: "completed" });
 });
 it("network/5xx failures exit loading, stop after three attempts and retry manually", async () => {
-  host.privateGet.mockRejectedValue(new Error("TEST ONLY offline")); host.publicGet.mockRejectedValue(new Error("TEST ONLY offline"));
+  host.publicGet.mockRejectedValue(new Error("TEST ONLY offline"));
   render(); await vi.advanceTimersByTimeAsync(0);
   expect(find(render(), el => typeof el.props.children === "string" && el.props.children.includes("Mất kết nối mạng"))).toBeDefined();
   await vi.advanceTimersByTimeAsync(120000);
-  expect(host.privateGet).toHaveBeenCalledTimes(3);
   expect(host.publicGet).toHaveBeenCalledTimes(3);
   expect(vi.getTimerCount()).toBe(0);
-  host.privateGet.mockResolvedValue({ order, pickup: { code: "000042" } });
+  host.publicGet.mockResolvedValue({ ...order, status: "ready" });
   await refresh();
-  expect(card().pickupCode).toBe("000042");
+  expect(card()).toMatchObject({ ticketNo: 6, orderStatus: "ready" });
 });
 it("deduplicates concurrent loads and ignores results after unmount", async () => {
   let resolve!: (value: unknown) => void;
-  host.privateGet.mockImplementation(() => new Promise(done => { resolve = done; }));
+  host.publicGet.mockImplementation(() => new Promise(done => { resolve = done; }));
   render(); await vi.advanceTimersByTimeAsync(0);
   await refresh(); await refresh();
-  expect(host.privateGet).toHaveBeenCalledTimes(1);
+  expect(host.publicGet).toHaveBeenCalledTimes(1);
   const cleanup = host.slots.filter(s => s.cleanup).map(s => s.cleanup!);
   cleanup.forEach(fn => fn());
-  resolve({ order, pickup: { code: "000042" } });
+  resolve({ ...order, status: "completed" });
   await Promise.resolve(); await Promise.resolve();
-  expect(card().pickupCode).toBeNull();
+  expect(card().orderStatus).toBe("ready");
   expect(vi.getTimerCount()).toBe(0);
 });
 it("denied scope stops automatic requests, but the explicit retry button can recheck restored access", async () => {
   const denied = new OrderApiError(404, { code: "ORDER_NOT_FOUND", message: "Not found" });
-  host.privateGet.mockRejectedValue(denied); host.publicGet.mockRejectedValue(denied);
+  host.publicGet.mockRejectedValue(denied);
   render(); await vi.advanceTimersByTimeAsync(0);
   await vi.advanceTimersByTimeAsync(60000);
-  expect(host.privateGet).toHaveBeenCalledTimes(1);
-  host.privateGet.mockResolvedValue({ order, pickup: { code: "000042" } });
+  expect(host.publicGet).toHaveBeenCalledTimes(1);
+  host.publicGet.mockResolvedValue({ ...order, status: "completed", version: 5 });
   await refresh();
-  expect(card().pickupCode).toBe("000042");
-});
-it("reconnect resets exhausted pickup retries while keeping the existing order scope", async () => {
-  host.privateGet.mockResolvedValue({ order, pickup: null });
-  render(); await vi.advanceTimersByTimeAsync(0);
-  await vi.advanceTimersByTimeAsync(30000);
-  expect(host.privateGet).toHaveBeenCalledTimes(5);
-  host.privateGet.mockResolvedValue({ order, pickup: { code: "000042" } });
-  const reconnect = vi.mocked(window.addEventListener).mock.calls.find(([name]) => name === "online")![1] as () => void;
-  reconnect();
-  await vi.advanceTimersByTimeAsync(200); // Shared recovery debounce coalesces focus/online.
-  expect(card().pickupCode).toBe("000042");
-  expect(host.privateGet.mock.calls.every(([id]) => id === order.id)).toBe(true);
+  expect(card().orderStatus).toBe("completed");
 });
 it.each([429, 503])("HTTP %s retries are bounded and leave loading with a working retry action", async status => {
   const error = new OrderApiError(status, { code: status === 429 ? "RATE_LIMITED" : "INTERNAL_ERROR", message: "TEST ONLY retry required" }, 10);
-  host.privateGet.mockRejectedValue(error); host.publicGet.mockRejectedValue(error);
+  host.publicGet.mockRejectedValue(error);
   render(); await vi.advanceTimersByTimeAsync(0);
   await vi.advanceTimersByTimeAsync(120000);
-  expect(host.privateGet).toHaveBeenCalledTimes(3);
+  expect(host.publicGet).toHaveBeenCalledTimes(3);
   expect(vi.getTimerCount()).toBe(0);
-  host.privateGet.mockResolvedValue({ order, pickup: { code: "000042" } });
+  host.publicGet.mockResolvedValue({ ...order, status: "completed", version: 6 });
   await refresh();
-  expect(card()).toMatchObject({ isLoadingPickup: false, pickupCode: "000042" });
+  expect(card()).toMatchObject({ ticketNo: 6, orderStatus: "completed" });
 });
 const pendingOrder = (id = order.id, qrPayload = 'TEST_QR_A') => ({
   ...order, id, version: 1, ticketNo: null, status: 'pending_payment',

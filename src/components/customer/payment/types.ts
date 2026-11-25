@@ -67,8 +67,6 @@ export interface TakeawayPaymentViewProps {
 
 export interface TakeawayOrderTrackingProps {
   order: OrderDetail;
-  pickupCode?: string | null;
-  pickupExpiresAt?: string | null;
   qrCode?: string;
   onRefresh?: () => void;
   isRefreshing?: boolean;

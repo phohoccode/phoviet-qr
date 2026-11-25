@@ -142,13 +142,13 @@ export const CartSheet: React.FC<CartSheetProps> = ({
       (isTakeaway
         ? admission.type === "takeaway"
         : admission.type === "dine_in")) ||
-      submitAvailability?.state === "paused",
+    submitAvailability?.state === "paused",
   );
 
   // 2. Kiểm tra trạng thái giới hạn tần suất (Rate Limiting HTTP 429)
   const isRateLimited = Boolean(
     checkout.error?.code === "RATE_LIMITED" ||
-      submitAvailability?.state === "rate_limited",
+    submitAvailability?.state === "rate_limited",
   );
   const initialRetryWait =
     checkout.error?.retryAfterSeconds ??
@@ -184,36 +184,36 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   // 3. Kiểm tra thay đổi thực đơn / giá / tình trạng hết hàng
   const isMenuChanged = Boolean(
     checkout.error?.code === "PRICE_CHANGED" ||
-      checkout.error?.code === "ITEM_UNAVAILABLE" ||
-      checkout.error?.code === "OUT_OF_STOCK" ||
-      checkout.error?.isMenuError ||
-      readiness.hasPriceChanges,
+    checkout.error?.code === "ITEM_UNAVAILABLE" ||
+    checkout.error?.code === "OUT_OF_STOCK" ||
+    checkout.error?.isMenuError ||
+    readiness.hasPriceChanges,
   );
 
   const canConfirmPriceChanges = Boolean(
     isMenuChanged &&
-      !readiness.hasUnavailableItems &&
-      !readiness.hasInvalidOptions &&
-      !readiness.noteReviewRequired &&
-      !readiness.contextChanged &&
-      cartActions.confirmReview,
+    !readiness.hasUnavailableItems &&
+    !readiness.hasInvalidOptions &&
+    !readiness.noteReviewRequired &&
+    !readiness.contextChanged &&
+    cartActions.confirmReview,
   );
 
   // 4. Kiểm tra hệ thống quá tải / HTTP 503 / STORE_AT_CAPACITY
   const isOverloaded = Boolean(
     checkout.error?.code === "STORE_AT_CAPACITY" ||
-      checkout.error?.code === "TEMPORARILY_UNAVAILABLE" ||
-      checkout.error?.code === "PAYMENT_PROVIDER_UNAVAILABLE" ||
-      (checkout.error?.code === "INTERNAL_ERROR" &&
-        checkout.status === "error") ||
-      submitAvailability?.state === "unavailable",
+    checkout.error?.code === "TEMPORARILY_UNAVAILABLE" ||
+    checkout.error?.code === "PAYMENT_PROVIDER_UNAVAILABLE" ||
+    (checkout.error?.code === "INTERNAL_ERROR" &&
+      checkout.status === "error") ||
+    submitAvailability?.state === "unavailable",
   );
 
   // 5. Kiểm tra bàn đang được sử dụng bởi thiết bị khác (HTTP 409 TABLE_IN_USE)
   const isTableInUse = Boolean(
     isTableInUseProp ||
-      checkout.error?.code === "TABLE_IN_USE" ||
-      checkout.error?.isTableInUse,
+    checkout.error?.code === "TABLE_IN_USE" ||
+    checkout.error?.isTableInUse,
   );
 
   const {
@@ -441,18 +441,6 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     >
                       Giỏ hàng
                     </h3>
-                    {/* Mode Badge (Bàn / Mang đi) */}
-                    <div className="flex items-center gap-1.5">
-                      {isTakeaway ? (
-                        <Badge variant="info" size="xs">
-                          Mang đi
-                        </Badge>
-                      ) : (
-                        <Badge variant="brand" size="xs">
-                          Dùng tại bàn · {tableLabel}
-                        </Badge>
-                      )}
-                    </div>
                   </div>
                 </div>
               </div>

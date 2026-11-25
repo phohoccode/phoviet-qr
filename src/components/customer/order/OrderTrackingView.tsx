@@ -172,9 +172,6 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
     isRefreshing,
     errorMessage,
     errorCode,
-    pickupCode,
-    pickupMessage,
-    isLoadingPickup,
     loadOrder,
   } = tracking;
 
@@ -374,9 +371,6 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
             <TakeawayPickupCard
               ticketNo={order.ticketNo}
               orderStatus={order.status}
-              pickupCode={pickupCode}
-              isLoadingPickup={isLoadingPickup}
-              pickupMessage={pickupMessage}
               completedAt={order.status === "completed" ? order.updatedAt : null}
             />
           )}

@@ -104,9 +104,9 @@ describe("Owner Dashboard Mobile UI Optimization (< md)", () => {
       expect(html).toContain("Lịch sử");
       expect(html).toContain("Thanh toán");
 
-      // Tier 2 status chips with counts matching Image 4
+      // Tier 2 status chips: hidden "Chờ xác nhận" when accepted count is 0
       expect(html).toContain("Tất cả (3)");
-      expect(html).toContain("Chờ xác nhận (0)");
+      expect(html).not.toContain("Chờ xác nhận (0)");
       expect(html).toContain("Đang làm (2)");
       expect(html).toContain("Sẵn sàng (1)");
 

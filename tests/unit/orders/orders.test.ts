@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createOrderInput, orderTrackingQuery } from "../../../src/lib/validations/orders";
-import { submitCustomerOrder, getCustomerOrderTracking, getPrivateOrderTracking, OrderApiError } from "../../../src/features/orders/api-client";
+import { submitCustomerOrder, getCustomerOrderTracking, OrderApiError } from "../../../src/features/orders/api-client";
 import { POST } from "../../../src/app/api/public/orders/route";
 import { GET } from "../../../src/app/api/public/orders/[id]/route";
 
@@ -37,14 +37,13 @@ it("typed clients preserve immutable key/payload, cookies, no-store and private 
   expect(fetcher.mock.calls[0]).toEqual(fetcher.mock.calls[1]);
   expect(fetcher.mock.calls[0][0]).toBe("/api/public/orders");
   expect(fetcher.mock.calls[0][1]).toMatchObject({ method: "POST", credentials: "include", cache: "no-store", body: JSON.stringify(command) });
-  await getCustomerOrderTracking("order/id"); await getPrivateOrderTracking("order/id");
+  await getCustomerOrderTracking("order/id");
   expect(fetcher.mock.calls[2][0]).toBe("/api/public/orders/order%2Fid");
-  expect(fetcher.mock.calls[3][0]).toBe("/api/public/orders/order%2Fid?includePickup=true");
   fetcher.mockResolvedValueOnce(new Response(JSON.stringify({ data: null, error: { code: "PRICE_CHANGED", message: "changed" } }), { status: 409 }));
   await expect(submitCustomerOrder(command)).rejects.toBeInstanceOf(OrderApiError);
-  expect(fetcher).toHaveBeenCalledTimes(5);
+  expect(fetcher).toHaveBeenCalledTimes(4);
   fetcher.mockRejectedValueOnce(new TypeError("network"));
-  await expect(submitCustomerOrder(command)).rejects.toThrow(TypeError); expect(fetcher).toHaveBeenCalledTimes(6);
+  await expect(submitCustomerOrder(command)).rejects.toThrow(TypeError); expect(fetcher).toHaveBeenCalledTimes(5);
 });
 it("HTTP boundary denies missing cookie, cross-site origin, oversized and malformed/extra body without DB work", async () => {
   const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher); vi.stubEnv("APP_ORIGIN", "https://qr.example.invalid");

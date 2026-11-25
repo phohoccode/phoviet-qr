@@ -4,7 +4,6 @@
  * Tích hợp chuẩn xác với backend adapter @/features/orders/api-client:
  * - R04: submitCustomerOrder (POST /api/public/orders)
  * - R05: getCustomerOrderTracking (GET /api/public/orders/:id)
- * - R05 (Buyer-private): getPrivateOrderTracking (GET /api/public/orders/:id?includePickup=true)
  *
  * Tuyệt đối tuân thủ API_CONTRACT_V1 và docs/contracts/types.ts.
  * Sử dụng trực tiếp client adapter chuẩn, không duy trì transport trùng lặp.
@@ -13,19 +12,16 @@
 import type {
   CreateOrderV1Input,
   OrderDetail,
-  PrivateOrderTrackingView,
 } from '../../../../docs/contracts/types';
 import {
   submitCustomerOrder,
   getCustomerOrderTracking,
-  getPrivateOrderTracking,
   OrderApiError,
 } from '@/features/orders/api-client';
 
 export {
   submitCustomerOrder,
   getCustomerOrderTracking,
-  getPrivateOrderTracking,
   OrderApiError,
 };
 
@@ -40,10 +36,9 @@ export const submitDineInOrder = (
  * Adapter tương thích cho các component gọi fetchCustomerOrder
  */
 export const fetchCustomerOrder = (
-  orderId: string,
-  includePickup = false
-): Promise<OrderDetail | PrivateOrderTrackingView> =>
-  includePickup ? getPrivateOrderTracking(orderId) : getCustomerOrderTracking(orderId);
+  orderId: string
+): Promise<OrderDetail> =>
+  getCustomerOrderTracking(orderId);
 
 // ============================================================================
 // DEV FIXTURES (Chỉ sử dụng trong Dev / Preview / Vitest Tests)

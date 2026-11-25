@@ -9,7 +9,6 @@ import { getServerEnv } from "@/lib/env/server";
 import { orderResponse, orderId } from "@/lib/validations/orders";
 import { OrderFault } from "./database";
 import { executeOwnerOrder, executeOwnerOrdersSync } from "./owner-database";
-import { completeTakeawayPickup } from "@/server/pickup/service";
 import { legacyOwnerCashRpc } from "./legacy-owner-cash";
 import { ownerOrderDetailResponse, ownerOrderSummaryResponse } from '@/lib/validations/order-cancellation';
 
@@ -110,6 +109,5 @@ export async function completeOwnerOrder(owner: OwnerContext, id: string, input:
   const target = validate(orderId, id);
   const command = validate(completeOrderInput, input);
   if (command.type === "owner_cash") return snapshot(await legacyOwnerCashRpc(owner, "handoff", { orderId: target, requestId: command.requestId, expectedVersion: command.expectedVersion }));
-  if (command.type === "takeaway") return completeTakeawayPickup(owner, target, command);
   return snapshot(await executeOwnerOrder("complete", { ...context(owner), orderId: target, ...command }));
 }

@@ -21,11 +21,6 @@ import { PayosGateway, paymentConfig } from "./payos";
 import type { PaymentIntent } from "./gateway";
 import { paymentDatabase, paymentRpc } from "./database";
 import { verifyInternalBearerSecret } from "@/server/security/internal-auth";
-import {
-  getPrivateTakeawayTracking,
-  issuePickupAfterPayment,
-  recoverPickupCredentials,
-} from "@/server/pickup/service";
 
 const proof = (context: GuestRequestContext) => ({
   browserHash: context.browserHash,
@@ -91,11 +86,10 @@ async function intentForOrder(id: string): Promise<string | null> {
 export async function getTakeawayOrder(
   id: string,
   context: GuestRequestContext,
-  includePickup: boolean,
-) {
+  includePickup = false,
+): Promise<OrderDetail | null> {
   const intentId = await intentForOrder(id);
   if (!intentId) return null;
-  if (includePickup) return getPrivateTakeawayTracking(id, context);
   let value: unknown;
   try {
     value = await paymentRpc("p4_payment_execute", {
@@ -201,7 +195,6 @@ export async function receivePayosWebhook(
   const receipt = await paymentRpc<WebhookReceipt>("p4_process", {
     event_uuid: inbox.id,
   });
-  await issuePickupAfterPayment(event.reference);
   return receipt;
 }
 export function verifyReconcileSecret(request: Request) {
@@ -291,12 +284,10 @@ export async function reconcilePayments() {
     }
   });
   failedIntents += intentResults.filter(result => !result).length;
-  const pickup = await recoverPickupCredentials();
   return {
     retried,
     checked: jobs.intents.length,
     failedEvents,
     failedIntents,
-    pickup,
   };
 }

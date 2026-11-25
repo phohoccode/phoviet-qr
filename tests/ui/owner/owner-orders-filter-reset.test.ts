@@ -62,8 +62,8 @@ describe('Owner Orders Filter Selection Reset (Fix all tab/filter empty states)'
     expect(html).toContain('Chưa chọn đơn hàng');
     expect(html).toContain('Chọn một đơn từ danh sách bên trái để xem chi tiết các món và thao tác chuyển trạng thái.');
     // Tuyệt đối không hiển thị thông tin đơn cũ hoặc nút hành động
-    expect(html).not.toContain('Xác minh nhận món &amp; Giao đơn');
-    expect(html).not.toContain('Xác minh nhận món & Giao đơn');
+    expect(html).not.toContain('Xác nhận đã giao đơn');
+    expect(html).not.toContain('Xác minh nhận món');
     expect(html).not.toContain('#006');
     expect(html).not.toContain('3.000');
   });
@@ -83,7 +83,8 @@ describe('Owner Orders Filter Selection Reset (Fix all tab/filter empty states)'
     expect(html).toContain('Sẵn sàng');
     expect(html).toContain('Phở');
     expect(html).toContain('3.000');
-    expect(html).toContain('Xác minh nhận món &amp; Giao đơn');
+    expect(html).toContain('Xác nhận đã giao đơn');
+    expect(html).not.toContain('Xác minh nhận món');
     expect(html).not.toContain('Chưa chọn đơn hàng');
   });
 

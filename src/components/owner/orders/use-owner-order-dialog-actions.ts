@@ -1,6 +1,6 @@
 import { useCallback, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { OrderDetail, OrderSummary } from '../../../../docs/contracts/types';
-import { completeOrder, confirmOwnerCashPayment, getOwnerOrders, MenuApiError } from '@/features/owner/api-client';
+import { confirmOwnerCashPayment, getOwnerOrders, MenuApiError } from '@/features/owner/api-client';
 import type { ToastVariant } from '@/components/ui/Toast';
 import { cancelOwnerOrder, type CancelOwnerOrderInput } from './order-cancellation-types';
 
@@ -17,39 +17,8 @@ export function useOwnerOrderDialogActions({
   showToast,
   loadOrders,
 }: OwnerOrderDialogActionInput) {
-  const [takeawayVerifyingOrder, setTakeawayVerifyingOrder] = useState<OrderDetail | null>(null);
   const [cashConfirmingOrder, setCashConfirmingOrder] = useState<OrderDetail | null>(null);
   const [cancellingOrder, setCancellingOrder] = useState<OrderDetail | null>(null);
-
-  // Mở dialog xác minh mã nhận món mang đi
-  const handleVerifyTakeawayPickup = useCallback((order: OrderDetail) => {
-    setTakeawayVerifyingOrder(order);
-  }, []);
-
-  // Xác nhận giao món mang đi qua R10 (completeOrder với type: 'takeaway', pickupCode)
-  const handleConfirmTakeawayPickup = useCallback(
-    async (order: OrderDetail, pickupCode: string, requestId: string) => {
-      const updatedOrder = await completeOrder(order.id, order.payment.kind === 'owner_cash' ? {
-        requestId, expectedVersion: order.version, type: 'owner_cash',
-      } : {
-        requestId,
-        expectedVersion: order.version,
-        type: 'takeaway',
-        pickupCode,
-      });
-
-      if (selectedOrderIdRef.current === order.id) {
-        setSelectedOrder(updatedOrder);
-      }
-      const ticketStr = updatedOrder.ticketNo
-        ? `#${String(updatedOrder.ticketNo).padStart(3, '0')}`
-        : `#${updatedOrder.id.slice(0, 6)}`;
-      showToast('success', `Đã giao đơn ${ticketStr}`);
-      setTakeawayVerifyingOrder(null);
-      await loadOrders(false);
-    },
-    [selectedOrderIdRef, loadOrders, showToast, setSelectedOrder]
-  );
 
   // Mở dialog xác nhận đã nhận tiền mặt từ khách
   const handleOpenCashConfirm = useCallback((order: OrderDetail) => {
@@ -165,14 +134,10 @@ export function useOwnerOrderDialogActions({
   );
 
   return {
-    takeawayVerifyingOrder,
-    setTakeawayVerifyingOrder,
     cashConfirmingOrder,
     setCashConfirmingOrder,
     cancellingOrder,
     setCancellingOrder,
-    handleVerifyTakeawayPickup,
-    handleConfirmTakeawayPickup,
     handleOpenCashConfirm,
     handleConfirmCashPayment,
     handleOpenCancelOrder,
