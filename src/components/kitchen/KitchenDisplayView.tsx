@@ -41,7 +41,18 @@ function getAdaptiveGridClass(count: number): string {
   return "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4 w-full min-w-0 items-start";
 }
 
-function announceNewKitchenOrder(order: KitchenOrder): void {
+function formatKitchenOrderTarget(order: KitchenOrder): string {
+  return (
+    order.tableLabel ||
+    (order.type === "dine_in"
+      ? `đơn số ${order.ticketNo}`
+      : `đơn mang đi số ${order.ticketNo}`)
+  );
+}
+
+function announceNewKitchenOrders(orders: KitchenOrder[]): void {
+  if (orders.length === 0) return;
+
   void soundManager.playNewOrder("kitchen").then((played) => {
     if (!played && soundManager.isEnabled()) {
       playNotificationChime();
@@ -52,14 +63,25 @@ function announceNewKitchenOrder(order: KitchenOrder): void {
       "speechSynthesis" in window
     ) {
       try {
-        const targetLabel =
-          order.tableLabel ||
-          (order.type === "dine_in"
-            ? `đơn số ${order.ticketNo}`
-            : `đơn mang đi số ${order.ticketNo}`);
-        const utterance = new SpeechSynthesisUtterance(
-          `Có đơn mới ${targetLabel}`,
-        );
+        // Ngắt câu đọc cũ đang xếp hàng để giờ cao điểm không bị trễ nhịp
+        window.speechSynthesis.cancel();
+
+        let text: string;
+        if (orders.length === 1) {
+          text = `Có đơn mới ${formatKitchenOrderTarget(orders[0])}`;
+        } else {
+          const preview = orders
+            .slice(0, 3)
+            .map(formatKitchenOrderTarget)
+            .join(", ");
+          const remaining = orders.length - 3;
+          text =
+            remaining > 0
+              ? `Có ${orders.length} đơn mới: ${preview}, và ${remaining} đơn khác`
+              : `Có ${orders.length} đơn mới: ${preview}`;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "vi-VN";
         utterance.rate = 1.05;
         window.speechSynthesis.speak(utterance);
@@ -192,10 +214,14 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
       return;
     }
 
+    const newlyArrivedOrders: KitchenOrder[] = [];
     for (const order of filteredOrders) {
       if (soundDeduplicator.checkAndMark(`kitchen-new-order:${order.id}`)) {
-        announceNewKitchenOrder(order);
+        newlyArrivedOrders.push(order);
       }
+    }
+    if (newlyArrivedOrders.length > 0) {
+      announceNewKitchenOrders(newlyArrivedOrders);
     }
   }, [snapshot, filteredOrders]);
 

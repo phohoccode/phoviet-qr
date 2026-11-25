@@ -9,6 +9,7 @@ import {
 import { requireApiOwner } from "@/server/security/owner";
 import { openSessionInput } from "@/lib/validations/table-sessions";
 import { openTableSession } from "@/server/table-sessions/service";
+import { scheduleRealtimeOutboxFlush } from "@/server/realtime/outbox-publisher";
 export const runtime = "nodejs";
 export async function POST(
   request: NextRequest,
@@ -23,6 +24,7 @@ export async function POST(
       await openTableSession(owner, (await params).id, input),
       201,
     );
+    scheduleRealtimeOutboxFlush();
     response.headers.set("Vary", "Cookie, Origin");
     return response;
   } catch (error) {

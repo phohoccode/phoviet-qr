@@ -265,22 +265,18 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     >
                       Giỏ hàng
                     </h3>
-                    <Badge variant="brand" size="md">
-                      {totalQuantity} món
-                    </Badge>
-                  </div>
-
-                  {/* Mode Badge (Bàn / Mang đi) */}
-                  <div className="flex items-center gap-1.5 mt-1">
-                    {isTakeaway ? (
-                      <Badge variant="info" size="xs">
-                        Mang đi
-                      </Badge>
-                    ) : (
-                      <Badge variant="brand" size="xs">
-                        Dùng tại bàn · {tableLabel}
-                      </Badge>
-                    )}
+                    {/* Mode Badge (Bàn / Mang đi) */}
+                    <div className="flex items-center gap-1.5">
+                      {isTakeaway ? (
+                        <Badge variant="info" size="xs">
+                          Mang đi
+                        </Badge>
+                      ) : (
+                        <Badge variant="brand" size="xs">
+                          Dùng tại bàn · {tableLabel}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -474,7 +470,10 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                                   ? "Xem chi tiết đơn này"
                                   : "Xem tiến độ đơn này"}
                               </span>
-                              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                              <ArrowRight
+                                className="w-3.5 h-3.5"
+                                aria-hidden="true"
+                              />
                             </button>
                           </div>
                         );

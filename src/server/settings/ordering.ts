@@ -1,19 +1,14 @@
 import 'server-only';
-import { createClient } from '@supabase/supabase-js';
 import type { OrderingSettingsView, PatchOrderingSettingsInput, ApiErrorCode } from '@contracts';
 import type { OwnerContext } from '@/server/auth/verify-owner';
-import { getClientEnv } from '@/lib/env/client';
-import { getServerEnv } from '@/lib/env/server';
 import { ApiFault, validate } from '@/server/security/api';
 import { patchOrderingSettingsInput } from '@/lib/validations/ordering-settings';
+import { getServiceRoleSupabaseClient } from '@/server/supabase/service-role';
 
 const known = new Set<ApiErrorCode>(['FORBIDDEN', 'VALIDATION_ERROR', 'INVALID_STATE_TRANSITION', 'DUPLICATE_REQUEST_CONFLICT', 'RATE_LIMITED']);
 async function execute(owner: OwnerContext, action: 'get' | 'patch', command = {}): Promise<OrderingSettingsView> {
   try {
-    const client = createClient(getClientEnv().NEXT_PUBLIC_SUPABASE_URL, getServerEnv().SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: { fetch: (url, init) => fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.timeout(15000) }) },
-    });
+    const client = getServiceRoleSupabaseClient(15000);
     const { data, error } = await client.rpc('p6_ordering_execute', { action, input: { ...command, storeId: owner.storeId, ownerId: owner.authUserId } });
     if (error || !data || typeof data !== 'object') throw new ApiFault('INTERNAL_ERROR');
     if (data.error) throw new ApiFault(known.has(data.error) ? data.error : 'INTERNAL_ERROR', data.error === 'RATE_LIMITED'

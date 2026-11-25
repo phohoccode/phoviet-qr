@@ -175,7 +175,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
 
   return (
     <div
-      className={`flex flex-col h-full min-h-0 bg-white lg:rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden ${className}`}
+      className={`flex flex-col flex-1 min-h-0 h-full bg-white lg:rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden ${className}`}
     >
       {/* 1. Header chi tiết phiếu đơn */}
       <div className="p-4 md:p-5 border-b border-slate-100 shrink-0">
@@ -248,7 +248,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
       </div>
 
       {/* 2. Danh sách món ăn phân tách theo Bếp Phở / Quầy Nước (Dì 2) */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-3.5 focus:outline-none custom-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-3.5 focus:outline-none custom-scrollbar">
         <div className="flex items-center justify-between">
           <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Chi tiết món ({order.itemCount} phần)

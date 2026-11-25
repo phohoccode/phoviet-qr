@@ -1,15 +1,10 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
-import { getClientEnv } from "@/lib/env/client";
-import { getServerEnv } from "@/lib/env/server";
 import { ApiFault } from "@/server/security/api";
 import { OrderFault } from "@/server/orders/database";
+import { getServiceRoleSupabaseClient } from "@/server/supabase/service-role";
 
 export function paymentDatabase() {
-  return createClient(getClientEnv().NEXT_PUBLIC_SUPABASE_URL, getServerEnv().SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { fetch: (url, init) => fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(15000) }) },
-  });
+  return getServiceRoleSupabaseClient(15000);
 }
 export async function paymentRpc<T>(name: "p4_checkout" | "p4_ingest" | "p4_process" | "p4_payment_execute" | "p4_renew_payment" | "b02_cash_execute", args: Record<string, unknown>): Promise<T> {
   const { data, error } = await paymentDatabase().rpc(name, args);

@@ -4,6 +4,7 @@ import { requireApiOwner } from '@/server/security/owner';
 import { withApiTrace } from '@/server/security/trace';
 import { patchOrderingSettingsInput } from '@/lib/validations/ordering-settings';
 import { getOrderingSettings, patchOrderingSettings } from '@/server/settings/ordering';
+import { scheduleRealtimeOutboxFlush } from '@/server/realtime/outbox-publisher';
 
 export const runtime = 'nodejs';
 export async function GET(request: NextRequest) {
@@ -17,7 +18,9 @@ export async function PATCH(request: NextRequest) {
     try {
       checkOrigin(request); noQuery(request);
       const owner = await requireApiOwner();
-      return apiSuccess(await patchOrderingSettings(owner, await readJson(request, patchOrderingSettingsInput)));
+      const result = await patchOrderingSettings(owner, await readJson(request, patchOrderingSettingsInput));
+      scheduleRealtimeOutboxFlush();
+      return apiSuccess(result);
     } catch (error) { return apiFailure(error); }
   }, 'owner.ordering');
 }

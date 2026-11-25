@@ -4,6 +4,7 @@ import { requireApiOwner } from "@/server/security/owner";
 import { serveOrderItemsInput } from "@/lib/validations/owner-orders";
 import { serveOwnerOrderItems } from "@/server/orders/owner-service";
 import { orderFailure } from "@/server/orders/database";
+import { scheduleRealtimeOutboxFlush } from "@/server/realtime/outbox-publisher";
 
 export const runtime = "nodejs";
 
@@ -13,13 +14,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       const owner = await requireApiOwner();
       checkOrigin(request);
       noQuery(request);
-      return apiSuccess(
-        await serveOwnerOrderItems(
-          owner,
-          (await context.params).id,
-          await readJson(request, serveOrderItemsInput),
-        ),
+      const result = await serveOwnerOrderItems(
+        owner,
+        (await context.params).id,
+        await readJson(request, serveOrderItemsInput),
       );
+      scheduleRealtimeOutboxFlush();
+      return apiSuccess(result);
     } catch (error) {
       return orderFailure(error);
     }

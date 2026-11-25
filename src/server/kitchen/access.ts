@@ -24,7 +24,11 @@ type KitchenClient = Awaited<ReturnType<typeof createKitchenClient>>;
 
 async function kitchenRead<T>(client: KitchenClient, action: "snapshot" | "authorize", schema: z.ZodType<T>) {
   const { data, error } = await client.rpc("kds_b01_execute", { action }).abortSignal(AbortSignal.timeout(12000));
-  if (error) throw new ApiFault(error.code === "PGRST301" ? "UNAUTHORIZED" : "INTERNAL_ERROR");
+  if (error) {
+    const isUnauthenticated =
+      error.code === "PGRST301" || error.code === "PGRST302" || error.code === "42501";
+    throw new ApiFault(isUnauthenticated ? "UNAUTHORIZED" : "INTERNAL_ERROR");
+  }
   const rejected = fault.safeParse(data);
   if (rejected.success) {
     const { error: code, retryAfterSeconds } = rejected.data;
@@ -66,7 +70,12 @@ export async function signInKitchenDevice(email: string, password: string) {
 
 export async function getKitchenSnapshot() {
   const client = await createKitchenClient();
-  await verifyDevice(client);
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+  if (error) authFailure(error.status);
+  if (!session) throw new ApiFault("UNAUTHORIZED");
   return kitchenRead(client, "snapshot", kitchenSnapshot);
 }
 

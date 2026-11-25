@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ApiFault, noQuery, readJson } from "@/server/security/api";
 import { orderFailure } from "@/server/orders/database";
 import { receivePayosWebhook } from "@/server/payments/service";
+import { scheduleRealtimeOutboxFlush } from "@/server/realtime/outbox-publisher";
 export const runtime = "nodejs";
 const webhookAck = () => NextResponse.json({ code: "00", desc: "success" }, { headers: { "Cache-Control": "no-store" } });
 function isPayosConfirmProbe(value: unknown): boolean {
@@ -37,6 +38,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return webhookAck();
       }
       await receivePayosWebhook(body);
+      scheduleRealtimeOutboxFlush();
       return webhookAck();
     } catch (error) { return orderFailure(error); }
   });

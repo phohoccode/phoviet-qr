@@ -503,9 +503,10 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           </div>
 
           {/* Nội dung panel chi tiết */}
-          <div className="flex-1 min-h-0 overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
             <OrderDetailPanel
               order={selectedOrder}
+              className="flex-1 min-h-0"
               showFullReceivedAt={view === "history"}
               isLoadingDetail={isLoadingDetail}
               isActionPending={isActionPending}

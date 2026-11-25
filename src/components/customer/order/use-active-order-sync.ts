@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { OrderDetail, QRResolution } from '../../../../docs/contracts/types';
 import { getCustomerOrderTracking } from '@/features/orders/api-client';
 import {
@@ -9,6 +9,22 @@ import {
   subscribeActiveOrder,
   type ActiveOrderSummary,
 } from './active-order-storage';
+
+function isSameActiveOrderSummary(
+  a: ActiveOrderSummary | null,
+  b: ActiveOrderSummary,
+): boolean {
+  if (!a) return false;
+  return (
+    a.id === b.id &&
+    a.ticketNo === b.ticketNo &&
+    a.status === b.status &&
+    a.itemCount === b.itemCount &&
+    a.totalVnd === b.totalVnd &&
+    a.tableLabel === b.tableLabel &&
+    a.sessionId === b.sessionId
+  );
+}
 
 export function toActiveOrderSummary(
   order: OrderDetail,
@@ -48,32 +64,50 @@ export function useActiveOrderSync({
   setActiveOrder,
   pollEnabled = true,
 }: UseActiveOrderSyncInput): void {
+  const latestOrderRef = useRef<ActiveOrderSummary | null>(activeOrder);
+  useEffect(() => {
+    latestOrderRef.current = activeOrder;
+  }, [activeOrder]);
+
   useEffect(() => subscribeActiveOrder(setActiveOrder), [setActiveOrder]);
 
+  const activeOrderId = activeOrder?.id ?? null;
+  const activeOrderStatus = activeOrder?.status ?? null;
+  const fallbackTableLabel = activeOrder?.tableLabel;
+  const fallbackSessionId = activeOrder?.sessionId;
+  const resolvedTableLabel =
+    resolution?.type === 'table' ? resolution.table.label : undefined;
+
   useEffect(() => {
-    if (!pollEnabled || !activeOrder || isTerminalOrderStatus(activeOrder.status)) return;
+    if (
+      !pollEnabled ||
+      !activeOrderId ||
+      !activeOrderStatus ||
+      isTerminalOrderStatus(activeOrderStatus)
+    ) {
+      return;
+    }
 
     const controller = new AbortController();
-    const orderId = activeOrder.id;
-    const fallbackTableLabel = activeOrder.tableLabel;
-    const fallbackSessionId = activeOrder.sessionId;
-    const tableLabel = resolution?.type === 'table' ? resolution.table.label : undefined;
     let inFlight = false;
 
     const syncActiveOrder = async () => {
       if (inFlight || controller.signal.aborted) return;
       inFlight = true;
       try {
-        const fresh = await getCustomerOrderTracking(orderId, controller.signal);
+        const fresh = await getCustomerOrderTracking(activeOrderId, controller.signal);
         if (controller.signal.aborted) return;
         const summary = toActiveOrderSummary(
           fresh,
-          tableLabel ?? fresh.table?.label ?? fallbackTableLabel,
+          resolvedTableLabel ?? fresh.table?.label ?? fallbackTableLabel,
           fresh.type === 'dine_in' ? fresh.tableSessionId : fallbackSessionId,
-          new Date().toISOString(),
+          fresh.updatedAt ?? new Date().toISOString(),
         );
-        setActiveOrder(summary);
-        saveActiveOrderSummary(summary, qrCode);
+        if (!isSameActiveOrderSummary(latestOrderRef.current, summary)) {
+          latestOrderRef.current = summary;
+          // saveActiveOrderSummary dispatches ACTIVE_ORDER_EVENT which updates setActiveOrder once
+          saveActiveOrderSummary(summary, qrCode);
+        }
       } catch {
         // Background refresh is best-effort; the visible order remains stable.
       } finally {
@@ -97,5 +131,13 @@ export function useActiveOrderSync({
       document.removeEventListener('visibilitychange', refreshIfVisible);
       window.removeEventListener('focus', refreshOnFocus);
     };
-  }, [activeOrder, pollEnabled, qrCode, resolution, setActiveOrder]);
+  }, [
+    activeOrderId,
+    activeOrderStatus,
+    fallbackSessionId,
+    fallbackTableLabel,
+    pollEnabled,
+    qrCode,
+    resolvedTableLabel,
+  ]);
 }

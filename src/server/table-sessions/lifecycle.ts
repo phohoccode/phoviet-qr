@@ -1,13 +1,11 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { ApiErrorCode, CloseEmptySessionInput, SessionLifecycleResult } from "@contracts";
 import type { OwnerContext } from "@/server/auth/verify-owner";
-import { getClientEnv } from "@/lib/env/client";
-import { getServerEnv } from "@/lib/env/server";
 import { resourceId } from "@/lib/validations/table-sessions";
 import { closeEmptySessionInput } from "@/lib/validations/session-billing";
 import { ApiFault, validate } from "@/server/security/api";
+import { getServiceRoleSupabaseClient } from "@/server/supabase/service-role";
 
 const known = new Set<ApiErrorCode>([
   "FORBIDDEN", "UNAUTHORIZED", "RESOURCE_NOT_FOUND", "VALIDATION_ERROR", "DUPLICATE_REQUEST_CONFLICT",
@@ -38,11 +36,7 @@ const scope = (owner: OwnerContext) => ({ storeId: owner.storeId, ownerId: owner
 
 async function execute(input: Record<string, unknown>): Promise<DbResult> {
   try {
-    const env = getClientEnv();
-    const client = createClient(env.NEXT_PUBLIC_SUPABASE_URL, getServerEnv().SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { fetch: (url, init) => fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(15000) }) },
-    });
+    const client = getServiceRoleSupabaseClient(15000);
     const { data, error } = await client.rpc("p5_session_lifecycle_execute", { action: "close_empty", input });
     if (error || !data || typeof data !== "object") throw new ApiFault("INTERNAL_ERROR");
     const value = data as DbResult;

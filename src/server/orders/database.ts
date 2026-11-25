@@ -1,10 +1,8 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import type { ApiErrorCode, ApiErrorDetails, ApiResponse } from "@contracts";
-import { getClientEnv } from "@/lib/env/client";
-import { getServerEnv } from "@/lib/env/server";
 import { apiFailure, ApiFault } from "@/server/security/api";
+import { getServiceRoleSupabaseClient } from "@/server/supabase/service-role";
 
 const errors = {
   TABLE_IN_USE: [409, "Bàn đang được sử dụng. Vui lòng liên hệ quán để được hỗ trợ."],
@@ -37,11 +35,7 @@ export class OrderFault extends Error {
 }
 export async function executeOrder<T>(action: "create" | "get", input: Record<string, unknown>): Promise<T> {
   try {
-    const env = getClientEnv();
-    const client = createClient(env.NEXT_PUBLIC_SUPABASE_URL, getServerEnv().SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { fetch: (url, init) => fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(15000) }) },
-    });
+    const client = getServiceRoleSupabaseClient(15000);
     const { data, error } = await client.rpc("p3_order_execute", { action, input });
     if (error || !data || typeof data !== "object") throw new OrderFault("INTERNAL_ERROR");
     if (data.error) {

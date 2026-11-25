@@ -1,9 +1,7 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
-import { getClientEnv } from "@/lib/env/client";
-import { getServerEnv } from "@/lib/env/server";
 import { OrderFault } from "./database";
 import { ApiFault } from "@/server/security/api";
+import { getServiceRoleSupabaseClient } from "@/server/supabase/service-role";
 
 export async function executeOwnerOrder(action: "list" | "claim" | "ready" | "complete" | "serve_items", input: Record<string, unknown>): Promise<unknown> {
   return executeOwnerRpc("p3_owner_orders_execute", { action, input });
@@ -16,10 +14,7 @@ export async function executeOwnerOrderCancellation(input: Record<string, unknow
 }
 async function executeOwnerRpc(name: string, args: Record<string, unknown>): Promise<unknown> {
   try {
-    const client = createClient(getClientEnv().NEXT_PUBLIC_SUPABASE_URL, getServerEnv().SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { fetch: (url, init) => fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(15000) }) },
-    });
+    const client = getServiceRoleSupabaseClient(15000);
     const { data, error } = await client.rpc(name, args);
     if (error || !data || typeof data !== "object") throw new OrderFault("INTERNAL_ERROR");
     if (data.error) {

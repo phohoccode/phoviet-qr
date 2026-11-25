@@ -1,23 +1,18 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
 import type { ApiErrorCode, CustomerSessionOrderHistory, GuestPaidReceipt, SessionSettlementResult, SettleSessionInput, TableBillView } from "@contracts";
 import type { OwnerContext } from "@/server/auth/verify-owner";
 import type { GuestRequestContext } from "@/server/security/request-context";
-import { getClientEnv } from "@/lib/env/client";
-import { getServerEnv } from "@/lib/env/server";
 import { resourceId } from "@/lib/validations/table-sessions";
 import { customerSessionOrderHistoryResponse, guestBillQuery, guestSessionOrdersQuery, settleSessionInput, tableBillResponse } from "@/lib/validations/session-billing";
 import { ApiFault, validate } from "@/server/security/api";
+import { getServiceRoleSupabaseClient } from "@/server/supabase/service-role";
 
 const known = new Set<ApiErrorCode>(["TABLE_IN_USE", "GUEST_GRANT_EXPIRED", "RESOURCE_NOT_FOUND", "SESSION_REQUIRED", "SESSION_EXPIRED", "UNAUTHORIZED", "FORBIDDEN",
   "INVALID_STATE_TRANSITION", "DUPLICATE_REQUEST_CONFLICT", "VALIDATION_ERROR", "RATE_LIMITED", "BILL_CHANGED", "SESSION_ORDERS_OUTSTANDING",
   "RECEIPT_NOT_READY", "RECEIPT_ACCESS_DENIED", "RECEIPT_EXPIRED"]);
 async function execute<T>(action: string, input: Record<string, unknown>): Promise<T> {
   try {
-    const client = createClient(getClientEnv().NEXT_PUBLIC_SUPABASE_URL, getServerEnv().SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { fetch: (url, init) => fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(15000) }) },
-    });
+    const client = getServiceRoleSupabaseClient(15000);
     const { data, error } = await client.rpc("p5_session_execute", { action, input });
     if (error || !data || typeof data !== "object") throw new ApiFault("INTERNAL_ERROR");
     if (data.error) {
