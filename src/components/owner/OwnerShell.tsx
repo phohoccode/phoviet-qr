@@ -63,6 +63,11 @@ const TakeawayQrCard = dynamic(() =>
 const StoreBankTransferCard = dynamic(() =>
   import("./settings/StoreBankTransferCard").then((m) => m.StoreBankTransferCard),
 );
+const ReceiptPrintSettingsCard = dynamic(() =>
+  import("./settings/ReceiptPrintSettingsCard").then(
+    (m) => m.ReceiptPrintSettingsCard,
+  ),
+);
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
 
@@ -287,6 +292,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                   settings={bankTransferSettings}
                   onSaved={setBankTransferSettings}
                 />
+
+                <ReceiptPrintSettingsCard />
               </>
             )}
           </div>

@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   RefreshCw,
   Loader2,
+  Printer,
   ArrowRight,
 } from "lucide-react";
 import type { OwnerTableBillSettlementProps } from "./billing-types";
@@ -29,6 +30,8 @@ import {
   getBillSnapshotSignature,
   type BillSnapshotSignature,
 } from "./table-settlement-caution";
+import { buildPrintableReceiptData } from "./receipt-view-model";
+import { useReceiptPrintSettings } from "./use-receipt-print-settings";
 import { useTableCheckoutActions } from "./use-table-checkout-actions";
 import { useTablePinActions } from "./use-table-pin-actions";
 import { useTableSessionCloseActions } from "./use-table-session-close-actions";
@@ -76,6 +79,7 @@ export const TableBillSettlementSheet: React.FC<
   onNavigateToOrders,
   bankTransferSettings,
   onNavigateToSettings,
+  onPrintReceipt,
   onRevealPin,
   onRotatePin,
   onSessionUpdated,
@@ -124,6 +128,24 @@ export const TableBillSettlementSheet: React.FC<
   }, []);
 
   const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const {
+    settings: printSettings,
+    setAutoPrintAfterSettle,
+    setPaperSize,
+  } = useReceiptPrintSettings();
+
+  const handlePrintCurrentBill = useCallback(
+    (kind: "provisional" | "final") => {
+      if (!localBill) return;
+      const receipt = buildPrintableReceiptData({
+        bill: localBill,
+        kind,
+        paymentMethod: kind === "final" ? localBill.paymentMethod : null,
+      });
+      onPrintReceipt?.(receipt);
+    },
+    [localBill, onPrintReceipt],
+  );
 
   const {
     revealedPin,
@@ -185,6 +207,15 @@ export const TableBillSettlementSheet: React.FC<
     onNotify,
     onLocalBillMutation: handleLocalBillMutation,
     handleAnimatedClose,
+    onSettledSuccess: (settledBill, method) => {
+      if (!printSettings.autoPrintAfterSettle) return;
+      const receipt = buildPrintableReceiptData({
+        bill: settledBill,
+        kind: "final",
+        paymentMethod: method,
+      });
+      onPrintReceipt?.(receipt);
+    },
   });
 
   const {
@@ -323,9 +354,10 @@ export const TableBillSettlementSheet: React.FC<
     localBill?.session.paymentStatus === "paid" ||
     session?.paymentStatus === "paid" ||
     isClosed;
-  const hasOrders =
+  const hasOrders = Boolean(
     (localBill?.orders && localBill.orders.length > 0) ||
-    (session?.orderCount && session.orderCount > 0);
+      (session?.orderCount && session.orderCount > 0),
+  );
   const outstandingCount = localBill?.outstandingOrders ?? 0;
   const canSettleBackend = localBill
     ? localBill.session.status === "checkout_pending" &&
@@ -369,7 +401,7 @@ export const TableBillSettlementSheet: React.FC<
                   >
                     {table.label}
                   </h2>
-                  {isClosed ? (
+                  {/* {isClosed ? (
                     <Badge variant="neutral" size="md">
                       Đã đóng phiên
                     </Badge>
@@ -454,7 +486,7 @@ export const TableBillSettlementSheet: React.FC<
                     <Badge variant="neutral" size="md">
                       Bàn trống
                     </Badge>
-                  )}
+                  )} */}
                 </div>
                 <p className="text-xs font-normal text-slate-500 mt-0.5">
                   Mở lúc {formattedOpenedAt} · Mã bàn: {table.id.slice(0, 8)}
@@ -463,6 +495,20 @@ export const TableBillSettlementSheet: React.FC<
             </div>
 
             <div className="flex items-center gap-1">
+              {isOccupied && hasOrders && localBill && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    handlePrintCurrentBill(isPaid ? "final" : "provisional")
+                  }
+                  disabled={isLoadingBill}
+                  title={isPaid ? "In lại hóa đơn" : "In tạm tính"}
+                  aria-label={isPaid ? "In lại hóa đơn" : "In tạm tính"}
+                  className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl hover:bg-slate-50 text-slate-500 hover:text-[#35977D] flex items-center justify-center transition-colors disabled:opacity-50"
+                >
+                  <Printer className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
               {onRefreshBill && (
                 <button
                   type="button"
@@ -717,13 +763,25 @@ export const TableBillSettlementSheet: React.FC<
           {activeTab === "billing" ? (
             <>
               {isClosed ? (
-                <button
-                  type="button"
-                  onClick={handleAnimatedClose}
-                  className="w-full h-11 rounded-xl text-sm font-semibold bg-[#35977D] hover:bg-[#2B836B] text-white flex items-center justify-center gap-2 shadow-none transition-all"
-                >
-                  <span>Hoàn tất & Đóng</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  {localBill && (
+                    <button
+                      type="button"
+                      onClick={() => handlePrintCurrentBill("final")}
+                      className="h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition-colors shrink-0"
+                    >
+                      <Printer className="w-4 h-4" aria-hidden="true" />
+                      <span>In lại hóa đơn</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleAnimatedClose}
+                    className="flex-1 h-11 rounded-xl text-sm font-semibold bg-[#35977D] hover:bg-[#2B836B] text-white flex items-center justify-center gap-2 shadow-none transition-all"
+                  >
+                    <span>Hoàn tất & Đóng</span>
+                  </button>
+                </div>
               ) : isPaid ? (
                 <div className="space-y-2">
                   <button
@@ -744,9 +802,53 @@ export const TableBillSettlementSheet: React.FC<
                       </>
                     )}
                   </button>
+                  {localBill && (
+                    <button
+                      type="button"
+                      onClick={() => handlePrintCurrentBill("final")}
+                      className="w-full h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>In lại hóa đơn</span>
+                    </button>
+                  )}
                 </div>
               ) : isCheckoutPending ? (
                 <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 px-0.5">
+                    <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={printSettings.autoPrintAfterSettle}
+                        onChange={(e) =>
+                          setAutoPrintAfterSettle(e.target.checked)
+                        }
+                        className="qr-checkbox"
+                      />
+                      <span>In hóa đơn sau khi xác nhận</span>
+                    </label>
+                    <div
+                      className="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 gap-0.5 shrink-0"
+                      role="group"
+                      aria-label="Khổ giấy in"
+                    >
+                      {(["k80", "k58"] as const).map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          aria-pressed={printSettings.paperSize === size}
+                          onClick={() => setPaperSize(size)}
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${
+                            printSettings.paperSize === size
+                              ? "bg-white text-[#35977D]"
+                              : "text-slate-500 hover:text-slate-800"
+                          }`}
+                        >
+                          {size.toUpperCase()}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <button
                     type="button"
                     disabled={

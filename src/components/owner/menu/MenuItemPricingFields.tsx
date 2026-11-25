@@ -40,7 +40,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
   } = form;
 
   return (
-    <div className="p-3.5 rounded-xl bg-slate-50/60 border border-slate-200/75 space-y-3 shadow-none">
+    <div className="py-3 border-t border-b border-slate-200/70 space-y-3 shadow-none">
       <div>
         <label className="text-xs font-bold text-slate-900 uppercase tracking-wider block">
           Cách tính giá <span className="text-rose-600">*</span>

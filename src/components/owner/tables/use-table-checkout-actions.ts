@@ -23,6 +23,7 @@ type Input = Pick<
   setActionBill: Dispatch<SetStateAction<TableBillView | null>>;
   onLocalBillMutation?: (bill: TableBillView) => void;
   handleAnimatedClose?: () => void;
+  onSettledSuccess?: (settledBill: TableBillView, paymentMethod: TablePaymentMethod) => void;
 };
 
 /** Client confirmation and idempotent command intent; billing authority stays server-side. */
@@ -39,6 +40,7 @@ export function useTableCheckoutActions({
   onNotify,
   onLocalBillMutation,
   handleAnimatedClose,
+  onSettledSuccess,
 }: Input) {
   const session = table.session;
   const [selectedMethod, setSelectedMethod] = useState<TablePaymentMethod>('cash');
@@ -241,6 +243,7 @@ export function useTableCheckoutActions({
       settlePendingCommandRef.current = null;
       setShowConfirmSettlement(false);
       setIsAcknowledged(false);
+      onSettledSuccess?.(res, selectedMethod);
 
       if (intent === 'confirm_only' || !onCloseSession) {
         if (intent === 'confirm_only') {

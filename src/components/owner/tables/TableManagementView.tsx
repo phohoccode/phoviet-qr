@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import dynamic from "next/dynamic";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Plus,
   RefreshCw,
@@ -30,24 +30,14 @@ import { Badge, Input, Toast, useToastState } from "@/components/ui";
 
 import { TableQrModal } from "./TableQrModal";
 import { TableBillSettlementSheet } from "./TableBillSettlementSheet";
-
-const AddEditTableDialog = dynamic(() =>
-  import("./AddEditTableDialog").then((m) => m.AddEditTableDialog),
-);
-const TableSessionOpenedDialog = dynamic(() =>
-  import("../TableSessionDialog").then((m) => m.TableSessionOpenedDialog),
-);
-const DeleteTableDialog = dynamic(() =>
-  import("./DeleteTableDialog").then((m) => m.DeleteTableDialog),
-);
-const TransferTableDeviceDialog = dynamic(() =>
-  import("./TransferTableDeviceDialog").then(
-    (m) => m.TransferTableDeviceDialog,
-  ),
-);
-const CloseEmptySessionDialog = dynamic(() =>
-  import("./CloseEmptySessionDialog").then((m) => m.CloseEmptySessionDialog),
-);
+import { TableReceiptPrintView } from "./TableReceiptPrintView";
+import { useReceiptPrintSettings } from "./use-receipt-print-settings";
+import type { PrintableReceiptData } from "./receipt-view-model";
+import { AddEditTableDialog } from "./AddEditTableDialog";
+import { TableSessionOpenedDialog } from "../TableSessionDialog";
+import { DeleteTableDialog } from "./DeleteTableDialog";
+import { TransferTableDeviceDialog } from "./TransferTableDeviceDialog";
+import { CloseEmptySessionDialog } from "./CloseEmptySessionDialog";
 
 export interface TableManagementViewProps {
   tables: OwnerTable[];
@@ -153,6 +143,71 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterMode, setFilterMode] = useState<TableFilterMode>("all");
+  const { settings: receiptPrintSettings } = useReceiptPrintSettings();
+  const [printableReceipt, setPrintableReceipt] = useState<{
+    data: PrintableReceiptData;
+    token: number;
+  } | null>(null);
+  const printTokenRef = useRef(0);
+
+  const handlePrintReceipt = (data: PrintableReceiptData) => {
+    printTokenRef.current += 1;
+    setPrintableReceipt({ data, token: printTokenRef.current });
+  };
+
+  useEffect(() => {
+    if (!printableReceipt) return;
+    document.body.setAttribute("data-print-mode", "receipt");
+
+    const paperSize = receiptPrintSettings.paperSize;
+    const paperWidthMm = paperSize === "k58" ? 58 : 80;
+    const styleEl = document.createElement("style");
+    styleEl.id = "receipt-page-style";
+    document.head.appendChild(styleEl);
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      document.body.removeAttribute("data-print-mode");
+      styleEl.remove();
+    };
+    const handleAfterPrint = () => cleanup();
+    window.addEventListener("afterprint", handleAfterPrint);
+    const rafId = window.requestAnimationFrame(() => {
+      const receiptEl = document.getElementById("receipt-printable-area");
+      let pageHeightMm = 120;
+      if (receiptEl) {
+        const prevStyle = receiptEl.getAttribute("style");
+        receiptEl.style.display = "block";
+        receiptEl.style.position = "fixed";
+        receiptEl.style.left = "-9999px";
+        receiptEl.style.top = "0";
+        receiptEl.style.width = `${paperWidthMm}mm`;
+        receiptEl.style.padding =
+          paperSize === "k58" ? "2.5mm 3mm" : "3.5mm 4mm";
+        receiptEl.style.boxSizing = "border-box";
+        const measuredPx = receiptEl.getBoundingClientRect().height;
+        if (prevStyle === null) {
+          receiptEl.removeAttribute("style");
+        } else {
+          receiptEl.setAttribute("style", prevStyle);
+        }
+        if (measuredPx > 0) {
+          pageHeightMm = Math.max(60, Math.ceil((measuredPx * 25.4) / 96) + 4);
+        }
+      }
+      styleEl.textContent = `@page { size: ${paperWidthMm}mm ${pageHeightMm}mm; margin: 0; }`;
+      window.print();
+    });
+    const fallbackTimer = window.setTimeout(cleanup, 60000);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(fallbackTimer);
+      window.removeEventListener("afterprint", handleAfterPrint);
+      cleanup();
+    };
+  }, [printableReceipt, receiptPrintSettings.paperSize]);
 
   // Modals state
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -574,6 +629,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           onNavigateToOrders={onNavigateToOrders}
           bankTransferSettings={bankTransferSettings}
           onNavigateToSettings={onNavigateToSettings}
+          onPrintReceipt={handlePrintReceipt}
           onRevealPin={onRevealTablePin}
           onRotatePin={onRotateTablePin}
           onMigrateLegacyPin={onMigrateLegacyTablePin}
@@ -629,6 +685,18 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           onConfirm={handleConfirmEndEmptySession}
         />
       )}
+
+      {/* Mẫu in nhiệt hóa đơn / phiếu tạm tính K80 & K58 (portal trực tiếp vào body để trang in co vừa đúng nội dung) */}
+      {printableReceipt &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <TableReceiptPrintView
+            receipt={printableReceipt.data}
+            storeName={storeName}
+            paperSize={receiptPrintSettings.paperSize}
+          />,
+          document.body,
+        )}
     </div>
   );
 };

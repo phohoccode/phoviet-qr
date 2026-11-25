@@ -7,6 +7,9 @@ import { TableBillSettlementSheet } from '@/components/owner/tables/TableBillSet
 import { TableSettlementDialog } from '@/components/owner/tables/TableBillDialogs';
 import { TablePaymentMethodPanel } from '@/components/owner/tables/TablePaymentMethodPanel';
 import { StoreBankTransferCard } from '@/components/owner/settings/StoreBankTransferCard';
+import { TableReceiptPrintView } from '@/components/owner/tables/TableReceiptPrintView';
+import { ReceiptPrintSettingsCard } from '@/components/owner/settings/ReceiptPrintSettingsCard';
+import { buildPrintableReceiptData } from '@/components/owner/tables/receipt-view-model';
 import {
   HIGH_VALUE_BILL_THRESHOLD_VND,
   describeExternalBillUpdate,
@@ -182,6 +185,10 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     expect(html).toContain('50k');
     expect(html).toContain('Khách đưa');
     expect(html).toContain('Tiền thối lại');
+    expect(html).toContain('In tạm tính');
+    expect(html).toContain('In hóa đơn sau khi xác nhận');
+    expect(html).toContain('K80');
+    expect(html).toContain('K58');
     expect(html).toContain('Xác nhận đã thu tiền mặt &amp; Giải phóng bàn');
     expect(html).toContain('Thu tiền nhưng giữ bàn');
     expect(html).toContain('Hủy chốt / Mở lại gọi món');
@@ -326,5 +333,112 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     expect(html).toContain('Đã cấu hình');
     expect(html).toContain('001100123456');
     expect(html).toContain('Lưu tài khoản');
+  });
+
+  it('9. Hỗ trợ In tạm tính, In lại hóa đơn và template khổ nhiệt K80/K58', () => {
+    const bill = makeBill();
+    const provisionalReceipt = buildPrintableReceiptData({
+      bill,
+      kind: 'provisional',
+      printedAtIso: '2026-11-25T12:00:00Z',
+    });
+
+    const htmlProvisional = renderToStaticMarkup(
+      React.createElement(TableReceiptPrintView, {
+        receipt: provisionalReceipt,
+        storeName: 'Phở Việt',
+        paperSize: 'k58',
+      }),
+    );
+
+    expect(htmlProvisional).toContain('data-paper-size="k58"');
+    expect(htmlProvisional).toContain('Phở Việt');
+    expect(htmlProvisional).toContain('PHIẾU TẠM TÍNH');
+    expect(htmlProvisional).toContain('Bàn 02');
+    expect(htmlProvisional).toContain('8bdede11');
+    expect(htmlProvisional).toContain('Chưa thanh toán (Tạm tính)');
+
+    const closedBill = makeBill({
+      session: {
+        ...bill.session,
+        status: 'closed',
+        paymentStatus: 'paid',
+      },
+      settledAt: '2026-11-25T12:05:00Z',
+      paymentMethod: 'bank_transfer',
+      canSettle: false,
+    });
+    const closedHtml = renderToStaticMarkup(
+      React.createElement(TableBillSettlementSheet, {
+        table: {
+          id: closedBill.table.id,
+          label: closedBill.table.label,
+          active: true,
+          updatedAt: '2026-11-25T12:05:00Z',
+          qr: null,
+          session: closedBill.session,
+        },
+        bill: closedBill,
+        isOpen: true,
+        onClose: vi.fn(),
+      }),
+    );
+    expect(closedHtml).toContain('In lại hóa đơn');
+
+    const finalReceipt = buildPrintableReceiptData({
+      bill: closedBill,
+      kind: 'final',
+      printedAtIso: '2026-11-25T12:05:00Z',
+    });
+    const htmlFinal = renderToStaticMarkup(
+      React.createElement(TableReceiptPrintView, {
+        receipt: finalReceipt,
+        storeName: 'Phở Việt',
+        paperSize: 'k80',
+      }),
+    );
+    expect(htmlFinal).toContain('data-paper-size="k80"');
+    expect(htmlFinal).toContain('HÓA ĐƠN THANH TOÁN');
+    expect(htmlFinal).toContain('Chuyển khoản');
+
+    const settingsHtml = renderToStaticMarkup(
+      React.createElement(ReceiptPrintSettingsCard),
+    );
+    expect(settingsHtml).toContain('In hóa đơn nhiệt (K80 / K58)');
+    expect(settingsHtml).toContain('K80 (80mm)');
+    expect(settingsHtml).toContain('K58 (58mm)');
+  });
+
+  it('10. Bàn mở phiên trống (orderCount = 0) không render số 0 lạc trên header', () => {
+    const emptyBill = makeBill({
+      session: {
+        ...makeBill().session,
+        status: 'open',
+        orderCount: 0,
+        totalVnd: 0,
+      },
+      orders: [],
+      totalVnd: 0,
+      canSettle: false,
+    });
+    const html = renderToStaticMarkup(
+      React.createElement(TableBillSettlementSheet, {
+        table: {
+          id: emptyBill.table.id,
+          label: 'Bàn 01',
+          active: true,
+          updatedAt: '2026-11-25T12:00:00Z',
+          qr: null,
+          session: emptyBill.session,
+        },
+        bill: emptyBill,
+        isOpen: true,
+        onClose: vi.fn(),
+        onRefreshBill: vi.fn(),
+      }),
+    );
+
+    expect(html).toContain('Bàn chưa có đơn hàng');
+    expect(html).not.toContain('>0<');
   });
 });

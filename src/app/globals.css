@@ -86,8 +86,8 @@ html {
     padding: 0 !important;
   }
 
-  /* Ẩn toàn bộ shell giao diện dashboard khi in */
-  body * {
+  /* Ẩn toàn bộ shell giao diện dashboard khi in QR */
+  body:not([data-print-mode="receipt"]) * {
     visibility: hidden;
   }
 
@@ -115,6 +115,54 @@ html {
     align-items: center !important;
     justify-content: center !important;
     z-index: 999999;
+  }
+
+  /* ==========================================================================
+     Print Stylesheet for Thermal Bill Receipts (K80 / K58)
+     - Ẩn toàn bộ con trực tiếp của body ngoại trừ #receipt-printable-area để trang in co đúng kích thước nội dung bill.
+     ========================================================================== */
+  body[data-print-mode="receipt"],
+  html:has(body[data-print-mode="receipt"]) {
+    background: #ffffff !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body[data-print-mode="receipt"] > *:not(#receipt-printable-area) {
+    display: none !important;
+  }
+
+  body:not([data-print-mode="receipt"]) #receipt-printable-area {
+    display: none !important;
+  }
+
+  body[data-print-mode="receipt"] #receipt-printable-area,
+  body[data-print-mode="receipt"] #receipt-printable-area * {
+    visibility: visible !important;
+  }
+
+  body[data-print-mode="receipt"] #receipt-printable-area {
+    display: block !important;
+    position: static !important;
+    box-sizing: border-box !important;
+    margin: 0 auto !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body[data-print-mode="receipt"] #receipt-printable-area[data-paper-size="k80"] {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    padding: 3.5mm 4mm !important;
+  }
+
+  body[data-print-mode="receipt"] #receipt-printable-area[data-paper-size="k58"] {
+    width: 58mm !important;
+    max-width: 58mm !important;
+    padding: 2.5mm 3mm !important;
   }
 }
 

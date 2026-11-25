@@ -98,7 +98,7 @@ export function OrderTrackingDetails({
           </div>
         </div>
       ) : (
-        <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2.5 text-xs text-[#55605C]">
+        <div className="pt-3 border-t border-slate-200/70 flex items-start gap-2.5 text-xs text-[#55605C]">
           <Info
             className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
             aria-hidden="true"

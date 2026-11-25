@@ -496,7 +496,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   </div>
 
                   {/* Hướng dẫn thanh toán tại quầy */}
-                  <div className="p-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2 text-xs text-[#55605C]">
+                  <div className="flex items-start gap-2 text-xs text-[#55605C] pt-3 border-t border-slate-200/70">
                     <Info
                       className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
                       aria-hidden="true"

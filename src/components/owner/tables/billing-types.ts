@@ -6,6 +6,7 @@ import type {
 import type { TableBillView, TablePaymentMethod } from '../../customer/bill/types';
 import type { ToastVariant } from '@/components/ui/Toast';
 import type { StoreBankTransferSettingsView } from '@/lib/validations/bank-transfer-settings';
+import type { PrintableReceiptData } from './receipt-view-model';
 
 export interface OwnerTableBillSettlementProps {
   table: TableSummary;
@@ -44,6 +45,7 @@ export interface OwnerTableBillSettlementProps {
   onNavigateToOrders?: () => void;
   bankTransferSettings?: StoreBankTransferSettingsView | null;
   onNavigateToSettings?: () => void;
+  onPrintReceipt?: (receipt: PrintableReceiptData) => void;
   // Phase 2 PIN Lifecycle preserved props
   onRevealPin?: (tableId: string) => Promise<{ pin: string; isLegacy?: boolean }>;
   onRotatePin?: (tableId: string) => Promise<{ pin: string }>;

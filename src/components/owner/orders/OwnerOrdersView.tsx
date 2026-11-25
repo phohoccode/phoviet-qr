@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
-import dynamic from "next/dynamic";
 import {
   X,
   AlertTriangle,
@@ -23,20 +22,9 @@ import type { ConnectionViewState } from "@/components/realtime";
 import { useOwnerOrdersQuery } from "./use-owner-orders-query";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { Drawer, Toast, useToastState } from "@/components/ui";
-
-const TakeawayPickupVerificationDialog = dynamic(() =>
-  import("./TakeawayPickupVerificationDialog").then(
-    (m) => m.TakeawayPickupVerificationDialog,
-  ),
-);
-const TakeawayCashConfirmDialog = dynamic(() =>
-  import("./TakeawayCashConfirmDialog").then(
-    (m) => m.TakeawayCashConfirmDialog,
-  ),
-);
-const DineInCancelOrderDialog = dynamic(() =>
-  import("./DineInCancelOrderDialog").then((m) => m.DineInCancelOrderDialog),
-);
+import { TakeawayPickupVerificationDialog } from "./TakeawayPickupVerificationDialog";
+import { TakeawayCashConfirmDialog } from "./TakeawayCashConfirmDialog";
+import { DineInCancelOrderDialog } from "./DineInCancelOrderDialog";
 
 export interface OwnerOrdersViewProps {
   initialOrders?: OrderDetail[];
