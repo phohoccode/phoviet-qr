@@ -355,16 +355,28 @@ function replaceLine(
   previousKey: string | null,
   line: DraftCartLine,
 ): CartState {
-  const lines = state.lines
-    .filter((row) => row.lineKey !== previousKey)
-    .map((row) => ({ ...row }));
+  const previousIndex =
+    previousKey !== null
+      ? state.lines.findIndex((row) => row.lineKey === previousKey)
+      : -1;
+  const lines = state.lines.map((row) => ({ ...row }));
   const existing = !line.noteNeedsReview
-    ? lines.find((row) => !row.noteNeedsReview && row.lineKey === line.lineKey)
+    ? lines.find(
+        (row, idx) =>
+          idx !== previousIndex &&
+          !row.noteNeedsReview &&
+          row.lineKey === line.lineKey,
+      )
     : undefined;
   if (existing) {
     if (existing.quantity + line.quantity > CART_LIMITS.maxQuantity)
       return failed(state, cartIssue("QUANTITY_INVALID", existing.lineKey));
     existing.quantity += line.quantity;
+    if (previousIndex !== -1) {
+      lines.splice(previousIndex, 1);
+    }
+  } else if (previousIndex !== -1) {
+    lines[previousIndex] = line;
   } else lines.push(line);
   if (
     lines.length > CART_LIMITS.maxLines ||

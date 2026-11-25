@@ -12,6 +12,8 @@ const line = z.strictObject({
   variantName: z.string().nullable(),
   toppings: z.array(z.string()).max(50),
   note: z.string().nullable(),
+  station: z.enum(["food", "drink"]).optional(),
+  categoryName: z.string().nullable().optional(),
 });
 
 export const kitchenSnapshot = z.strictObject({

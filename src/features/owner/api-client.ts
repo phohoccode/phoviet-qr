@@ -3,7 +3,7 @@ import { menuRequest, MenuApiError } from "@/features/customer/api-client";
 import { prepareMenuImage } from "./menu-image";
 import type { OwnerTablePinView, RotateTablePinInput } from "@contracts";
 import type { TableBillView, SettleSessionInput, SessionSettlementResult, CloseEmptySessionInput, SessionLifecycleResult } from "@contracts";
-import type { OwnerOrdersQuery, OwnerOrdersView, OwnerOrdersSyncInput, OwnerOrdersSyncView, RequestCommand, OrderDetail, OrderTransitionInput, CompleteOrderInput } from "@contracts";
+import type { OwnerOrdersQuery, OwnerOrdersView, OwnerOrdersSyncInput, OwnerOrdersSyncView, RequestCommand, OrderDetail, OrderTransitionInput, CompleteOrderInput, ServeOrderItemsInput } from "@contracts";
 import type { OwnerTableList, OwnerTable, OwnerQrCode, CreateTableInput, UpdateTableInput, WriteQrInput, RotateQrInput } from "@/types/contracts/table-qr";
 import type { CancelOwnerOrderInput, CancelOwnerOrderResult } from '@contracts';
 export { MenuApiError };
@@ -33,6 +33,7 @@ export const claimNextOrder = (input: RequestCommand): Promise<OrderDetail | nul
 export const markOrderReady = (id: string, input: OrderTransitionInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/ready`, "POST", input);
 export const cancelOwnerOrder = (id:string,input:CancelOwnerOrderInput):Promise<CancelOwnerOrderResult> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/cancel`,'POST',input);
 export const completeOrder = (id: string, input: CompleteOrderInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/complete`, "POST", input);
+export const serveOrderItems = (id: string, input: ServeOrderItemsInput): Promise<OrderDetail> => menuRequest(`/api/owner/orders/${encodeURIComponent(id)}/serve-items`, "POST", input);
 export const confirmOwnerCashPayment = (
   orderId: string,
   input: { requestId: string; receivedConfirmed: true }

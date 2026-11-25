@@ -7,8 +7,7 @@ import {
   isStaleLifecycleError,
 } from "./table-lifecycle-view-model";
 import type { TableBillView } from "../../customer/bill/types";
-
-type ToastType = "success" | "error" | "info";
+import type { ToastVariant } from "@/components/ui/Toast";
 
 interface UseTableManagementLifecycleInput {
   tables: OwnerTable[];
@@ -16,7 +15,7 @@ interface UseTableManagementLifecycleInput {
   setSelectedTableForDetail: Dispatch<SetStateAction<OwnerTable | null>>;
   setTableBill: Dispatch<SetStateAction<TableBillView | null>>;
   onRefresh?: () => void | Promise<void>;
-  onToast: (type: ToastType, message: string) => void;
+  onToast: (type: ToastVariant, message: string, description?: string) => void;
   onTableUpdated?: (table: OwnerTable) => void;
   onEndEmptySession?: (
     tableId: string,
@@ -56,7 +55,7 @@ export function useTableManagementLifecycle({
     if (!staleResult.isStale) return;
 
     const timer = window.setTimeout(() => {
-      onToast("info", staleResult.message || "Trạng thái bàn đã thay đổi ở thiết bị khác.");
+      onToast("info", "Bàn vừa thay đổi");
       if (staleResult.reason === "session_closed" || staleResult.reason === "table_missing") {
         setSelectedTableForDetail(null);
         setTableBill(null);
@@ -119,13 +118,13 @@ export function useTableManagementLifecycle({
         });
       }
       delete pendingEndEmptyRequestIdsRef.current[sessionId];
-      onToast("success", `Đã kết thúc phiên của ${table.label}. Bàn đã sẵn sàng mở phiên mới.`);
+      onToast("success", `Đã đóng ${table.label}`);
       setTableToEndEmptySession(null);
       onTableUpdated?.({ ...table, session: null });
       await onRefresh?.();
     } catch (error: unknown) {
       if (isStaleLifecycleError(error)) {
-        onToast("info", "Trạng thái bàn đã thay đổi ở thiết bị khác.");
+        onToast("info", "Bàn vừa thay đổi");
         setTableToEndEmptySession(null);
         delete pendingEndEmptyRequestIdsRef.current[sessionId];
         void onRefresh?.();

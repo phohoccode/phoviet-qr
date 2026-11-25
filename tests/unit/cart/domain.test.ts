@@ -28,6 +28,23 @@ describe("cart intent and integer preview",()=>{
   state=cartReducer(state,{type:"remove",lineKey:state.lines[0].lineKey});expect(getCartView(state)).toMatchObject({isEmpty:true,itemCount:0,estimatedSubtotalVnd:0});
   state=cartReducer(add(state),{type:"clear"});expect(state.lines).toEqual([]);
  });
+ it("preserves original line order when incrementing, decrementing, or editing non-merging items",()=>{
+  const items=menu().items;
+  let state=add(readyState(),{...selection(1),menuItemId:items[0].id,note:"món 1"});
+  state=add(state,{...selection(2),menuItemId:items[2].id,note:"món 2"});
+  state=add(state,{...selection(3),menuItemId:items[3].id,note:"món 3"});
+  const orderKeys=state.lines.map(line=>line.lineKey);
+  // Tăng/giảm số lượng món đầu tiên và món giữa phải giữ nguyên vị trí
+  state=cartReducer(state,{type:"quantity",lineKey:orderKeys[0],quantity:4});
+  state=cartReducer(state,{type:"quantity",lineKey:orderKeys[1],quantity:1});
+  expect(state.lines.map(line=>line.lineKey)).toEqual(orderKeys);
+  expect(state.lines.map(line=>line.quantity)).toEqual([4,1,3]);
+  // Sửa ghi chú món đầu tiên (không trùng với dòng khác) cũng giữ nguyên vị trí đầu danh sách
+  state=cartReducer(state,{type:"note",lineKey:orderKeys[0],note:"món 1 đã sửa"});
+  expect(state.lines[0].note).toBe("món 1 đã sửa");
+  expect(state.lines[1].lineKey).toBe(orderKeys[1]);
+  expect(state.lines[2].lineKey).toBe(orderKeys[2]);
+ });
  it("rejects unavailable/hidden/missing items, foreign/unavailable/repeated options, unsafe input",()=>{
   const base=readyState();
   for(const quantity of [NaN,Infinity,0,-1,1.5,100])expect(add(base,{...selection(),quantity}).lastIssue?.code).toBe("QUANTITY_INVALID");

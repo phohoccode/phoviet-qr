@@ -6,6 +6,7 @@ import {
 import {
   CONFIG_MAX_AGE_MS, enabledConfig, unsubscribeBrowser, writeDisableIntent,
 } from "./web-push-browser";
+import { iosToast } from "@/components/ui/Toast";
 import type { WebPushContext } from "./use-web-push-sync";
 
 interface WebPushCommandContext extends WebPushContext {
@@ -63,15 +64,15 @@ export function useWebPushCommands({
         const config = await loadConfig();
         if (!current()) return;
         setStatus(enabledConfig(config) ? "default" : "error");
-        if (enabledConfig(config))
-          setSuccessMessage(
-            "Đã kết nối dịch vụ thông báo. Bấm Bật thông báo để tiếp tục.",
-          );
-        else
+        if (enabledConfig(config)) {
+          setSuccessMessage("Đã kết nối thông báo");
+          iosToast.success("Đã kết nối thông báo");
+        } else {
           setErrorMessage(
             config.isBlockedNotice ||
               "Dịch vụ thông báo đang tạm tắt. Vui lòng thử lại sau.",
           );
+        }
       } catch {
         if (current()) {
           setStatus("error");
@@ -194,7 +195,8 @@ export function useWebPushCommands({
       workRef.current.activeSubscription = subscription;
       setPreferences(saved.deviceState.preferences);
       setStatus("active");
-      setSuccessMessage("Đã bật thông báo trên thiết bị này thành công.");
+      setSuccessMessage("Đã bật thông báo");
+      iosToast.success("Đã bật thông báo");
     } catch (error) {
       if (current()) {
         workRef.current.activeSubscription = null;
@@ -262,7 +264,8 @@ export function useWebPushCommands({
         );
       writeDisableIntent("disabled");
       setStatus("default");
-      setSuccessMessage("Đã tắt thông báo trên thiết bị này.");
+      setSuccessMessage("Đã tắt thông báo");
+      iosToast.info("Đã tắt thông báo");
     } catch (error) {
       if (current()) {
         setStatus("error");
@@ -304,7 +307,8 @@ export function useWebPushCommands({
       if (!current()) return;
       if (result.success) {
         testRequestIdRef.current = null;
-        setSuccessMessage(result.message);
+        setSuccessMessage("Đã gửi thử nghiệm");
+        iosToast.success("Đã gửi thử nghiệm");
       } else setErrorMessage(result.message);
     } catch {
       if (current())
@@ -335,7 +339,8 @@ export function useWebPushCommands({
         if (!current()) return;
         if (result.success && result.deviceState?.status === "active") {
           setPreferences(result.deviceState.preferences);
-          setSuccessMessage("Đã cập nhật tùy chọn thông báo thành công.");
+          setSuccessMessage("Đã lưu tùy chọn");
+          iosToast.success("Đã lưu tùy chọn");
         } else
           setErrorMessage(
             result.message || "Không thể cập nhật tùy chọn thông báo.",

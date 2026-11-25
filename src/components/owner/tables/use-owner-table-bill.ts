@@ -105,7 +105,7 @@ export function useOwnerTableBill({ tables, resolveActiveTableQr, onFetchTableBi
     const result = await settleOwnerSession(sessionId, {
       requestId: requestId || crypto.randomUUID(), action: 'confirm_received',
       expectedVersion: Number(expectedVersion), expectedBillVersion: String(expectedBillVersion || ''),
-      paymentMethod, receivedConfirmed: true,
+      paymentMethod, receivedConfirmed: true, completeOutstanding: true,
     });
     projectSession(sessionId, result.bill);
     await onRefresh?.();

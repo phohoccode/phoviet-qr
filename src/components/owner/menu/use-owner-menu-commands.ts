@@ -3,6 +3,7 @@ import type { OwnerMenuItem } from '../../../../docs/contracts/types';
 import type { CategoryItem } from './owner-menu-view-model';
 import type { OwnerMenuViewProps } from './OwnerMenuView';
 import { updateMenuItem, deleteCategory, deleteMenuItem, MenuApiError } from '@/features/owner/api-client';
+import type { ToastData } from '@/components/ui/Toast';
 
 type Input = Pick<OwnerMenuViewProps, 'onDeleteCategory' | 'onDeleteMenuItem'> & {
   items: OwnerMenuItem[];
@@ -10,7 +11,7 @@ type Input = Pick<OwnerMenuViewProps, 'onDeleteCategory' | 'onDeleteMenuItem'> &
   setCategories: Dispatch<SetStateAction<CategoryItem[]>>;
   selectedCategoryId: string;
   setSelectedCategoryId: Dispatch<SetStateAction<string>>;
-  setNotification: Dispatch<SetStateAction<{ type: 'success' | 'error'; message: string } | null>>;
+  setNotification: (next: ToastData | null | ((prev: ToastData | null) => ToastData | null)) => void;
   loadMenu: () => Promise<void>;
 };
 
@@ -66,7 +67,8 @@ export function useOwnerMenuCommands({
       }
       setNotification({
         type: 'success',
-        message: `Đã xóa danh mục "${cat.name}" thành công.`,
+        message: 'Đã xóa danh mục',
+        description: cat.name,
       });
       setCategoryToDelete(null);
       void loadMenu();
@@ -75,16 +77,16 @@ export function useOwnerMenuCommands({
         if (err.status === 409 || err.status === 400) {
           const msg = 'Danh mục vẫn chứa món. Hãy chuyển hoặc xóa các món trước.';
           setDeleteCategoryError(msg);
-          setNotification({ type: 'error', message: msg });
+          setNotification({ type: 'warning', message: 'Danh mục còn món' });
           return;
         }
         const msg = err.error?.message || 'Không thể xóa danh mục. Vui lòng thử lại.';
         setDeleteCategoryError(msg);
-        setNotification({ type: 'error', message: msg });
+        setNotification({ type: 'error', message: 'Không thể xóa danh mục' });
       } else {
         const msg = err instanceof Error ? err.message : 'Lỗi kết nối khi xóa danh mục.';
         setDeleteCategoryError(msg);
-        setNotification({ type: 'error', message: msg });
+        setNotification({ type: 'error', message: 'Lỗi kết nối' });
       }
     } finally {
       setIsDeletingCategory(false);
@@ -106,7 +108,8 @@ export function useOwnerMenuCommands({
       setItems((prev) => prev.filter((it) => it.id !== itemToDelete.id));
       setNotification({
         type: 'success',
-        message: `Đã xóa món "${itemToDelete.name}" thành công.`,
+        message: 'Đã xóa món',
+        description: itemToDelete.name,
       });
       setItemToDelete(null);
     } catch (err: unknown) {
@@ -117,7 +120,7 @@ export function useOwnerMenuCommands({
           ? err.message
           : 'Lỗi kết nối khi xóa món ăn.';
       setDeleteItemError(msg);
-      setNotification({ type: 'error', message: msg });
+      setNotification({ type: 'error', message: 'Không thể xóa món' });
     } finally {
       setIsDeletingItem(false);
     }
@@ -151,7 +154,8 @@ export function useOwnerMenuCommands({
       setItems((prev) => prev.map((it) => (it.id === item.id ? updated : it)));
       setNotification({
         type: 'success',
-        message: `Đã đổi trạng thái "${item.name}" sang ${newAvailable ? 'Còn hàng' : 'Hết hàng'}.`,
+        message: newAvailable ? 'Đã bật còn hàng' : 'Đã báo hết hàng',
+        description: item.name,
       });
     } catch (err: unknown) {
       if (err instanceof MenuApiError && err.status === 409) {
@@ -159,20 +163,20 @@ export function useOwnerMenuCommands({
         delete toggleRequestIdsRef.current[item.id];
         loadMenu();
         setNotification({
-          type: 'error',
-          message: 'Dữ liệu món đã được cập nhật bởi phiên làm việc khác (CAS stale). Đang làm mới...',
+          type: 'warning',
+          message: 'Dữ liệu vừa thay đổi',
         });
       } else if (err instanceof MenuApiError) {
         delete toggleRequestIdsRef.current[item.id];
         setNotification({
           type: 'error',
-          message: err.error.message || `Không thể đổi trạng thái món "${item.name}".`,
+          message: 'Không thể cập nhật món',
         });
       } else {
         // Lỗi mạng: Giữ lại requestId để khi người dùng click lại sẽ replay cùng key (UI-02)
         setNotification({
           type: 'error',
-          message: `Không thể cập nhật "${item.name}". Vui lòng thử lại.`,
+          message: 'Mất kết nối mạng',
         });
       }
     } finally {

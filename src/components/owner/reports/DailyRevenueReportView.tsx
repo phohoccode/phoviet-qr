@@ -170,12 +170,14 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
       reportData.reconciliation.warnings.length === 0);
 
   return (
-    <div className={`space-y-3 sm:space-y-4 md:space-y-5 ${className}`}>
+    <div
+      className={`w-full min-w-0 max-w-full overflow-x-hidden space-y-3 sm:space-y-4 md:space-y-5 ${className}`}
+    >
       {/* =====================================================================
           1. HEADER ĐIỀU KHIỂN & BỘ LỌC MOBILE (< md)
           Flat UI: Nằm trực tiếp trên nền, không bọc card ngoài, phân cách đường kẻ mảnh
          ===================================================================== */}
-      <section className="md:hidden space-y-3 pb-3 border-b border-slate-200/70">
+      <section className="md:hidden w-full min-w-0 space-y-3 pb-3 border-b border-slate-200/70">
         {/* Hàng 1: Tiêu đề + Timestamp gọn + Nút CSV outline */}
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -225,7 +227,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           </button>
 
           {/* Custom Date Pill với input date overlay để chọn ngày trên mobile */}
-          <div className="relative shrink-0">
+          <div className="relative shrink-0 overflow-hidden rounded-xl">
             <button
               type="button"
               className={`h-9 flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-semibold border active:scale-[0.98] transition-all ${
@@ -245,7 +247,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
               type="date"
               value={selectedDate}
               onChange={(e) => handleDateChange(e.target.value)}
-              className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
+              className="absolute inset-0 opacity-0 cursor-pointer w-full max-w-full min-w-0 h-full z-10 overflow-hidden"
               aria-label="Chọn ngày xem báo cáo"
             />
           </div>
@@ -696,13 +698,13 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                 </section>
               )}
 
-              {/* 5. Insight Card: Doanh thu theo danh mục món */}
+              {/* 5. Insight Card: Doanh thu theo danh mục */}
               {sortedCategories.length > 0 && (
                 <section className="bg-white rounded-xl border border-slate-200/75 p-4 shadow-none space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-[13px] font-bold text-slate-900 flex items-center gap-1.5">
                       <Flame className="w-4 h-4 text-amber-500" />
-                      <span>Doanh thu theo danh mục món</span>
+                      <span>Doanh thu theo danh mục</span>
                     </h3>
                     <span className="text-[11px] font-medium text-slate-400">
                       Theo doanh thu

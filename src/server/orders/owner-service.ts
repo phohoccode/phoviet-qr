@@ -1,17 +1,17 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
-import type { CompleteOrderInput, OrderDetail, OrderTransitionInput, OwnerOrdersQuery, OwnerOrdersView, OwnerOrdersSyncInput, OwnerOrdersSyncView, RequestCommand } from "@contracts";
+import type { CompleteOrderInput, OrderDetail, OrderTransitionInput, OwnerOrdersQuery, OwnerOrdersView, OwnerOrdersSyncInput, OwnerOrdersSyncView, RequestCommand, ServeOrderItemsInput } from "@contracts";
 import type { OwnerContext } from "@/server/auth/verify-owner";
 import { ApiFault, validate } from "@/server/security/api";
-import { claimNextInput, completeOrderInput, ownerOrdersCursor, ownerOrdersQuery, ownerOrdersSyncInput, readyOrderInput } from "@/lib/validations/owner-orders";
+import { claimNextInput, completeOrderInput, ownerOrdersCursor, ownerOrdersQuery, ownerOrdersSyncInput, readyOrderInput, serveOrderItemsInput } from "@/lib/validations/owner-orders";
 import { getServerEnv } from "@/lib/env/server";
-import { orderResponse, orderSummaryResponse, orderId } from "@/lib/validations/orders";
+import { orderResponse, orderId } from "@/lib/validations/orders";
 import { OrderFault } from "./database";
 import { executeOwnerOrder, executeOwnerOrdersSync } from "./owner-database";
 import { completeTakeawayPickup } from "@/server/pickup/service";
 import { legacyOwnerCashRpc } from "./legacy-owner-cash";
-import { ownerOrderDetailResponse } from '@/lib/validations/order-cancellation';
+import { ownerOrderDetailResponse, ownerOrderSummaryResponse } from '@/lib/validations/order-cancellation';
 
 const context = (owner: OwnerContext) => ({ storeId: owner.storeId, ownerId: owner.authUserId });
 function snapshot(value: unknown): OrderDetail {
@@ -20,7 +20,7 @@ function snapshot(value: unknown): OrderDetail {
   return parsed.data;
 }
 const listResponse = z.strictObject({
-  storeId: orderId, orders: z.array(orderSummaryResponse).max(50), detail: ownerOrderDetailResponse.nullable(),
+  storeId: orderId, orders: z.array(ownerOrderSummaryResponse).max(50), detail: ownerOrderDetailResponse.nullable(),
   counts: z.strictObject({ accepted: z.number().int().nonnegative(), preparing: z.number().int().nonnegative(), ready: z.number().int().nonnegative(), paymentException: z.number().int().nonnegative() }),
   total: z.number().int().nonnegative(), countAsOf: z.iso.datetime({ offset: true }),
   rowRevisions: z.record(z.string(), z.string().regex(/^[a-f0-9]{32}$/)),
@@ -102,6 +102,9 @@ export async function claimNextOrder(owner: OwnerContext, input: RequestCommand)
 }
 export async function markOwnerOrderReady(owner: OwnerContext, id: string, input: OrderTransitionInput): Promise<OrderDetail> {
   return snapshot(await executeOwnerOrder("ready", { ...context(owner), orderId: validate(orderId, id), ...validate(readyOrderInput, input) }));
+}
+export async function serveOwnerOrderItems(owner: OwnerContext, id: string, input: ServeOrderItemsInput): Promise<OrderDetail> {
+  return snapshot(await executeOwnerOrder("serve_items", { ...context(owner), orderId: validate(orderId, id), ...validate(serveOrderItemsInput, input) }));
 }
 export async function completeOwnerOrder(owner: OwnerContext, id: string, input: CompleteOrderInput): Promise<OrderDetail> {
   const target = validate(orderId, id);

@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction, type RefObject } from 'react';
-import type { OrderDetail } from '../../../../docs/contracts/types';
-import { claimNextOrder, markOrderReady, completeOrder, MenuApiError } from '@/features/owner/api-client';
+import type { KitchenStation, OrderDetail, OrderSummary } from '../../../../docs/contracts/types';
+import { claimNextOrder, markOrderReady, completeOrder, serveOrderItems, MenuApiError } from '@/features/owner/api-client';
+import type { ToastVariant } from '@/components/ui/Toast';
 import { useOwnerOrderDialogActions } from './use-owner-order-dialog-actions';
 
 interface Input {
@@ -8,7 +9,7 @@ interface Input {
   selectedOrderIdRef: RefObject<string | null>;
   setSelectedOrderId: Dispatch<SetStateAction<string | null>>;
   setSelectedOrder: Dispatch<SetStateAction<OrderDetail | null>>;
-  showToast: (type: 'success' | 'info' | 'error', message: string) => void;
+  showToast: (type: ToastVariant, message: string) => void;
   loadOrders: (isManual?: boolean) => Promise<void>;
 }
 
@@ -19,7 +20,7 @@ export function useOwnerOrderActions({
 }: Input) {
   const [isClaiming, setIsClaiming] = useState<boolean>(false);
   const [isActionPending, setIsActionPending] = useState<boolean>(false);
-  const [pendingActionType, setPendingActionType] = useState<'ready' | 'complete' | null>(null);
+  const [pendingActionType, setPendingActionType] = useState<'ready' | 'complete' | 'serve_items' | null>(null);
   const [pendingActionOrderId, setPendingActionOrderId] = useState<string | null>(null);
 
   const dialogActions = useOwnerOrderDialogActions({
@@ -30,16 +31,17 @@ export function useOwnerOrderActions({
   });
   const { handleVerifyTakeawayPickup } = dialogActions;
 
-  // Stable UUID ref cho claim FIFO
+  // Stable UUID ref cho claim FIFO (dành cho đơn Mua mang đi Chờ xác nhận)
   const claimRequestIdRef = useRef<string | null>(null);
 
-  // F02: Immutable transition intent ref { action, orderId, expectedVersion, requestId, type }
+  // Immutable transition intent ref
   const pendingTransitionRef = useRef<{
-    action: 'ready' | 'complete';
+    action: 'ready' | 'complete' | 'serve_items';
     orderId: string;
     expectedVersion: number;
     requestId: string;
     type?: 'dine_in' | 'takeaway';
+    targetKey?: string;
   } | null>(null);
 
   const handleClaimNext = useCallback(async () => {
@@ -55,57 +57,46 @@ export function useOwnerOrderActions({
     try {
       const claimedOrder = await claimNextOrder({ requestId: targetRequestId });
 
-      // Thành công: hủy requestId chờ
       claimRequestIdRef.current = null;
 
       if (!claimedOrder) {
-        // Queue trống: thông báo thân thiện
-        showToast('info', 'Hiện chưa có đơn nào đang chờ làm trong hàng đợi.');
+        showToast('info', 'Không có đơn chờ');
         await loadOrders(false);
         return;
       }
 
-      // Đã nhận được đơn cũ nhất theo FIFO: tự động chọn đơn này
       setSelectedOrderId(claimedOrder.id);
       setSelectedOrder(claimedOrder);
       selectedOrderIdRef.current = claimedOrder.id;
       const ticketStr = claimedOrder.ticketNo
         ? `#${String(claimedOrder.ticketNo).padStart(3, '0')}`
         : `#${claimedOrder.id.slice(0, 6)}`;
-      showToast('success', `Đã tiếp nhận đơn ${ticketStr} vào danh sách đang làm.`);
+      showToast('success', `Đã nhận đơn ${ticketStr}`);
 
-      // Refresh lại danh sách và đếm số lượng
       await loadOrders(false);
     } catch (err: unknown) {
       if (err instanceof MenuApiError) {
         if (err.status === 409) {
-          // Xung đột chuyển trạng thái: refetch lại
           claimRequestIdRef.current = null;
-          showToast('error', 'Hàng đợi vừa được cập nhật bởi thao tác khác. Đang làm mới...');
+          showToast('warning', 'Hàng đợi vừa đổi');
           await loadOrders(false);
         } else if (err.status === 401 || err.status === 403) {
           claimRequestIdRef.current = null;
-          showToast('error', 'Bạn không có quyền thực hiện tiếp nhận đơn hàng.');
+          showToast('error', 'Không có quyền');
         } else if (err.status >= 500) {
-          // Lỗi 500: trạng thái không chắc chắn -> giữ nguyên claimRequestIdRef để retry an toàn
-          showToast('error', 'Hệ thống gặp sự cố khi tiếp nhận đơn. Bấm lại để kiểm tra.');
+          showToast('error', 'Lỗi hệ thống');
         } else {
           claimRequestIdRef.current = null;
-          showToast('error', err.error.message || 'Không thể tiếp nhận đơn.');
+          showToast('error', 'Không thể nhận đơn');
         }
       } else {
-        // Lỗi mạng: giữ requestId
-        showToast('error', 'Mất kết nối mạng. Hãy bấm thử lại để tiếp tục.');
+        showToast('error', 'Mất kết nối mạng');
       }
     } finally {
       setIsClaiming(false);
     }
   }, [isClaiming, loadOrders, showToast, selectedOrderIdRef, setSelectedOrder, setSelectedOrderId]);
 
-  // =========================================================================
-  // THAO TÁC 2: ĐÁNH DẤU MÓN ĐÃ LÀM XONG (R09 POST /api/owner/orders/:id/ready)
-  // F02: Ghi nhận immutable transition intent để tránh race condition khi poll/select
-  // =========================================================================
   const handleMarkReady = useCallback(
     async (order: OrderDetail) => {
       if (isActionPending) return;
@@ -113,7 +104,7 @@ export function useOwnerOrderActions({
       let intent = pendingTransitionRef.current;
       if (intent) {
         if (intent.orderId !== order.id || intent.action !== 'ready') {
-          showToast('error', 'Đang có thao tác chuyển trạng thái đơn hàng khác chưa hoàn tất.');
+          showToast('warning', 'Đang xử lý đơn khác');
           return;
         }
       } else {
@@ -137,27 +128,32 @@ export function useOwnerOrderActions({
         });
 
         pendingTransitionRef.current = null;
-        setSelectedOrder(updatedOrder);
-        showToast('success', `Đơn #${updatedOrder.ticketNo || ''} đã sẵn sàng phục vụ.`);
+        if (selectedOrderIdRef.current === order.id) {
+          setSelectedOrder(updatedOrder);
+        }
+        const ticketStr = updatedOrder.ticketNo
+          ? `#${String(updatedOrder.ticketNo).padStart(3, '0')}`
+          : '';
+        showToast('success', ticketStr ? `Đơn ${ticketStr} sẵn sàng` : 'Đơn đã sẵn sàng');
         await loadOrders(false);
       } catch (err: unknown) {
         if (err instanceof MenuApiError) {
           if (err.status === 409) {
             pendingTransitionRef.current = null;
             if (err.error.code === 'PAYMENT_REVIEW_REQUIRED') {
-              showToast('error', 'Đơn hàng đang cần đối soát thanh toán. Không thể chuyển sang sẵn sàng.');
+              showToast('warning', 'Đơn cần đối soát');
             } else {
-              showToast('error', 'Trạng thái đơn hàng đã được cập nhật ở nơi khác. Đang làm mới...');
+              showToast('info', 'Đơn vừa cập nhật');
             }
             await loadOrders(false);
           } else if (err.status >= 500) {
-            showToast('error', 'Hệ thống gặp sự cố khi xử lý. Bấm lại để thử lại.');
+            showToast('error', 'Lỗi hệ thống');
           } else {
             pendingTransitionRef.current = null;
-            showToast('error', err.error.message || 'Không thể đánh dấu sẵn sàng.');
+            showToast('error', 'Không thể cập nhật');
           }
         } else {
-          showToast('error', 'Mất kết nối mạng. Hãy bấm thử lại để tiếp tục với đúng yêu cầu ban đầu.');
+          showToast('error', 'Mất kết nối mạng');
         }
       } finally {
         setIsActionPending(false);
@@ -165,26 +161,27 @@ export function useOwnerOrderActions({
         setPendingActionOrderId(null);
       }
     },
-    [isActionPending, loadOrders, showToast, setSelectedOrder]
+    [isActionPending, loadOrders, selectedOrderIdRef, showToast, setSelectedOrder]
   );
 
   // =========================================================================
-  // THAO TÁC 3: ĐÁNH DẤU ĐÃ PHỤC VỤ (R10 POST /api/owner/orders/:id/complete)
-  // F02: Ghi nhận immutable transition intent để tránh race condition khi poll/select
+  // ĐÁNH DẤU ĐÃ LÊN MÓN 1 CHẠM (Toàn đơn Tại bàn: preparing -> completed)
   // =========================================================================
   const handleComplete = useCallback(
-    async (order: OrderDetail) => {
+    async (order: OrderSummary | OrderDetail) => {
       if (isActionPending) return;
 
       if (order.type !== 'dine_in') {
-        handleVerifyTakeawayPickup(order);
+        if ('payment' in order && Array.isArray(order.lines)) {
+          handleVerifyTakeawayPickup(order);
+        }
         return;
       }
 
       let intent = pendingTransitionRef.current;
       if (intent) {
         if (intent.orderId !== order.id || intent.action !== 'complete') {
-          showToast('error', 'Đang có thao tác chuyển trạng thái đơn hàng khác chưa hoàn tất.');
+          showToast('warning', 'Đang xử lý đơn khác');
           return;
         }
       } else {
@@ -210,27 +207,28 @@ export function useOwnerOrderActions({
         });
 
         pendingTransitionRef.current = null;
-        setSelectedOrder(updatedOrder);
-        showToast('success', `Đơn #${updatedOrder.ticketNo || ''} đã hoàn tất phục vụ.`);
+        if (selectedOrderIdRef.current === order.id) {
+          setSelectedOrder(updatedOrder);
+        }
+        const ticketStr = updatedOrder.ticketNo
+          ? `#${String(updatedOrder.ticketNo).padStart(3, '0')}`
+          : `#${updatedOrder.id.slice(0, 6)}`;
+        showToast('success', `Đã lên món ${ticketStr}`);
         await loadOrders(false);
       } catch (err: unknown) {
         if (err instanceof MenuApiError) {
-          if (err.status === 409) {
+          if (err.status === 409 || err.status === 400) {
             pendingTransitionRef.current = null;
-            if (err.error.code === 'PAYMENT_REVIEW_REQUIRED') {
-              showToast('error', 'Đơn hàng đang cần đối soát thanh toán. Không thể giao món.');
-            } else {
-              showToast('error', 'Đơn hàng đã được hoàn thành ở nơi khác. Đang làm mới...');
-            }
+            showToast('info', 'Đơn vừa cập nhật');
             await loadOrders(false);
           } else if (err.status >= 500) {
-            showToast('error', 'Hệ thống gặp sự cố khi xử lý. Bấm lại để thử lại.');
+            showToast('error', 'Lỗi hệ thống');
           } else {
             pendingTransitionRef.current = null;
-            showToast('error', err.error.message || 'Không thể xác nhận hoàn thành đơn.');
+            showToast('error', 'Chưa thể hoàn tất');
           }
         } else {
-          showToast('error', 'Mất kết nối mạng. Hãy bấm thử lại để tiếp tục với đúng yêu cầu ban đầu.');
+          showToast('error', 'Mất kết nối mạng');
         }
       } finally {
         setIsActionPending(false);
@@ -238,7 +236,94 @@ export function useOwnerOrderActions({
         setPendingActionOrderId(null);
       }
     },
-    [handleVerifyTakeawayPickup, isActionPending, loadOrders, showToast, setSelectedOrder]
+    [handleVerifyTakeawayPickup, isActionPending, loadOrders, selectedOrderIdRef, showToast, setSelectedOrder]
+  );
+
+  // =========================================================================
+  // ĐÁNH DẤU ĐÃ LÊN THEO TỪNG MÓN HOẶC NHÓM DANH MỤC ("Đồ ăn" vs "Đồ uống (Dì 2)")
+  // =========================================================================
+  const handleServeItems = useCallback(
+    async (
+      order: OrderSummary | OrderDetail,
+      target: { itemIds?: string[]; station?: KitchenStation }
+    ) => {
+      if (isActionPending || order.type !== 'dine_in') return;
+
+      const targetKey = target.station
+        ? `station:${target.station}`
+        : `items:${(target.itemIds ?? []).join(',')}`;
+
+      let intent = pendingTransitionRef.current;
+      if (intent) {
+        if (intent.orderId !== order.id || intent.action !== 'serve_items' || intent.targetKey !== targetKey) {
+          showToast('warning', 'Đang xử lý món khác');
+          return;
+        }
+      } else {
+        intent = {
+          action: 'serve_items',
+          orderId: order.id,
+          expectedVersion: order.version,
+          requestId: crypto.randomUUID(),
+          targetKey,
+        };
+        pendingTransitionRef.current = intent;
+      }
+
+      setIsActionPending(true);
+      setPendingActionType('serve_items');
+      setPendingActionOrderId(order.id);
+
+      try {
+        const updatedOrder = await serveOrderItems(intent.orderId, {
+          requestId: intent.requestId,
+          expectedVersion: intent.expectedVersion,
+          ...(target.itemIds ? { itemIds: target.itemIds } : {}),
+          ...(target.station ? { station: target.station } : {}),
+        });
+
+        pendingTransitionRef.current = null;
+        if (selectedOrderIdRef.current === order.id) {
+          setSelectedOrder(updatedOrder);
+        }
+        const ticketStr = updatedOrder.ticketNo
+          ? `#${String(updatedOrder.ticketNo).padStart(3, '0')}`
+          : `#${updatedOrder.id.slice(0, 6)}`;
+
+        if (updatedOrder.status === 'completed') {
+          showToast('success', `Đã lên đủ ${ticketStr}`);
+        } else if (target.station) {
+          showToast(
+            'success',
+            target.station === 'drink' ? 'Đã lên Quầy nước' : 'Đã lên Bếp phở',
+          );
+        } else {
+          showToast('success', 'Đã lên món');
+        }
+
+        await loadOrders(false);
+      } catch (err: unknown) {
+        if (err instanceof MenuApiError) {
+          if (err.status === 409 || err.status === 400) {
+            pendingTransitionRef.current = null;
+            showToast('info', 'Món vừa cập nhật');
+            await loadOrders(false);
+          } else if (err.status >= 500) {
+            showToast('error', 'Lỗi hệ thống');
+          } else {
+            pendingTransitionRef.current = null;
+            showToast('error', 'Lỗi cập nhật món');
+          }
+        } else {
+          showToast('error', 'Mất kết nối mạng');
+        }
+      } finally {
+        setIsActionPending(false);
+        setPendingActionType(null);
+        setPendingActionOrderId(null);
+      }
+    },
+    [isActionPending, loadOrders, selectedOrderIdRef, showToast, setSelectedOrder]
   );
 
   return {
@@ -249,6 +334,7 @@ export function useOwnerOrderActions({
     handleClaimNext,
     handleMarkReady,
     handleComplete,
+    handleServeItems,
     ...dialogActions,
   };
 }

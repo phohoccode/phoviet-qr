@@ -3,13 +3,14 @@ import type { OwnerSessionOpenedView } from '../../../../docs/contracts/types';
 import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
 import type { TableManagementViewProps } from './TableManagementView';
 import { openOwnerTableSession, updateOwnerTable, deleteOwnerTable, MenuApiError } from '@/features/owner/api-client';
+import type { ToastVariant } from '@/components/ui/Toast';
 
 type Input = Pick<TableManagementViewProps,
   'onRefresh' | 'onTableUpdated' | 'onDeleteTable' | 'onTableDeleted'
 > & {
   resolveActiveTableQr: (tableId: string) => OwnerQrCode | null;
   setOpenMenuTableId: Dispatch<SetStateAction<string | null>>;
-  showToast: (type: 'success' | 'error' | 'info', message: string) => void;
+  showToast: (type: ToastVariant, message: string, description?: string) => void;
 };
 
 /** Table administration request identity, conflicts and presentation errors. */
@@ -48,33 +49,33 @@ export function useOwnerTableCommands({
       }
       onTableDeleted?.(tableToDelete.id);
       onRefresh?.();
-      showToast("success", `Đã xóa ${tableToDelete.label} thành công.`);
+      showToast("success", `Đã xóa ${tableToDelete.label}`);
       setTableToDelete(null);
     } catch (err: unknown) {
       if (err instanceof MenuApiError) {
         if (err.status === 409) {
           const msg = "Bàn đang được sử dụng hoặc còn giao dịch chưa hoàn tất.";
           setDeleteTableError(msg);
-          showToast("error", msg);
+          showToast("warning", "Bàn đang có khách");
           onRefresh?.();
           return;
         }
         if (err.status === 401 || err.status === 403) {
           const msg = "Bạn không có quyền xóa bàn này.";
           setDeleteTableError(msg);
-          showToast("error", msg);
+          showToast("error", "Không có quyền");
           return;
         }
         const msg = err.error?.message || "Không thể xóa bàn. Vui lòng thử lại.";
         setDeleteTableError(msg);
-        showToast("error", msg);
+        showToast("error", "Không thể xóa bàn");
       } else {
         const msg =
           err instanceof Error
             ? err.message
             : "Lỗi kết nối khi xóa bàn. Vui lòng thử lại.";
         setDeleteTableError(msg);
-        showToast("error", msg);
+        showToast("error", "Mất kết nối mạng");
       }
     } finally {
       setIsDeletingTable(false);

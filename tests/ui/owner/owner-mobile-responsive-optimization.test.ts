@@ -106,7 +106,7 @@ describe("Owner Dashboard Mobile UI Optimization (< md)", () => {
 
       // Tier 2 status chips with counts matching Image 4
       expect(html).toContain("Tất cả (3)");
-      expect(html).toContain("Chờ làm (0)");
+      expect(html).toContain("Chờ xác nhận (0)");
       expect(html).toContain("Đang làm (2)");
       expect(html).toContain("Sẵn sàng (1)");
 
@@ -143,6 +143,22 @@ describe("Owner Dashboard Mobile UI Optimization (< md)", () => {
       expect(html).toContain("hidden md:block");
       expect(html).toContain("Báo cáo doanh thu cuối ngày");
       expect(html).toContain("Ngày:");
+
+      // Ngăn chặn tràn ngang (horizontal drag/scroll) do input[type="date"] trên iOS Safari
+      expect(html).toContain("overflow-x-hidden");
+      expect(html).toContain("relative shrink-0 overflow-hidden rounded-xl");
+    });
+
+    it("locks horizontal overflow on OwnerShell main container for scrollable tabs (reports & settings)", () => {
+      const htmlReports = renderToStaticMarkup(
+        React.createElement(OwnerShell, {
+          storeName: "Phở Việt",
+          orders: [],
+          initialTab: "reports",
+        })
+      );
+
+      expect(htmlReports).toContain("overflow-y-auto overflow-x-hidden overscroll-x-none");
     });
   });
 });

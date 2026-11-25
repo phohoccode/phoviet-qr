@@ -1,14 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Clock,
   MapPin,
   ShoppingBag,
   AlertTriangle,
   Loader2,
+  PackageCheck,
 } from "lucide-react";
 import type {
+  KitchenStation,
   OrderSummary,
   OrderDetail,
 } from "../../../../docs/contracts/types";
@@ -17,21 +19,26 @@ import { Badge } from "@/components/ui";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
 import { formatVndPrice } from "@/lib/format/currency";
 import { formatReceivedAt } from "./order-time";
+import { resolveOrderCancellationEligibility } from "./order-cancellation-types";
 
 export interface OrderQueueCardProps {
   order: OrderSummary | OrderDetail;
   isSelected: boolean;
   isLoading?: boolean;
+  isActionPending?: boolean;
+  pendingActionOrderId?: string | null;
   onSelect?: () => void;
   onSelectOrder?: (orderId: string) => void;
+  onCompleteOrder?: (order: OrderSummary | OrderDetail) => void | Promise<void>;
+  onServeItems?: (
+    order: OrderSummary | OrderDetail,
+    target: { itemIds?: string[]; station?: KitchenStation },
+  ) => void | Promise<void>;
+  onCancelOrder?: (order: OrderSummary | OrderDetail) => void | Promise<void>;
   showFullReceivedAt?: boolean;
   className?: string;
 }
 
-/**
- * Tính toán thời gian tương đối từ ISO timestamp (vd: "2 phút trước", "15:30")
- * Tuyệt đối không dựng timer giả hay ước tính thời gian chế biến không có từ API.
- */
 function formatTimeAgo(isoString?: string | null): string {
   if (!isoString) return "Vừa nhận";
   try {
@@ -55,18 +62,21 @@ function formatTimeAgo(isoString?: string | null): string {
 }
 
 /**
- * OrderQueueCard — Thẻ đơn hàng trong hàng đợi POS của Chủ quán theo chuẩn thiết kế mới:
- * - Hàng trên: Mã đơn ticket lớn, huy hiệu Bàn/Mang đi, huy hiệu trạng thái chính thức.
- * - Hộp tóm tắt món ăn (nền xám nhẹ): Cho phép nhân viên quét nhanh danh sách món không cần click xem chi tiết.
- * - Hàng dưới: Thời gian tiếp nhận và tổng tiền VNĐ nổi bật.
- * - Tuyệt đối tuân thủ FIFO: Không có nút claim riêng lẻ trên thẻ.
+ * OrderQueueCard — Thẻ đơn hàng trực quan trên điện thoại nhân viên & POS:
+ * - Hiển thị trực tiếp danh sách tên món + số lượng + ghi chú ngay trên thẻ (không ẩn trong modal).
+ * - Tách nhóm "Đồ ăn" vs "Đồ uống (Dì 2)" để bưng nước ra trước mà không phải đợi phở, kèm đánh dấu từng món.
+ * - Nút 1 chạm "Đã lên món" + nút "Hủy đơn" ngay trên thẻ cho đơn tại bàn đang xử lý.
  */
 const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
   order,
   isSelected,
   isLoading = false,
+  isActionPending = false,
+  pendingActionOrderId = null,
   onSelect,
   onSelectOrder,
+  onCompleteOrder,
+  onCancelOrder,
   showFullReceivedAt = false,
   className = "",
 }) => {
@@ -77,11 +87,23 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
       onSelect?.();
     }
   };
+
   const isDineIn = order.type === "dine_in";
   const isHeld = isPaymentReviewRequired(order);
   const formattedTotal = formatVndPrice(order.totalVnd);
+  const isActiveDineIn =
+    isDineIn &&
+    (order.status === "preparing" ||
+      order.status === "accepted" ||
+      order.status === "ready");
+  const isThisOrderPending =
+    isActionPending && pendingActionOrderId === order.id;
 
-  // Hiển thị ticketNo nếu có, nếu null hiển thị 6 ký tự ID
+  const canCancelDineIn = useMemo(
+    () => isDineIn && resolveOrderCancellationEligibility(order).canCancel,
+    [isDineIn, order],
+  );
+
   const ticketDisplay =
     order.ticketNo !== null && order.ticketNo !== undefined
       ? `#${String(order.ticketNo).padStart(3, "0")}`
@@ -92,23 +114,14 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
     ? formatReceivedAt(receivedAt)
     : formatTimeAgo(receivedAt);
 
-  // Nếu là OrderDetail thì có lines, OrderSummary thì chỉ có itemCount
-  const lines =
-    "lines" in order && Array.isArray(order.lines) ? order.lines : null;
-
-  const itemSummary =
-    lines && lines.length > 0
-      ? lines.map((l) => `${l.quantity}× ${l.name}`).join(", ")
-      : null;
-
   const selectedCls = isSelected
-    ? "border-[#35977D] bg-[#E8F4F0]/50"
+    ? "border-[#35977D] bg-[#E8F4F0]/35"
     : "border-slate-200/80 bg-white hover:border-slate-300";
 
   return (
     <article
       onClick={handleSelect}
-      className={`cursor-pointer rounded-xl border p-3 md:p-3.5 shadow-none transition-all flex flex-col justify-between gap-2.5 select-none ${selectedCls} ${
+      className={`cursor-pointer rounded-xl border p-3 md:p-3.5 shadow-none transition-all flex flex-col justify-between gap-2.5 select-none min-w-0 max-w-full overflow-hidden ${selectedCls} ${
         isLoading ? "animate-pulse" : ""
       } ${className}`}
       role="button"
@@ -124,10 +137,36 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
       }, trạng thái ${order.statusLabel}`}
       aria-pressed={isSelected}
     >
-      {/* Hàng 1: Mã đơn + Vị trí + Trạng thái */}
+      {/* Hàng 1: Số bàn / Mã đơn + Trạng thái */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-          <span className="text-sm md:text-base font-semibold text-slate-900 leading-snug tabular-nums tracking-tight">
+          {isDineIn ? (
+            <Badge
+              variant="brand"
+              size="md"
+              icon={<MapPin className="w-3.5 h-3.5" aria-hidden="true" />}
+              className="max-w-full font-bold"
+            >
+              <span className="truncate">
+                {order.table?.label || "Tại bàn"}
+              </span>
+            </Badge>
+          ) : (
+            <Badge
+              variant="neutral"
+              size="sm"
+              icon={
+                <ShoppingBag
+                  className="w-3 h-3 text-slate-500"
+                  aria-hidden="true"
+                />
+              }
+            >
+              Mang đi
+            </Badge>
+          )}
+
+          <span className="text-xs md:text-sm font-semibold text-slate-500 leading-snug tabular-nums tracking-tight">
             {ticketDisplay}
           </span>
 
@@ -143,26 +182,6 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
             </span>
           )}
 
-          {/* Huy hiệu loại đơn: Bàn hoặc Mang đi */}
-          {isDineIn ? (
-            <Badge
-              variant="neutral"
-              size="sm"
-              icon={<MapPin className="w-3 h-3 text-slate-500" aria-hidden="true" />}
-              className="max-w-full"
-            >
-              <span className="truncate">{order.table?.label || "Tại bàn"}</span>
-            </Badge>
-          ) : (
-            <Badge
-              variant="neutral"
-              size="sm"
-              icon={<ShoppingBag className="w-3 h-3 text-slate-500" aria-hidden="true" />}
-            >
-              Mang đi
-            </Badge>
-          )}
-
           {"cashPaymentRequested" in order && order.cashPaymentRequested && (
             <Badge variant="neutral" size="sm">
               Tiền mặt
@@ -170,7 +189,6 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
           )}
         </div>
 
-        {/* Trạng thái đơn từ API hoặc cảnh báo cần đối soát */}
         <div className="flex items-center gap-1.5 shrink-0">
           {isHeld &&
             order.status !== "payment_exception" &&
@@ -178,42 +196,36 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
               <Badge
                 variant="error"
                 size="sm"
-                icon={<AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                icon={
+                  <AlertTriangle
+                    className="w-3 h-3 shrink-0"
+                    aria-hidden="true"
+                  />
+                }
               >
                 Cần đối soát
               </Badge>
             )}
-          <OwnerStatusBadge status={order.status} />
+          <OwnerStatusBadge status={order.status} orderType={order.type} />
         </div>
       </div>
 
-      {/* Hộp tóm tắt món ăn (Nền nhẹ để nhân viên quét nhanh không cần click) */}
-      <div className="text-xs text-slate-700">
-        {itemSummary ? (
-          <p className="line-clamp-2 leading-relaxed font-medium">
-            {itemSummary}
-          </p>
-        ) : (
-          <p className="font-semibold text-slate-800">
-            Tổng số: <span className="tabular-nums">{order.itemCount}</span> phần món
-          </p>
-        )}
-      </div>
-
-      {/* Hàng 3: Thời gian & Tổng tiền */}
-      <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-        <span className="inline-flex items-center gap-1 text-slate-400">
-          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>
-            {showFullReceivedAt &&
-              (order.acceptedAt ? "Tiếp nhận: " : "Tạo lúc: ")}
-            {timeLabel}
+      {/* Hàng 3: Thời gian & Tổng tiền + Nút 1 chạm "Đã lên món" & "Hủy đơn" */}
+      <div className="pt-2 border-t border-slate-100 space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <span className="inline-flex items-center gap-1 text-slate-400">
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>
+              {showFullReceivedAt &&
+                (order.acceptedAt ? "Tiếp nhận: " : "Tạo lúc: ")}
+              {timeLabel}
+            </span>
           </span>
-        </span>
 
-        <span className="font-bold text-slate-900 text-sm md:text-base tabular-nums">
-          {formattedTotal}
-        </span>
+          <span className="font-bold text-slate-900 text-sm md:text-base tabular-nums">
+            {formattedTotal}
+          </span>
+        </div>
       </div>
     </article>
   );

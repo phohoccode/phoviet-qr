@@ -177,7 +177,7 @@ export const getOrderStatusBadgeConfig = (
       return {
         label: canonicalLabel, // 'Đang làm'
         variant: 'warning',
-        badgeClass: `${BADGE_SURFACE_CLASS} bg-[#FEF6EE] text-[#B54708] border-slate-800/75`,
+        badgeClass: `${BADGE_SURFACE_CLASS} bg-[#FEF6EE] text-[#B54708] border-[#F79009]/65 shadow-[2px_2px_0px_rgba(181,71,8,0.24)]`,
         isCompleted: false,
         isCancelled: false,
       };
@@ -193,7 +193,7 @@ export const getOrderStatusBadgeConfig = (
       return {
         label: canonicalLabel, // 'Chờ thanh toán'
         variant: 'info',
-        badgeClass: `${BADGE_SURFACE_CLASS} bg-[#F0F9FF] text-[#026AA2] border-slate-800/75`,
+        badgeClass: `${BADGE_SURFACE_CLASS} bg-[#F0F9FF] text-[#026AA2] border-[#0BA5EC]/65 shadow-[2px_2px_0px_rgba(2,106,162,0.24)]`,
         isCompleted: false,
         isCancelled: false,
       };

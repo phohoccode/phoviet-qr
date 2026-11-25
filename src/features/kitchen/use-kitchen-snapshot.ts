@@ -30,6 +30,7 @@ function isSameKitchenOrder(a: KitchenOrderRow, b: KitchenOrderRow): boolean {
       la.quantity !== lb.quantity ||
       la.variantName !== lb.variantName ||
       la.note !== lb.note ||
+      la.station !== lb.station ||
       la.toppings.length !== lb.toppings.length
     ) {
       return false;
@@ -77,6 +78,7 @@ export function useKitchenSnapshot() {
   }, []);
   const connection = useAuthorizedSnapshot({
     audience: 'kitchen', transport: kitchenHintTransport, scope: 'kitchen:preparing', fetchSnapshot: fetchKitchenSnapshot,
+    pollMs: 3000,
     onSnapshot: handleSnapshot,
     onConnectionModeChange: mode => {
       if (mode === 'unauthorized') setSnapshot(null);

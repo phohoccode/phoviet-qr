@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { orderId, orderResponse } from './orders';
+import { orderId, orderResponse, orderSummaryResponse } from './orders';
 import type { CancelOwnerOrderInput } from '@contracts';
 
 export const orderCancellationReason = z.enum(['CUSTOMER_REQUEST','ORDER_MISTAKE','OUT_OF_STOCK','UNABLE_TO_SERVE','OTHER']);
@@ -23,6 +23,7 @@ export const ownerOrderCancellationView = z.strictObject({
   if(view.canCancel!==(view.blockedReason===null) || (!view.canCancel && view.warning!==null))ctx.addIssue({code:'custom',message:'Inconsistent cancellation eligibility'});
 });
 export const ownerOrderDetailResponse = orderResponse.and(z.object({cancellation:ownerOrderCancellationView.optional()}));
+export const ownerOrderSummaryResponse = orderSummaryResponse.and(z.object({cancellation:ownerOrderCancellationView.optional()}));
 export const cancelOwnerOrderResponse = z.strictObject({
   order: orderResponse.and(z.object({cancellation:ownerOrderCancellationView})),
   cancellation: cancellationRecord,

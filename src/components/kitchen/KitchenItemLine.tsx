@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlertCircle, Info } from 'lucide-react';
+import { AlertCircle, StickyNote } from 'lucide-react';
 import type { KitchenLine } from './types';
 import { isAllergyNote } from './types';
 
@@ -12,11 +12,10 @@ interface KitchenItemLineProps {
 }
 
 /**
- * KitchenItemLine — Hiển thị một món ăn trong phiếu chế biến KDS.
- * Chuẩn thiết kế mới:
- * - Hộp số lượng phân biệt rõ: qty >= 2 dùng màu tối/sáng tương phản cao, qty = 1 dùng màu nền nhẹ.
- * - Tên món lớn (16-17px), in đậm rõ ràng, dễ đọc từ xa.
- * - Ghi chú món có dải viền màu cảnh báo (vàng hổ phách hoặc đỏ dị ứng) với icon biểu tượng.
+ * KitchenItemLine — Hiển thị dòng món cỡ chữ cực lớn, độ tương phản cao trên Zero-Touch KDS:
+ * - Số lượng lớn in đậm dễ đọc từ xa.
+ * - Tên món cỡ chữ to, rõ nét, không chứa giá tiền.
+ * - Ghi chú khách hàng làm nổi bật tuyệt đối bằng nền vàng/đỏ nhạt và chữ in đậm dưới từng món.
  */
 const KitchenItemLineComponent: React.FC<KitchenItemLineProps> = ({
   line,
@@ -27,46 +26,46 @@ const KitchenItemLineComponent: React.FC<KitchenItemLineProps> = ({
   const isHighQty = line.quantity >= 2;
 
   const qtyBoxClass = isHighQty
-    ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
-    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700';
+    ? 'bg-[#35977D] text-white border border-[#2B836B]'
+    : 'bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]';
 
   return (
-    <div className={`py-3 first:pt-0 last:pb-0 ${className}`}>
-      <div className="flex items-start gap-3">
-        {/* Số lượng món nổi bật dạng hộp font mono tabular */}
+    <div className={`py-2.5 sm:py-3 first:pt-0 last:pb-0 min-w-0 ${className}`}>
+      <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+        {/* Số lượng món nổi bật cỡ chữ lớn */}
         <span
-          className={`min-w-[34px] text-center px-2 py-0.5 rounded-md font-mono tabular-nums font-bold shrink-0 leading-normal select-none ${
-            isSingleTicket ? 'text-base sm:text-lg min-w-[40px] py-1' : 'text-sm'
+          className={`min-w-[40px] sm:min-w-[44px] text-center px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg font-mono tabular-nums font-extrabold shrink-0 leading-tight select-none ${
+            isSingleTicket ? 'text-lg sm:text-2xl sm:min-w-[52px] sm:py-1.5' : 'text-base sm:text-xl'
           } ${qtyBoxClass}`}
           aria-label={`Số lượng ${line.quantity}`}
         >
           {line.quantity}×
         </span>
 
-        {/* Thông tin món ăn, size, topping và ghi chú tinh tế bên dưới */}
+        {/* Tên món to đậm + biến thể + topping + GHI CHÚ NỔI BẬT */}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 min-w-0">
             <p
               className={`${
-                isSingleTicket ? 'text-lg sm:text-xl' : 'text-[16px] sm:text-[17px]'
-              } font-semibold text-slate-900 dark:text-white leading-snug break-words`}
+                isSingleTicket ? 'text-xl sm:text-3xl' : 'text-lg sm:text-2xl'
+              } font-extrabold text-slate-900 leading-tight break-words [overflow-wrap:anywhere] min-w-0`}
             >
               {line.name}
             </p>
             {line.variantName && (
-              <span className="inline-flex items-center text-xs font-medium text-[#1D725E] bg-[#E8F4F0] px-1.5 py-0.5 rounded border border-[#C6E7DC]">
+              <span className="inline-flex items-center text-xs sm:text-sm font-bold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-md border border-[#C6E7DC] max-w-full truncate">
                 {line.variantName}
               </span>
             )}
           </div>
 
-          {/* Danh sách topping */}
+          {/* Danh sách topping / món thêm */}
           {line.toppings && line.toppings.length > 0 && (
-            <div className="flex flex-wrap gap-1 mt-1.5">
+            <div className="flex flex-wrap gap-1.5 mt-1.5 min-w-0">
               {line.toppings.map((topping, idx) => (
                 <span
                   key={`${topping}-${idx}`}
-                  className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/70"
+                  className="inline-flex items-center px-2 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 border border-slate-200 max-w-full truncate"
                 >
                   + {topping}
                 </span>
@@ -74,21 +73,21 @@ const KitchenItemLineComponent: React.FC<KitchenItemLineProps> = ({
             </div>
           )}
 
-          {/* Ghi chú món ăn */}
+          {/* Ghi chú của khách làm nổi bật tuyệt đối dưới từng món */}
           {line.note && (
             <div
-              className={`mt-2 flex items-start gap-1.5 text-xs font-medium ${
+              className={`mt-2 flex items-start gap-2 text-xs sm:text-base font-extrabold min-w-0 ${
                 isAllergy
-                  ? 'text-red-900 dark:text-red-200 bg-red-50/90 dark:bg-red-500/10 border-l-2 border-red-500 text-[#C43D35]'
-                  : 'text-amber-900 dark:text-amber-200 bg-amber-50/90 dark:bg-amber-500/10 border-l-2 border-amber-500 text-[#8A4D00]'
-              } px-2.5 py-1.5 rounded-r-md leading-relaxed`}
+                  ? 'bg-red-100/95 border-l-4 border-red-600 text-[#C43D35]'
+                  : 'bg-amber-100/95 border-l-4 border-amber-500 text-[#8A4D00]'
+              } px-2.5 sm:px-3 py-1.5 rounded-r-lg leading-snug`}
             >
               {isAllergy ? (
-                <AlertCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
               ) : (
-                <Info className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <StickyNote className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
               )}
-              <span>Ghi chú: {line.note}</span>
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">Ghi chú: {line.note}</span>
             </div>
           )}
         </div>

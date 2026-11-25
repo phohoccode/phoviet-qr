@@ -1,12 +1,13 @@
 import { useCallback, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
-import type { OrderDetail } from '../../../../docs/contracts/types';
-import { completeOrder, confirmOwnerCashPayment, MenuApiError } from '@/features/owner/api-client';
+import type { OrderDetail, OrderSummary } from '../../../../docs/contracts/types';
+import { completeOrder, confirmOwnerCashPayment, getOwnerOrders, MenuApiError } from '@/features/owner/api-client';
+import type { ToastVariant } from '@/components/ui/Toast';
 import { cancelOwnerOrder, type CancelOwnerOrderInput } from './order-cancellation-types';
 
 interface OwnerOrderDialogActionInput {
   selectedOrderIdRef: RefObject<string | null>;
   setSelectedOrder: Dispatch<SetStateAction<OrderDetail | null>>;
-  showToast: (type: 'success' | 'info' | 'error', message: string) => void;
+  showToast: (type: ToastVariant, message: string) => void;
   loadOrders: (isManual?: boolean) => Promise<void>;
 }
 
@@ -43,7 +44,7 @@ export function useOwnerOrderDialogActions({
       const ticketStr = updatedOrder.ticketNo
         ? `#${String(updatedOrder.ticketNo).padStart(3, '0')}`
         : `#${updatedOrder.id.slice(0, 6)}`;
-      showToast('success', `Đơn ${ticketStr} đã hoàn tất giao món.`);
+      showToast('success', `Đã giao đơn ${ticketStr}`);
       setTakeawayVerifyingOrder(null);
       await loadOrders(false);
     },
@@ -70,34 +71,31 @@ export function useOwnerOrderDialogActions({
         const ticketStr = updatedOrder.ticketNo
           ? `#${String(updatedOrder.ticketNo).padStart(3, '0')}`
           : `#${updatedOrder.id.slice(0, 6).toUpperCase()}`;
-        showToast(
-          'success',
-          `Đã xác nhận thu đủ tiền mặt cho đơn ${ticketStr}. Đơn đã được chuyển vào hàng đợi.`
-        );
+        showToast('success', `Đã thu tiền ${ticketStr}`);
         setCashConfirmingOrder(null);
         await loadOrders(false);
       } catch (err: unknown) {
         if (err instanceof MenuApiError) {
           if (err.status === 409) {
             if (err.error.code === 'PAYMENT_REVIEW_REQUIRED') {
-              showToast('error', 'Giao dịch phát sinh thông tin cần đối soát. Vui lòng kiểm tra lại tài khoản.');
+              showToast('warning', 'Giao dịch cần đối soát');
               throw new Error('Giao dịch cần được kiểm tra lại. Không thể xác nhận tiền mặt lúc này.');
             }
-            showToast('error', 'Trạng thái thanh toán của đơn đã thay đổi trên hệ thống. Đang làm mới...');
+            showToast('info', 'Trạng thái vừa thay đổi');
             await loadOrders(false);
             throw new Error(err.error.message || 'Đơn hàng đã được thanh toán hoặc cập nhật bởi thao tác khác.');
           } else if (err.status === 401 || err.status === 403) {
-            showToast('error', 'Bạn không có quyền thực hiện xác nhận thanh toán tiền mặt.');
+            showToast('error', 'Không có quyền');
             throw new Error('Bạn không có quyền thực hiện xác nhận thanh toán tiền mặt.');
           } else if (err.status >= 500) {
-            showToast('error', 'Hệ thống gặp sự cố khi xử lý. Bấm lại để thử lại.');
+            showToast('error', 'Lỗi hệ thống');
             throw new Error('Hệ thống gặp sự cố. Bấm lại để thử lại.');
           } else {
-            showToast('error', err.error.message || 'Không thể xác nhận tiền mặt.');
+            showToast('error', 'Lỗi xác nhận tiền');
             throw new Error(err.error.message || 'Không thể xác nhận tiền mặt.');
           }
         } else {
-          showToast('error', 'Mất kết nối mạng. Hãy bấm thử lại để tiếp tục với đúng yêu cầu ban đầu.');
+          showToast('error', 'Mất kết nối mạng');
           throw new Error('Mất kết nối mạng. Hãy bấm thử lại để tiếp tục.');
         }
       }
@@ -108,9 +106,43 @@ export function useOwnerOrderDialogActions({
   // =========================================================================
   // THAO TÁC 5: HỦY ĐƠN HÀNG TẠI BÀN (C01 POST /api/owner/orders/:id/cancel)
   // =========================================================================
-  const handleOpenCancelOrder = useCallback((order: OrderDetail) => {
-    setCancellingOrder(order);
-  }, []);
+  const handleOpenCancelOrder = useCallback(async (order: OrderSummary | OrderDetail) => {
+    if ('payment' in order && Array.isArray(order.lines)) {
+      setCancellingOrder(order);
+      return;
+    }
+    if (order.type === 'dine_in' && Array.isArray(order.lines)) {
+      const paymentBase = {
+        kind: 'table_session' as const,
+        tableSessionId: order.tableSessionId,
+        intentId: null,
+        intentStatus: null,
+        amountVnd: order.totalVnd,
+        currency: 'VND' as const,
+        updatedAt: order.updatedAt,
+        reconciliationRequired: false as const,
+      };
+      const synthesized: OrderDetail = {
+        ...order,
+        lines: order.lines,
+        note: order.note ?? null,
+        payment:
+          order.paymentStatus === 'paid'
+            ? { ...paymentBase, status: 'paid', statusLabel: 'Đã thanh toán' }
+            : { ...paymentBase, status: 'unpaid', statusLabel: 'Chưa thanh toán' },
+      };
+      setCancellingOrder(synthesized);
+      return;
+    }
+    try {
+      const res = await getOwnerOrders({ orderId: order.id, limit: 1 });
+      if (res.detail) {
+        setCancellingOrder(res.detail);
+      }
+    } catch {
+      showToast('error', 'Lỗi tải thông tin');
+    }
+  }, [showToast]);
 
   const handleConfirmCancelOrder = useCallback(
     async (order: OrderDetail, input: CancelOwnerOrderInput) => {
@@ -119,7 +151,7 @@ export function useOwnerOrderDialogActions({
         ? `#${String(order.ticketNo).padStart(3, '0')}`
         : `#${order.id.slice(0, 6).toUpperCase()}`;
 
-      showToast('success', `Đã hủy đơn hàng ${ticketStr} thành công.`);
+      showToast('success', `Đã hủy đơn ${ticketStr}`);
       setCancellingOrder(null);
 
       if (result?.order && selectedOrderIdRef.current === order.id) {

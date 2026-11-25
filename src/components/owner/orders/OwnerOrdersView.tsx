@@ -5,8 +5,6 @@ import dynamic from "next/dynamic";
 import {
   X,
   AlertTriangle,
-  CheckCircle2,
-  Info,
   Inbox,
   Bell,
 } from "lucide-react";
@@ -24,7 +22,7 @@ import { OrdersQueueSkeleton, OrderDetailSkeleton } from "../OwnerTabSkeletons";
 import type { ConnectionViewState } from "@/components/realtime";
 import { useOwnerOrdersQuery } from "./use-owner-orders-query";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
-import { Drawer } from "@/components/ui";
+import { Drawer, Toast, useToastState } from "@/components/ui";
 
 const TakeawayPickupVerificationDialog = dynamic(() =>
   import("./TakeawayPickupVerificationDialog").then(
@@ -48,11 +46,6 @@ export interface OwnerOrdersViewProps {
   className?: string;
 }
 
-interface ToastNotice {
-  type: "success" | "info" | "error";
-  message: string;
-}
-
 /**
  * OwnerOrdersView — Giao diện Tab Đơn hàng chuẩn Minimal Emerald POS (P3-G02).
  * - Bố cục Desktop (>=1024px) 70/30: Cột trái hàng đợi scrollable, cột phải chi tiết phiếu đơn.
@@ -70,8 +63,8 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
   onRetryConnection,
   className = "",
 }) => {
-  // 6. Thông báo Toast nổi
-  const [toast, setToast] = useState<ToastNotice | null>(null);
+  // 6. Thông báo Toast nổi chuẩn iOS Dynamic Island
+  const { toast, showToast, dismissToast } = useToastState();
 
   // 7. Sheet chi tiết trên mobile
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState<boolean>(false);
@@ -86,18 +79,6 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
       pending.clear();
     };
   }, []);
-
-  const showToast = useCallback(
-    (type: "success" | "info" | "error", message: string) => {
-      setToast({ type, message });
-      const timer = setTimeout(() => {
-        timers.current.delete(timer);
-        setToast((cur) => (cur?.message === message ? null : cur));
-      }, 4000);
-      timers.current.add(timer);
-    },
-    [],
-  );
 
   const queryResult = useOwnerOrdersQuery({
     initialOrders,
@@ -184,6 +165,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     handleClaimNext,
     handleMarkReady,
     handleComplete,
+    handleServeItems,
     handleVerifyTakeawayPickup,
     handleConfirmTakeawayPickup,
     handleOpenCashConfirm,
@@ -276,6 +258,11 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     explicitTotalMatching: explicitTotal,
   });
 
+  const acceptedWaitingCount = useMemo(() => {
+    if (counts.accepted > 0) return counts.accepted;
+    return orders.filter((o) => o.status === "accepted").length;
+  }, [counts.accepted, orders]);
+
   const nextAcceptedTicket = useMemo(() => {
     const nextAccepted = orders.find((o) => o.status === "accepted");
     return nextAccepted?.ticketNo
@@ -305,40 +292,8 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
         />
       </div>
 
-      {/* 2. Thông báo Toast nổi nếu có */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 shadow-sm animate-dialog-card-in ${
-            toast.type === "success"
-              ? "bg-emerald-500/10 text-[#35977D] border-0"
-              : toast.type === "error"
-                ? "bg-rose-50 text-rose-700 border border-rose-200"
-                : "bg-sky-50 text-sky-700 border border-sky-200"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {toast.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#35977D]" />
-            ) : toast.type === "error" ? (
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
-            ) : (
-              <Info className="w-4 h-4 shrink-0 text-sky-600" />
-            )}
-            <span>{toast.message}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            className="p-1 rounded hover:bg-black/5"
-            aria-label="Đóng thông báo"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
+      {/* 2. Thông báo Toast nổi chuẩn iOS Dynamic Island */}
+      <Toast toast={toast} onDismiss={dismissToast} />
 
       {/* 3. Bố cục 2 cột Desktop Master-Detail (64% / 36%) / 1 cột Mobile */}
       <div className="flex-1 flex flex-col lg:flex-row gap-5 min-h-0 overflow-hidden max-w-[1600px] w-full mx-auto">
@@ -376,14 +331,14 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
             </div>
           </div>
 
-          {/* Nút Nhận đơn tiếp theo FIFO duy nhất */}
-          {view === "queue" && (
+          {/* Nút Nhận đơn tiếp theo FIFO (Chỉ hiển thị khi có đơn đang Chờ xác nhận) */}
+          {view === "queue" && acceptedWaitingCount > 0 && (
             <div className="shrink-0 mb-3">
               <ClaimNextButton
-                hasAcceptedOrders={counts.accepted > 0}
+                hasAcceptedOrders={acceptedWaitingCount > 0}
                 isClaiming={isClaiming}
                 onClaimNext={handleClaimNext}
-                waitingCount={counts.accepted}
+                waitingCount={acceptedWaitingCount}
                 nextTicket={nextAcceptedTicket}
               />
             </div>
@@ -392,7 +347,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           {/* Danh sách đơn cuộn mượt mà có scrollbar thanh lịch */}
           <div
             ref={listContainerRef}
-            className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1.5 focus:outline-none custom-scrollbar"
+            className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-x-none space-y-2.5 pr-1.5 focus:outline-none custom-scrollbar"
           >
             {isLoading ? (
               <OrdersQueueSkeleton />
@@ -466,7 +421,12 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                       isLoading={
                         isLoadingDetail && selectedOrderId === order.id
                       }
+                      isActionPending={isActionPending}
+                      pendingActionOrderId={pendingActionOrderId}
                       onSelectOrder={handleSelectOrder}
+                      onCompleteOrder={handleComplete}
+                      onServeItems={handleServeItems}
+                      onCancelOrder={handleOpenCancelOrder}
                       showFullReceivedAt={view === "history"}
                     />
                   ))}
@@ -507,6 +467,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
               pendingActionOrderId={pendingActionOrderId}
               onMarkReady={handleMarkReady}
               onComplete={handleComplete}
+              onServeItems={handleServeItems}
               onVerifyTakeawayPickup={handleVerifyTakeawayPickup}
               onOpenCashConfirm={handleOpenCashConfirm}
               onOpenCancel={handleOpenCancelOrder}
@@ -552,6 +513,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
               pendingActionOrderId={pendingActionOrderId}
               onMarkReady={handleMarkReady}
               onComplete={handleComplete}
+              onServeItems={handleServeItems}
               onVerifyTakeawayPickup={handleVerifyTakeawayPickup}
               onOpenCashConfirm={handleOpenCashConfirm}
               onOpenCancel={handleOpenCancelOrder}

@@ -80,14 +80,18 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
     view === "queue"
       ? [
           { key: "all", label: `Tất cả (${queueTotal})` },
-          { key: "accepted", label: `Chờ làm (${counts?.accepted ?? 0})` },
           { key: "preparing", label: `Đang làm (${counts?.preparing ?? 0})` },
-          { key: "ready", label: `Sẵn sàng (${counts?.ready ?? 0})` },
+          ...(typeFilter !== "dine_in" || (counts?.accepted ?? 0) > 0 || statusFilter === "accepted"
+            ? [{ key: "accepted", label: `Chờ xác nhận (${counts?.accepted ?? 0})` }]
+            : []),
+          ...(typeFilter === "takeaway" || (counts?.ready ?? 0) > 0 || statusFilter === "ready"
+            ? [{ key: "ready", label: `Sẵn sàng (${counts?.ready ?? 0})` }]
+            : []),
         ]
       : view === "history"
         ? [
             { key: "all", label: "Tất cả" },
-            { key: "completed", label: "Đã phục vụ" },
+            { key: "completed", label: "Đã lên món" },
             { key: "cancelled", label: "Đã hủy" },
           ]
         : [
@@ -104,30 +108,38 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
       ? [
           { key: "all", label: "Tất cả trạng thái", count: queueTotal, dot: null },
           {
-            key: "accepted",
-            label: "Chờ làm",
-            count: counts?.accepted ?? 0,
-            dot: "bg-amber-500",
-          },
-          {
             key: "preparing",
             label: "Đang làm",
             count: counts?.preparing ?? 0,
             dot: "bg-blue-500",
           },
-          {
-            key: "ready",
-            label: "Sẵn sàng",
-            count: counts?.ready ?? 0,
-            dot: "bg-emerald-500",
-          },
+          ...(typeFilter !== "dine_in" || (counts?.accepted ?? 0) > 0 || statusFilter === "accepted"
+            ? [
+                {
+                  key: "accepted",
+                  label: "Chờ xác nhận",
+                  count: counts?.accepted ?? 0,
+                  dot: "bg-amber-500",
+                },
+              ]
+            : []),
+          ...(typeFilter === "takeaway" || (counts?.ready ?? 0) > 0 || statusFilter === "ready"
+            ? [
+                {
+                  key: "ready",
+                  label: "Sẵn sàng",
+                  count: counts?.ready ?? 0,
+                  dot: "bg-emerald-500",
+                },
+              ]
+            : []),
         ]
       : view === "history"
         ? [
             { key: "all", label: "Tất cả", count: null, dot: null },
             {
               key: "completed",
-              label: "Đã phục vụ",
+              label: "Đã lên món",
               count: null,
               dot: "bg-emerald-500",
             },
@@ -234,8 +246,8 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
         </div>
 
         {/* Tầng 2: Status chips cuộn ngang + Nút dropdown lọc kênh bán */}
-        <div className="flex items-center gap-2 relative">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6 flex-1 py-0.5">
+        <div className="flex items-center gap-2 relative min-w-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6 flex-1 min-w-0 py-0.5">
             {mobileStatusChips.map((chip) => {
               const isActive = statusFilter === chip.key;
               const isChipLoading = isLoading && statusFilter === chip.key;

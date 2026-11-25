@@ -243,8 +243,9 @@ export const TableBillSettlementSheet: React.FC<
     (session?.orderCount && session.orderCount > 0);
   const outstandingCount = localBill?.outstandingOrders ?? 0;
   const canSettleBackend = localBill
-    ? localBill.canSettle
-    : outstandingCount === 0;
+    ? localBill.session.status === "checkout_pending" &&
+      localBill.session.paymentStatus !== "paid"
+    : true;
 
   const totalVnd = localBill?.totalVnd ?? session?.totalVnd ?? 0;
   const formattedTotal = new Intl.NumberFormat("vi-VN").format(totalVnd) + " đ";
@@ -508,14 +509,14 @@ export const TableBillSettlementSheet: React.FC<
                   </div>
                 )}
 
-                {/* Cảnh báo món chưa hoàn tất phục vụ (outstanding orders) */}
+                {/* Thông báo tự động hoàn tất món đang làm trên Kitchen khi thu ngân thanh toán bàn */}
                 {outstandingCount > 0 && !isClosed && (
                   <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2 animate-dialog-card-in">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-amber-700 shrink-0" />
                         <h4 className="text-xs font-bold text-amber-700">
-                          Còn {outstandingCount} đơn hàng chưa hoàn tất
+                          Đang có {outstandingCount} đơn hiển thị tại Bếp
                         </h4>
                       </div>
                       {onNavigateToOrders && (
@@ -532,10 +533,11 @@ export const TableBillSettlementSheet: React.FC<
                         </button>
                       )}
                     </div>
-                    <p className="text-[11px] text-amber-700 leading-relaxed pl-6">
-                      Theo quy định an toàn, chủ quán cần hoàn tất hoặc xử lý
-                      toàn bộ đơn của bàn tại tab Đơn hàng trước khi có thể xác
-                      nhận thu tiền.
+                    <p className="text-[11px] text-amber-800 leading-relaxed pl-6">
+                      Thu ngân vẫn có thể chốt hóa đơn và thanh toán ngay. Khi
+                      xác nhận đã thu tiền, các đơn còn lại của bàn sẽ tự động
+                      chuyển sang &quot;Đã lên món&quot; và ẩn khỏi màn hình
+                      Kitchen ngay lập tức.
                     </p>
                   </div>
                 )}
@@ -719,13 +721,9 @@ export const TableBillSettlementSheet: React.FC<
                   ) : (
                     <button
                       type="button"
-                      disabled={isSubmittingCheckout || outstandingCount > 0}
+                      disabled={isSubmittingCheckout}
                       onClick={handleBeginCheckout}
-                      className={`w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all ${
-                        outstandingCount > 0
-                          ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-                          : "bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white"
-                      }`}
+                      className="w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white disabled:opacity-50"
                     >
                       {isSubmittingCheckout ? (
                         <>
@@ -735,11 +733,7 @@ export const TableBillSettlementSheet: React.FC<
                       ) : (
                         <>
                           <Receipt className="w-4 h-4" />
-                          <span>
-                            {outstandingCount > 0
-                              ? "Chưa thể chốt (còn đơn chưa hoàn tất)"
-                              : "Chốt hóa đơn (Khóa gọi thêm)"}
-                          </span>
+                          <span>Chốt hóa đơn (Khóa gọi thêm)</span>
                         </>
                       )}
                     </button>

@@ -77,7 +77,7 @@ export const StoreAdmissionControlCard: React.FC<StoreAdmissionControlCardProps>
   return (
     <SettingsSection
       id="store-admission-section"
-      title="Tiếp nhận đơn hàng quán (Admission Control)"
+      title="Tiếp nhận đơn hàng quán"
       description="Tạm dừng hoặc mở nhận đơn độc lập giữa khách dùng tại bàn và mua mang đi khi quán đông."
       className={className}
       headerAction={

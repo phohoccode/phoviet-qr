@@ -201,7 +201,8 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
                 <span>•</span>
                 <span className="flex items-center gap-1">
                   <UtensilsCrossed className="w-3 h-3 text-slate-500" />
-                  <span className="tabular-nums">{order.itemCount}</span> phần món
+                  <span className="tabular-nums">{order.itemCount}</span> phần
+                  món
                 </span>
               </div>
               <p className="text-sm md:text-base font-bold text-[#35977D] tabular-nums">
@@ -223,7 +224,6 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
               role="alert"
             >
               <div className="flex items-start gap-2.5">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="font-bold text-xs">
                     {order.status === "ready" ||

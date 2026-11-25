@@ -61,14 +61,14 @@ export function getKitchenSlaStyle(
     };
   }
 
-  // Quá hạn (>= 10 phút)
+  // Quá hạn (> 10 phút -> >= 10 phút)
   if (waitMins >= 10) {
     return {
       cardClass:
-        'bg-white dark:bg-[#0F1623] border border-red-200 dark:border-red-900/60 shadow-[0_1px_3px_rgba(220,38,38,0.06)]',
-      topBarClass: 'bg-red-500',
+        'bg-white border-2 border-red-300 shadow-[0_2px_8px_rgba(220,38,38,0.08)]',
+      topBarClass: 'bg-red-600',
       timerBadgeClass:
-        'bg-[#FEF2F2] dark:bg-red-500/15 text-[#DC2626] dark:text-red-400 border border-red-200/90 dark:border-red-500/30',
+        'bg-red-100 text-red-700 border border-red-300 animate-pulse',
       isNew: false,
     };
   }
@@ -77,21 +77,21 @@ export function getKitchenSlaStyle(
   if (waitMins >= 5) {
     return {
       cardClass:
-        'bg-white dark:bg-[#0F1623] border border-amber-200/90 dark:border-amber-800/50 shadow-[0_1px_3px_rgba(0,0,0,0.03)]',
+        'bg-white border-2 border-amber-300 shadow-[0_1px_4px_rgba(245,158,11,0.08)]',
       topBarClass: 'bg-amber-500',
       timerBadgeClass:
-        'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/90 dark:border-amber-500/30',
+        'bg-amber-100 text-amber-900 border border-amber-300',
       isNew: false,
     };
   }
 
-  // Bình thường (< 5 phút)
+  // Bình thường (0 - 5 phút: màu xanh lá Phở Việt)
   return {
     cardClass:
-      'bg-white dark:bg-[#0F1623] border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.03)]',
-    topBarClass: 'bg-emerald-500',
+      'bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]',
+    topBarClass: 'bg-[#35977D]',
     timerBadgeClass:
-      'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/25',
+      'bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]',
     isNew: false,
   };
 }

@@ -227,30 +227,30 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
             </div>
 
             {/* BỘ NÚT TẢI & IN PHẲNG */}
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
               <button
                 type="button"
                 onClick={handleDownloadSvg}
-                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="min-w-0 h-10 px-2 sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
-                <span>Tải SVG</span>
+                <Download className="w-3.5 h-3.5 text-slate-600 shrink-0" aria-hidden="true" />
+                <span className="truncate">Tải SVG</span>
               </button>
               <button
                 type="button"
                 onClick={handleDownloadPng}
-                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="min-w-0 h-10 px-2 sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
-                <span>Tải PNG</span>
+                <Download className="w-3.5 h-3.5 text-slate-600 shrink-0" aria-hidden="true" />
+                <span className="truncate">Tải PNG</span>
               </button>
               <button
                 type="button"
                 onClick={handlePrint}
-                className="h-10 px-3 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-none"
+                className="min-w-0 h-10 px-2 sm:px-3 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shadow-none"
               >
-                <Printer className="w-4 h-4" aria-hidden="true" />
-                <span>{isPrinting ? "Đang mở in..." : "In phiếu"}</span>
+                <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{isPrinting ? "Đang mở in..." : "In phiếu"}</span>
               </button>
             </div>
 

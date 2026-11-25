@@ -30,10 +30,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
     <section
       id={id}
       data-testid={testId}
-      className={`py-7 sm:py-8 first:pt-0 last:pb-0 space-y-4 ${className}`}
+      className={`py-7 sm:py-8 first:pt-0 last:pb-0 space-y-4 min-w-0 max-w-full ${className}`}
     >
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-        <div className="space-y-1 max-w-2xl">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 min-w-0">
+        <div className="space-y-1 max-w-2xl min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
             {typeof title === 'string' ? (
               <h3 className="text-base font-semibold text-slate-900 tracking-tight">
@@ -49,10 +49,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
             </p>
           )}
         </div>
-        {headerAction && <div className="shrink-0">{headerAction}</div>}
+        {headerAction && <div className="shrink-0 max-w-full">{headerAction}</div>}
       </div>
 
-      <div className="pt-2">{children}</div>
+      <div className="pt-2 min-w-0">{children}</div>
     </section>
   );
 };
@@ -97,7 +97,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         )}
       </div>
 
-      {control && <div className="shrink-0 self-start sm:self-auto flex items-center gap-2">{control}</div>}
+      {control && <div className="shrink-0 max-w-full self-start sm:self-auto flex flex-wrap items-center gap-2">{control}</div>}
       {children}
     </div>
   );

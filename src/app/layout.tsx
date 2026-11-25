@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "@/app/globals.css";
+import { Toaster } from "@/components/ui/Toast";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
@@ -70,7 +71,10 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="vi">
-      <body className={beVietnamPro.variable}>{children}</body>
+      <body className={beVietnamPro.variable}>
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

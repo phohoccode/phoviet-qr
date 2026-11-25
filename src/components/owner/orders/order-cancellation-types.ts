@@ -1,4 +1,4 @@
-import type { Id, IsoTimestamp, OrderDetail } from '../../../../docs/contracts/types';
+import type { Id, IsoTimestamp, OrderDetail, OrderSummary } from '../../../../docs/contracts/types';
 import { menuRequest, MenuApiError } from '@/features/customer/api-client';
 
 /**
@@ -91,7 +91,7 @@ export interface CancelOwnerOrderResult {
  * Ưu tiên dữ liệu từ server qua `order.cancellation` (C01 contract);
  * đồng thời cung cấp fallback an toàn cho môi trường chuyển giao và mocks.
  */
-export function resolveOrderCancellationEligibility(order: (OrderDetail & { cancellation?: OwnerOrderCancellationView | null }) | null | undefined): {
+export function resolveOrderCancellationEligibility(order: ((OrderSummary | OrderDetail) & { cancellation?: OwnerOrderCancellationView | null }) | null | undefined): {
   canCancel: boolean;
   warning: OwnerOrderCancellationWarning | null;
   blockedReason: OwnerOrderCancellationBlockedReason | null;

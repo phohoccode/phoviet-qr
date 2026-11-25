@@ -163,7 +163,7 @@ export function OwnerMenuGrid({
       {/* ========================================================== */}
       {/* 1. MOBILE COMPACT HORIZONTAL LIST VIEW (< lg)              */}
       {/* ========================================================== */}
-      <div className="lg:hidden flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-2 pr-0.5 pb-2">
+      <div className="lg:hidden flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-x-none custom-scrollbar space-y-2 pr-0.5 pb-2">
         {filteredItems.map((item) => {
           const isItemMutating = mutatingItemId === item.id;
           const categoryName =
@@ -230,8 +230,8 @@ export function OwnerMenuGrid({
                 <h3 className="text-sm font-semibold text-slate-900 leading-snug truncate">
                   {item.name}
                 </h3>
-                <Badge variant="neutral" size="xs" className="mt-1">
-                  {categoryName}
+                <Badge variant="neutral" size="xs" className="mt-1 max-w-full">
+                  <span className="truncate">{categoryName}</span>
                 </Badge>
                 <p className="text-sm font-bold text-[#35977D] tabular-nums leading-tight mt-1">
                   {priceInfo.displayPrice}

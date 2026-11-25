@@ -8,5 +8,6 @@ export * from "./Button";
 export * from "./Tabs";
 export * from "./Drawer";
 export * from "./DropdownMenu";
+export * from "./Toast";
 
 

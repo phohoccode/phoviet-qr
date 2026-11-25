@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react';
 import type { OwnerOrdersQuery, OrderDetail } from '@contracts';
-import { getOwnerOrders, syncOwnerOrders, MenuApiError } from '@/features/owner/api-client';
+import { getOwnerOrders, syncOwnerOrders } from '@/features/owner/api-client';
 import { OrdersWindow, type OrdersWindowState, type OrdersFilter } from '@/features/owner/orders-window';
 import { useAuthorizedSnapshot } from '@/features/realtime/use-authorized-snapshot';
 import { ownerHintTransport } from '@/features/realtime/owner-transport';
+import type { ToastVariant } from '@/components/ui/Toast';
 import type { QueueViewType, OrderTypeFilter, OrderStatusFilter } from './OrderFilters';
 
 interface Input {
   initialOrders: OrderDetail[];
   setIsMobileSheetOpen: Dispatch<SetStateAction<boolean>>;
-  showToast: (type: 'success' | 'info' | 'error', message: string) => void;
+  showToast: (type: ToastVariant, message: string) => void;
 }
 
 /** Codex-owned data hook. Gemini consumes this interface; UI/observer stay outside. */
@@ -110,7 +111,7 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
   const loadOrders=useCallback(async(_isManual?: boolean)=>{void _isManual; await retry();},[retry]);
   const applyRefresh=useCallback(async()=>{
     try{acceptSnapshot(await cache.applyRefresh(selectedOrderIdRef.current??undefined));}
-    catch(error){showToast('error',error instanceof MenuApiError?error.error.message:'Không thể cập nhật đơn hàng.');}
+    catch{showToast('error','Không thể cập nhật');}
   },[cache,acceptSnapshot,showToast]);
   const handleSelectOrder=useCallback(async(orderId:string)=>{
     selectedOrderIdRef.current=orderId;setSelectedOrderId(orderId);setIsMobileSheetOpen(true);
@@ -127,7 +128,7 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
       if(data.detail)rememberDetail(data.detail);
       if(readGeneration===detailGeneration.current&&selectedOrderIdRef.current===orderId)setSelectedOrderState(data.detail);
     }
-    catch(error){if(readGeneration===detailGeneration.current)showToast('error',error instanceof MenuApiError?error.error.message:'Không thể tải chi tiết đơn.');}
+    catch{if(readGeneration===detailGeneration.current)showToast('error','Lỗi tải chi tiết');}
     finally{if(readGeneration===detailGeneration.current)setIsLoadingDetail(false);}
   },[cache,selectedOrder,fetchDetail,rememberDetail,setIsMobileSheetOpen,showToast]);
   const query:OwnerOrdersQuery=state.query;

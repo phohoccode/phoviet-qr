@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function KitchenLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#F5F6F5] text-[#1D2522] antialiased selection:bg-[#35977D] selection:text-white">
+    <div className="min-h-screen w-full max-w-[100vw] overflow-x-hidden overscroll-x-none bg-[#F5F6F5] text-[#1D2522] antialiased selection:bg-[#35977D] selection:text-white">
       {children}
     </div>
   );

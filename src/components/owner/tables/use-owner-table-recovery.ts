@@ -1,10 +1,10 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useState } from 'react';
 import type { OwnerTable } from '@/types/contracts/table-qr';
+import type { ToastData } from '@/components/ui/Toast';
 import type { TableManagementViewProps } from './TableManagementView';
 
-type Toast = { type: 'success' | 'error' | 'info'; message: string } | null;
 type Input = Pick<TableManagementViewProps, 'onTransferDevice' | 'onRefresh'> & {
-  setToast: Dispatch<SetStateAction<Toast>>;
+  setToast: (next: ToastData | null | ((prev: ToastData | null) => ToastData | null)) => void;
 };
 
 /** Coordinates the owner's explicit, confirmed device-recovery request. */
@@ -59,7 +59,8 @@ export function useOwnerTableRecovery({ onTransferDevice, onRefresh, setToast }:
       }
       setToast({
         type: "success",
-        message: `Đã chuyển quyền thiết bị thành công cho ${tableToTransfer.label}. Khách mới đã trở thành thiết bị đại diện.`,
+        message: "Đã chuyển thiết bị",
+        description: tableToTransfer.label,
       });
       setTableToTransfer(null);
       setTransferChallenge("");

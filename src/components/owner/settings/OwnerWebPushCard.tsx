@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import {
-  Check,
   ChevronDown,
   ChevronUp,
   Loader2,
@@ -47,7 +46,6 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
     isLoading,
     isTesting,
     errorMessage,
-    successMessage,
     enablePush,
     disablePush,
     sendTestPush,
@@ -146,27 +144,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
       description={`Nhận thông báo về đơn mới và yêu cầu thu tiền ngay cả khi không mở trang quản lý (tùy thiết bị${deviceInfo.isIos ? " · iOS" : ""}).`}
       headerAction={renderStatusBadge()}
     >
-        {/* Toasts Feedback */}
-        {successMessage && (
-          <div
-            className="mb-4 p-3 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-[#35977D] text-xs font-medium flex items-center justify-between gap-2"
-            role="status"
-            aria-live="polite"
-          >
-            <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 shrink-0 text-[#35977D]" />
-              <span>{successMessage}</span>
-            </div>
-            <button
-              type="button"
-              onClick={clearMessages}
-              className="text-[#35977D] hover:underline text-[11px]"
-            >
-              Đóng
-            </button>
-          </div>
-        )}
-
+        {/* Lỗi thiết lập / quyền trình duyệt */}
         {errorMessage && (
           <div
             className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center justify-between gap-2"
@@ -195,7 +173,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                 label="Thiết bị này đã sẵn sàng nhận thông báo"
                 description="Trình duyệt sẽ hiển thị banner và chuông hệ thống khi có đơn mới hoặc yêu cầu thu tiền mặt."
                 control={
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={sendTestPush}

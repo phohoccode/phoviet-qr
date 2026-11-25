@@ -5,7 +5,7 @@ import { getServerEnv } from "@/lib/env/server";
 import { OrderFault } from "./database";
 import { ApiFault } from "@/server/security/api";
 
-export async function executeOwnerOrder(action: "list" | "claim" | "ready" | "complete", input: Record<string, unknown>): Promise<unknown> {
+export async function executeOwnerOrder(action: "list" | "claim" | "ready" | "complete" | "serve_items", input: Record<string, unknown>): Promise<unknown> {
   return executeOwnerRpc("p3_owner_orders_execute", { action, input });
 }
 export async function executeOwnerOrdersSync(input: Record<string, unknown>): Promise<unknown> {

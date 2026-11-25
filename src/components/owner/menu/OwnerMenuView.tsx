@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useDeferredValue } from "react";
+import React, { useState, useMemo, useDeferredValue } from "react";
 import dynamic from "next/dynamic";
 import {
   Trash2,
   AlertCircle,
-  CheckCircle2,
   Loader2,
   FolderOpen,
   Plus,
@@ -13,6 +12,7 @@ import {
   Pencil,
 } from "lucide-react";
 import type { OwnerMenuItem } from "../../../../docs/contracts/types";
+import { Toast, useToastState } from "@/components/ui";
 
 const OwnerMenuItemForm = dynamic(() =>
   import("./OwnerMenuItemForm").then((m) => m.OwnerMenuItemForm),
@@ -72,17 +72,11 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] =
     useState<boolean>(false);
 
-  const [notification, setNotification] = useState<{
-    type: "success" | "error";
-    message: string;
-  } | null>(null);
-
-  useEffect(() => {
-    if (notification) {
-      const timer = setTimeout(() => setNotification(null), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [notification]);
+  const {
+    toast: notification,
+    setToast: setNotification,
+    dismissToast: dismissNotification,
+  } = useToastState();
 
   // Bộ lọc dữ liệu món ăn (sử dụng deferredSearchQuery để phản hồi gõ phím mượt 60fps)
   const deferredSearchQuery = useDeferredValue(searchQuery);
@@ -152,7 +146,8 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
     setIsFormOpen(false);
     setNotification({
       type: "success",
-      message: `Đã lưu món "${savedItem.name}" thành công!`,
+      message: "Đã lưu món",
+      description: savedItem.name,
     });
   };
 
@@ -161,30 +156,15 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
     setSelectedCategoryId(newCat.id);
     setNotification({
       type: "success",
-      message: `Đã thêm danh mục "${newCat.name}"!`,
+      message: "Đã thêm danh mục",
+      description: newCat.name,
     });
   };
 
   return (
     <div className="flex-1 h-full min-h-0 w-full max-w-[1440px] mx-auto flex flex-col gap-3.5 overflow-hidden">
-      {/* Thông báo toast nhanh */}
-      {notification && (
-        <div
-          className={`shrink-0 p-3 rounded-xl text-xs flex items-center gap-2 animate-in fade-in duration-200 ${
-            notification.type === "success"
-              ? "bg-[#E8F4F0] text-[#35977D] border border-[#C6E7DC]"
-              : "bg-rose-50 text-rose-800 border border-rose-200"
-          }`}
-          role="status"
-        >
-          {notification.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#35977D]" aria-hidden="true" />
-          ) : (
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" aria-hidden="true" />
-          )}
-          <span>{notification.message}</span>
-        </div>
-      )}
+      {/* Thông báo toast nhanh chuẩn iOS Dynamic Island */}
+      <Toast toast={notification} onDismiss={dismissNotification} />
 
       {/* THANH CÔNG CỤ (FILTERS & CONTROLS) */}
       <OwnerMenuFilters

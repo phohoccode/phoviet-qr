@@ -1,11 +1,9 @@
-import React, { useCallback, useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Plus,
   RefreshCw,
   Search,
-  AlertCircle,
-  CheckCircle2,
   X,
 } from "lucide-react";
 import type { OwnerTable, OwnerQrCode } from "@/types/contracts/table-qr";
@@ -27,7 +25,7 @@ import { useTableManagementLifecycle } from "./use-table-management-lifecycle";
 import { useOwnerTableBill } from "./use-owner-table-bill";
 import { useOwnerTableCommands } from "./use-owner-table-commands";
 import { useOwnerTableRecovery } from "./use-owner-table-recovery";
-import { Badge, Input } from "@/components/ui";
+import { Badge, Input, Toast, useToastState } from "@/components/ui";
 
 const AddEditTableDialog = dynamic(() =>
   import("./AddEditTableDialog").then((m) => m.AddEditTableDialog),
@@ -192,28 +190,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   // Lọc bàn
   const filteredTables = filterOwnerTables(tables, searchQuery, filterMode);
 
-  const [toast, setToast] = useState<{
-    type: "success" | "error" | "info";
-    message: string;
-  } | null>(null);
-  const toastTimerRef = useRef<NodeJS.Timeout | null>(null);
-  useEffect(
-    () => () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    },
-    [],
-  );
-
-  const showToast = useCallback(
-    (type: "success" | "error" | "info", message: string) => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      setToast({ type, message });
-      toastTimerRef.current = setTimeout(() => {
-        setToast(null);
-      }, 4000);
-    },
-    [setToast],
-  );
+  const { toast, showToast, setToast, dismissToast } = useToastState();
 
   const {
     tableToTransfer,
@@ -354,11 +331,11 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       )}
 
       {/* 2. Thanh công cụ tìm kiếm và lọc trạng thái bàn */}
-      <div className="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+      <div className="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 min-w-0">
         {/* Tìm kiếm */}
         <Input
           type="text"
-          containerClassName="flex-1 max-w-sm"
+          containerClassName="flex-1 w-full sm:max-w-sm min-w-0"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Tìm theo tên bàn..."
@@ -380,7 +357,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         />
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-1.5 min-w-0 max-w-full overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
             onClick={() => setFilterMode("all")}
@@ -446,7 +423,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       )}
 
       {/* 3. Vùng cuộn riêng cho danh sách thẻ bàn & trạng thái nạp */}
-      <div className="flex-1 min-h-0 overflow-y-auto pr-1 pb-4 custom-scrollbar">
+      <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-x-none pr-1 pb-4 custom-scrollbar">
         {/* Lỗi nạp dữ liệu */}
         {!isLoading && errorMessage && (
           <OwnerErrorState
@@ -643,41 +620,8 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         />
       )}
 
-      {/* Thông báo Toast nổi Sonner-style */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold tracking-wide border animate-in slide-in-from-bottom-2 duration-200 ${
-            toast.type === "success"
-              ? "bg-slate-900 text-white border-emerald-500/40"
-              : toast.type === "error"
-                ? "bg-rose-600 text-white border-rose-400/40"
-                : "bg-slate-900 text-white border-slate-700"
-          }`}
-        >
-          {toast.type === "success" ? (
-            <CheckCircle2
-              className="w-4 h-4 text-emerald-400 shrink-0"
-              aria-hidden="true"
-            />
-          ) : (
-            <AlertCircle
-              className="w-4 h-4 text-white shrink-0"
-              aria-hidden="true"
-            />
-          )}
-          <span>{toast.message}</span>
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            className="ml-2 text-white/70 hover:text-white"
-            aria-label="Đóng thông báo"
-          >
-            <X className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      {/* Thông báo Toast nổi chuẩn iOS Dynamic Island */}
+      <Toast toast={toast} onDismiss={dismissToast} />
 
       {/* Dialog xác nhận Kết thúc phiên trống / hết hạn (Lifecycle Fix01) */}
       {tableToEndEmptySession && (

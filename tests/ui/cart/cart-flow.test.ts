@@ -219,6 +219,57 @@ describe('P2-C03 & P2-G03 Codex Cart Facade UI Integration', () => {
     expect(store.getView().isEmpty).toBe(true);
   });
 
+  it('keeps cart line order stable when clicking + or - on first or middle items', () => {
+    const item2Id = 'c0220000-0000-4000-8000-000000000012';
+    const item3Id = 'c0220000-0000-4000-8000-000000000013';
+    const multiMenu: MenuV1View = {
+      ...mockMenu,
+      items: [
+        ...mockMenu.items,
+        {
+          ...mockMenu.items[0],
+          id: item2Id,
+          name: 'Trà đào',
+          priceVnd: 35000,
+          options: [],
+        },
+        {
+          ...mockMenu.items[0],
+          id: item3Id,
+          name: 'Bánh mì',
+          priceVnd: 25000,
+          options: [],
+        },
+      ],
+    };
+
+    const store = createCartStore({
+      qrCode: 'TEST_QR_ORDER_STABILITY',
+      loadResolution: async () => mockResolution,
+      loadMenu: async () => multiMenu,
+      storage: null,
+    });
+
+    store.applyResolution(mockResolution);
+    store.reconcileWithMenu(multiMenu);
+
+    store.addLine({ menuItemId: itemId, quantity: 2, optionIds: [], note: null });
+    store.addLine({ menuItemId: item2Id, quantity: 1, optionIds: [], note: null });
+    store.addLine({ menuItemId: item3Id, quantity: 3, optionIds: [], note: null });
+
+    const initialKeys = store.getView().lines.map((l) => l.lineKey);
+
+    // Tăng số lượng món thứ 1 -> thứ tự vẫn là [item1, item2, item3]
+    store.updateQuantity(initialKeys[0], 3);
+    expect(store.getView().lines.map((l) => l.lineKey)).toEqual(initialKeys);
+
+    // Giảm số lượng món thứ 2 / món thứ 1 -> thứ tự không bị nhảy xuống cuối
+    store.updateQuantity(initialKeys[0], 2);
+    store.updateQuantity(initialKeys[1], 4);
+    expect(store.getView().lines.map((l) => l.lineKey)).toEqual(initialKeys);
+    expect(store.getView().lines.map((l) => l.quantity)).toEqual([2, 4, 3]);
+  });
+
   it('formats safe VND currency with formatVnd utility', () => {
     expect(formatVnd(70000)).toContain('70.000');
   });

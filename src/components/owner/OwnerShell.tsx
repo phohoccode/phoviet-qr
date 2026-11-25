@@ -149,7 +149,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
 
   return (
     <div
-      className={`h-screen h-[100dvh] max-h-[100dvh] w-full text-slate-900 flex flex-col overflow-hidden relative ${className}`}
+      className={`h-screen h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] text-slate-900 flex flex-col overflow-hidden overscroll-x-none relative ${className}`}
     >
       {/* 1. Header chuẩn ảnh tham chiếu */}
       <OwnerHeader
@@ -166,10 +166,10 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
 
       {/* 2. Nội dung các Tab */}
       <main
-        className={`flex-1 w-full max-w-[1440px] mx-auto px-4 pt-3 pb-24 md:px-6 md:py-5 min-h-0 flex flex-col ${
+        className={`flex-1 w-full max-w-[1440px] mx-auto px-4 pt-3 pb-24 md:px-6 md:py-5 min-h-0 min-w-0 flex flex-col ${
           activeTab === "orders" || activeTab === "tables" || activeTab === "menu"
             ? "overflow-hidden"
-            : "overflow-y-auto"
+            : "overflow-y-auto overflow-x-hidden overscroll-x-none"
         }`}
       >
         {/* =================================================================
@@ -216,7 +216,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
               TAB 4: BÁO CÁO (Doanh thu cuối ngày R01, phân bổ danh mục, kênh, đối soát)
              ================================================================= */}
         {activeTab === "reports" && (
-          <div className="flex-1 w-full py-2 sm:py-4 space-y-4">
+          <div className="flex-1 w-full min-w-0 max-w-full py-2 sm:py-4 space-y-4">
             <DailyRevenueReportView />
           </div>
         )}
@@ -225,7 +225,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
               TAB 5: CÀI ĐẶT (Thiết lập quán & QR Mua mang đi tại quầy)
              ================================================================= */}
         {activeTab === "settings" && (
-          <div className="flex-1 max-w-4xl mx-auto w-full py-4 sm:py-6 sm:px-6 divide-y divide-slate-200/80">
+          <div className="flex-1 max-w-4xl mx-auto w-full min-w-0 py-4 sm:py-6 sm:px-6 divide-y divide-slate-200/80">
             {isSettingsLoading ? (
               <SettingsTabSkeleton />
             ) : (

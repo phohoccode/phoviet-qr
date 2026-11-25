@@ -220,12 +220,12 @@ export const StoreAdmissionSkeleton: React.FC<{ className?: string }> = ({
       aria-label="Đang tải thiết lập tiếp nhận đơn hàng..."
     >
       {/* Header & Master Gate Pill */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="space-y-1.5">
-          <div className="w-64 h-5 rounded-lg bg-slate-200" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+        <div className="space-y-1.5 min-w-0">
+          <div className="w-64 max-w-full h-5 rounded-lg bg-slate-200" />
           <div className="w-80 max-w-full h-3.5 rounded bg-slate-100" />
         </div>
-        <div className="w-24 h-6 rounded-lg bg-slate-200" />
+        <div className="w-24 h-6 rounded-lg bg-slate-200 shrink-0" />
       </div>
 
       {/* 2 Kênh tiếp nhận độc lập phẳng */}
@@ -233,13 +233,13 @@ export const StoreAdmissionSkeleton: React.FC<{ className?: string }> = ({
         {[1, 2].map((i) => (
           <div
             key={i}
-            className="py-3.5 flex items-center justify-between gap-3"
+            className="py-3.5 flex items-center justify-between gap-3 min-w-0"
           >
-            <div className="space-y-1">
-              <div className="w-28 h-4 rounded bg-slate-200" />
-              <div className="w-48 h-3 rounded bg-slate-100" />
+            <div className="space-y-1 min-w-0 flex-1">
+              <div className="w-28 max-w-full h-4 rounded bg-slate-200" />
+              <div className="w-48 max-w-full h-3 rounded bg-slate-100" />
             </div>
-            <div className="w-11 h-6 rounded-full bg-slate-200" />
+            <div className="w-11 h-6 rounded-full bg-slate-200 shrink-0" />
           </div>
         ))}
       </div>
@@ -262,26 +262,26 @@ export const VietQrPaymentSkeleton: React.FC<{ className?: string }> = ({
       aria-label="Đang tải cấu hình cổng thanh toán VietQR..."
     >
       {/* 1. Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <div className="w-64 h-5 rounded bg-slate-200" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="w-64 max-w-full h-5 rounded bg-slate-200" />
             <div className="w-20 h-4 rounded-full bg-slate-200" />
           </div>
           <div className="w-80 max-w-full h-3 rounded bg-slate-100" />
         </div>
-        <div className="w-28 h-8 rounded-lg bg-slate-100" />
+        <div className="w-28 h-8 rounded-lg bg-slate-100 shrink-0" />
       </div>
 
       {/* 2. Grid thông tin phẳng */}
       <div className="divide-y divide-slate-100">
         {[1, 2].map((i) => (
-          <div key={i} className="py-3 flex items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="w-32 h-3.5 rounded bg-slate-200" />
-              <div className="w-56 h-3 rounded bg-slate-100" />
+          <div key={i} className="py-3 flex items-center justify-between gap-3 min-w-0">
+            <div className="space-y-1 min-w-0 flex-1">
+              <div className="w-32 max-w-full h-3.5 rounded bg-slate-200" />
+              <div className="w-56 max-w-full h-3 rounded bg-slate-100" />
             </div>
-            <div className="w-36 h-4 rounded bg-slate-200" />
+            <div className="w-24 sm:w-36 h-4 rounded bg-slate-200 shrink-0" />
           </div>
         ))}
       </div>

@@ -243,24 +243,25 @@ describe('PHỞ VIỆT — C01 Dine-in Unpaid Order Cancellation UI Tests', () =
       expect(html).toContain('data-testid="order-detail-cancel-button"');
     });
 
-    it('Hiển thị cả nút "Đã làm xong" và "Hủy đơn" cho đơn Tại bàn preparing', () => {
+    it('Hiển thị cả nút 1 chạm "Đã lên món" và "Hủy đơn" cho đơn Tại bàn preparing', () => {
       const html = renderToStaticMarkup(
         React.createElement(OrderDetailPanel, {
           order: mockDineInPreparingOrder,
         })
       );
-      expect(html).toContain('Đã làm xong (Chuyển sang Sẵn sàng)');
+      expect(html).toContain('Đã lên món');
+      expect(html).not.toContain('Chuyển sang Sẵn sàng');
       expect(html).toContain('Hủy đơn');
       expect(html).toContain('data-testid="order-detail-cancel-button"');
     });
 
-    it('Hiển thị cả nút "Đã phục vụ ra bàn" và "Hủy đơn" cho đơn Tại bàn ready', () => {
+    it('Hiển thị cả nút "Đã lên món" và "Hủy đơn" cho đơn Tại bàn ready', () => {
       const html = renderToStaticMarkup(
         React.createElement(OrderDetailPanel, {
           order: mockDineInReadyOrder,
         })
       );
-      expect(html).toContain('Đã phục vụ ra bàn (Hoàn thành)');
+      expect(html).toContain('Đã lên món');
       expect(html).toContain('Hủy đơn');
       expect(html).toContain('data-testid="order-detail-cancel-button"');
     });

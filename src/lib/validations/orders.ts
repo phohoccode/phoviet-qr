@@ -31,15 +31,20 @@ const states = z.discriminatedUnion("status", [
   z.object({ status: z.literal("completed"), statusLabel: z.literal("Đã giao"), fulfillmentStatus: z.literal("served") }),
   z.object({ status: z.literal("cancelled"), statusLabel: z.literal("Đã hủy"), fulfillmentStatus: z.literal("cancelled") }),
 ]);
-const lineView = z.strictObject({ id, menuItemId: id, name: z.string().min(1).max(120), variantId: id.nullable(), variantName: z.string().min(1).max(120).nullable(), baseUnitPriceVnd: money,
+export const lineView = z.strictObject({ id, menuItemId: id, name: z.string().min(1).max(120), variantId: id.nullable(), variantName: z.string().min(1).max(120).nullable(), baseUnitPriceVnd: money,
   options: z.array(z.strictObject({ menuOptionId: id, name: z.string().min(1).max(120), priceDeltaVnd: money })).max(50),
-  unitPriceVnd: money, quantity: z.number().int().min(1).max(99), lineTotalVnd: money, note: viewNote });
+  unitPriceVnd: money, quantity: z.number().int().min(1).max(99), lineTotalVnd: money, note: viewNote,
+  station: z.enum(["food", "drink"]).optional(),
+  categoryName: z.string().max(120).nullable().optional(),
+  served: z.boolean().optional(),
+  servedAt: timestamp.nullable().optional() });
 // Dine-in payment derives from the unique successful session settlement.
 const dineInSummaryFields = z.object({
   id, storeId: id, type: z.literal("dine_in"), tableSessionId: id, table: z.strictObject({ id, label: z.string().min(1).max(80) }),
   ticketNo: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER), serviceDate: z.iso.date(), acceptedAt: timestamp,
   paymentStatus: z.enum(["unpaid", "paid"]), totalVnd: money, itemCount: z.number().int().min(1).max(9900),
   createdAt: timestamp, updatedAt: timestamp, version: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+  lines: z.array(lineView).min(1).max(100).optional(), note: viewNote.optional(),
 });
 export const dineInOrderSummaryResponse = dineInSummaryFields.and(states);
 export const dineInOrderResponse = dineInSummaryFields.extend({

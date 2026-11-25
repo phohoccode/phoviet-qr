@@ -4,6 +4,14 @@ import { orderId } from "./orders";
 const version = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 export const claimNextInput = z.strictObject({ requestId: orderId });
 export const readyOrderInput = claimNextInput.extend({ expectedVersion: version });
+export const serveOrderItemsInput = readyOrderInput.extend({
+  itemIds: z.array(orderId).min(1).max(100).refine(ids => new Set(ids).size === ids.length).optional(),
+  station: z.enum(["food", "drink"]).optional(),
+}).superRefine((val, ctx) => {
+  if ((!val.itemIds || val.itemIds.length === 0) && !val.station) {
+    ctx.addIssue({ code: "custom", message: "Must provide itemIds or station" });
+  }
+});
 export const completeOrderInput = z.discriminatedUnion("type", [
   readyOrderInput.extend({ type: z.literal("dine_in") }),
   readyOrderInput.extend({ type: z.literal("owner_cash") }),

@@ -423,35 +423,36 @@ describe('KDS B01: Passive Multi-Order Kitchen Display — UI & Integration Test
       expect(html).not.toContain('disabled=""');
     });
 
-    it('OrderDetailPanel có per-order loading cho nút "Đã làm xong" và chặn double submit', () => {
-      // Khi order này đang trong quá trình chuyển trạng thái ready
+    it('OrderDetailPanel rút gọn đơn Tại bàn thành nút 1 chạm "Đã lên món", có per-order loading và chặn double submit', () => {
+      // Khi order Tại bàn này đang trong quá trình chuyển trạng thái complete ("Đã lên món")
       const htmlPending = renderToStaticMarkup(
         React.createElement(OrderDetailPanel, {
           order: mockOwnerOrderDetail,
           isActionPending: true,
-          pendingActionType: 'ready',
+          pendingActionType: 'complete',
           pendingActionOrderId: mockOwnerOrderDetail.id,
         })
       );
 
-      expect(htmlPending).toContain('data-testid="order-detail-ready-button"');
+      expect(htmlPending).toContain('data-testid="order-detail-complete-button"');
       expect(htmlPending).toContain('disabled=""');
       expect(htmlPending).toContain('Đang cập nhật...');
 
-      // Khi một order KHÁC đang pending: order hiện tại bị disabled để chống double submit nhưng không quay spinner của order khác
+      // Khi một order KHÁC đang pending: order hiện tại bị disabled để chống double submit nhưng vẫn hiển thị nhãn "Đã lên món"
       const htmlOtherPending = renderToStaticMarkup(
         React.createElement(OrderDetailPanel, {
           order: mockOwnerOrderDetail,
           isActionPending: true,
-          pendingActionType: 'ready',
+          pendingActionType: 'complete',
           pendingActionOrderId: 'some-other-order-id',
         })
       );
 
-      expect(htmlOtherPending).toContain('data-testid="order-detail-ready-button"');
+      expect(htmlOtherPending).toContain('data-testid="order-detail-complete-button"');
       expect(htmlOtherPending).toContain('disabled=""');
-      expect(htmlOtherPending).toContain('Đã làm xong (Chuyển sang Sẵn sàng)');
+      expect(htmlOtherPending).toContain('Đã lên món');
       expect(htmlOtherPending).not.toContain('Đang cập nhật...');
+      expect(htmlOtherPending).not.toContain('Chuyển sang Sẵn sàng');
     });
   });
 });

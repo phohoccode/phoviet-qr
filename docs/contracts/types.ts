@@ -23,6 +23,7 @@ export type FulfillmentStatus =
 export type SettlementStatus = 'pending' | 'succeeded' | 'failed';
 export type PaymentMethod = 'cash' | 'bank_transfer';
 export type MenuPriceMode = 'single' | 'variants';
+export type KitchenStation = 'food' | 'drink';
 
 /** Canonical Vietnamese labels; code is authoritative, labels are presentation. */
 export const ORDER_STATUS_LABELS = {
@@ -109,6 +110,10 @@ export interface OrderLine {
   quantity: number;
   lineTotalVnd: MoneyVnd; // unitPriceVnd * quantity
   note: string | null;
+  station?: KitchenStation;
+  categoryName?: string | null;
+  served?: boolean;
+  servedAt?: IsoTimestamp | null;
 }
 
 export type OrderTicket =
@@ -124,6 +129,9 @@ type OrderBase = {
   createdAt: IsoTimestamp;
   updatedAt: IsoTimestamp;
   version: number; // positive, monotonic per aggregate for re-fetch/re-sync
+  lines?: OrderLine[];
+  note?: string | null;
+  cancellation?: OwnerOrderCancellationView;
 };
 type State<S extends OrderStatus, F extends FulfillmentStatus> = {
   status: S;
@@ -338,6 +346,10 @@ export interface CreateOrderV1Input extends CreateOrderInput { menuRevision: str
 export interface TableSessionVerifyInput { qrCode: string; sessionCode: string }
 export interface RequestCommand { requestId: Id }
 export interface OrderTransitionInput extends RequestCommand { expectedVersion: number }
+export interface ServeOrderItemsInput extends OrderTransitionInput {
+  itemIds?: Id[];
+  station?: KitchenStation;
+}
 export type CompleteOrderInput = OrderTransitionInput & (
   | { type: 'dine_in' }
   | { type: 'owner_cash' }
@@ -420,7 +432,7 @@ export interface PrivateOrderTrackingView {
 export type SettleSessionInput = RequestCommand & (
   | { action: 'begin_checkout'; expectedVersion: number; expectedBillVersion: string }
   | { action: 'cancel_checkout'; expectedVersion: number }
-  | { action: 'confirm_received'; expectedVersion: number; expectedBillVersion: string; paymentMethod: PaymentMethod; receivedConfirmed: true }
+  | { action: 'confirm_received'; expectedVersion: number; expectedBillVersion: string; paymentMethod: PaymentMethod; receivedConfirmed: true; completeOutstanding?: boolean }
   | { action: 'close'; expectedVersion: number; confirm: true }
 );
 /** Server computed financial revision. Fulfillment-only changes do not change billVersion. */

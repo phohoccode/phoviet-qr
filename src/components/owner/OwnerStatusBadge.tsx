@@ -17,6 +17,7 @@ import { Badge, type BadgeVariant } from '@/components/ui';
 
 interface OwnerStatusBadgeProps {
   status: OrderStatus | PaymentStatus;
+  orderType?: 'dine_in' | 'takeaway';
   className?: string;
 }
 
@@ -86,6 +87,7 @@ const STATUS_BADGE_MAP: Record<
  */
 export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
   status,
+  orderType,
   className = '',
 }) => {
   const config = STATUS_BADGE_MAP[String(status)];
@@ -97,6 +99,13 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
     );
   }
 
+  let label = config.label;
+  if (status === 'completed' && orderType === 'dine_in') {
+    label = 'Đã lên món';
+  } else if (status === 'accepted' && orderType === 'takeaway') {
+    label = 'Chờ xác nhận';
+  }
+
   return (
     <Badge
       variant={config.variant}
@@ -104,7 +113,7 @@ export const OwnerStatusBadge: React.FC<OwnerStatusBadgeProps> = ({
       icon={config.icon}
       className={`gap-1.5 ${className}`}
     >
-      {config.label}
+      {label}
     </Badge>
   );
 };

@@ -311,6 +311,59 @@ html {
   }
 }
 
+/* ==========================================================================
+   iOS Dynamic Island & Apple HIG Toast Font + Spring Motion
+   ========================================================================== */
+.font-ios {
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "SF Pro Display",
+    system-ui,
+    sans-serif;
+}
+
+@keyframes iosToastSpringIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.88);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, 3px, 0) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes iosToastSpringOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -20px, 0) scale(0.92);
+  }
+}
+
+@utility animate-ios-toast-in {
+  animation: iosToastSpringIn 380ms cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animate-ios-toast-out {
+  animation: iosToastSpringOut 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Tailwind v3 compatibility fallbacks in Tailwind v4 */
 .fade-in {
   animation: dialogFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -454,7 +507,9 @@ html {
   .animate-responsive-drawer-in,
   .animate-responsive-drawer-out,
   .animate-dropdown-in,
-  .animate-dropdown-out {
+  .animate-dropdown-out,
+  .animate-ios-toast-in,
+  .animate-ios-toast-out {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

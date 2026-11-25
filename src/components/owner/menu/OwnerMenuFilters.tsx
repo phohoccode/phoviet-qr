@@ -133,7 +133,7 @@ export function OwnerMenuFilters({
         />
 
         {/* Hàng 3: Segmented Filter Trạng thái (4 cột đều 100% kèm số lượng) */}
-        <div className="grid grid-cols-4 p-1 bg-slate-100 rounded-xl text-[11px] font-semibold gap-0.5 h-9 items-center">
+        <div className="grid grid-cols-4 p-1 bg-slate-100 rounded-xl text-[11px] font-semibold gap-0.5 h-9 items-center min-w-0">
           {statusTabs.map((t) => {
             const isActive = statusFilter === t.key;
             return (
@@ -141,14 +141,14 @@ export function OwnerMenuFilters({
                 key={t.key}
                 type="button"
                 onClick={() => setStatusFilter(t.key)}
-                className={`h-7 px-1 rounded-lg transition-all truncate text-center flex items-center justify-center gap-0.5 ${
+                className={`h-7 px-1 rounded-lg transition-all min-w-0 overflow-hidden text-center flex items-center justify-center gap-0.5 ${
                   isActive
                     ? "bg-white text-[#35977D] shadow-none font-bold"
                     : "text-slate-500 hover:text-slate-800 font-medium"
                 }`}
               >
-                <span>{t.label}</span>{" "}
-                <span className={`tabular-nums ${isActive ? "text-[#35977D]" : "text-slate-400"}`}>
+                <span className="truncate">{t.label}</span>{" "}
+                <span className={`tabular-nums shrink-0 ${isActive ? "text-[#35977D]" : "text-slate-400"}`}>
                   ({t.count})
                 </span>
               </button>

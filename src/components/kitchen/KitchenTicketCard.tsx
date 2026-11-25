@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Clock, AlertCircle, Info } from 'lucide-react';
+import { Clock, AlertCircle, StickyNote } from 'lucide-react';
 import type { KitchenOrder } from './types';
 import {
   formatTicketNo,
-  formatDuration,
   getKitchenSlaStyle,
   isAllergyNote,
 } from './types';
@@ -21,13 +20,19 @@ export interface KitchenTicketCardProps {
   className?: string;
 }
 
+function formatWaitMinutesLabel(totalSeconds: number): string {
+  const safeSecs = Math.max(0, totalSeconds);
+  const mins = Math.floor(safeSecs / 60);
+  if (mins === 0) return 'Vừa vào (<1p)';
+  return `${mins} phút`;
+}
+
 /**
- * KitchenTicketCard — Phiếu hiển thị đơn hàng chế biến tại Bếp (KDS Redesign).
- * Tối ưu hóa theo chuẩn SaaS/POS KDS:
- * - Viền đỉnh 3px báo trạng thái SLA (Xanh ngọc <5m, Vàng 5-10m, Đỏ >=10m, Xanh dương xung nhịp cho đơn mới).
- * - Số bàn to rõ nét (`text-lg sm:text-xl font-bold`), mã đơn `#010`, timer pill hiển thị mm:ss.
- * - Dải phân cách metadata: Giờ vào đơn và tổng số phần món.
- * - Danh sách món phân chia rõ ràng.
+ * KitchenTicketCard — Thẻ bàn Zero-Touch KDS:
+ * Chỉ hiển thị 3 thông tin cốt lõi với cỡ chữ lớn, độ tương phản cao:
+ * 1. SỐ BÀN (cỡ chữ lớn, in đậm)
+ * 2. THỜI GIAN CHỜ (đếm phút real-time: 0-5p xanh, 5-10p vàng cam, >10p đỏ cảnh báo)
+ * 3. DANH SÁCH MÓN + SỐ LƯỢNG + GHI CHÚ KHÁCH NỔI BẬT
  */
 const KitchenTicketCardComponent: React.FC<KitchenTicketCardProps> = ({
   order,
@@ -46,12 +51,10 @@ const KitchenTicketCardComponent: React.FC<KitchenTicketCardProps> = ({
     return Number.isNaN(ms) ? 0 : ms;
   }, [order.claimedAt]);
 
-  // Đồng bộ qua 1 bộ đếm giây duy nhất toàn màn hình KDS (tắt nếu đang dùng simulatedElapsedSec tĩnh)
   const now = useKitchenClock(
     simulatedElapsedSec === undefined && claimedAtMs > 0,
   );
 
-  // Tính thời gian chờ (giây)
   const currentNow = now > 0 ? now : claimedAtMs;
   const baseSeconds =
     claimedAtMs > 0
@@ -68,23 +71,6 @@ const KitchenTicketCardComponent: React.FC<KitchenTicketCardProps> = ({
     [waitMinutesBucket, isNew],
   );
 
-  const totalPortions = useMemo(
-    () => order.lines.reduce((sum, line) => sum + line.quantity, 0),
-    [order.lines],
-  );
-
-  const startTimeStr = useMemo(() => {
-    if (!order.claimedAt || claimedAtMs <= 0) return 'Vừa nhận';
-    try {
-      return new Date(claimedAtMs).toLocaleTimeString('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return 'Vừa nhận';
-    }
-  }, [order.claimedAt, claimedAtMs]);
-
   const isAllergyOrder = useMemo(() => isAllergyNote(order.note), [order.note]);
   const tableTitle =
     order.tableLabel || (isDineIn ? 'Bàn phục vụ' : 'MANG ĐI');
@@ -92,72 +78,57 @@ const KitchenTicketCardComponent: React.FC<KitchenTicketCardProps> = ({
   return (
     <article
       data-testid={`kds-ticket-${order.id}`}
-      className={`rounded-xl overflow-hidden transition-all duration-200 animate-ticket-enter select-none ${
+      className={`w-full min-w-0 rounded-2xl overflow-hidden transition-all duration-200 animate-ticket-enter select-none ${
         style.cardClass
       } ${isSingleTicket ? 'w-full' : ''} ${className}`}
     >
-      {/* 1. Thanh chỉ báo SLA 3px tinh tế trên đỉnh thẻ */}
-      <div className={`h-[3px] w-full shrink-0 ${style.topBarClass}`} aria-hidden="true" />
+      {/* 1. Thanh màu SLA nổi bật trên đỉnh thẻ (0-5p Xanh, 5-10p Vàng cam, >10p Đỏ) */}
+      <div className={`h-1.5 w-full shrink-0 ${style.topBarClass}`} aria-hidden="true" />
 
-      {/* 2. Header thẻ: Tên bàn nổi bật + Mã đơn + Timer Pill */}
-      <div className="px-4 pt-3 pb-2.5 flex items-center justify-between gap-2">
-        <div className="flex items-baseline gap-2 min-w-0">
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">
+      {/* 2. Header thẻ: SỐ BÀN cực lớn in đậm + THỜI GIAN CHỜ đếm phút real-time */}
+      <div className="px-3.5 py-2.5 sm:px-4 sm:py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/40 min-w-0">
+        <div className="flex items-baseline gap-2 min-w-0 flex-1">
+          <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 truncate">
             {tableTitle}
           </h2>
-          <span className="font-mono text-xs font-medium text-slate-400 shrink-0">
+          <span className="font-mono text-xs sm:text-sm font-bold text-slate-400 shrink-0">
             {ticketDisplay}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {style.isNew && (
-            <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-sky-500 text-white rounded">
-              Mới
-            </span>
-          )}
           <div
             data-timer-id={order.id}
-            className={`inline-flex items-center gap-1 font-mono tabular-nums text-xs font-semibold px-2 py-1 rounded-md ${style.timerBadgeClass}`}
+            className={`inline-flex items-center gap-1 sm:gap-1.5 font-mono tabular-nums text-xs sm:text-base font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl whitespace-nowrap ${style.timerBadgeClass}`}
           >
-            <Clock className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
-            <span>{formatDuration(waitSeconds)}</span>
+            <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+            <span>{formatWaitMinutesLabel(waitSeconds)}</span>
           </div>
         </div>
       </div>
 
-      {/* 3. Dải metadata phụ: Thời gian bắt đầu & Tổng số phần món */}
-      <div className="px-4 py-1.5 bg-slate-50/80 border-y border-slate-100 flex items-center justify-between text-xs text-slate-500">
-        <span>Vào lúc {startTimeStr}</span>
-        <span className="font-medium">{totalPortions} phần</span>
-      </div>
-
-      {/* Ghi chú chung của đơn (nếu có) */}
+      {/* Ghi chú chung của cả bàn (nếu có) */}
       {order.note && (
-        <div className="px-4 pt-2.5">
+        <div className="px-3.5 sm:px-4 pt-3 min-w-0">
           <div
-            className={`p-2 rounded-md border-l-2 text-xs flex items-start gap-1.5 leading-relaxed ${
+            className={`px-3 py-2 rounded-lg border-l-4 text-xs sm:text-base font-extrabold flex items-start gap-2 leading-snug min-w-0 ${
               isAllergyOrder
-                ? 'bg-red-50/90 border-red-500 text-[#C43D35] font-semibold'
-                : 'bg-amber-50/90 border-amber-500 text-[#8A4D00] font-medium'
+                ? 'bg-red-100/95 border-red-600 text-[#C43D35]'
+                : 'bg-amber-100/95 border-amber-500 text-[#8A4D00]'
             }`}
           >
             {isAllergyOrder ? (
-              <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
             ) : (
-              <Info className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <StickyNote className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
             )}
-            <span>Ghi chú: {order.note}</span>
+            <span className="min-w-0 break-words">Ghi chú: {order.note}</span>
           </div>
         </div>
       )}
 
-      {/* 4. Danh sách các món ăn cần chế biến */}
-      <div
-        className={`p-4 divide-y divide-slate-100 overflow-y-auto no-scrollbar ${
-          isSingleTicket ? 'max-h-[60vh]' : 'max-h-[48vh] sm:max-h-[52vh]'
-        }`}
-      >
+      {/* 3. Danh sách món ăn + số lượng + ghi chú từng món */}
+      <div className="p-3.5 sm:p-4 divide-y divide-slate-100 min-w-0">
         {order.lines.map((line) => (
           <KitchenItemLine
             key={line.id}

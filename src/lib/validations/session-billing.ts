@@ -10,7 +10,8 @@ export const settleSessionInput = z.discriminatedUnion("action", [
   z.strictObject({ ...command, action: z.literal("begin_checkout"), expectedBillVersion: billVersion }),
   z.strictObject({ ...command, action: z.literal("cancel_checkout") }),
   z.strictObject({ ...command, action: z.literal("confirm_received"), expectedBillVersion: billVersion,
-    paymentMethod: z.enum(["cash", "bank_transfer"]), receivedConfirmed: z.literal(true) }),
+    paymentMethod: z.enum(["cash", "bank_transfer"]), receivedConfirmed: z.literal(true),
+    completeOutstanding: z.boolean().optional() }),
   z.strictObject({ ...command, action: z.literal("close"), confirm: z.literal(true) }),
 ]) satisfies z.ZodType<SettleSessionInput>;
 export const closeEmptySessionInput = z.strictObject({
