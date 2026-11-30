@@ -42,11 +42,11 @@ minimum_password_length = 12
 
 [auth.email]
 # CLI uses this switch to enable the email provider; global signup stays off.
-enable_signup = true
+enabled = true
 enable_confirmations = false
 
 [auth.sms]
-enable_signup = false
+enabled = false
 
 [edge_runtime]
 enabled = false
