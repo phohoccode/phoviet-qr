@@ -132,20 +132,27 @@ export const SettingsSwitch: React.FC<SettingsSwitchProps> = ({
       disabled={disabled || isLoading}
       onClick={onToggle}
       className={`
-        relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent
-        transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]
+        min-w-11 min-h-9 inline-flex items-center justify-center shrink-0 cursor-pointer rounded-xl
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]
         disabled:opacity-50 disabled:cursor-not-allowed select-none
-        ${checked ? 'bg-[#35977D]' : 'bg-slate-300'}
         ${className}
       `}
     >
       <span
         className={`
-          pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs
-          transition duration-150 ease-in-out
-          ${checked ? 'translate-x-5' : 'translate-x-0'}
+          relative inline-flex h-6 w-11 items-center rounded-full border-2 border-transparent
+          transition-colors duration-150 ease-in-out
+          ${checked ? 'bg-[#35977D]' : 'bg-slate-300'}
         `}
-      />
+      >
+        <span
+          className={`
+            pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs
+            transition duration-150 ease-in-out
+            ${checked ? 'translate-x-5' : 'translate-x-0'}
+          `}
+        />
+      </span>
     </button>
   );
 };

@@ -263,14 +263,14 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
         <div className="w-12 h-1.5 bg-[#E9ECEA] rounded-full mx-auto mt-2.5 sm:hidden" />
 
         {/* Header với nút đóng */}
-        <div className="px-5 pt-3 pb-2 flex items-center justify-between border-b border-[#E9ECEA]/60">
+        <div className="px-4 sm:px-5 pt-3 pb-2 flex items-center justify-between border-b border-[#E9ECEA]/60 shrink-0">
           <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
             Chi tiết món ăn
           </span>
           <button
             type="button"
             onClick={handleAnimatedClose}
-            className="w-8 h-8 rounded-full bg-[#F7F8F7] hover:bg-[#E9ECEA] flex items-center justify-center text-[#727B77] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="w-10 h-10 rounded-full bg-[#F7F8F7] hover:bg-[#E9ECEA] flex items-center justify-center text-[#727B77] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             aria-label="Đóng chi tiết món"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -278,9 +278,9 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
         </div>
 
         {/* Vùng nội dung cuộn được */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 sm:space-y-5 scrollbar-thin">
           {/* Ảnh món ăn lớn hoặc Placeholder */}
-          <div className="relative w-full aspect-video rounded-2xl bg-[#F7F8F7] border border-[#E9ECEA] overflow-hidden flex items-center justify-center">
+          <div className="relative w-full aspect-video max-h-40 sm:max-h-none rounded-2xl bg-[#F7F8F7] border border-[#E9ECEA] overflow-hidden flex items-center justify-center">
             {item.imageUrl ? (
               <Image
                 src={item.imageUrl}
@@ -536,15 +536,15 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-3 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl p-1">
+            <div className="flex items-center gap-2.5 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl p-1 shrink-0">
               <button
                 type="button"
                 disabled={quantity <= 1 || !isAvailableOverall}
                 onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                className="w-8 h-8 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F8F7] transition-colors focus:outline-none"
+                className="w-10 h-10 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F8F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                 aria-label="Giảm 1 phần"
               >
-                <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+                <Minus className="w-4 h-4" aria-hidden="true" />
               </button>
 
               <span className="w-7 text-center text-sm font-bold text-[#1D2522]">
@@ -555,10 +555,10 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                 type="button"
                 disabled={quantity >= 99 || !isAvailableOverall}
                 onClick={() => setQuantity((prev) => Math.min(99, prev + 1))}
-                className="w-8 h-8 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F8F7] transition-colors focus:outline-none"
+                className="w-10 h-10 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F8F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                 aria-label="Tăng 1 phần"
               >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>

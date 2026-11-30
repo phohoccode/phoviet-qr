@@ -67,7 +67,7 @@ export const ReceiptPrintSettingsCard: React.FC<{ className?: string }> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleSelectPaper(size)}
-                    className={`h-8 px-3 rounded-lg text-xs font-semibold transition-all ${
+                    className={`h-9 px-3 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                       active
                         ? 'bg-white text-[#35977D] shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -95,15 +95,19 @@ export const ReceiptPrintSettingsCard: React.FC<{ className?: string }> = ({
               role="switch"
               aria-checked={settings.autoPrintAfterSettle}
               onClick={handleToggleAutoPrint}
-              className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
-                settings.autoPrintAfterSettle ? 'bg-[#35977D]' : 'bg-slate-200'
-              }`}
+              className="min-w-12 min-h-9 inline-flex items-center justify-center shrink-0 cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             >
               <span
-                className={`pointer-events-none inline-block h-6 w-6 rounded-full bg-white shadow-xs transform transition-transform ${
-                  settings.autoPrintAfterSettle ? 'translate-x-5' : 'translate-x-0'
+                className={`relative inline-flex h-7 w-12 items-center rounded-full border-2 border-transparent transition-colors ${
+                  settings.autoPrintAfterSettle ? 'bg-[#35977D]' : 'bg-slate-200'
                 }`}
-              />
+              >
+                <span
+                  className={`pointer-events-none inline-block h-6 w-6 rounded-full bg-white shadow-xs transform transition-transform ${
+                    settings.autoPrintAfterSettle ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </span>
             </button>
           }
         />

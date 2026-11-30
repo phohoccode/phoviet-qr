@@ -126,7 +126,7 @@ const TakeawayCashConfirmModalContent: React.FC<ModalContentProps> = ({
             type="button"
             disabled={isSubmitting}
             onClick={handleAnimatedClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors disabled:opacity-50"
+            className="w-10 h-10 shrink-0 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 flex items-center justify-center transition-colors disabled:opacity-50"
             aria-label="Đóng hộp thoại"
           >
             <X className="w-4 h-4" />

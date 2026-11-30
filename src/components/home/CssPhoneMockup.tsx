@@ -140,7 +140,7 @@ export const CssPhoneMockup: React.FC<CssPhoneMockupProps> = ({
 
             <Link
               href={takeawayQr.path}
-              className="w-full py-1.5 px-2 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.98] text-white text-[10px] sm:text-[11px] font-bold flex items-center justify-center gap-1 transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+              className="w-full min-h-9 py-1.5 px-2.5 rounded-lg bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.98] text-white text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             >
               <span>Vào thực đơn</span>
               <ArrowRight className="w-3 h-3 shrink-0" />

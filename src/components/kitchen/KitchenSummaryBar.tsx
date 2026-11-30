@@ -71,9 +71,9 @@ export const KitchenSummaryBar: React.FC<KitchenSummaryBarProps> = ({
       </div>
 
       {/* 3. Danh sách món cộng dồn: Mobile cuộn ngang gọn 1 dòng không chiếm màn hình; Tablet/TV tự bung đầy đủ */}
-      <div className="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 min-w-0">
+      <div className="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 min-w-[160px]">
         {aggregatedItems.length === 0 ? (
-          <span className="text-xs sm:text-base font-semibold text-slate-400 block truncate">
+          <span className="text-xs sm:text-base font-semibold text-slate-400 block">
             Chưa có món đang chờ
           </span>
         ) : (
@@ -105,13 +105,13 @@ export const KitchenSummaryBar: React.FC<KitchenSummaryBarProps> = ({
         )}
       </div>
 
-      {/* 4. Bộ lọc khu vực chế biến (Tất cả / Bếp Phở / Quầy Nước Dì 2): Mobile dàn đều 100% vừa khít khung, không bị cắt chữ */}
+      {/* 4. Bộ lọc khu vực chế biến (Tất cả / Bếp Phở / Quầy Nước (Dì 2)): Chiều cao >= 36px, co giãn vừa chữ không cắt "..." */}
       <div className="order-4 sm:order-3 w-full sm:w-auto sm:ml-auto min-w-0">
         <div
           role="group"
           aria-label="Lọc khu vực chế biến"
           data-testid="kds-station-filter"
-          className="flex w-full sm:w-auto sm:inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1 min-w-0"
+          className="flex w-full sm:w-auto sm:inline-flex flex-wrap items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1 min-w-0"
         >
           {STATION_OPTIONS.map((opt) => {
             const active = stationFilter === opt.key;
@@ -122,14 +122,14 @@ export const KitchenSummaryBar: React.FC<KitchenSummaryBarProps> = ({
                 onClick={() => onStationChange(opt.key)}
                 data-testid={`kds-station-${opt.key}`}
                 aria-pressed={active}
-                className={`flex-1 sm:flex-initial min-w-0 h-8 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-all cursor-pointer ${
+                className={`flex-auto sm:flex-initial min-w-fit h-9 px-2.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition-all cursor-pointer ${
                   active
                     ? "bg-[#35977D] text-white shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 {opt.icon && <span className="shrink-0">{opt.icon}</span>}
-                <span className="truncate">{opt.label}</span>
+                <span>{opt.label}</span>
               </button>
             );
           })}

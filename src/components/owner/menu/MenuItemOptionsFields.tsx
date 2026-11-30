@@ -41,7 +41,7 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
           type="button"
           disabled={isSubmitting}
           onClick={handleAddOption}
-          className="h-8 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-800 border-0 text-xs font-semibold flex items-center gap-1 transition-colors"
+          className="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-800 border-0 text-xs font-semibold flex items-center gap-1 shrink-0 transition-colors"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="whitespace-nowrap">Thêm tùy chọn</span>

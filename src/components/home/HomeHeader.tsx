@@ -26,11 +26,11 @@ export const HomeHeader: React.FC = () => {
           : "bg-transparent border-b border-transparent"
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo & Tên thương hiệu */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] rounded-xl p-1 -m-1 transition-transform active:scale-95"
+          className="flex items-center gap-2 sm:gap-2.5 min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] rounded-xl p-1 -m-1 transition-transform active:scale-95"
           aria-label="Phở Việt — Về đầu trang"
         >
           <div className="w-9 h-9 rounded-xl bg-[#1D725E] overflow-hidden flex items-center justify-center text-white shadow-2xs shrink-0">
@@ -43,16 +43,16 @@ export const HomeHeader: React.FC = () => {
               priority
             />
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col min-w-0">
             <span
-              className={`font-bold text-base tracking-tight leading-tight transition-colors duration-200 ${
+              className={`font-bold text-base tracking-tight leading-tight truncate transition-colors duration-200 ${
                 isScrolled ? "text-[#1D2522]" : "text-[#0F2D24]"
               }`}
             >
               Phở Việt
             </span>
             <span
-              className={`text-[11px] font-medium leading-none transition-colors duration-200 ${
+              className={`text-[10px] min-[360px]:text-[11px] font-medium leading-none whitespace-nowrap transition-colors duration-200 ${
                 isScrolled ? "text-[#727B77]" : "text-[#2D5E50]"
               }`}
             >
@@ -68,7 +68,7 @@ export const HomeHeader: React.FC = () => {
         >
           <a
             href="#how-it-works"
-            className={`px-3.5 py-1.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
+            className={`min-h-9 px-3.5 py-2 rounded-lg inline-flex items-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
               isScrolled
                 ? "text-[#55605C] hover:text-[#1D2522] hover:bg-black/5"
                 : "text-[#194D3E] hover:text-[#0A261D] hover:bg-white/40 font-semibold"
@@ -78,7 +78,7 @@ export const HomeHeader: React.FC = () => {
           </a>
           <a
             href="#dine-in-guide"
-            className={`px-3.5 py-1.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
+            className={`min-h-9 px-3.5 py-2 rounded-lg inline-flex items-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
               isScrolled
                 ? "text-[#55605C] hover:text-[#1D2522] hover:bg-black/5"
                 : "text-[#194D3E] hover:text-[#0A261D] hover:bg-white/40 font-semibold"
@@ -89,7 +89,7 @@ export const HomeHeader: React.FC = () => {
 
           <a
             href="#counter-support"
-            className={`px-3.5 py-1.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
+            className={`min-h-9 px-3.5 py-2 rounded-lg inline-flex items-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
               isScrolled
                 ? "text-[#55605C] hover:text-[#1D2522] hover:bg-black/5"
                 : "text-[#194D3E] hover:text-[#0A261D] hover:bg-white/40 font-semibold"
@@ -100,10 +100,10 @@ export const HomeHeader: React.FC = () => {
         </nav>
 
         {/* Nút dành cho chủ quán */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/login"
-            className={`h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-2xs flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] active:scale-95 ${
+            className={`h-10 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-2xs flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] active:scale-95 ${
               isScrolled
                 ? "bg-[#FFFFFF] hover:bg-[#E8F4F0] text-[#1D725E] border border-[#E9ECEA] hover:border-[#35977D]/40"
                 : "bg-white/85 hover:bg-white text-[#0F382C] border border-[#BCE1D4] hover:border-[#1D725E]/60 shadow-xs"

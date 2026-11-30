@@ -73,28 +73,28 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
             <div className="animate-hero-fade-up animation-delay-160 mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
               <Link
                 href={takeawayQr?.path ?? "#counter-support"}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-base font-bold bg-[#0F382C] hover:bg-[#165342] text-white shadow-md hover:shadow-lg transition-all active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F382C]"
+                className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 py-3 rounded-full text-base font-bold bg-[#0F382C] hover:bg-[#165342] text-white shadow-md hover:shadow-lg transition-all active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F382C]"
               >
                 <span>Mở thực đơn Mang đi</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Link>
 
               <a
                 href="#dine-in-guide"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-base font-semibold text-[#0F382C] bg-white/70 hover:bg-white/95 border border-[#BCE1D4] shadow-xs transition-all active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F382C]"
+                className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 py-3 rounded-full text-base font-semibold text-[#0F382C] bg-white/70 hover:bg-white/95 border border-[#BCE1D4] shadow-xs transition-all active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F382C]"
               >
                 <span>Hướng dẫn ăn tại bàn</span>
                 <ArrowDown
-                  className="w-4 h-4 text-[#165342]"
+                  className="w-4 h-4 text-[#165342] shrink-0"
                   aria-hidden="true"
                 />
               </a>
             </div>
 
             {/* 3 giá trị cốt lõi / Thống kê dịch vụ - delay 250ms */}
-            <div className="animate-hero-fade-up animation-delay-250 mt-10 sm:mt-12 pt-7 w-full grid grid-cols-3 gap-3 sm:gap-6">
+            <div className="animate-hero-fade-up animation-delay-250 mt-10 sm:mt-12 pt-7 w-full grid grid-cols-1 min-[440px]:grid-cols-3 gap-4 sm:gap-6">
               <div>
-                <div className="text-xl sm:text-2xl lg:text-3xl font-black text-[#0F2D24] tracking-tight">
+                <div className="text-lg sm:text-2xl lg:text-3xl font-black text-[#0F2D24] tracking-tight leading-snug">
                   Không cần tải ứng dụng
                 </div>
                 <div className="text-xs sm:text-sm text-[#416358] font-medium mt-0.5">
@@ -102,7 +102,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl lg:text-3xl font-black text-[#0F2D24] tracking-tight">
+                <div className="text-lg sm:text-2xl lg:text-3xl font-black text-[#0F2D24] tracking-tight leading-snug">
                   Tại bàn
                 </div>
                 <div className="text-xs sm:text-sm text-[#416358] font-medium mt-0.5">
@@ -110,7 +110,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl lg:text-3xl font-black text-[#0F2D24] tracking-tight">
+                <div className="text-lg sm:text-2xl lg:text-3xl font-black text-[#0F2D24] tracking-tight leading-snug">
                   Mang đi
                 </div>
                 <div className="text-xs sm:text-sm text-[#416358] font-medium mt-0.5">

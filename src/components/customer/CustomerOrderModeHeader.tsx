@@ -106,7 +106,7 @@ export const CustomerOrderModeHeader: React.FC<
               effectiveTableEntryMode={effectiveTableEntryMode}
             />
           </div>
-          <p className="text-[11px] text-[#727B77] mt-0.5 truncate">
+          <p className="text-[11px] text-[#727B77] mt-0.5 line-clamp-2 sm:truncate leading-snug">
             {subtitle}
           </p>
         </div>
@@ -119,11 +119,11 @@ export const CustomerOrderModeHeader: React.FC<
           <button
             type="button"
             onClick={onOpenBill}
-            className="h-11 px-2.5 w-11 sm:px-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:border-[#35977D]/40 text-[#1D725E] text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="h-11 px-2.5 sm:px-3 min-w-11 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:border-[#35977D]/40 text-[#1D725E] text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-all shadow-2xs active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             aria-label="Xem hóa đơn phiên bàn hiện tại"
           >
-            <Receipt className="w-5 h-5 text-[#1D725E]" aria-hidden="true" />
-            <span className="hidden xs:inline">Hóa đơn</span>
+            <Receipt className="w-5 h-5 text-[#1D725E] shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Hóa đơn</span>
           </button>
         )}
 

@@ -52,7 +52,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           disabled={disabled}
           aria-invalid={props["aria-invalid"] ?? (hasError || undefined)}
-          className={`appearance-none cursor-pointer ${controlBaseSurface} ${
+          className={`appearance-none [-webkit-appearance:none] bg-none cursor-pointer ${controlBaseSurface} ${
             sizeClasses[controlSize]
           } ${getControlStateClasses(hasError)} ${className}`}
           {...props}

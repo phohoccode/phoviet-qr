@@ -289,9 +289,9 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               <button
                 type="button"
                 onClick={onContactSupport}
-                className="flex-1 h-11 rounded-xl bg-[#B54708] hover:bg-[#93370D] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-98 shadow-xs"
+                className="w-full sm:w-auto sm:flex-1 h-11 shrink-0 px-4 rounded-xl bg-[#B54708] hover:bg-[#93370D] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-98 shadow-xs"
               >
-                <ShoppingBag className="w-3.5 h-3.5" />
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
                 <span>Đến quầy thu ngân đối soát</span>
               </button>
             )}
@@ -300,9 +300,9 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               <button
                 type="button"
                 onClick={onCheckStatus}
-                className="h-11 px-4 rounded-xl bg-white hover:bg-[#FEF6EE] border border-[#FEDF89] text-[#B54708] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full sm:w-auto h-11 shrink-0 px-4 rounded-xl bg-white hover:bg-[#FEF6EE] border border-[#FEDF89] text-[#B54708] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className="w-3.5 h-3.5 shrink-0" />
                 <span>Kiểm tra lại trạng thái</span>
               </button>
             )}

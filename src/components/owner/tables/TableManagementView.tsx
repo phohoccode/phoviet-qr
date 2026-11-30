@@ -401,11 +401,11 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         />
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 min-w-0 max-w-full overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
           <button
             type="button"
             onClick={() => setFilterMode("all")}
-            className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
+            className={`h-9 sm:h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "all"
                 ? "bg-[#35977D] text-white shadow-none"
                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
@@ -416,7 +416,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setFilterMode("occupied")}
-            className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
+            className={`h-9 sm:h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "occupied"
                 ? "bg-[#35977D] text-white shadow-none"
                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
@@ -427,7 +427,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setFilterMode("empty")}
-            className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
+            className={`h-9 sm:h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "empty"
                 ? "bg-[#35977D] text-white shadow-none"
                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
@@ -438,7 +438,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <button
             type="button"
             onClick={() => setFilterMode("inactive")}
-            className={`h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
+            className={`h-9 sm:h-10 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors tabular-nums ${
               filterMode === "inactive"
                 ? "bg-[#35977D] text-white shadow-none"
                 : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"

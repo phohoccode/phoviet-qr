@@ -107,7 +107,7 @@ export const CustomerStateView: React.FC<CustomerStateViewProps> = ({
             <button
               type="button"
               onClick={onRetry}
-              className="flex-1 h-11 px-4 rounded-xl text-xs font-bold bg-[#1D725E] text-white hover:bg-[#165B4B] active:scale-95 transition-all flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+              className="w-full sm:w-auto sm:flex-1 h-11 shrink-0 px-4 rounded-xl text-xs font-bold bg-[#1D725E] text-white hover:bg-[#165B4B] active:scale-95 transition-all flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             >
               <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Quét lại mã QR</span>

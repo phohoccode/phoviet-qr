@@ -132,8 +132,8 @@ export function OwnerMenuFilters({
           }
         />
 
-        {/* Hàng 3: Segmented Filter Trạng thái (4 cột đều 100% kèm số lượng) */}
-        <div className="grid grid-cols-4 p-1 bg-slate-100 rounded-xl text-[11px] font-semibold gap-0.5 h-9 items-center min-w-0">
+        {/* Hàng 3: Segmented Filter Trạng thái (2x2 trên màn nhỏ, 4 cột >= 380px, nút cao 36px không cắt chữ) */}
+        <div className="grid grid-cols-2 min-[380px]:grid-cols-4 p-1 bg-slate-100 rounded-xl text-[11px] font-semibold gap-1 min-w-0">
           {statusTabs.map((t) => {
             const isActive = statusFilter === t.key;
             return (
@@ -141,13 +141,13 @@ export function OwnerMenuFilters({
                 key={t.key}
                 type="button"
                 onClick={() => setStatusFilter(t.key)}
-                className={`h-7 px-1 rounded-lg transition-all min-w-0 overflow-hidden text-center flex items-center justify-center gap-0.5 ${
+                className={`h-9 px-2 rounded-lg transition-all min-w-0 text-center flex items-center justify-center gap-1 whitespace-nowrap ${
                   isActive
                     ? "bg-white text-[#35977D] shadow-none font-bold"
                     : "text-slate-500 hover:text-slate-800 font-medium"
                 }`}
               >
-                <span className="truncate">{t.label}</span>{" "}
+                <span>{t.label}</span>
                 <span className={`tabular-nums shrink-0 ${isActive ? "text-[#35977D]" : "text-slate-400"}`}>
                   ({t.count})
                 </span>
@@ -156,9 +156,9 @@ export function OwnerMenuFilters({
           })}
         </div>
 
-        {/* Hàng 4: Lọc Danh mục cuộn ngang + Nút "Danh mục" cố định bên phải */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 min-w-0 py-0.5">
+        {/* Hàng 4: Lọc Danh mục tự xuống dòng gọn gàng + Nút "Danh mục" */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setSelectedCategoryId("all")}

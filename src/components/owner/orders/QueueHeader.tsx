@@ -75,11 +75,11 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
         )}
 
         {onViewChange && (
-          <div className="h-10 flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60 text-xs font-semibold gap-1">
+          <div className="h-11 flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60 text-xs font-semibold gap-1">
             <button
               type="button"
               onClick={() => onViewChange("queue")}
-              className={`h-8 flex items-center gap-1.5 px-3.5 rounded-lg transition-all ${
+              className={`h-9 flex items-center gap-1.5 px-3.5 rounded-lg whitespace-nowrap transition-all ${
                 view === "queue"
                   ? "bg-white text-slate-900 shadow-none font-semibold"
                   : "text-slate-500 hover:text-slate-800 font-medium"
@@ -92,7 +92,7 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
             <button
               type="button"
               onClick={() => onViewChange("history")}
-              className={`h-8 flex items-center gap-1.5 px-3.5 rounded-lg transition-all ${
+              className={`h-9 flex items-center gap-1.5 px-3.5 rounded-lg whitespace-nowrap transition-all ${
                 view === "history"
                   ? "bg-white text-slate-900 shadow-none font-semibold"
                   : "text-slate-500 hover:text-slate-800 font-medium"
@@ -110,7 +110,7 @@ export const QueueHeader: React.FC<QueueHeaderProps> = ({
             <button
               type="button"
               onClick={() => onViewChange("exceptions")}
-              className={`h-8 flex items-center gap-1.5 px-3.5 rounded-lg transition-all ${
+              className={`h-9 flex items-center gap-1.5 px-3.5 rounded-lg whitespace-nowrap transition-all ${
                 view === "exceptions"
                   ? "bg-white text-rose-700 shadow-none font-semibold"
                   : "text-slate-500 hover:text-slate-800 font-medium"

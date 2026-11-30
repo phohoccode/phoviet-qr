@@ -206,7 +206,7 @@ export const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
           menuContext?.close();
         }
       }}
-      className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent ${toneClasses[tone]} ${className}`}
+      className={`w-full min-h-9 flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent ${toneClasses[tone]} ${className}`}
       {...props}
     >
       <span className="flex items-center gap-2 min-w-0 truncate">

@@ -92,7 +92,7 @@ export function OwnerTableGrid({
                       type="button"
                       onClick={onClick}
                       {...triggerAria}
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                      className={`w-9 h-9 -mr-1.5 -mt-1.5 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
                         menuOpen
                           ? "bg-slate-100 text-slate-900"
                           : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
@@ -292,11 +292,11 @@ export function OwnerTableGrid({
                 <button
                   type="button"
                   onClick={() => onViewQr(t)}
-                  className="h-9 sm:h-10 min-h-[36px] px-2.5 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
+                  className="h-9 sm:h-10 min-h-[36px] px-2 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1 whitespace-nowrap transition-colors shadow-2xs"
                   title="Xem mã QR dán bàn"
                 >
                   <QrCode
-                    className={`w-3.5 h-3.5 ${
+                    className={`w-3.5 h-3.5 shrink-0 ${
                       isOccupied ? "text-[#35977D]" : "text-slate-600"
                     }`}
                     aria-hidden="true"
@@ -309,7 +309,7 @@ export function OwnerTableGrid({
                   <button
                     type="button"
                     onClick={() => onOpenDetail(t)}
-                    className="h-9 sm:h-10 min-h-[36px] px-2.5 rounded-xl bg-[#E8F4F0] hover:bg-[#D3EDE4] text-xs font-bold text-[#35977D] flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
+                    className="h-9 sm:h-10 min-h-[36px] px-2 rounded-xl bg-[#E8F4F0] hover:bg-[#D3EDE4] text-xs font-bold text-[#35977D] flex items-center justify-center gap-1 whitespace-nowrap transition-colors shadow-2xs"
                   >
                     <span>Chi tiết</span>
                   </button>
@@ -318,7 +318,7 @@ export function OwnerTableGrid({
                     type="button"
                     onClick={() => onOpenSession(t)}
                     disabled={isOpening || isInactive}
-                    className={`h-9 sm:h-10 min-h-[36px] px-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all border-0 ${
+                    className={`h-9 sm:h-10 min-h-[36px] px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition-all border-0 ${
                       isInactive
                         ? "bg-slate-100 text-slate-400 cursor-not-allowed"
                         : isOpening
@@ -329,13 +329,13 @@ export function OwnerTableGrid({
                   >
                     {isOpening ? (
                       <Loader2
-                        className="w-3.5 h-3.5 animate-spin"
+                        className="w-3.5 h-3.5 animate-spin shrink-0"
                         aria-hidden="true"
                       />
                     ) : (
                       <>
                         <KeyRound
-                          className="w-3.5 h-3.5"
+                          className="w-3.5 h-3.5 shrink-0"
                           aria-hidden="true"
                         />
                         <span>Mở phiên</span>

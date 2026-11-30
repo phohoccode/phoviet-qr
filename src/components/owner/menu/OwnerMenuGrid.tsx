@@ -210,16 +210,20 @@ export function OwnerMenuGrid({
                   aria-checked={isActive}
                   disabled={isItemMutating}
                   onClick={(e) => handleToggleAvailable(item, e)}
-                  className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none ${switchTrack}`}
+                  className="min-w-11 min-h-9 inline-flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] rounded-xl"
                   aria-label={`Đổi tình trạng ${item.name}`}
                 >
-                  {isItemMutating ? (
-                    <Loader2 className="w-3 h-3 animate-spin mx-auto text-white" />
-                  ) : (
-                    <span
-                      className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform ${switchThumb}`}
-                    />
-                  )}
+                  <span
+                    className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors ${switchTrack}`}
+                  >
+                    {isItemMutating ? (
+                      <Loader2 className="w-3 h-3 animate-spin mx-auto text-white" />
+                    ) : (
+                      <span
+                        className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform ${switchThumb}`}
+                      />
+                    )}
+                  </span>
                 </button>
                 <span className={`text-[11px] font-medium mt-1 leading-none ${switchLabelColor}`}>
                   {switchLabel}

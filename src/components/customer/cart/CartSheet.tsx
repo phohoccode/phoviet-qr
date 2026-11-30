@@ -489,7 +489,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                       clearCheckoutErrorIfNeeded();
                       cartActions.confirmContextChange?.();
                     }}
-                    className="text-xs font-bold text-[#B54708] underline hover:text-[#93370D]"
+                    className="min-h-9 px-2.5 rounded-lg text-xs font-bold text-[#B54708] underline hover:bg-[#FEF0C7]/60 whitespace-nowrap shrink-0 inline-flex items-center"
                   >
                     Cập nhật
                   </button>
@@ -499,8 +499,8 @@ export const CartSheet: React.FC<CartSheetProps> = ({
 
             {/* Cảnh báo bàn chưa xác nhận trong chế độ Dine-in */}
             {!isTakeaway && !isTableVerified && items.length > 0 && (
-              <div className="px-4 py-2.5 bg-[#FEF6EE] border-b border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+              <div className="px-4 py-2 bg-[#FEF6EE] border-b border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <AlertCircle
                     className="w-4 h-4 shrink-0 text-[#8A4D00]"
                     aria-hidden="true"
@@ -514,7 +514,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                       handleAnimatedClose();
                       onGoToVerifyTable();
                     }}
-                    className="text-xs font-bold text-[#8A4D00] underline hover:text-[#6C3C00]"
+                    className="min-h-9 px-2.5 rounded-lg text-xs font-bold text-[#8A4D00] underline hover:bg-[#F9DBAF]/40 whitespace-nowrap shrink-0 inline-flex items-center"
                   >
                     Xác thực ngay
                   </button>
@@ -664,7 +664,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                         clearCheckoutErrorIfNeeded();
                         cartActions.clearCart();
                       }}
-                      className="text-xs font-semibold text-[#B42318] hover:underline disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="min-h-9 px-2.5 -mr-2 rounded-lg text-xs font-semibold text-[#B42318] hover:bg-[#FEF3F2] hover:underline inline-flex items-center whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       Xóa tất cả
                     </button>

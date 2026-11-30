@@ -101,9 +101,9 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-            <div>
-              <div className="flex items-center gap-2">
+          <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-start justify-between gap-2 shrink-0">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="neutral" size="sm" className="uppercase tracking-wider">
                   {storeName}
                 </Badge>
@@ -118,7 +118,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
               </div>
               <h3
                 id="qr-dialog-title"
-                className="text-base font-semibold text-slate-900 mt-0.5"
+                className="text-base font-semibold text-slate-900 mt-1 truncate"
               >
                 Mã QR — {table.label}
               </h3>
@@ -126,7 +126,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
             <button
               type="button"
               onClick={handleAnimatedClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+              className="w-10 h-10 shrink-0 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-900 flex items-center justify-center transition-colors"
               aria-label="Đóng hộp thoại"
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -168,7 +168,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                     href={fullPublicUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 p-1.5 rounded-lg hover:bg-slate-50 text-[#35977D] font-semibold flex items-center gap-1 transition-colors text-[11px]"
+                    className="shrink-0 min-h-9 px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-[#35977D] font-semibold flex items-center gap-1 transition-colors text-[11px] whitespace-nowrap"
                     title="Mở liên kết trong tab mới"
                   >
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -192,15 +192,15 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
             </div>
 
             {/* Bộ CTA chính: Tải SVG, Tải PNG, In */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 min-[400px]:grid-cols-3 gap-2">
               <button
                 type="button"
                 disabled={!isValidPublicUrl}
                 onClick={handleDownloadSvg}
-                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-none hover:border-[#35977D] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all shadow-none hover:border-[#35977D] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download
-                  className="w-3.5 h-3.5 text-[#35977D]"
+                  className="w-3.5 h-3.5 text-[#35977D] shrink-0"
                   aria-hidden="true"
                 />
                 <span>Tải SVG</span>
@@ -209,10 +209,10 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                 type="button"
                 disabled={!isValidPublicUrl}
                 onClick={handleDownloadPng}
-                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-none hover:border-[#35977D] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-10 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all shadow-none hover:border-[#35977D] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download
-                  className="w-3.5 h-3.5 text-[#35977D]"
+                  className="w-3.5 h-3.5 text-[#35977D] shrink-0"
                   aria-hidden="true"
                 />
                 <span>Tải PNG</span>
@@ -221,9 +221,9 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                 type="button"
                 disabled={!isValidPublicUrl}
                 onClick={handlePrint}
-                className="h-10 px-3 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all shadow-none active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="col-span-2 min-[400px]:col-span-1 h-10 px-3 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all shadow-none active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Printer className="w-4 h-4" aria-hidden="true" />
+                <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{isPrinting ? "Đang mở in..." : "In phiếu QR"}</span>
               </button>
             </div>
@@ -233,7 +233,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="w-full py-1.5 flex items-center justify-between text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
+                className="w-full min-h-9 py-2 flex items-center justify-between text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
               >
                 <span>Tùy chọn nâng cao (Đổi mã QR)</span>
                 <ChevronDown
@@ -288,7 +288,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                               type="button"
                               onClick={() => setShowRotateConfirm(false)}
                               disabled={isRotating}
-                              className="flex-1 h-8 px-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white text-xs font-semibold text-slate-700"
+                              className="flex-1 h-9 px-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white text-xs font-semibold text-slate-700"
                             >
                               Hủy
                             </button>
@@ -296,7 +296,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                               type="button"
                               onClick={handleRotateQr}
                               disabled={isRotating}
-                              className="flex-1 h-8 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1"
+                              className="flex-1 h-9 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1"
                             >
                               {isRotating ? (
                                 <>

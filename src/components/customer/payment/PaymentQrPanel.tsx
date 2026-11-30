@@ -197,10 +197,10 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             href={checkoutUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 text-xs font-bold text-[#1D725E] hover:underline inline-flex items-center gap-1"
+            className="mt-2 min-h-9 px-3 rounded-xl text-xs font-bold text-[#1D725E] hover:bg-[#E8F4F0] hover:underline inline-flex items-center gap-1.5 transition-colors"
           >
             <span>Hoặc thanh toán qua cổng payOS</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
           </a>
         )}
       </div>

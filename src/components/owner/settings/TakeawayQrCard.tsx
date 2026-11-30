@@ -175,7 +175,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="shrink-0 px-2 py-1 rounded hover:bg-slate-50 text-[#35977D] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                    className="shrink-0 min-h-9 px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-[#35977D] font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     {copiedLink ? (
                       <>
@@ -231,7 +231,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="py-1 flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+                className="min-h-9 py-2 flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
               >
                 <span>Tùy chọn nâng cao (Đổi mã QR mang đi)</span>
                 <ChevronDown
@@ -253,7 +253,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowRotateConfirm(true)}
-                      className="h-8 px-3 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="h-9 px-3 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <RefreshCw className="w-3 h-3" aria-hidden="true" />
                       <span>Đổi mã QR mang đi</span>
@@ -268,7 +268,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
                           type="button"
                           onClick={() => setShowRotateConfirm(false)}
                           disabled={isRotating}
-                          className="h-7 px-3 rounded border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                          className="h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
                         >
                           Hủy
                         </button>
@@ -276,7 +276,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
                           type="button"
                           onClick={handleRotateTakeawayQr}
                           disabled={isRotating}
-                          className="h-7 px-3 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                          className="h-9 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                         >
                           {isRotating ? (
                             <>

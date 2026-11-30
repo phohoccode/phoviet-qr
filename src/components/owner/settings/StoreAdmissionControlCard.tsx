@@ -163,7 +163,7 @@ export const StoreAdmissionControlCard: React.FC<
                   );
                 }
               }}
-              className="h-8 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              className="h-9 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Thử lại</span>
@@ -174,7 +174,7 @@ export const StoreAdmissionControlCard: React.FC<
                 setStatusFeedback(null);
                 setUncertainCommand(null);
               }}
-              className="text-xs font-semibold underline px-1 py-0.5"
+              className="min-h-9 px-2.5 text-xs font-semibold underline inline-flex items-center"
             >
               Đóng
             </button>

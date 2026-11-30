@@ -470,17 +470,17 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           aria-label="Chi tiết phiếu đơn"
         >
           {/* Header Sheet mobile */}
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-white shrink-0">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 bg-white shrink-0">
             <span className="text-base font-semibold text-slate-900">
               Chi tiết phiếu đơn
             </span>
             <button
               type="button"
               onClick={handleCloseMobileSheet}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0"
               aria-label="Đóng chi tiết"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 

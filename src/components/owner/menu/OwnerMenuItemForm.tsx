@@ -110,7 +110,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
             type="button"
             onClick={handleAnimatedClose}
             disabled={isSubmitting}
-            className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all focus:outline-none"
+            className="w-10 h-10 shrink-0 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-all focus:outline-none"
             aria-label="Đóng bảng chỉnh sửa"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -236,15 +236,19 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               aria-checked={isAvailable}
               disabled={isSubmitting}
               onClick={() => setIsAvailable(!isAvailable)}
-              className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
-                isAvailable ? "bg-[#35977D]" : "bg-slate-300"
-              }`}
+              className="min-w-11 min-h-9 shrink-0 cursor-pointer inline-flex items-center justify-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             >
               <span
-                className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-xs ring-0 transition-transform ${
-                  isAvailable ? "translate-x-4" : "translate-x-0"
+                className={`inline-flex h-5 w-9 items-center rounded-full border-2 border-transparent transition-colors ${
+                  isAvailable ? "bg-[#35977D]" : "bg-slate-300"
                 }`}
-              />
+              >
+                <span
+                  className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-xs ring-0 transition-transform ${
+                    isAvailable ? "translate-x-4" : "translate-x-0"
+                  }`}
+                />
+              </span>
             </button>
           </div>
 
@@ -269,15 +273,19 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               aria-checked={isActive}
               disabled={isSubmitting}
               onClick={() => setIsActive(!isActive)}
-              className={`inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] ${
-                isActive ? "bg-[#35977D]" : "bg-slate-300"
-              }`}
+              className="min-w-11 min-h-9 shrink-0 cursor-pointer inline-flex items-center justify-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
             >
               <span
-                className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-xs ring-0 transition-transform ${
-                  isActive ? "translate-x-4" : "translate-x-0"
+                className={`inline-flex h-5 w-9 items-center rounded-full border-2 border-transparent transition-colors ${
+                  isActive ? "bg-[#35977D]" : "bg-slate-300"
                 }`}
-              />
+              >
+                <span
+                  className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-xs ring-0 transition-transform ${
+                    isActive ? "translate-x-4" : "translate-x-0"
+                  }`}
+                />
+              </span>
             </button>
           </div>
         </div>

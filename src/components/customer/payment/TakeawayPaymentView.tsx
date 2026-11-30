@@ -152,25 +152,25 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
         {/* ===================================================================
             1. Header Thanh Điều Hướng (Cố định ở đỉnh, luôn hiển thị)
            =================================================================== */}
-        <header className="px-4 py-3 border-b border-[#E9ECEA] bg-white flex items-center justify-between shrink-0 z-20">
-          <div className="flex items-center gap-2.5">
+        <header className="px-4 py-3 border-b border-[#E9ECEA] bg-white flex items-center justify-between gap-2 shrink-0 z-20">
+          <div className="flex items-center gap-2.5 min-w-0">
             {onBackToMenu && (
               <button
                 type="button"
                 onClick={onBackToMenu}
-                className="w-11 h-11 rounded-xl bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[#1D2522] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                className="w-11 h-11 shrink-0 rounded-xl bg-[#F7F8F7] hover:bg-[#E9ECEA] text-[#1D2522] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                 aria-label="Quay lại thực đơn"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
             )}
-            <div>
-              <h1 className="text-sm font-bold text-[#1D2522] leading-tight">
+            <div className="min-w-0">
+              <h1 className="text-sm font-bold text-[#1D2522] leading-snug">
                 {paymentMode === "cash" && activeStatus !== "paid"
                   ? "Thanh toán tiền mặt"
                   : "Thanh toán VietQR"}
               </h1>
-              <p className="text-[11px] text-[#727B77] mt-0.5">
+              <p className="text-[11px] text-[#727B77] mt-0.5 leading-snug">
                 Đơn mang đi · Nhận tại quầy
               </p>
             </div>
@@ -180,6 +180,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             variant="info"
             size="md"
             icon={<ShoppingBag className="w-3.5 h-3.5" />}
+            className="shrink-0"
           >
             Mang đi
           </Badge>
@@ -294,9 +295,9 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setUserChoice("payos")}
-                      className="text-xs font-semibold text-[#026AA2] hover:text-[#025684] inline-flex items-center gap-1.5 transition-colors"
+                      className="min-h-9 px-3 rounded-xl text-xs font-semibold text-[#026AA2] hover:text-[#025684] hover:bg-[#F0F9FF] inline-flex items-center gap-1.5 transition-colors"
                     >
-                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>Quay lại thanh toán bằng VietQR</span>
                     </button>
                   </div>
@@ -317,11 +318,11 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                 {/* Lựa chọn thanh toán tiền mặt tại quầy */}
                 <div className="p-4 rounded-3xl bg-white border border-[#E9ECEA] shadow-xs hover:border-[#35977D]/40 transition-colors">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-9 h-9 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
                         <Banknote className="w-4 h-4" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-xs font-bold text-[#1D2522]">
                           Thanh toán tiền mặt tại quầy
                         </p>
@@ -334,7 +335,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                       type="button"
                       disabled={isRequestingCash}
                       onClick={handleRequestCash}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#E8F4F0] hover:bg-[#D1EBE2] text-[#1D725E] transition-colors shrink-0 disabled:opacity-60 flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-[#35977D]"
+                      className="h-10 px-3.5 rounded-xl text-xs font-bold bg-[#E8F4F0] hover:bg-[#D1EBE2] text-[#1D725E] transition-colors shrink-0 whitespace-nowrap disabled:opacity-60 flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-[#35977D]"
                     >
                       {isRequestingCash && (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -355,25 +356,25 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             <button
               type="button"
               onClick={() => setShowItemDetails(!showItemDetails)}
-              className="w-full p-4 flex items-center justify-between hover:bg-[#FAFBFB] transition-colors text-left"
+              className="w-full p-4 flex items-center justify-between gap-3 hover:bg-[#FAFBFB] transition-colors text-left"
               aria-expanded={showItemDetails}
             >
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider block">
                   Chi tiết đơn hàng ({currentOrder.itemCount} phần)
                 </span>
                 <span className="text-sm font-bold text-[#1D2522] mt-0.5 block">
                   Tổng thanh toán:{" "}
-                  <span className="text-[#1D725E]">{formattedTotal}</span>
+                  <span className="text-[#1D725E] whitespace-nowrap">{formattedTotal}</span>
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 text-xs font-semibold text-[#727B77]">
+              <div className="flex items-center gap-1 text-xs font-semibold text-[#727B77] shrink-0 whitespace-nowrap">
                 <span>{showItemDetails ? "Thu gọn" : "Xem món"}</span>
                 {showItemDetails ? (
-                  <ChevronUp className="w-4 h-4" />
+                  <ChevronUp className="w-4 h-4 shrink-0" />
                 ) : (
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDown className="w-4 h-4 shrink-0" />
                 )}
               </div>
             </button>

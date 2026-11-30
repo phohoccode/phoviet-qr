@@ -31,8 +31,8 @@ export const KitchenEmptyState: React.FC<KitchenEmptyStateProps> = ({
         Chưa có đơn đang chế biến. Đang chờ nhân viên điều phối nhận đơn. Hệ thống tự động cập nhật khi có đơn mới từ quầy POS.
       </p>
 
-      <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-xs font-medium text-slate-600 dark:text-slate-300">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+      <div className="mt-4 inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 text-center">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true" />
         <span>Tự động cập nhật khi có đơn mới</span>
       </div>
     </div>

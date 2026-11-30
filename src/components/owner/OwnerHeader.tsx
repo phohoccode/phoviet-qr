@@ -87,9 +87,9 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
       <header
         className={`sticky top-0 z-30 w-full bg-white border-b border-slate-200/80 shrink-0 ${className}`}
       >
-        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col md:flex-row md:flex-wrap lg:flex-nowrap items-center justify-between gap-2.5 lg:gap-3">
           {/* 1. Header bên trái & Controls Mobile bên phải (Khớp Image 4 & HTML reference) */}
-          <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
+          <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start min-w-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-[#35977D] overflow-hidden flex items-center justify-center text-white shadow-xs shrink-0 border border-emerald-600/30">
                 <Image
@@ -121,7 +121,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 title="Màn hình bếp"
                 aria-label="Màn hình bếp"
                 data-testid="open-kitchen-display-link"
-                className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all"
+                className="w-11 h-11 flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all"
               >
                 <Tv className="w-4 h-4" aria-hidden="true" />
               </a>
@@ -133,7 +133,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 disabled={refreshing}
                 title="Làm mới dữ liệu"
                 aria-label="Làm mới dữ liệu"
-                className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all disabled:opacity-50"
+                className="w-11 h-11 flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all disabled:opacity-50"
               >
                 <RefreshCw
                   className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
@@ -160,7 +160,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                       ? "Đang đăng xuất khỏi hệ thống"
                       : "Đăng xuất khỏi hệ thống"
                   }
-                  className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all disabled:opacity-50"
+                  className="w-11 h-11 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all disabled:opacity-50"
                 >
                   {isLoggingOut ? (
                     <Loader2
@@ -175,13 +175,13 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
             </div>
           </div>
 
-          {/* 2. Thanh 4 Tab viên thuốc căn giữa (Chỉ hiển thị trên Desktop >= md) */}
-          <div className="hidden md:flex flex-1 justify-center w-auto overflow-x-auto py-1 scrollbar-none">
+          {/* 2. Thanh Tab viên thuốc căn giữa (Hiển thị trên >= md; tại md xuống hàng riêng để không bị cắt tab) */}
+          <div className="hidden md:flex md:order-3 md:w-full lg:order-2 lg:w-auto lg:flex-1 justify-center overflow-x-auto py-0.5 scrollbar-none">
             <OwnerHeaderPills activeTab={activeTab} onTabChange={onTabChange} />
           </div>
 
           {/* 3. Khu vực tài khoản chủ quán bên phải (Desktop) */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex md:order-2 lg:order-3 items-center gap-3 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-full bg-[#35977D] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
                 {ownerName.charAt(0).toUpperCase()}

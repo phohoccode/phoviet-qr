@@ -94,7 +94,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
           <button
             type="button"
             onClick={handleAnimatedClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="w-10 h-10 shrink-0 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors"
             aria-label="Đóng hộp thoại"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -116,7 +116,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
               </p>
             </div>
 
-            <div className="pt-2 flex flex-col sm:flex-row gap-2">
+            <div className="pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] sm:pb-0 flex flex-col sm:flex-row gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -126,9 +126,9 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                   onClose();
                   onViewQr?.(table);
                 }}
-                className="flex-1 h-10 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors shadow-none"
+                className="w-full sm:w-auto sm:flex-1 h-11 sm:h-10 shrink-0 px-4 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors shadow-none"
               >
-                <QrCode className="w-4 h-4" aria-hidden="true" />
+                <QrCode className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Xem mã QR</span>
               </button>
               <button
@@ -138,7 +138,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                   setLabel('');
                   onClose();
                 }}
-                className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors"
+                className="w-full sm:w-auto h-11 sm:h-10 shrink-0 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors"
               >
                 Hoàn tất
               </button>

@@ -112,7 +112,7 @@ export const TableVerificationCard: React.FC<TableVerificationCardProps> = ({
 
   return (
     <section
-      className={`p-5 sm:p-6 bg-white border border-[#E9ECEA] rounded-3xl shadow-xs transition-all text-center ${className}`}
+      className={`p-4 sm:p-6 bg-white border border-[#E9ECEA] rounded-3xl shadow-xs transition-all text-center overflow-hidden ${className}`}
       aria-labelledby="verify-card-title"
     >
       {/* Tiêu đề & Hướng dẫn thân thiện */}
@@ -148,7 +148,7 @@ export const TableVerificationCard: React.FC<TableVerificationCardProps> = ({
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Vùng hiển thị 6 ô số chia 2 cụm (3 + 3) */}
         <div
-          className="relative flex items-center justify-center gap-1.5 sm:gap-2.5 cursor-text py-2"
+          className="relative flex items-center justify-center gap-1 min-[360px]:gap-1.5 sm:gap-2.5 cursor-text py-2 max-w-full"
           onClick={handleCardClick}
         >
           {/* Input vô hình nhưng focusable & accessible */}
@@ -174,7 +174,7 @@ export const TableVerificationCard: React.FC<TableVerificationCardProps> = ({
           />
 
           {/* Cụm 3 số đầu */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
             {[0, 1, 2].map((idx) => {
               const digit = pin[idx] || "";
               const isCurrent =
@@ -183,7 +183,7 @@ export const TableVerificationCard: React.FC<TableVerificationCardProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`w-11 h-13 sm:w-13 sm:h-15 rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-mono font-bold tabular-nums transition-all ${
+                  className={`w-9 h-12 min-[360px]:w-10 min-[360px]:h-12 min-[390px]:w-11 min-[390px]:h-13 sm:w-13 sm:h-15 rounded-xl border-2 flex items-center justify-center text-lg min-[360px]:text-xl sm:text-2xl font-mono font-bold tabular-nums transition-all ${
                     displayError
                       ? "border-[#B42318] bg-[#FEF3F2]/40 text-[#912018]"
                       : isCurrent
@@ -207,19 +207,19 @@ export const TableVerificationCard: React.FC<TableVerificationCardProps> = ({
 
           {/* Dấu phân tách thẩm mỹ giữa 2 cụm 3 số */}
           <div
-            className="w-2 sm:w-3 h-0.5 bg-[#C6E7DC] rounded-full mx-0.5 shrink-0"
+            className="w-1.5 min-[360px]:w-2 sm:w-3 h-0.5 bg-[#C6E7DC] rounded-full mx-0.5 shrink-0"
             aria-hidden="true"
           />
 
           {/* Cụm 3 số sau */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
             {[3, 4, 5].map((idx) => {
               const digit = pin[idx] || "";
               const isCurrent = isFocused && pin.length === idx;
               return (
                 <div
                   key={idx}
-                  className={`w-11 h-13 sm:w-13 sm:h-15 rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-mono font-bold tabular-nums transition-all ${
+                  className={`w-9 h-12 min-[360px]:w-10 min-[360px]:h-12 min-[390px]:w-11 min-[390px]:h-13 sm:w-13 sm:h-15 rounded-xl border-2 flex items-center justify-center text-lg min-[360px]:text-xl sm:text-2xl font-mono font-bold tabular-nums transition-all ${
                     displayError
                       ? "border-[#B42318] bg-[#FEF3F2]/40 text-[#912018]"
                       : isCurrent

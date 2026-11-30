@@ -254,11 +254,11 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
         </div>
 
         {/* Hàng 3: Segmented Control Kênh bán hàng dàn đều 100% */}
-        <div className="grid grid-cols-3 w-full h-9 p-1 bg-slate-100 rounded-xl text-xs font-semibold items-center gap-1">
+        <div className="grid grid-cols-3 w-full h-11 p-1 bg-slate-100 rounded-xl text-xs font-semibold items-center gap-1">
           <button
             type="button"
             onClick={() => handleChannelChange("all")}
-            className={`h-7 rounded-lg transition-all flex items-center justify-center ${
+            className={`h-9 rounded-lg transition-all flex items-center justify-center whitespace-nowrap ${
               selectedChannel === "all"
                 ? "bg-white text-slate-900 shadow-none font-semibold"
                 : "text-slate-500 hover:text-slate-800"
@@ -269,7 +269,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           <button
             type="button"
             onClick={() => handleChannelChange("dine_in")}
-            className={`h-7 rounded-lg transition-all flex items-center justify-center ${
+            className={`h-9 rounded-lg transition-all flex items-center justify-center whitespace-nowrap ${
               selectedChannel === "dine_in"
                 ? "bg-white text-slate-900 shadow-none font-semibold"
                 : "text-slate-500 hover:text-slate-800"
@@ -280,7 +280,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           <button
             type="button"
             onClick={() => handleChannelChange("takeaway")}
-            className={`h-7 rounded-lg transition-all flex items-center justify-center ${
+            className={`h-9 rounded-lg transition-all flex items-center justify-center whitespace-nowrap ${
               selectedChannel === "takeaway"
                 ? "bg-white text-slate-900 shadow-none font-semibold"
                 : "text-slate-500 hover:text-slate-800"
@@ -390,11 +390,11 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
           </div>
 
           {/* Bộ lọc kênh: Tất cả / Tại bàn / Mang đi */}
-          <div className="h-10 flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto border border-slate-200/60">
+          <div className="h-11 flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto border border-slate-200/60">
             <button
               type="button"
               onClick={() => handleChannelChange("all")}
-              className={`h-8 px-3.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${
                 selectedChannel === "all"
                   ? "bg-white text-slate-900 shadow-none font-semibold"
                   : "text-slate-600 hover:text-slate-900"
@@ -405,7 +405,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={() => handleChannelChange("dine_in")}
-              className={`h-8 px-3.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${
                 selectedChannel === "dine_in"
                   ? "bg-white text-slate-900 shadow-none font-semibold"
                   : "text-slate-600 hover:text-slate-900"
@@ -416,7 +416,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             <button
               type="button"
               onClick={() => handleChannelChange("takeaway")}
-              className={`h-8 px-3.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`h-9 px-3.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${
                 selectedChannel === "takeaway"
                   ? "bg-white text-slate-900 shadow-none font-semibold"
                   : "text-slate-600 hover:text-slate-900"

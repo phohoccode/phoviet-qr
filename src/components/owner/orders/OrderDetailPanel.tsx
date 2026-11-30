@@ -177,8 +177,8 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
     >
       {/* 1. Header chi tiết phiếu đơn */}
       <div className="p-4 md:p-5 border-b border-slate-100 shrink-0">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <h3 className="text-lg md:text-xl font-bold text-slate-900 tracking-tight tabular-nums">
               {ticketDisplay}
             </h3>
@@ -231,7 +231,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
             <OwnerStatusBadge status={order.status} orderType={order.type} />
           </div>
         </div>
-        <div className="flex items-center gap-3 mt-2 text-xs text-slate-500 flex-1 justify-between w-full">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs text-slate-500 flex-1 justify-between w-full">
           <span className="inline-flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
             <span>

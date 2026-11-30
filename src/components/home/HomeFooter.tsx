@@ -40,34 +40,34 @@ export const HomeFooter: React.FC = () => {
           </div>
 
           {/* Links điều hướng nhanh */}
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-medium text-[#55605C]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5 text-xs font-medium text-[#55605C]">
             <a
               href="#takeaway-qr-box"
-              className="hover:text-[#1D725E] transition-colors focus:outline-none focus-visible:underline"
+              className="min-h-9 px-1 inline-flex items-center hover:text-[#1D725E] transition-colors focus:outline-none focus-visible:underline"
             >
               Mua mang đi
             </a>
             <a
               href="#dine-in-guide"
-              className="hover:text-[#1D725E] transition-colors focus:outline-none focus-visible:underline"
+              className="min-h-9 px-1 inline-flex items-center hover:text-[#1D725E] transition-colors focus:outline-none focus-visible:underline"
             >
               Ăn tại bàn
             </a>
             <a
               href="#how-it-works"
-              className="hover:text-[#1D725E] transition-colors focus:outline-none focus-visible:underline"
+              className="min-h-9 px-1 inline-flex items-center hover:text-[#1D725E] transition-colors focus:outline-none focus-visible:underline"
             >
               3 bước đặt món
             </a>
             <a
               href="#counter-support"
-              className="hover:text-[#1D725E] transition-colors focus:outline-none focus-visible:underline"
+              className="min-h-9 px-1 inline-flex items-center hover:text-[#1D725E] transition-colors focus:outline-none focus-visible:underline"
             >
               Hỗ trợ tại quầy
             </a>
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D725E] hover:text-[#165B4B] transition-colors"
+              className="min-h-9 px-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D725E] hover:text-[#165B4B] transition-colors"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Chủ quán</span>
