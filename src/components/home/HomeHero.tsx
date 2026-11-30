@@ -32,26 +32,16 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
     <section className="relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28 bg-[radial-gradient(ellipse_100%_100%_at_20%_15%,#E7F7ED_0%,#C8EFE2_45%,#BEE9DD_70%,#DDF3EC_100%)] border-b border-[#CBE8DC]">
       {/* Decorative ambient background glow orbs */}
       <div
-        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#B2EBDC]/60 blur-3xl"
+        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#B2EBDC]/60 blur-3xl z-0"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-1/2 -right-20 w-96 h-96 rounded-full bg-[#99E3D0]/40 blur-3xl"
+        className="pointer-events-none absolute top-1/2 -right-20 w-96 h-96 rounded-full bg-[#99E3D0]/40 blur-3xl z-0"
         aria-hidden="true"
       />
 
       {/* Interactive Magic Dot Background (H03 Modern SaaS) */}
-      <MagicDotBackground
-        color="#1D725E"
-        dotSize={1.2}
-        spacing={22}
-        baseOpacity={0.22}
-        activeOpacity={0.75}
-        activeDotSize={2.0}
-        interactionRadius={135}
-        fadeEdges={true}
-        fadeStyle="radial"
-      />
+      <MagicDotBackground preset="hero" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">

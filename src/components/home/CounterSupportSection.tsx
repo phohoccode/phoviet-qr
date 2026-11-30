@@ -14,17 +14,7 @@ export const CounterSupportSection: React.FC = () => {
       className="relative overflow-hidden py-8 sm:py-10 bg-[#FAFBFB] border-b border-[#E9ECEA] scroll-mt-20"
     >
       {/* Interactive Magic Dot Background */}
-      <MagicDotBackground
-        color="#35977D"
-        dotSize={1.1}
-        spacing={20}
-        baseOpacity={0.16}
-        activeOpacity={0.65}
-        activeDotSize={1.8}
-        interactionRadius={120}
-        fadeEdges={true}
-        fadeStyle="vertical"
-      />
+      <MagicDotBackground preset="compact" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div

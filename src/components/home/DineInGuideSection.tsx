@@ -24,17 +24,7 @@ export const DineInGuideSection: React.FC = () => {
       className="relative overflow-hidden py-12 sm:py-16 lg:py-20 border-b border-[#E9ECEA] scroll-mt-20"
     >
       {/* Interactive Magic Dot Background */}
-      <MagicDotBackground
-        color="#35977D"
-        dotSize={1.2}
-        spacing={22}
-        baseOpacity={0.18}
-        activeOpacity={0.7}
-        activeDotSize={1.9}
-        interactionRadius={130}
-        fadeEdges={true}
-        fadeStyle="radial"
-      />
+      <MagicDotBackground preset="section" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header section phong cách Editorial với Scroll Reveal */}
