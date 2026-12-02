@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: 'Màn hình Bếp | Phở Việt',
+  title: 'Màn hình Bếp | Đặt món QR',
   description: 'Màn hình hiển thị các món đang được chuẩn bị tại bếp.',
   manifest: '/kitchen.webmanifest',
   icons: {

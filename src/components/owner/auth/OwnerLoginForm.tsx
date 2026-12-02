@@ -124,7 +124,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#E8F4F0] overflow-hidden text-[#35977D] mb-3 shadow-xs">
           <Image
             src="/brand/logo.png"
-            alt="Phở Việt Logo"
+            alt="Logo hệ thống đặt món QR"
             width={56}
             height={56}
             className="w-full h-full object-cover"

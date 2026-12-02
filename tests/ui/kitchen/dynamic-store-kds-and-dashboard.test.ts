@@ -14,6 +14,7 @@ import { PrintQrVoucher } from '@/components/owner/qr/PrintQrVoucher';
 import { generateDailyRevenueCsv } from '@/components/owner/reports/csv-export';
 import { CustomerOrderModeHeader } from '@/components/customer/CustomerOrderModeHeader';
 import { ItemDetailSheet } from '@/components/customer/ItemDetailSheet';
+import { StoreProfileSettingsCard } from '@/components/owner/settings/StoreProfileSettingsCard';
 import {
   parseKitchenStationParam,
   resolveOrderLineStation,
@@ -292,5 +293,18 @@ describe('Phase 3: Multi-store dynamic Dashboard, Printing, KDS, and Customer QR
     );
     expect(detailHtml).toContain('Tiệm Trà Sữa May · Món ngon');
     expect(detailHtml).not.toContain('Phở Việt QR');
+
+    const settingsHtml = renderToStaticMarkup(
+      React.createElement(StoreProfileSettingsCard, {
+        storeName: 'Lẩu Nướng Phố',
+        storeType: 'hotpot_grill',
+        storeProfile: getStoreTypePreset('hotpot_grill').defaultProfile,
+      }),
+    );
+    expect(settingsHtml).toContain('Quán Lẩu / Nướng / Quán ăn');
+    expect(settingsHtml).toContain('Bếp nóng &amp; Lẩu (kitchen)');
+    expect(settingsHtml).toContain('Bếp nướng (grill)');
+    expect(settingsHtml).toContain('Quầy bia &amp; nước (bar)');
+    expect(settingsHtml).toContain('Lẩu Nướng Phố');
   });
 });

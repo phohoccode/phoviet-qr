@@ -10,6 +10,8 @@ import type {
   PatchStoreBankTransferInput,
   StoreBankTransferSettingsView,
 } from '@/lib/validations/bank-transfer-settings';
+import type { OwnerStoreProfilePatch } from '@/lib/validations/store-profile';
+import type { StoreRuntimeRecord } from '@/types/contracts/store-profile';
 export { MenuApiError };
 export const fetchOwnerMenu = (includeInactive = true): Promise<OwnerMenuView> => menuRequest(`/api/owner/menu?includeInactive=${includeInactive}`);
 export const createMenuItem = (input: CreateMenuItemInput): Promise<OwnerMenuItem> => menuRequest("/api/owner/menu", "POST", input);
@@ -58,6 +60,11 @@ export const patchStoreBankTransferSettings = (
   input: PatchStoreBankTransferInput,
 ): Promise<StoreBankTransferSettingsView> =>
   menuRequest("/api/owner/settings/bank-transfer", "PATCH", input);
+
+export const patchOwnerStoreProfile = (
+  input: OwnerStoreProfilePatch,
+): Promise<StoreRuntimeRecord> =>
+  menuRequest("/api/owner/settings/store-profile", "PATCH", input);
 
 // Owner Hotfix 01: Xóa bàn trống, xóa danh mục, xóa món ăn, upload ảnh món
 export const deleteOwnerTable = (id: string): Promise<{ success: boolean } | void> =>

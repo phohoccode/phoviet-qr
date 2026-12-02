@@ -29,6 +29,7 @@ export function traceEvent(event: TraceEvent) {
 export type ApiTraceOperation =
   | "public.menu"
   | "owner.ordering"
+  | "owner.store_profile"
   | "admin.stores.list"
   | "admin.stores.create"
   | "admin.stores.update"

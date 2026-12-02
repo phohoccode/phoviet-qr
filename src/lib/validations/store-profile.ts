@@ -130,3 +130,23 @@ export const storeLogoUrlSchema = z
       return false;
     }
   }, "Logo phải là đường dẫn nội bộ hợp lệ hoặc URL HTTPS.");
+
+export const ownerStoreProfilePatchSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120).optional(),
+    branding: z
+      .object({
+        logoUrl: storeLogoUrlSchema.nullable().optional(),
+        tagline: z.string().trim().max(160).nullable().optional(),
+        receiptFooter: z.string().trim().max(160).nullable().optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (value) => value.name !== undefined || value.branding !== undefined,
+    "Cần ít nhất một thông tin quán hoặc nhận diện để cập nhật.",
+  );
+
+export type OwnerStoreProfilePatch = z.infer<typeof ownerStoreProfilePatchSchema>;

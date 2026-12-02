@@ -73,6 +73,11 @@ const ReceiptPrintSettingsCard = dynamic(() =>
     (m) => m.ReceiptPrintSettingsCard,
   ),
 );
+const StoreProfileSettingsCard = dynamic(() =>
+  import("./settings/StoreProfileSettingsCard").then(
+    (m) => m.StoreProfileSettingsCard,
+  ),
+);
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
 
@@ -115,6 +120,7 @@ export interface OwnerShellProps {
  */
 export const OwnerShell: React.FC<OwnerShellProps> = ({
   storeName,
+  storeType,
   storeStatus,
   storeProfile,
   acceptingOrders = true,
@@ -133,6 +139,18 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
   logoutAction,
   className = "",
 }) => {
+  const [liveStoreName, setLiveStoreName] = React.useState(storeName);
+  const [liveStoreProfile, setLiveStoreProfile] = React.useState(storeProfile);
+  const [prevPropStoreName, setPrevPropStoreName] = React.useState(storeName);
+  const [prevPropStoreProfile, setPrevPropStoreProfile] =
+    React.useState(storeProfile);
+
+  if (storeName !== prevPropStoreName || storeProfile !== prevPropStoreProfile) {
+    setPrevPropStoreName(storeName);
+    setPrevPropStoreProfile(storeProfile);
+    setLiveStoreName(storeName);
+    setLiveStoreProfile(storeProfile);
+  }
   const {
     activeTab,
     handleTabChange,
@@ -167,7 +185,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
     fetchTablesAndQRs,
   });
 
-  const isTablesHidden = storeProfile?.features.enableDineIn === false;
+  const isTablesHidden = liveStoreProfile?.features.enableDineIn === false;
   const hiddenTabs: OwnerTabType[] = isTablesHidden ? ["tables"] : [];
 
   return (
@@ -176,8 +194,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
     >
       {/* 1. Header chuẩn ảnh tham chiếu */}
       <OwnerHeader
-        storeName={storeName}
-        logoUrl={storeProfile?.branding.logoUrl}
+        storeName={liveStoreName}
+        logoUrl={liveStoreProfile?.branding.logoUrl}
         hiddenTabs={hiddenTabs}
         activeTab={activeTab}
         onTabChange={handleTabChange}
@@ -212,8 +230,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
         {activeTab === "orders" && (
           <OwnerOrdersView
             initialOrders={orders}
-            storeName={storeName}
-            storeProfile={storeProfile}
+            storeName={liveStoreName}
+            storeProfile={liveStoreProfile}
             connectionState={connectionState}
             onRetryConnection={onRetryConnection}
           />
@@ -226,8 +244,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           <TableManagementView
             tables={tablesList}
             qrCodes={qrCodesList}
-            storeName={storeName}
-            receiptFooter={storeProfile?.branding.receiptFooter}
+            storeName={liveStoreName}
+            receiptFooter={liveStoreProfile?.branding.receiptFooter}
             isLoading={
               isTablesLoading ||
               (currentTablesState === "loading" && tablesList.length === 0)
@@ -248,14 +266,14 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
         {/* =================================================================
               TAB 3: MENU (Quản lý món ăn P2-G02)
              ================================================================= */}
-        {activeTab === "menu" && <OwnerMenuView storeProfile={storeProfile} />}
+        {activeTab === "menu" && <OwnerMenuView storeProfile={liveStoreProfile} />}
 
         {/* =================================================================
               TAB 4: BÁO CÁO (Doanh thu cuối ngày R01, phân bổ danh mục, kênh, đối soát)
              ================================================================= */}
         {activeTab === "reports" && (
           <div className="flex-1 w-full min-w-0 max-w-full py-2 sm:py-4 space-y-4">
-            <DailyRevenueReportView storeName={storeName} />
+            <DailyRevenueReportView storeName={liveStoreName} />
           </div>
         )}
 
@@ -268,6 +286,15 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
               <SettingsTabSkeleton />
             ) : (
               <>
+                <StoreProfileSettingsCard
+                  storeName={liveStoreName}
+                  storeType={storeType}
+                  storeProfile={liveStoreProfile}
+                  onSaved={(updated) => {
+                    setLiveStoreName(updated.name);
+                    setLiveStoreProfile(updated.profileConfig);
+                  }}
+                />
                 <StoreAdmissionControlCard
                   ordering={orderingSettings}
                   onSettingsUpdated={setOrderingSettings}
@@ -307,7 +334,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                 />
 
                 <TakeawayQrCard
-                  storeName={storeName}
+                  storeName={liveStoreName}
                   qrCode={takeawayQr}
                   loadState={qrLoadState}
                   onReloadQr={reloadTakeawayQr}

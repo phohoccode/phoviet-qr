@@ -39,7 +39,7 @@ export interface TableQrModalProps {
 export const TableQrModal: React.FC<TableQrModalProps> = ({
   table,
   qrCode: initialQrCode,
-  storeName = "PHỞ VIỆT QR",
+  storeName = "ĐẶT MÓN QR",
   isOpen,
   onClose,
   onQrRotated,

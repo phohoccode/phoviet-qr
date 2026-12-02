@@ -297,7 +297,7 @@ export function useOwnerOrderActions({
         } else if (target.station) {
           showToast(
             'success',
-            target.station === 'drink' ? 'Đã lên Quầy nước' : 'Đã lên Bếp phở',
+            'Đã đánh dấu lên món cho quầy',
           );
         } else {
           showToast('success', 'Đã lên món');

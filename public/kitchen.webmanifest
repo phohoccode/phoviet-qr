@@ -1,6 +1,6 @@
 {
-    "name": "Phở Việt Bếp",
-    "short_name": "Phở Việt Bếp",
+    "name": "Màn hình Bếp · KDS",
+    "short_name": "Màn hình Bếp",
     "id": "/kitchen/display",
     "start_url": "/kitchen/display",
     "scope": "/",

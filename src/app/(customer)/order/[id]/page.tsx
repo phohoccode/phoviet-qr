@@ -7,7 +7,7 @@ interface OrderTrackingPageProps {
 }
 
 export const metadata: Metadata = {
-  title: 'Theo dõi tiến độ đơn hàng | Phở Việt QR',
+  title: 'Theo dõi tiến độ đơn hàng | Đặt món QR',
   description: 'Trang theo dõi tiến độ chuẩn bị món ăn tại bàn theo thời gian thực.',
 };
 

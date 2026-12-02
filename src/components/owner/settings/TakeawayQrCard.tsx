@@ -37,7 +37,7 @@ export interface TakeawayQrCardProps {
  * - Hỗ trợ Tải SVG/PNG, In phiếu A6/A7, Sao chép link, và Đổi mã an toàn.
  */
 export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
-  storeName = "PHỞ VIỆT QR",
+  storeName = "ĐẶT MÓN QR",
   qrCode: currentQr,
   loadState,
   onReloadQr,

@@ -1,6 +1,6 @@
 {
-    "name": "Phở Việt Admin",
-    "short_name": "Phở Việt Admin",
+    "name": "Quản lý quán · Đặt món QR",
+    "short_name": "Quản lý QR",
     "id": "/dashboard",
     "start_url": "/dashboard",
     "scope": "/",
