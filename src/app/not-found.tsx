@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { Home, QrCode, SearchX } from "lucide-react";
+import { Home, QrCode } from "lucide-react";
 import { NotFoundBackButton } from "@/components/home/NotFoundBackButton";
 
 export const metadata: Metadata = {

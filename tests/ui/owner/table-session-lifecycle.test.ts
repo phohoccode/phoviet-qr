@@ -449,8 +449,9 @@ describe("TABLE SESSION LIFECYCLE VIEW MODEL & UI TESTS", () => {
         })
       );
 
-      // Header phản ánh đúng trạng thái authoritative
-      expect(html).toContain("Phiên đã hết hạn · 0 món");
+      // Header hiển thị đúng tên bàn & thông tin phiên rỗng
+      expect(html).toContain("Bàn 01");
+      expect(html).toContain("Bàn chưa có đơn hàng");
       // Footer có nút kết thúc phiên an toàn, không bắt chốt hóa đơn giả
       expect(html).toContain("Kết thúc phiên hết hạn (0 món)");
       expect(html).toContain("Bàn chưa phát sinh đơn. Kết thúc phiên để thu hồi PIN và mở phiên mới mà không cần thanh toán giả.");

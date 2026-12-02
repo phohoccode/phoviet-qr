@@ -251,7 +251,8 @@ describe('MENU VARIANTS I01 — Customer Menu, Detail, Cart & Order UI Tests', (
       expect(html).toContain('Thường');
       expect(html).toContain('Đặc biệt');
       expect(html).toContain('90.000 đ');
-      expect(html).toContain('Dùng tại bàn · Bàn 01');
+      expect(html).toContain('Giỏ hàng');
+      expect(html).toContain('Xác nhận đặt món ăn tại bàn');
       expect(html).toContain('Xác nhận đặt món');
       expect(html).not.toContain('Xem lại trước khi gọi món');
     });

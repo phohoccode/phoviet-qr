@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import {
   Clock,
   MapPin,
   ShoppingBag,
   AlertTriangle,
   Loader2,
-  PackageCheck,
 } from "lucide-react";
 import type {
   KitchenStation,
@@ -19,7 +18,6 @@ import { Badge } from "@/components/ui";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
 import { formatVndPrice } from "@/lib/format/currency";
 import { formatReceivedAt } from "./order-time";
-import { resolveOrderCancellationEligibility } from "./order-cancellation-types";
 
 export interface OrderQueueCardProps {
   order: OrderSummary | OrderDetail;
@@ -71,12 +69,8 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
   order,
   isSelected,
   isLoading = false,
-  isActionPending = false,
-  pendingActionOrderId = null,
   onSelect,
   onSelectOrder,
-  onCompleteOrder,
-  onCancelOrder,
   showFullReceivedAt = false,
   className = "",
 }) => {
@@ -91,18 +85,6 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
   const isDineIn = order.type === "dine_in";
   const isHeld = isPaymentReviewRequired(order);
   const formattedTotal = formatVndPrice(order.totalVnd);
-  const isActiveDineIn =
-    isDineIn &&
-    (order.status === "preparing" ||
-      order.status === "accepted" ||
-      order.status === "ready");
-  const isThisOrderPending =
-    isActionPending && pendingActionOrderId === order.id;
-
-  const canCancelDineIn = useMemo(
-    () => isDineIn && resolveOrderCancellationEligibility(order).canCancel,
-    [isDineIn, order],
-  );
 
   const ticketDisplay =
     order.ticketNo !== null && order.ticketNo !== undefined

@@ -24,7 +24,6 @@ import {
   ChevronUp,
   RefreshCw,
   ArrowRight,
-  ShieldAlert,
   Banknote,
   Loader2,
 } from "lucide-react";

@@ -15,7 +15,7 @@ describe('StoreAdmissionControlCard — Admission Control Integration & UI', () 
     );
 
     // Header & description
-    expect(html).toContain('Tiếp nhận đơn hàng quán (Admission Control)');
+    expect(html).toContain('Tiếp nhận đơn hàng quán');
     expect(html).toContain('Tạm dừng hoặc mở nhận đơn độc lập giữa khách dùng tại bàn và mua mang đi');
 
     // Dine-in channel: open

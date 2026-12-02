@@ -19,9 +19,7 @@ import {
   Copy,
   Check,
   Clock,
-  AlertTriangle,
   QrCode as QrCodeIcon,
-  ShieldCheck,
   ExternalLink,
 } from "lucide-react";
 import type { PaymentQrPanelProps } from "./types";

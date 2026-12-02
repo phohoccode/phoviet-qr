@@ -14,7 +14,6 @@ import {
   UtensilsCrossed,
   Clock,
   AlertCircle,
-  AlertTriangle,
   CheckCircle2,
   RefreshCw,
   Loader2,
@@ -44,7 +43,7 @@ import {
   TableSettlementDialog,
 } from "./TableBillDialogs";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
-import { Badge, Drawer } from "@/components/ui";
+import { Drawer } from "@/components/ui";
 import { iosToast } from "@/components/ui/Toast";
 
 /**
@@ -956,9 +955,9 @@ export const TableBillSettlementSheet: React.FC<
                 ) : (
                   <button
                     type="button"
-                    disabled={isSubmittingCheckout}
+                    disabled={isSubmittingCheckout || isLoadingBill || !localBill}
                     onClick={handleBeginCheckout}
-                    className="w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white disabled:opacity-50"
+                    className="w-full h-11 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-none transition-all bg-[#35977D] hover:bg-[#2B836B] active:scale-[0.99] text-white disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmittingCheckout ? (
                       <>
