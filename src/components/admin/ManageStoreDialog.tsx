@@ -581,6 +581,27 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                 </div>
               </div>
 
+              {enableTakeaway && !store.payosConfigured && (
+                <div
+                  role="status"
+                  className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2"
+                >
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>
+                    Quán này chưa có cấu hình PayOS riêng (biến môi trường{" "}
+                    <code className="font-mono font-semibold">
+                      PAYOS_STORE_CONFIGS_JSON
+                    </code>{" "}
+                    hoặc{" "}
+                    <code className="font-mono font-semibold">
+                      PAYOS_STORE_ID
+                    </code>
+                    ). Khách hàng quét QR Mang đi sẽ chưa thể tạo giao dịch
+                    VietQR cho đến khi được gán PayOS.
+                  </span>
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
                   Lời chân hóa đơn / Bill in

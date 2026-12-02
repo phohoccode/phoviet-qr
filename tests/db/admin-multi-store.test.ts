@@ -206,6 +206,43 @@ describe("Phase 2 Super Admin real DB & Auth lifecycle", () => {
     expect(suspended.status).toBe("suspended");
     expect(suspended.acceptingOrders).toBe(false);
 
+    // Admin cannot keep acceptingOrders=true when store is suspended
+    await expect(
+      updateAdminStore(
+        { authUserId: adminUserId, label: "Test Boss" },
+        created.store.id,
+        { status: "suspended", acceptingOrders: true },
+      ),
+    ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+
+    // Owner cannot re-enable acceptingOrders via p6_ordering_execute while suspended
+    const currentStoreVersion = Number(
+      sql(`select version from public.stores where id = '${created.store.id}';`),
+    );
+    const ownerResumeBlocked = await sbAdmin.rpc("p6_ordering_execute", {
+      action: "patch",
+      input: {
+        storeId: created.store.id,
+        ownerId: created.store.owner!.authUserId,
+        expectedVersion: currentStoreVersion,
+        acceptingOrders: true,
+        requestId: randomUUID(),
+      },
+    });
+    expect(ownerResumeBlocked.error).toBeNull();
+    expect(ownerResumeBlocked.data).toMatchObject({
+      error: "INVALID_STATE_TRANSITION",
+    });
+
+    // Even if accepting_orders column is forced true while status='suspended', p6_availability & p4_checkout stay blocked
+    const forcedAvailabilitySql = sql(
+      `update public.stores set accepting_orders = true where id = '${created.store.id}'; select (public.p6_availability(st, 'dine_in')->>'acceptingOrders')::boolean from public.stores st where st.id = '${created.store.id}';`,
+    );
+    expect(forcedAvailabilitySql.trim().split("\n").pop()).toBe("f");
+    sql(
+      `update public.stores set accepting_orders = false where id = '${created.store.id}';`,
+    );
+
     // Reassign store owner
     const reassigned = await assignStoreOwnerByAdmin(
       { authUserId: adminUserId, label: "Test Boss" },
@@ -320,5 +357,36 @@ describe("Phase 2 Super Admin real DB & Auth lifecycle", () => {
       `select public.kds_resolve_station('pastry', 'Đồ ăn vặt', 'Khoai tây lắc');`,
     );
     expect(resolvedStationSql).toBe("pastry");
+  });
+
+  it("rolls back store and newly created owner auth user when provisioning fails partway", async () => {
+    const freshOwnerEmail = `rollback-${randomUUID()}@example.invalid`;
+    const slug = `rollback-${randomUUID().slice(0, 8)}`;
+
+    await expect(
+      createAdminStore(
+        { authUserId: adminUserId, label: "Test Boss" },
+        {
+          name: "Rollback Test Store",
+          slug,
+          storeType: "cafe_tea",
+          seedSampleTables: true,
+          seedSampleMenu: true,
+          owner: { email: freshOwnerEmail, password: "OwnerPassword123!" },
+          // Assigning platform admin as KDS fails in provisionKdsInternal after owner creation & preset seeding
+          kds: { email: adminEmail, password: adminPassword, ttlDays: 30 },
+        },
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_STATE_TRANSITION" });
+
+    const remainingStoreCount = sql(
+      `select count(*) from public.stores where slug = '${slug}';`,
+    );
+    expect(remainingStoreCount).toBe("0");
+
+    const remainingUserCount = sql(
+      `select count(*) from auth.users where lower(email) = lower('${freshOwnerEmail}');`,
+    );
+    expect(remainingUserCount).toBe("0");
   });
 });

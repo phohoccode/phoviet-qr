@@ -27,6 +27,7 @@ export interface AdminStoreSummary {
   status: StoreStatus;
   timezone: string;
   acceptingOrders: boolean;
+  payosConfigured: boolean;
   createdAt: string;
   updatedAt: string;
   profileConfig: StoreProfileConfig;

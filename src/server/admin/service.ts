@@ -27,6 +27,7 @@ import {
   seedStoreFromPreset,
   type SeedStorePresetResult,
 } from "@/server/stores/seed-preset";
+import { isPayosConfiguredForStore } from "@/server/payments/payos";
 import { getServiceRoleSupabaseClient } from "@/server/supabase/service-role";
 import type {
   AdminAuditLogItem,
@@ -99,24 +100,28 @@ function mergeProfileOverride(
   return next as Record<string, unknown>;
 }
 
-async function listAuthUserEmailMap(
+async function resolveAuthUserEmailMap(
   client: SupabaseClient,
+  userIds: Array<string | null | undefined>,
 ): Promise<Map<string, string>> {
+  const uniqueIds = Array.from(
+    new Set(userIds.filter((id): id is string => Boolean(id))),
+  );
   const emailById = new Map<string, string>();
-  for (let page = 1; ; page++) {
-    const { data, error } = await client.auth.admin.listUsers({
-      page,
-      perPage: 1000,
-    });
-    if (error || !data) {
-      throw new ApiFault("INTERNAL_ERROR");
-    }
-    for (const user of data.users) {
-      if (user.email) {
+  const concurrency = 8;
+  for (let i = 0; i < uniqueIds.length; i += concurrency) {
+    const batch = uniqueIds.slice(i, i + concurrency);
+    const results = await Promise.all(
+      batch.map((id) =>
+        client.auth.admin.getUserById(id).catch(() => null),
+      ),
+    );
+    for (const res of results) {
+      const user = res?.data?.user;
+      if (user?.id && user.email) {
         emailById.set(user.id, user.email.toLowerCase());
       }
     }
-    if (data.users.length < 1000) break;
   }
   return emailById;
 }
@@ -260,6 +265,7 @@ function buildStoreSummary(
     status: row.status === "suspended" ? "suspended" : "active",
     timezone: row.timezone || "Asia/Ho_Chi_Minh",
     acceptingOrders: Boolean(row.accepting_orders),
+    payosConfigured: isPayosConfiguredForStore(row.id),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     profileConfig: resolveStoreProfileConfig(storeType, row.profile_config),
@@ -286,7 +292,7 @@ export async function getAdminStoreSummary(
   const id = validate(resourceId, storeId);
   const client = getServiceRoleSupabaseClient(15000);
 
-  const [storeRes, ownerRes, kdsRes, tablesRes, itemsRes, ordersRes, emailById] =
+  const [storeRes, ownerRes, kdsRes, tablesRes, itemsRes, ordersRes] =
     await Promise.all([
       client
         .from("stores")
@@ -320,7 +326,6 @@ export async function getAdminStoreSummary(
         .from("orders")
         .select("id", { count: "exact", head: true })
         .eq("store_id", id),
-      listAuthUserEmailMap(client),
     ]);
 
   if (storeRes.error) throw new ApiFault("INTERNAL_ERROR");
@@ -328,6 +333,11 @@ export async function getAdminStoreSummary(
   if (ownerRes.error || kdsRes.error || tablesRes.error || itemsRes.error || ordersRes.error) {
     throw new ApiFault("INTERNAL_ERROR");
   }
+
+  const emailById = await resolveAuthUserEmailMap(client, [
+    ...(ownerRes.data ?? []).map((row) => row.auth_user_id),
+    ...(kdsRes.data ?? []).map((row) => row.auth_user_id),
+  ]);
 
   const ownersByStore = new Map<string, OwnerMemberDbRow>();
   if (ownerRes.data[0]) ownersByStore.set(id, ownerRes.data[0]);
@@ -356,7 +366,6 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
     itemsRes,
     ordersRes,
     auditRes,
-    emailById,
   ] = await Promise.all([
     client
       .from("stores")
@@ -393,7 +402,6 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
       .order("created_at", { ascending: false })
       .limit(30)
       .returns<AuditLogDbRow[]>(),
-    listAuthUserEmailMap(client),
   ]);
 
   if (
@@ -407,6 +415,12 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
   ) {
     throw new ApiFault("INTERNAL_ERROR");
   }
+
+  const emailById = await resolveAuthUserEmailMap(client, [
+    ...(ownersRes.data ?? []).map((row) => row.auth_user_id),
+    ...(kdsRes.data ?? []).map((row) => row.auth_user_id),
+    ...(auditRes.data ?? []).map((row) => row.admin_user_id),
+  ]);
 
   const ownersByStore = new Map<string, OwnerMemberDbRow>();
   for (const row of ownersRes.data ?? []) {
@@ -474,12 +488,17 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
   return { stores, auditLogs, storeTypes };
 }
 
+interface ProvisionedAuthResult {
+  userId: string;
+  created: boolean;
+}
+
 async function assignOwnerInternal(
   client: SupabaseClient,
   storeId: string,
   input: AssignStoreOwnerInput,
-): Promise<string> {
-  const { user } = await getOrCreateAuthUser(client, {
+): Promise<ProvisionedAuthResult> {
+  const { user, created } = await getOrCreateAuthUser(client, {
     email: input.email,
     password: input.password,
     requirePasswordForNew: true,
@@ -522,15 +541,15 @@ async function assignOwnerInternal(
     if (insertErr) throw new ApiFault("INTERNAL_ERROR");
   }
 
-  return user.id;
+  return { userId: user.id, created };
 }
 
 async function provisionKdsInternal(
   client: SupabaseClient,
   storeId: string,
   input: ProvisionStoreKdsInput,
-): Promise<string> {
-  const { user } = await getOrCreateAuthUser(client, {
+): Promise<ProvisionedAuthResult> {
+  const { user, created } = await getOrCreateAuthUser(client, {
     email: input.email,
     password: input.password,
     appMetadata: { qr_kds_bootstrap_store_id: storeId },
@@ -577,7 +596,7 @@ async function provisionKdsInternal(
     if (insErr) throw new ApiFault("INTERNAL_ERROR");
   }
 
-  return user.id;
+  return { userId: user.id, created };
 }
 
 export async function createAdminStore(
@@ -624,11 +643,14 @@ export async function createAdminStore(
   const storeId = createdStore.id;
   let ownerUserId: string | null = null;
   let kdsUserId: string | null = null;
+  const createdAuthUserIds: string[] = [];
   let seedSummary: SeedStorePresetResult | null = null;
 
   try {
     if (input.owner) {
-      ownerUserId = await assignOwnerInternal(client, storeId, input.owner);
+      const ownerRes = await assignOwnerInternal(client, storeId, input.owner);
+      ownerUserId = ownerRes.userId;
+      if (ownerRes.created) createdAuthUserIds.push(ownerRes.userId);
     }
 
     if (input.seedSampleTables || input.seedSampleMenu) {
@@ -641,13 +663,26 @@ export async function createAdminStore(
     }
 
     if (input.kds) {
-      kdsUserId = await provisionKdsInternal(client, storeId, input.kds);
+      const kdsRes = await provisionKdsInternal(client, storeId, input.kds);
+      kdsUserId = kdsRes.userId;
+      if (kdsRes.created) createdAuthUserIds.push(kdsRes.userId);
     }
   } catch (error) {
-    // Best-effort cleanup of empty newly-created store when provisioning fails
-    await client.from("kds_devices").delete().eq("store_id", storeId);
-    await client.from("owner_members").delete().eq("store_id", storeId);
-    await client.from("stores").delete().eq("id", storeId);
+    // Best-effort atomic rollback of newly created store, seeded rows, and newly provisioned Auth users
+    try {
+      await client.rpc("admin_rollback_unprovisioned_store", {
+        p_store_id: storeId,
+      });
+    } catch {
+      // Preserve original failure even if child cleanup partially fails
+    }
+    for (const authUid of createdAuthUserIds) {
+      try {
+        await client.auth.admin.deleteUser(authUid);
+      } catch {
+        // Best-effort Auth user rollback
+      }
+    }
     throw error;
   }
 
@@ -707,11 +742,14 @@ export async function updateAdminStore(
     : mergeProfileOverride(existing.profile_config, input.profileConfig);
 
   const nextStatus = input.status ?? existing.status;
+  if (nextStatus === "suspended" && input.acceptingOrders === true) {
+    throw new ApiFault("VALIDATION_ERROR");
+  }
   const nextAcceptingOrders =
-    input.acceptingOrders !== undefined
-      ? input.acceptingOrders
-      : nextStatus === "suspended"
-        ? false
+    nextStatus === "suspended"
+      ? false
+      : input.acceptingOrders !== undefined
+        ? input.acceptingOrders
         : existing.accepting_orders;
 
   const { error: updateErr } = await client
@@ -766,7 +804,7 @@ export async function assignStoreOwnerByAdmin(
   if (storeErr) throw new ApiFault("INTERNAL_ERROR");
   if (!storeRow) throw new ApiFault("RESOURCE_NOT_FOUND");
 
-  const ownerUserId = await assignOwnerInternal(client, id, input);
+  const { userId: ownerUserId } = await assignOwnerInternal(client, id, input);
 
   await recordAdminAuditLog(client, {
     adminUserId: admin.authUserId,
@@ -796,7 +834,7 @@ export async function provisionStoreKdsByAdmin(
   if (storeErr) throw new ApiFault("INTERNAL_ERROR");
   if (!storeRow) throw new ApiFault("RESOURCE_NOT_FOUND");
 
-  const kdsUserId = await provisionKdsInternal(client, id, input);
+  const { userId: kdsUserId } = await provisionKdsInternal(client, id, input);
 
   await recordAdminAuditLog(client, {
     adminUserId: admin.authUserId,

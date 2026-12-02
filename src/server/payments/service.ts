@@ -1,6 +1,5 @@
 import { traceEvent } from "@/server/security/trace";
 import "server-only";
-import { createHash } from "node:crypto";
 import type {
   CreateOrderV1Input,
   OrderDetail,
@@ -17,7 +16,14 @@ import { ApiFault, validate } from "@/server/security/api";
 import type { GuestRequestContext } from "@/server/security/request-context";
 import { createDineInOrder } from "@/server/orders/service";
 import { OrderFault } from "@/server/orders/database";
-import { PayosGateway, paymentConfig } from "./payos";
+import {
+  PayosGateway,
+  listPaymentConfigs,
+  paymentConfig,
+  paymentConfigForStore,
+  payosChannelMeta,
+  type PayosStoreConfig,
+} from "./payos";
 import type { PaymentIntent } from "./gateway";
 import { paymentDatabase, paymentRpc } from "./database";
 import { verifyInternalBearerSecret } from "@/server/security/internal-auth";
@@ -26,13 +32,18 @@ const proof = (context: GuestRequestContext) => ({
   browserHash: context.browserHash,
   grantProof: context.grantProof,
 });
-function channel() {
-  const env = paymentConfig();
-  return {
-    configuredStoreId: env.PAYOS_STORE_ID,
-    accountNumber: env.PAYOS_ACCOUNT_NUMBER,
-    channelHash: createHash("sha256").update(env.PAYOS_CLIENT_ID).digest("hex"),
-  };
+function channel(storeId?: string) {
+  const env = storeId ? paymentConfigForStore(storeId) : paymentConfig();
+  return payosChannelMeta(env);
+}
+
+async function resolveIntentStoreId(intentId: string): Promise<string | null> {
+  const { data } = await paymentDatabase()
+    .from("payment_intents")
+    .select("store_id")
+    .eq("id", intentId)
+    .maybeSingle();
+  return data?.store_id ?? null;
 }
 async function mapWithConcurrency<T, R>(
   values: T[],
@@ -60,14 +71,14 @@ export async function createCustomerOrder(
   const command = validate(createOrderInput, input);
   const { data, error } = await paymentDatabase()
     .from("qr_codes")
-    .select("type")
+    .select("type, store_id")
     .eq("public_code", command.qrCode)
     .maybeSingle();
   if (error) throw new OrderFault("INTERNAL_ERROR");
   if (!data) throw new OrderFault("INVALID_QR");
   if (data.type === "table") return createDineInOrder(command, context);
   const value = await paymentRpc("p4_checkout", {
-    input: { command, ...proof(context), ...channel() },
+    input: { command, ...proof(context), ...channel(data.store_id) },
   });
   // Immutable command response contains the persisted pending intent. Instructions
   // are fetched via R06, so retries always return precisely the original result.
@@ -120,14 +131,19 @@ export async function getCustomerPayment(
 /** Explicit guest command, separate from read-only polling. The database owns
  * authorization, expiry, reconciliation checks and one replacement per intent. */
 export async function renewCustomerPayment(id: string, context: GuestRequestContext): Promise<OrderDetail> {
+  const validatedId = validate(orderId, id);
+  const storeId = await resolveIntentStoreId(validatedId);
+  const scope = storeId ? channel(storeId) : channel();
   return validate(orderResponse, await paymentRpc("p4_renew_payment", {
-    input: { intentId: validate(orderId, id), ...proof(context), ...channel() },
+    input: { intentId: validatedId, ...proof(context), ...scope },
   }));
 }
 
-export async function provisionPayment(intentId: string) {
-  const gateway = new PayosGateway();
-  const scope = channel();
+export async function provisionPayment(intentId: string, configOverride?: PayosStoreConfig) {
+  const resolvedStoreId = configOverride ? null : await resolveIntentStoreId(intentId);
+  const env = configOverride ?? (resolvedStoreId ? paymentConfigForStore(resolvedStoreId) : paymentConfig());
+  const gateway = new PayosGateway(env);
+  const scope = payosChannelMeta(env);
   const work = await paymentRpc<
     | (PaymentIntent & {
         lease: string;
@@ -186,11 +202,55 @@ export async function provisionPayment(intentId: string) {
 export async function receivePayosWebhook(
   body: unknown,
 ): Promise<WebhookReceipt> {
-  const gateway = new PayosGateway();
-  const verified = await gateway.verifyWebhook(body);
+  const configs = listPaymentConfigs();
+  if (configs.length === 0) {
+    throw new ApiFault("PAYMENT_PROVIDER_UNAVAILABLE");
+  }
+  const rawAccountNumber =
+    typeof body === "object" &&
+    body !== null &&
+    "data" in body &&
+    typeof (body as { data?: unknown }).data === "object" &&
+    (body as { data?: Record<string, unknown> }).data !== null &&
+    typeof (body as { data?: Record<string, unknown> }).data?.accountNumber === "string"
+      ? ((body as { data: Record<string, unknown> }).data.accountNumber as string)
+      : null;
+
+  const prioritized = rawAccountNumber
+    ? [
+        ...configs.filter((cfg) => cfg.PAYOS_ACCOUNT_NUMBER === rawAccountNumber),
+        ...configs.filter((cfg) => cfg.PAYOS_ACCOUNT_NUMBER !== rawAccountNumber),
+      ]
+    : configs;
+
+  let matchedConfig: PayosStoreConfig | null = null;
+  let gateway: PayosGateway | null = null;
+  let verified: unknown = null;
+  for (const cfg of prioritized) {
+    const candidateGateway = new PayosGateway(cfg);
+    try {
+      verified = await candidateGateway.verifyWebhook(body);
+      matchedConfig = cfg;
+      gateway = candidateGateway;
+      break;
+    } catch (error) {
+      if (error instanceof ApiFault && error.code === "UNAUTHORIZED") {
+        continue;
+      }
+      throw error;
+    }
+  }
+  if (!matchedConfig || !gateway || verified === null) {
+    throw new ApiFault("UNAUTHORIZED");
+  }
+
   const event = gateway.parseEvent(verified);
   const inbox = await paymentRpc<{ id: string }>("p4_ingest", {
-    input: { event, evidence: body, channelHash: channel().channelHash },
+    input: {
+      event,
+      evidence: body,
+      channelHash: payosChannelMeta(matchedConfig).channelHash,
+    },
   });
   const receipt = await paymentRpc<WebhookReceipt>("p4_process", {
     event_uuid: inbox.id,
@@ -206,8 +266,8 @@ export function verifyReconcileSecret(request: Request) {
 export function verifyReconcileCronSecret(request: Request) {
   verifyInternalBearerSecret(request, "CRON_SECRET");
 }
-export async function reconcilePayments() {
-  const scope = channel();
+async function reconcileChannel(env: PayosStoreConfig) {
+  const scope = payosChannelMeta(env);
   const jobs = await paymentRpc<{
     events: Array<{ id: string; storeId: string | null }>;
     intents: string[];
@@ -267,7 +327,7 @@ export async function reconcilePayments() {
     try {
       if (hasInstructions) {
         try {
-          const remote = await new PayosGateway().getPaymentStatus(reference);
+          const remote = await new PayosGateway(env).getPaymentStatus(reference);
           await paymentRpc("p4_payment_execute", {
             action: "observe",
             input: { intentId, status: remote.status, ...scope },
@@ -276,7 +336,7 @@ export async function reconcilePayments() {
           /* Retain pending; the next scheduled run queries again. */
         }
       } else {
-        await provisionPayment(intentId);
+        await provisionPayment(intentId, env);
       }
       return true;
     } catch {
@@ -290,4 +350,25 @@ export async function reconcilePayments() {
     failedEvents,
     failedIntents,
   };
+}
+
+export async function reconcilePayments() {
+  const configs = listPaymentConfigs();
+  if (configs.length === 0) {
+    paymentConfig();
+  }
+  const summary = {
+    retried: 0,
+    checked: 0,
+    failedEvents: 0,
+    failedIntents: 0,
+  };
+  for (const cfg of configs) {
+    const result = await reconcileChannel(cfg);
+    summary.retried += result.retried;
+    summary.checked += result.checked;
+    summary.failedEvents += result.failedEvents;
+    summary.failedIntents += result.failedIntents;
+  }
+  return summary;
 }

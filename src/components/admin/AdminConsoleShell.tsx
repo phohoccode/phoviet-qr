@@ -349,6 +349,18 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                               ? "Hoạt động"
                               : "Tạm khóa"}
                           </Badge>
+                          {store.profileConfig.features.enableTakeaway && (
+                            <Badge
+                              variant={
+                                store.payosConfigured ? "success" : "warning"
+                              }
+                              size="sm"
+                            >
+                              {store.payosConfigured
+                                ? "PayOS sẵn sàng"
+                                : "Chưa gán PayOS"}
+                            </Badge>
+                          )}
                         </div>
                         <h2 className="text-base font-bold text-slate-900 mt-2.5 truncate">
                           {store.name}

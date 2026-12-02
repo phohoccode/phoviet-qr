@@ -10,6 +10,15 @@ import type {
   VerifiedPaymentEvent,
 } from "./gateway";
 
+export interface PayosStoreConfig {
+  PAYOS_STORE_ID: string;
+  PAYOS_CLIENT_ID: string;
+  PAYOS_API_KEY: string;
+  PAYOS_CHECKSUM_KEY: string;
+  PAYOS_ACCOUNT_NUMBER: string;
+  PAYMENT_RETURN_ORIGIN: string;
+}
+
 const config = z.object({
   PAYOS_STORE_ID: z.uuid(),
   PAYOS_CLIENT_ID: z.string().trim().min(1),
@@ -30,10 +39,97 @@ const config = z.object({
     );
   }),
 });
-export function paymentConfig() {
+
+const rawStoreConfigEntry = z.object({
+  storeId: z.string().optional(),
+  PAYOS_STORE_ID: z.string().optional(),
+  clientId: z.string().optional(),
+  PAYOS_CLIENT_ID: z.string().optional(),
+  apiKey: z.string().optional(),
+  PAYOS_API_KEY: z.string().optional(),
+  checksumKey: z.string().optional(),
+  PAYOS_CHECKSUM_KEY: z.string().optional(),
+  accountNumber: z.string().optional(),
+  PAYOS_ACCOUNT_NUMBER: z.string().optional(),
+  returnOrigin: z.string().optional(),
+  PAYMENT_RETURN_ORIGIN: z.string().optional(),
+});
+
+function parseExtraStoreConfigs(): PayosStoreConfig[] {
+  const raw = process.env.PAYOS_STORE_CONFIGS_JSON?.trim();
+  if (!raw) return [];
+  let decoded: unknown;
+  try {
+    decoded = JSON.parse(raw);
+  } catch {
+    throw new ApiFault("PAYMENT_PROVIDER_UNAVAILABLE");
+  }
+  const entries = z.array(rawStoreConfigEntry).safeParse(decoded);
+  if (!entries.success) {
+    throw new ApiFault("PAYMENT_PROVIDER_UNAVAILABLE");
+  }
+  const defaultOrigin = process.env.PAYMENT_RETURN_ORIGIN;
+  const normalized: PayosStoreConfig[] = [];
+  for (const item of entries.data) {
+    const candidate = {
+      PAYOS_STORE_ID: item.storeId ?? item.PAYOS_STORE_ID,
+      PAYOS_CLIENT_ID: item.clientId ?? item.PAYOS_CLIENT_ID,
+      PAYOS_API_KEY: item.apiKey ?? item.PAYOS_API_KEY,
+      PAYOS_CHECKSUM_KEY: item.checksumKey ?? item.PAYOS_CHECKSUM_KEY,
+      PAYOS_ACCOUNT_NUMBER: item.accountNumber ?? item.PAYOS_ACCOUNT_NUMBER,
+      PAYMENT_RETURN_ORIGIN:
+        item.returnOrigin ?? item.PAYMENT_RETURN_ORIGIN ?? defaultOrigin,
+    };
+    const parsed = config.safeParse(candidate);
+    if (!parsed.success) {
+      throw new ApiFault("PAYMENT_PROVIDER_UNAVAILABLE");
+    }
+    normalized.push(parsed.data);
+  }
+  return normalized;
+}
+
+export function listPaymentConfigs(): PayosStoreConfig[] {
+  const byStore = new Map<string, PayosStoreConfig>();
+  const primary = config.safeParse(process.env);
+  if (primary.success) {
+    byStore.set(primary.data.PAYOS_STORE_ID, primary.data);
+  }
+  for (const extra of parseExtraStoreConfigs()) {
+    byStore.set(extra.PAYOS_STORE_ID, extra);
+  }
+  return Array.from(byStore.values());
+}
+
+export function paymentConfig(): PayosStoreConfig {
   const parsed = config.safeParse(process.env);
   if (!parsed.success) throw new ApiFault("PAYMENT_PROVIDER_UNAVAILABLE");
   return parsed.data;
+}
+
+export function paymentConfigForStore(storeId: string): PayosStoreConfig {
+  const configs = listPaymentConfigs();
+  const match = configs.find((item) => item.PAYOS_STORE_ID === storeId);
+  if (match) return match;
+  // Preserve single-store fallback when only primary env is configured without matching storeId:
+  // callers/RPCs expect PAYMENT_PROVIDER_UNAVAILABLE when storeId does not match any PayOS channel.
+  throw new ApiFault("PAYMENT_PROVIDER_UNAVAILABLE");
+}
+
+export function isPayosConfiguredForStore(storeId: string): boolean {
+  try {
+    return listPaymentConfigs().some((item) => item.PAYOS_STORE_ID === storeId);
+  } catch {
+    return false;
+  }
+}
+
+export function payosChannelMeta(env: PayosStoreConfig) {
+  return {
+    configuredStoreId: env.PAYOS_STORE_ID,
+    accountNumber: env.PAYOS_ACCOUNT_NUMBER,
+    channelHash: createHash("sha256").update(env.PAYOS_CLIENT_ID).digest("hex"),
+  };
 }
 const signedData = z
   .object({
@@ -56,15 +152,20 @@ const webhook = z.object({
 });
 
 export class PayosGateway implements PaymentGateway {
-  private readonly env = paymentConfig();
-  private readonly client = new PayOS({
-    clientId: this.env.PAYOS_CLIENT_ID,
-    apiKey: this.env.PAYOS_API_KEY,
-    checksumKey: this.env.PAYOS_CHECKSUM_KEY,
-    timeout: 10000,
-    maxRetries: 0,
-    logLevel: "off",
-  });
+  private readonly env: PayosStoreConfig;
+  private readonly client: PayOS;
+
+  constructor(storeConfig?: PayosStoreConfig) {
+    this.env = storeConfig ?? paymentConfig();
+    this.client = new PayOS({
+      clientId: this.env.PAYOS_CLIENT_ID,
+      apiKey: this.env.PAYOS_API_KEY,
+      checksumKey: this.env.PAYOS_CHECKSUM_KEY,
+      timeout: 10000,
+      maxRetries: 0,
+      logLevel: "off",
+    });
+  }
 
   async createPayment(intent: PaymentIntent): Promise<PaymentInstructions> {
     // orderCode is allocated durably once. An uncertain response never gets a new reference.

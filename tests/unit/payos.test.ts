@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PayOS } from "@payos/node";
-import { PayosGateway, paymentConfig } from "../../src/server/payments/payos";
+import { PayosGateway, isPayosConfiguredForStore, listPaymentConfigs, paymentConfig, paymentConfigForStore } from "../../src/server/payments/payos";
 const checksumKey = "TEST_ONLY_CHECKSUM_KEY_NEVER_USE_IN_RUNTIME";
 const sdk = new PayOS({ clientId: "TEST_ONLY_CLIENT", apiKey: "TEST_ONLY_API", checksumKey, logLevel: "off" });
 const data = { orderCode: 1000000000000, amount: 35000, description: "QR ORDER", accountNumber: "12345678", reference: "TEST_ONLY_TX",
@@ -76,4 +76,45 @@ it("SDK rejects an invalid response signature; adapter rejects signed wrong acco
 it("TEST ONLY signed status query is parsed but never provides a paid mutation", async () => {
   await stubResponse({ id: data.paymentLinkId, orderCode: 1000000000000, amount: 35000, status: "PAID" });
   expect(await new PayosGateway().getPaymentStatus("1000000000000")).toEqual({ reference: "1000000000000", amountVnd: 35000, paymentLinkId: data.paymentLinkId, status: "PAID" });
+});
+
+it("supports multi-store PayOS channels via PAYOS_STORE_CONFIGS_JSON while failing closed for unconfigured stores", async () => {
+  const storeA = "c0200000-0000-4000-8000-000000000001";
+  const storeB = "c0200000-0000-4000-8000-000000000002";
+  const unconfiguredStore = "c0200000-0000-4000-8000-000000000099";
+  const storeBChecksum = "STORE_B_CHECKSUM_KEY_TEST_ONLY_VALUE";
+  const sdkB = new PayOS({ clientId: "STORE_B_CLIENT", apiKey: "STORE_B_API", checksumKey: storeBChecksum, logLevel: "off" });
+
+  vi.stubEnv(
+    "PAYOS_STORE_CONFIGS_JSON",
+    JSON.stringify([
+      {
+        storeId: storeB,
+        clientId: "STORE_B_CLIENT",
+        apiKey: "STORE_B_API",
+        checksumKey: storeBChecksum,
+        accountNumber: "87654321",
+      },
+    ]),
+  );
+
+  expect(listPaymentConfigs().map((c) => c.PAYOS_STORE_ID)).toEqual([storeA, storeB]);
+  expect(isPayosConfiguredForStore(storeA)).toBe(true);
+  expect(isPayosConfiguredForStore(storeB)).toBe(true);
+  expect(isPayosConfiguredForStore(unconfiguredStore)).toBe(false);
+  expect(() => paymentConfigForStore(unconfiguredStore)).toThrow();
+
+  const cfgB = paymentConfigForStore(storeB);
+  const bodyB = {
+    data: { ...data, accountNumber: "87654321" },
+    code: "00",
+    success: true,
+    signature: await sdkB.crypto.createSignatureFromObj({ ...data, accountNumber: "87654321" }, storeBChecksum),
+  };
+  await expect(new PayosGateway(cfgB).verifyWebhook(bodyB)).resolves.toMatchObject({ accountNumber: "87654321" });
+  await expect(new PayosGateway(paymentConfigForStore(storeA)).verifyWebhook(bodyB)).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+
+  vi.stubEnv("PAYOS_STORE_CONFIGS_JSON", "{not-json");
+  expect(() => listPaymentConfigs()).toThrow();
+  expect(isPayosConfiguredForStore(storeB)).toBe(false);
 });

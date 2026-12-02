@@ -23,6 +23,7 @@ const sampleOverview: AdminOverviewPayload = {
       storeType: "cafe_tea",
       status: "active",
       acceptingOrders: true,
+      payosConfigured: true,
       timezone: "Asia/Ho_Chi_Minh",
       profileConfig: listStoreTypePresets()[1].defaultProfile,
       owner: { authUserId: "own-1", email: "may@example.com" },
@@ -69,6 +70,7 @@ describe("Super Admin Flat UI, Skeleton & Standardized Animated Dialogs", () => 
     expect(html).toContain("z-10");
     expect(html).toContain("shadow-none");
     expect(html).toContain("Tiệm Trà Sữa May");
+    expect(html).toContain("PayOS sẵn sàng");
   });
 
   it("renders CreateStoreDialog & ManageStoreDialog with common animations, sheet handles, and UI primitives", () => {
