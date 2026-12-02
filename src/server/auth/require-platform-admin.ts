@@ -43,14 +43,14 @@ export async function requirePlatformAdmin(): Promise<PlatformAdminContext> {
     destination =
       error instanceof PlatformAdminAccessError &&
       error.code === "refresh_required"
-        ? "/api/owner/auth/refresh"
+        ? "/api/admin/auth/refresh"
         : error instanceof PlatformAdminAccessError &&
             error.code === "forbidden"
-          ? "/login?reason=access_denied"
-          : "/login?reason=service_unavailable";
+          ? "/admin/login?reason=access_denied"
+          : "/admin/login?reason=service_unavailable";
   }
   if (destination) redirect(destination);
-  if (!admin) redirect("/login");
+  if (!admin) redirect("/admin/login");
   return admin;
 }
 

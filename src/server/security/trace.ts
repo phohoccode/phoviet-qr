@@ -26,7 +26,17 @@ export function traceEvent(event: TraceEvent) {
   if (event === "api.internal_failure") console.error(entry);
   else console.warn(entry);
 }
-export async function withApiTrace<T extends Response>(request: Request, action: () => Promise<T>, operation?: 'public.menu' | 'owner.ordering'): Promise<T> {
+export type ApiTraceOperation =
+  | "public.menu"
+  | "owner.ordering"
+  | "admin.stores.list"
+  | "admin.stores.create"
+  | "admin.stores.update"
+  | "admin.stores.assign_owner"
+  | "admin.stores.kds_provision"
+  | "admin.stores.kds_manage"
+  | "admin.stores.seed_preset";
+export async function withApiTrace<T extends Response>(request: Request, action: () => Promise<T>, operation?: ApiTraceOperation): Promise<T> {
   // Never trust or reflect an inbound X-Request-Id (may contain secrets or log injection).
   const correlationId = randomUUID(), started = performance.now();
   return context.run({ correlationId }, async () => {

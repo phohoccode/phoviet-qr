@@ -1,0 +1,261 @@
+/** Real local PostgreSQL + Auth + RLS integration test for Phase 2 Super Admin. */
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createClient } from "@supabase/supabase-js";
+
+const transport = vi.hoisted(() => ({
+  jar: new Map<string, string>(),
+  redirect: (path: string): never => {
+    throw new Error(`NEXT_REDIRECT:${path}`);
+  },
+}));
+
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    getAll: () => [...transport.jar].map(([name, value]) => ({ name, value })),
+    set: (name: string, value: string) => {
+      transport.jar.set(name, value);
+    },
+  }),
+}));
+
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  redirect: transport.redirect,
+}));
+
+import {
+  assignStoreOwnerByAdmin,
+  createAdminStore,
+  listAdminOverview,
+  manageStoreKdsDeviceByAdmin,
+  provisionStoreKdsByAdmin,
+  seedStorePresetByAdmin,
+  updateAdminStore,
+} from "../../src/server/admin/service";
+import { signInPlatformAdminAction } from "../../src/features/admin/auth-actions";
+import { getCurrentPlatformAdmin } from "../../src/server/auth/require-platform-admin";
+
+const status = JSON.parse(
+  execFileSync(
+    process.execPath,
+    [
+      "node_modules/supabase/dist/supabase.js",
+      "--workdir",
+      resolve(process.cwd()),
+      "status",
+      "-o",
+      "json",
+    ],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+  ),
+) as Record<string, string>;
+
+if (status.API_URL !== "http://127.0.0.1:15421") {
+  throw new Error("Refusing non-isolated API URL");
+}
+
+const container = "supabase_db_qr-ordering-p1c02-local";
+const sql = (input: string) =>
+  execFileSync(
+    "docker",
+    [
+      "exec",
+      "-i",
+      container,
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At",
+    ],
+    { input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] },
+  ).trim();
+
+const publicKey = status.PUBLISHABLE_KEY || status.ANON_KEY;
+const sbAdmin = createClient(status.API_URL, status.SERVICE_ROLE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+const createdUserIds: string[] = [];
+const createdStoreIds: string[] = [];
+const adminPassword = `Adm!${randomUUID()}`;
+const adminEmail = `adm-${randomUUID()}@example.invalid`;
+let adminUserId = "";
+
+beforeAll(async () => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = status.API_URL;
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = publicKey;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = status.SERVICE_ROLE_KEY;
+
+  const created = await sbAdmin.auth.admin.createUser({
+    email: adminEmail,
+    password: adminPassword,
+    email_confirm: true,
+  });
+  if (created.error || !created.data.user) {
+    throw new Error("Failed to create test platform admin user");
+  }
+  adminUserId = created.data.user.id;
+  createdUserIds.push(adminUserId);
+
+  sql(
+    `insert into public.platform_admins (auth_user_id, label, active) values ('${adminUserId}', 'Test Boss', true);`,
+  );
+});
+
+afterAll(async () => {
+  for (const sid of createdStoreIds) {
+    sql(`
+      begin;
+      set local session_replication_role = replica;
+      delete from public.admin_audit_logs where target_store_id = '${sid}';
+      delete from public.kds_devices where store_id = '${sid}';
+      delete from public.owner_members where store_id = '${sid}';
+      delete from public.qr_codes where store_id = '${sid}';
+      delete from public.dining_tables where store_id = '${sid}';
+      delete from public.menu_item_options where store_id = '${sid}';
+      delete from public.menu_item_variants where store_id = '${sid}';
+      delete from public.menu_items where store_id = '${sid}';
+      delete from public.menu_categories where store_id = '${sid}';
+      delete from public.stores where id = '${sid}';
+      commit;
+    `);
+  }
+  if (adminUserId) {
+    sql(`
+      begin;
+      delete from public.admin_audit_logs where admin_user_id = '${adminUserId}';
+      delete from public.platform_admins where auth_user_id = '${adminUserId}';
+      commit;
+    `);
+  }
+  for (const uid of createdUserIds) {
+    await sbAdmin.auth.admin.deleteUser(uid).catch(() => {});
+  }
+});
+
+describe("Phase 2 Super Admin real DB & Auth lifecycle", () => {
+  it("authenticates platform admin via signInPlatformAdminAction and reads session", async () => {
+    const fd = new FormData();
+    fd.set("email", adminEmail);
+    fd.set("password", adminPassword);
+
+    await expect(
+      signInPlatformAdminAction({ status: "idle" }, fd),
+    ).rejects.toThrow("NEXT_REDIRECT:/admin");
+
+    const current = await getCurrentPlatformAdmin();
+    expect(current).toEqual({
+      authUserId: adminUserId,
+      label: "Test Boss",
+    });
+  });
+
+  it("creates store by storeType with preset seed, owner, KDS, updates & revokes", async () => {
+    const ownerEmail = `own-${randomUUID()}@example.invalid`;
+    const secondOwnerEmail = `own2-${randomUUID()}@example.invalid`;
+    const kdsEmail = `kds-${randomUUID()}@example.invalid`;
+    const slug = `cafe-${randomUUID().slice(0, 8)}`;
+
+    const created = await createAdminStore(
+      { authUserId: adminUserId, label: "Test Boss" },
+      {
+        name: "Cafe Test Multi-Store",
+        slug,
+        storeType: "cafe_tea",
+        seedSampleTables: true,
+        seedSampleMenu: true,
+        owner: { email: ownerEmail, password: "OwnerPassword123!" },
+        kds: { email: kdsEmail, password: "KdsPassword12345!", ttlDays: 30 },
+      },
+    );
+
+    createdStoreIds.push(created.store.id);
+    if (created.store.owner?.authUserId) {
+      createdUserIds.push(created.store.owner.authUserId);
+    }
+    for (const d of created.store.kdsDevices) {
+      createdUserIds.push(d.authUserId);
+    }
+
+    expect(created.store.storeType).toBe("cafe_tea");
+    expect(created.store.owner?.email).toBe(ownerEmail);
+    expect(created.store.stats.tablesCount).toBe(4);
+    expect(created.store.stats.menuItemsCount).toBe(5);
+    expect(created.store.stats.activeKdsCount).toBe(1);
+    expect(created.seedSummary?.categoriesCreated).toBe(3);
+
+    // Check category stations in real PostgreSQL
+    const stations = sql(
+      `select string_agg(distinct station, ',' order by station) from public.menu_categories where store_id = '${created.store.id}';`,
+    );
+    expect(stations).toBe("bar,pastry");
+
+    // Suspend store and verify acceptingOrders flips to false
+    const suspended = await updateAdminStore(
+      { authUserId: adminUserId, label: "Test Boss" },
+      created.store.id,
+      { status: "suspended" },
+    );
+    expect(suspended.status).toBe("suspended");
+    expect(suspended.acceptingOrders).toBe(false);
+
+    // Reassign store owner
+    const reassigned = await assignStoreOwnerByAdmin(
+      { authUserId: adminUserId, label: "Test Boss" },
+      created.store.id,
+      { email: secondOwnerEmail, password: "NewOwnerPassword123!" },
+    );
+    if (reassigned.owner?.authUserId) {
+      createdUserIds.push(reassigned.owner.authUserId);
+    }
+    expect(reassigned.owner?.email).toBe(secondOwnerEmail);
+
+    // Provision another KDS device & revoke it
+    const kdsEmail2 = `kds2-${randomUUID()}@example.invalid`;
+    const withSecondKds = await provisionStoreKdsByAdmin(
+      { authUserId: adminUserId, label: "Test Boss" },
+      created.store.id,
+      { email: kdsEmail2, password: "KdsPasswordTwo123!", ttlDays: 15 },
+    );
+    const secondDev = withSecondKds.kdsDevices.find(
+      (d) => d.email === kdsEmail2,
+    );
+    expect(secondDev?.active).toBe(true);
+    if (secondDev) createdUserIds.push(secondDev.authUserId);
+
+    const revoked = await manageStoreKdsDeviceByAdmin(
+      { authUserId: adminUserId, label: "Test Boss" },
+      created.store.id,
+      { action: "revoke", authUserId: secondDev!.authUserId },
+    );
+    expect(
+      revoked.kdsDevices.find((d) => d.authUserId === secondDev!.authUserId)
+        ?.active,
+    ).toBe(false);
+
+    // Seed preset idempotently
+    const seededAgain = await seedStorePresetByAdmin(
+      { authUserId: adminUserId, label: "Test Boss" },
+      created.store.id,
+      { storeType: "cafe_tea", seedSampleTables: true, seedSampleMenu: true },
+    );
+    expect(seededAgain.summary.itemsCreated).toBe(0);
+
+    // Overview lists store and audit logs
+    const overview = await listAdminOverview();
+    expect(overview.stores.some((s) => s.id === created.store.id)).toBe(true);
+    expect(
+      overview.auditLogs.some(
+        (l) =>
+          l.targetStoreId === created.store.id && l.action === "store.created",
+      ),
+    ).toBe(true);
+  });
+});

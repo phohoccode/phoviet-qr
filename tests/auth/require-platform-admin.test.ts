@@ -38,12 +38,14 @@ beforeEach(() => {
 });
 
 describe("platform admin page & api guards", () => {
-  it("redirects guests to /login and non-admins to access_denied", async () => {
-    await expect(requirePlatformAdmin()).rejects.toThrow("NEXT_REDIRECT:/login");
+  it("redirects guests to /admin/login and non-admins to access_denied", async () => {
+    await expect(requirePlatformAdmin()).rejects.toThrow(
+      "NEXT_REDIRECT:/admin/login",
+    );
 
     mocks.verify.mockRejectedValueOnce(new PlatformAdminAccessError("forbidden"));
     await expect(requirePlatformAdmin()).rejects.toThrow(
-      "NEXT_REDIRECT:/login?reason=access_denied",
+      "NEXT_REDIRECT:/admin/login?reason=access_denied",
     );
   });
 
