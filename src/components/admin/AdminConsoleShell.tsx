@@ -25,6 +25,18 @@ import { AdminOverviewSkeleton } from "./AdminOverviewSkeleton";
 import { CreateStoreDialog } from "./CreateStoreDialog";
 import { ManageStoreDialog } from "./ManageStoreDialog";
 
+const ADMIN_AUDIT_ACTION_LABELS: Record<string, string> = {
+  "store.created": "Tạo quán mới",
+  "store.updated": "Cập nhật cấu hình quán",
+  "store.owner_assigned": "Gán / đổi chủ quán",
+  "store.kds_provisioned": "Cấp thiết bị KDS",
+  "store.kds_revoked": "Thu hồi thiết bị KDS",
+  "store.kds_renewed": "Gia hạn thiết bị KDS",
+  "store.preset_seeded": "Seed dữ liệu mẫu",
+  "store.payos_updated": "Cập nhật cổng PayOS",
+  "store.payos_deleted": "Xóa cấu hình PayOS",
+};
+
 interface AdminConsoleShellProps {
   initialData: AdminOverviewPayload;
   adminLabel: string | null;
@@ -116,6 +128,15 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
       ...prev,
       stores: prev.stores.map((s) => (s.id === updated.id ? updated : s)),
     }));
+    // Quietly refresh audit logs in the background without triggering the top spinner
+    void fetchAdminOverview()
+      .then((fresh) => {
+        setOverview((prev) => ({
+          ...prev,
+          auditLogs: fresh.auditLogs,
+        }));
+      })
+      .catch(() => {});
   };
 
   return (
@@ -450,17 +471,20 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                         key={log.id}
                         className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
                       >
-                        <div>
-                          <span className="font-mono font-semibold text-[#1D725E]">
-                            {log.action}
+                        <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5">
+                          <span className="font-semibold text-[#1D725E]">
+                            {ADMIN_AUDIT_ACTION_LABELS[log.action] ?? log.action}
+                          </span>
+                          <span className="font-mono text-[10px] text-slate-400">
+                            ({log.action})
                           </span>
                           {log.targetStoreName && (
-                            <span className="text-slate-700 font-semibold ml-2">
+                            <span className="text-slate-700 font-semibold">
                               · {log.targetStoreName}
                             </span>
                           )}
                           {log.adminEmail && (
-                            <span className="text-slate-400 ml-2">
+                            <span className="text-slate-400">
                               bởi {log.adminEmail}
                             </span>
                           )}

@@ -220,6 +220,7 @@ describe('Phase 3: Multi-store dynamic Dashboard, Printing, KDS, and Customer QR
           paymentMethod: 'cash',
           lines: [
             {
+              key: 'line-tra-chanh',
               name: 'Trà Chanh Giã Tay',
               quantity: 1,
               unitPriceVnd: 25000,
