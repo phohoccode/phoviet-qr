@@ -15,6 +15,7 @@ import { generateDailyRevenueCsv } from '@/components/owner/reports/csv-export';
 import { CustomerOrderModeHeader } from '@/components/customer/CustomerOrderModeHeader';
 import { ItemDetailSheet } from '@/components/customer/ItemDetailSheet';
 import { StoreProfileSettingsCard } from '@/components/owner/settings/StoreProfileSettingsCard';
+import { OwnerCategoryDialog } from '@/components/owner/menu/OwnerCategoryDialog';
 import {
   parseKitchenStationParam,
   resolveOrderLineStation,
@@ -306,5 +307,74 @@ describe('Phase 3: Multi-store dynamic Dashboard, Printing, KDS, and Customer QR
     expect(settingsHtml).toContain('Bếp nướng (grill)');
     expect(settingsHtml).toContain('Quầy bia &amp; nước (bar)');
     expect(settingsHtml).toContain('Lẩu Nướng Phố');
+    expect(settingsHtml).toContain('owner-station-label-kitchen');
+    expect(settingsHtml).toContain('Chia quầy KDS');
+    expect(settingsHtml).toContain('role="switch"');
+
+    const editCatHtml = renderToStaticMarkup(
+      React.createElement(OwnerCategoryDialog, {
+        isOpen: true,
+        onClose: () => {},
+        categoryToEdit: {
+          id: 'cat-1',
+          name: 'Trà Sữa Signature',
+          sortOrder: 2,
+          active: true,
+          station: 'bar',
+          updatedAt: '2026-12-02T10:00:00.000Z',
+        },
+        stations: getStoreTypePreset('cafe_tea').defaultProfile.kitchen.stations,
+        defaultStationKey: 'bar',
+      }),
+    );
+    expect(editCatHtml).toContain('Chỉnh sửa danh mục');
+    expect(editCatHtml).toContain('Lưu thay đổi');
+    expect(editCatHtml).toContain('Trà Sữa Signature');
+    expect(editCatHtml).toContain('Quầy pha chế (bar)');
+    expect(editCatHtml).toContain('Quầy bánh (pastry)');
+
+    const splitDisabledKdsHtml = renderToStaticMarkup(
+      React.createElement(KitchenDisplayView, {
+        overrideConnection: { mode: 'live', isStale: false, lastSyncedAt: '2026-12-02T10:05:00.000Z' },
+        overrideSnapshot: {
+          serverTime: '2026-12-02T10:05:00.000Z',
+          store: {
+            id: '22222222-2222-4000-8000-222222222222',
+            name: 'Tiệm Trà Sữa May',
+            storeType: 'cafe_tea',
+            status: 'active',
+            profileConfig: {
+              features: { enableStationSplit: false },
+            },
+          },
+          orders: [
+            {
+              id: '33333333-3333-4000-8000-333333333333',
+              ticketNo: 105,
+              serviceDate: '2026-12-02',
+              type: 'takeaway',
+              tableLabel: null,
+              claimedAt: '2026-12-02T10:04:00.000Z',
+              note: null,
+              lines: [
+                {
+                  id: 'line-1',
+                  name: 'Trà Sữa Khoai Môn',
+                  categoryName: 'Trà sữa',
+                  station: 'bar',
+                  variantName: 'Size L',
+                  quantity: 1,
+                  options: [],
+                  note: null,
+                },
+              ],
+            },
+          ],
+        },
+        initialStation: 'pastry',
+      }),
+    );
+    expect(splitDisabledKdsHtml).toContain('Trà Sữa Khoai Môn');
+    expect(splitDisabledKdsHtml).not.toContain('aria-label="Lọc khu vực chế biến"');
   });
 });

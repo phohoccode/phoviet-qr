@@ -87,8 +87,9 @@ export async function getStoreRuntimeRecord(
 }
 
 /**
- * Allows a store owner to update display name and branding fields while preserving
- * platform-managed storeType, status, kitchen station presets, and feature flags.
+ * Allows a store owner to update display name, branding, station display labels,
+ * and station split toggle while preserving platform-managed storeType, status,
+ * station keys/keywords, and ordering/table feature flags.
  */
 export async function updateOwnerStoreBranding(
   storeId: string,
@@ -104,21 +105,72 @@ export async function updateOwnerStoreBranding(
     throw new ApiFault("RESOURCE_NOT_FOUND");
   }
 
-  const nextProfileConfig = parsed.data.branding
+  let nextStations = current.profileConfig.kitchen.stations;
+  if (parsed.data.kitchen?.stations !== undefined) {
+    const existingKeys = new Set(
+      current.profileConfig.kitchen.stations.map((s) => s.key),
+    );
+    const patchMap = new Map<
+      string,
+      { label: string; shortLabel?: string }
+    >();
+    for (const st of parsed.data.kitchen.stations) {
+      if (!existingKeys.has(st.key)) {
+        throw new ApiFault("VALIDATION_ERROR");
+      }
+      patchMap.set(st.key, { label: st.label, shortLabel: st.shortLabel });
+    }
+    nextStations = current.profileConfig.kitchen.stations.map((st) => {
+      const incoming = patchMap.get(st.key);
+      if (!incoming) return st;
+      return {
+        ...st,
+        label: incoming.label,
+        shortLabel: incoming.shortLabel ?? incoming.label,
+      };
+    });
+  }
+
+  const hasProfileUpdate =
+    parsed.data.branding !== undefined ||
+    parsed.data.kitchen?.stations !== undefined ||
+    parsed.data.features?.enableStationSplit !== undefined;
+
+  const nextProfileConfig = hasProfileUpdate
     ? {
         ...current.profileConfig,
-        branding: {
-          ...current.profileConfig.branding,
-          ...(parsed.data.branding.logoUrl !== undefined
-            ? { logoUrl: parsed.data.branding.logoUrl }
-            : {}),
-          ...(parsed.data.branding.tagline !== undefined
-            ? { tagline: parsed.data.branding.tagline }
-            : {}),
-          ...(parsed.data.branding.receiptFooter !== undefined
-            ? { receiptFooter: parsed.data.branding.receiptFooter }
-            : {}),
-        },
+        ...(parsed.data.branding
+          ? {
+              branding: {
+                ...current.profileConfig.branding,
+                ...(parsed.data.branding.logoUrl !== undefined
+                  ? { logoUrl: parsed.data.branding.logoUrl }
+                  : {}),
+                ...(parsed.data.branding.tagline !== undefined
+                  ? { tagline: parsed.data.branding.tagline }
+                  : {}),
+                ...(parsed.data.branding.receiptFooter !== undefined
+                  ? { receiptFooter: parsed.data.branding.receiptFooter }
+                  : {}),
+              },
+            }
+          : {}),
+        ...(parsed.data.kitchen?.stations !== undefined
+          ? {
+              kitchen: {
+                ...current.profileConfig.kitchen,
+                stations: nextStations,
+              },
+            }
+          : {}),
+        ...(parsed.data.features?.enableStationSplit !== undefined
+          ? {
+              features: {
+                ...current.profileConfig.features,
+                enableStationSplit: parsed.data.features.enableStationSplit,
+              },
+            }
+          : {}),
       }
     : undefined;
 

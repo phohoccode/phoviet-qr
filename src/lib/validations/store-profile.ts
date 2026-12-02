@@ -131,6 +131,14 @@ export const storeLogoUrlSchema = z
     }
   }, "Logo phải là đường dẫn nội bộ hợp lệ hoặc URL HTTPS.");
 
+export const ownerKitchenStationPatchSchema = z
+  .object({
+    key: stationKeySchema,
+    label: shortLabelSchema,
+    shortLabel: shortLabelSchema.optional(),
+  })
+  .strict();
+
 export const ownerStoreProfilePatchSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),
@@ -142,11 +150,39 @@ export const ownerStoreProfilePatchSchema = z
       })
       .strict()
       .optional(),
+    kitchen: z
+      .object({
+        stations: z
+          .array(ownerKitchenStationPatchSchema)
+          .min(1)
+          .max(6)
+          .optional(),
+      })
+      .strict()
+      .refine(
+        (kitchen) => {
+          if (!kitchen.stations) return true;
+          const keys = kitchen.stations.map((s) => s.key);
+          return new Set(keys).size === keys.length;
+        },
+        "Mã khu vực chế biến không được trùng lặp.",
+      )
+      .optional(),
+    features: z
+      .object({
+        enableStationSplit: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .refine(
-    (value) => value.name !== undefined || value.branding !== undefined,
-    "Cần ít nhất một thông tin quán hoặc nhận diện để cập nhật.",
+    (value) =>
+      value.name !== undefined ||
+      value.branding !== undefined ||
+      value.kitchen?.stations !== undefined ||
+      value.features?.enableStationSplit !== undefined,
+    "Cần ít nhất một thông tin quán, nhận diện hoặc cấu hình bếp để cập nhật.",
   );
 
 export type OwnerStoreProfilePatch = z.infer<typeof ownerStoreProfilePatchSchema>;

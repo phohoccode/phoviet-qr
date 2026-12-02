@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, type CreateOrderV1Input, type OrderDetail, type OrderSummary, type TakeawayPaymentViewState } from "@contracts";
 import { publicQrCode, resourceId } from "./table-sessions";
+import { stationKeySchema } from "./store-profile";
 
 // Same text normalization as the cart; field presence is required on the wire.
 const note = z.string().max(500).transform(value => value.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").trim() || null).nullable();
@@ -34,7 +35,7 @@ const states = z.discriminatedUnion("status", [
 export const lineView = z.strictObject({ id, menuItemId: id, name: z.string().min(1).max(120), variantId: id.nullable(), variantName: z.string().min(1).max(120).nullable(), baseUnitPriceVnd: money,
   options: z.array(z.strictObject({ menuOptionId: id, name: z.string().min(1).max(120), priceDeltaVnd: money })).max(50),
   unitPriceVnd: money, quantity: z.number().int().min(1).max(99), lineTotalVnd: money, note: viewNote,
-  station: z.enum(["food", "drink"]).optional(),
+  station: stationKeySchema.optional(),
   categoryName: z.string().max(120).nullable().optional(),
   served: z.boolean().optional(),
   servedAt: timestamp.nullable().optional() });

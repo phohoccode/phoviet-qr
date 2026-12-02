@@ -65,6 +65,8 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
   // Editor states
   const [selectedItemForEdit, setSelectedItemForEdit] =
     useState<OwnerMenuItem | null>(null);
+  const [selectedCategoryForEdit, setSelectedCategoryForEdit] =
+    useState<CategoryItem | null>(null);
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] =
     useState<boolean>(false);
@@ -148,6 +150,16 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
     });
   };
 
+  const handleOpenCreateCategory = () => {
+    setSelectedCategoryForEdit(null);
+    setIsCategoryDialogOpen(true);
+  };
+
+  const handleOpenEditCategory = (cat: CategoryItem) => {
+    setSelectedCategoryForEdit(cat);
+    setIsCategoryDialogOpen(true);
+  };
+
   const handleCategoryCreated = (newCat: CategoryItem) => {
     setCategories((prev) => [...prev, newCat]);
     setSelectedCategoryId(newCat.id);
@@ -157,6 +169,26 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
       description: newCat.name,
     });
   };
+
+  const handleCategoryUpdated = (updatedCat: CategoryItem) => {
+    setCategories((prev) =>
+      prev.map((c) => (c.id === updatedCat.id ? updatedCat : c)),
+    );
+    void loadMenu();
+    setNotification({
+      type: "success",
+      message: "Đã cập nhật danh mục",
+      description: updatedCat.name,
+    });
+  };
+
+  const stationLabelMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const st of storeProfile?.kitchen.stations ?? []) {
+      map.set(st.key, st.shortLabel || st.label);
+    }
+    return map;
+  }, [storeProfile?.kitchen.stations]);
 
   return (
     <div className="flex-1 h-full min-h-0 w-full max-w-[1440px] mx-auto flex flex-col gap-3.5 overflow-hidden">
@@ -177,7 +209,11 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
         viewMode={viewMode}
         setViewMode={setViewMode}
         handleOpenCreate={handleOpenCreate}
-        onOpenCategoryDialog={() => setIsCategoryDialogOpen(true)}
+        onOpenCategoryDialog={handleOpenCreateCategory}
+        onEditSelectedCategory={() => {
+          const activeCat = categories.find((c) => c.id === selectedCategoryId);
+          if (activeCat) handleOpenEditCategory(activeCat);
+        }}
       />
 
       {/* KHỐI NỘI DUNG 2 CỘT: CỘT TRÁI (DANH MỤC) & CỘT PHẢI (MÓN ĂN) BẮT ĐẦU NGANG BẰNG NHAU */}
@@ -194,7 +230,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
             </h2>
             <button
               type="button"
-              onClick={() => setIsCategoryDialogOpen(true)}
+              onClick={handleOpenCreateCategory}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-slate-800 text-xs font-semibold transition-all border-0"
               title="Thêm danh mục"
               aria-label="Thêm danh mục"
@@ -245,6 +281,9 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
             {categories.map((cat) => {
               const count = items.filter((i) => i.categoryId === cat.id).length;
               const isSelected = selectedCategoryId === cat.id;
+              const stationLabel = cat.station
+                ? (stationLabelMap.get(cat.station) ?? cat.station)
+                : null;
 
               return (
                 <li key={cat.id} className="group relative flex items-center">
@@ -257,7 +296,18 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                         : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
                     }`}
                   >
-                    <span className="truncate pr-12 text-left">{cat.name}</span>
+                    <div className="min-w-0 pr-12 text-left">
+                      <span className="truncate block">{cat.name}</span>
+                      {stationLabel && (
+                        <span
+                          className={`text-[10px] font-medium truncate block mt-0.5 ${
+                            isSelected ? "text-emerald-100" : "text-slate-400"
+                          }`}
+                        >
+                          {stationLabel}
+                        </span>
+                      )}
+                    </div>
                     <span
                       className={`group-hover:opacity-0 transition-opacity px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums shrink-0 ${
                         isSelected
@@ -275,9 +325,10 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setIsCategoryDialogOpen(true);
+                        handleOpenEditCategory(cat);
                       }}
-                      title="Chỉnh sửa danh mục"
+                      title={`Chỉnh sửa danh mục ${cat.name}`}
+                      aria-label={`Chỉnh sửa danh mục ${cat.name}`}
                       className="p-1 rounded-md text-slate-400 hover:text-[#35977D] hover:bg-emerald-50 transition-all"
                     >
                       <Pencil className="w-3.5 h-3.5" />
@@ -351,8 +402,13 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
       {isCategoryDialogOpen && (
         <OwnerCategoryDialog
           isOpen={isCategoryDialogOpen}
-          onClose={() => setIsCategoryDialogOpen(false)}
+          onClose={() => {
+            setIsCategoryDialogOpen(false);
+            setSelectedCategoryForEdit(null);
+          }}
+          categoryToEdit={selectedCategoryForEdit}
           onCategoryCreated={handleCategoryCreated}
+          onCategoryUpdated={handleCategoryUpdated}
           existingCategoriesCount={categories.length}
           stations={storeProfile?.kitchen.stations}
           defaultStationKey={storeProfile?.kitchen.defaultStationKey}

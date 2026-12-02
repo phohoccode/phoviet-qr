@@ -5,31 +5,37 @@ import { useOwnerCategoryForm } from "./use-owner-category-form";
 import {
   X,
   FolderPlus,
+  FolderCog,
   Loader2,
   AlertCircle,
 } from "lucide-react";
 import type { OwnerMenuCategory } from "@contracts";
 import type { KitchenStationConfig } from "@/types/contracts/store-profile";
+import type { CategoryItem } from "./owner-menu-view-model";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { Input } from "@/components/ui";
 
 export interface OwnerCategoryDialogProps {
   isOpen: boolean;
   onClose: () => void;
+  categoryToEdit?: CategoryItem | null;
   onCategoryCreated?: (category: OwnerMenuCategory) => void;
+  onCategoryUpdated?: (category: OwnerMenuCategory) => void;
   existingCategoriesCount?: number;
   stations?: KitchenStationConfig[];
   defaultStationKey?: string;
 }
 
 /**
- * OwnerCategoryDialog — Dialog thêm danh mục thực đơn cho chủ quán.
- * Nối trực tiếp với API createCategory (POST /api/owner/menu/categories).
+ * OwnerCategoryDialog — Dialog thêm hoặc chỉnh sửa danh mục thực đơn cho chủ quán.
+ * Nối trực tiếp với createCategory (POST) và updateCategory (PATCH /api/owner/menu/categories/[id]).
  */
 export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
   isOpen,
   onClose,
+  categoryToEdit = null,
   onCategoryCreated,
+  onCategoryUpdated,
   existingCategoriesCount = 0,
   stations,
   defaultStationKey,
@@ -38,6 +44,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
 
   const titleId = useId();
   const {
+    isEditMode,
     name,
     setName,
     sortOrder,
@@ -56,13 +63,18 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
   } = useOwnerCategoryForm({
     isOpen,
     onClose,
+    categoryToEdit,
     onCategoryCreated,
+    onCategoryUpdated,
     existingCategoriesCount,
     stations,
     defaultStationKey,
   });
 
   if (!isOpen) return null;
+
+  const hasLegacyStationOption =
+    Boolean(station) && !(stations ?? []).some((s) => s.key === station);
 
   return (
     <div
@@ -95,14 +107,20 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
         <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
-              <FolderPlus className="w-4 h-4" aria-hidden="true" />
+              {isEditMode ? (
+                <FolderCog className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <FolderPlus className="w-4 h-4" aria-hidden="true" />
+              )}
             </div>
             <div>
               <h3 id={titleId} className="text-base font-semibold text-slate-900">
-                Thêm danh mục mới
+                {isEditMode ? "Chỉnh sửa danh mục" : "Thêm danh mục mới"}
               </h3>
               <p className="text-xs font-normal text-slate-500">
-                Phân loại món ăn trong thực đơn
+                {isEditMode
+                  ? "Cập nhật tên, quầy KDS và thứ tự hiển thị"
+                  : "Phân loại món ăn trong thực đơn"}
               </p>
             </div>
           </div>
@@ -173,11 +191,15 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
                 onChange={(e) => setStation(e.target.value)}
                 className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#35977D]/20 focus:border-[#35977D]"
               >
+                <option value="">Tự động (theo từ khóa món)</option>
                 {stations.map((s) => (
                   <option key={s.key} value={s.key}>
-                    {s.label}
+                    {s.label} ({s.key})
                   </option>
                 ))}
+                {hasLegacyStationOption && (
+                  <option value={station}>Quầy hiện tại ({station})</option>
+                )}
               </select>
               <p className="text-xs font-normal text-slate-500 mt-1">
                 Phiếu bếp sẽ gom món thuộc danh mục này vào quầy đã chọn.
@@ -261,7 +283,13 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
                   aria-hidden="true"
                 />
               )}
-              <span>{isSubmitting ? "Đang lưu..." : "Lưu danh mục"}</span>
+              <span>
+                {isSubmitting
+                  ? "Đang lưu..."
+                  : isEditMode
+                    ? "Lưu thay đổi"
+                    : "Lưu danh mục"}
+              </span>
             </button>
           </div>
         </form>

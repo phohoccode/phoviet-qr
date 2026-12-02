@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Loader2, Store } from "lucide-react";
+import { Check, ChefHat, Loader2, Store } from "lucide-react";
 import { Badge, Input } from "@/components/ui";
 import { iosToast } from "@/components/ui/Toast";
 import { SettingsSection } from "./SettingsFlatLayout";
@@ -16,6 +16,11 @@ import type {
   StoreType,
 } from "@/types/contracts/store-profile";
 
+interface StationLabelDraft {
+  key: string;
+  label: string;
+}
+
 export interface StoreProfileSettingsCardProps {
   storeName: string;
   storeType?: StoreType;
@@ -24,9 +29,15 @@ export interface StoreProfileSettingsCardProps {
   className?: string;
 }
 
+function buildStationDrafts(
+  stations: { key: string; label: string }[],
+): StationLabelDraft[] {
+  return stations.map((st) => ({ key: st.key, label: st.label }));
+}
+
 /**
- * StoreProfileSettingsCard — Cho phép chủ quán xem mô hình quán, các khu vực chế biến đang hoạt động
- * và tự cập nhật Tên quán, Khẩu hiệu, Chân trang hóa đơn, Logo URL.
+ * StoreProfileSettingsCard — Cho phép chủ quán xem mô hình quán, các khu vực chế biến đang hoạt động,
+ * tự cập nhật Tên quán, Nhận diện, Nhãn các khu vực chế biến KDS và Bật/Tắt chia quầy.
  */
 export const StoreProfileSettingsCard: React.FC<
   StoreProfileSettingsCardProps
@@ -37,6 +48,13 @@ export const StoreProfileSettingsCard: React.FC<
   onSaved,
   className = "",
 }) => {
+  const preset = getStoreTypePreset(storeType);
+  const resolvedStations =
+    storeProfile?.kitchen.stations ?? preset.defaultProfile.kitchen.stations;
+  const resolvedStationSplit =
+    storeProfile?.features.enableStationSplit ??
+    preset.defaultProfile.features.enableStationSplit;
+
   const [prevName, setPrevName] = useState(storeName);
   const [prevProfile, setPrevProfile] = useState(storeProfile);
   const [name, setName] = useState(storeName);
@@ -45,6 +63,11 @@ export const StoreProfileSettingsCard: React.FC<
     storeProfile?.branding.receiptFooter ?? "",
   );
   const [logoUrl, setLogoUrl] = useState(storeProfile?.branding.logoUrl ?? "");
+  const [stationEdits, setStationEdits] = useState<StationLabelDraft[]>(() =>
+    buildStationDrafts(resolvedStations),
+  );
+  const [enableStationSplit, setEnableStationSplit] =
+    useState<boolean>(resolvedStationSplit);
   const [isSaving, setIsSaving] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
 
@@ -55,12 +78,21 @@ export const StoreProfileSettingsCard: React.FC<
     setTagline(storeProfile?.branding.tagline ?? "");
     setReceiptFooter(storeProfile?.branding.receiptFooter ?? "");
     setLogoUrl(storeProfile?.branding.logoUrl ?? "");
+    setStationEdits(buildStationDrafts(resolvedStations));
+    setEnableStationSplit(resolvedStationSplit);
     setFieldError(null);
   }
 
-  const preset = getStoreTypePreset(storeType);
-  const stations =
-    storeProfile?.kitchen.stations ?? preset.defaultProfile.kitchen.stations;
+  const stations = resolvedStations;
+
+  const handleStationLabelChange = (key: string, nextLabel: string) => {
+    setStationEdits((prev) =>
+      prev.map((item) =>
+        item.key === key ? { ...item, label: nextLabel } : item,
+      ),
+    );
+    if (fieldError) setFieldError(null);
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,6 +101,15 @@ export const StoreProfileSettingsCard: React.FC<
     const trimmedName = name.trim();
     if (!trimmedName || trimmedName.length > 120) {
       setFieldError("Tên quán phải từ 1 đến 120 ký tự.");
+      return;
+    }
+
+    const sanitizedStations = stationEdits.map((st) => ({
+      key: st.key,
+      label: st.label.trim(),
+    }));
+    if (sanitizedStations.some((st) => !st.label || st.label.length > 60)) {
+      setFieldError("Nhãn khu vực chế biến KDS phải từ 1 đến 60 ký tự.");
       return;
     }
 
@@ -85,11 +126,17 @@ export const StoreProfileSettingsCard: React.FC<
           tagline: trimmedTagline ? trimmedTagline : null,
           receiptFooter: trimmedFooter ? trimmedFooter : null,
         },
+        kitchen: {
+          stations: sanitizedStations,
+        },
+        features: {
+          enableStationSplit,
+        },
       });
       onSaved?.(updated);
       iosToast.success(
-        "Đã cập nhật thông tin quán",
-        "Tên quán, nhận diện và chân trang in đã được áp dụng.",
+        "Đã cập nhật thông tin & trạm bếp",
+        "Tên quán, nhận diện và cấu hình khu vực chế biến KDS đã được áp dụng.",
       );
     } catch (err: unknown) {
       const message =
@@ -208,6 +255,88 @@ export const StoreProfileSettingsCard: React.FC<
               }}
               placeholder="/brand/logo.png hoặc https://..."
             />
+          </div>
+        </div>
+
+        {/* Tùy chỉnh nhãn khu vực chế biến KDS & Bật/Tắt chia quầy */}
+        <div className="pt-4 border-t border-slate-100 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-start gap-2">
+              <ChefHat
+                className="w-4 h-4 text-[#1D725E] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-xs font-semibold text-slate-900">
+                  Tùy chỉnh khu vực chế biến (KDS)
+                </p>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  Đổi tên hiển thị của các trạm bếp trên KDS và phiếu đơn. Mã
+                  trạm (key) được giữ cố định để không làm gián đoạn danh mục.
+                </p>
+              </div>
+            </div>
+
+            {stationEdits.length > 1 && (
+              <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
+                <span className="text-xs font-medium text-slate-700">
+                  Chia quầy KDS
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={enableStationSplit}
+                  aria-label="Bật hoặc tắt chia khu vực chế biến KDS"
+                  disabled={isSaving}
+                  onClick={() => setEnableStationSplit((prev) => !prev)}
+                  className="min-w-11 min-h-9 inline-flex items-center justify-center shrink-0 cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
+                >
+                  <span
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out ${
+                      enableStationSplit ? "bg-[#35977D]" : "bg-slate-300"
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-150 ease-in-out ${
+                        enableStationSplit ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {stationEdits.map((st) => {
+              const inputId = `owner-station-label-${st.key}`;
+              return (
+                <div key={st.key} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor={inputId}
+                      className="text-xs font-semibold text-slate-700"
+                    >
+                      Nhãn hiển thị trạm
+                    </label>
+                    <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                      {st.key}
+                    </span>
+                  </div>
+                  <Input
+                    id={inputId}
+                    type="text"
+                    maxLength={60}
+                    disabled={isSaving}
+                    value={st.label}
+                    onChange={(e) =>
+                      handleStationLabelChange(st.key, e.target.value)
+                    }
+                    placeholder="Tên hiển thị của trạm bếp"
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
 

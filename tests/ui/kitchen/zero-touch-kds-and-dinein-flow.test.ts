@@ -255,19 +255,24 @@ describe('Zero-Touch KDS & Fast Dine-In Workflow Suite', () => {
       }),
     );
 
-    // Thẻ đơn gọn gàng có nút 1 chạm "Đã lên món" & "Hủy đơn", tuyệt đối không có "Chuyển sang Sẵn sàng"
+    // Thẻ hàng đợi giữ gọn nhẹ (số bàn, mã phiếu, tổng tiền), nút thao tác tập trung ở OrderDetailPanel
     expect(cardHtml).toContain('Bàn 03');
-    expect(cardHtml).toContain('Đã lên món');
-    expect(cardHtml).toContain('Hủy đơn');
+    expect(cardHtml).toContain('#008');
+    expect(cardHtml).toContain('85.000');
     expect(cardHtml).not.toContain('Chuyển sang Sẵn sàng');
 
     const detailHtml = renderToStaticMarkup(
       React.createElement(OrderDetailPanel, {
         order: inlineOrder,
+        onComplete: async () => {},
+        onOpenCancel: async () => {},
       }),
     );
 
-    // Panel chi tiết tách 2 nhóm danh mục "Đồ ăn" và "Đồ uống (Dì 2)" kèm ghi chú
+    // Panel chi tiết có nút 1 chạm "Đã lên món" & "Hủy đơn" và tách 2 nhóm "Đồ ăn" / "Đồ uống (Dì 2)" kèm ghi chú
+    expect(detailHtml).toContain('Đã lên món');
+    expect(detailHtml).toContain('Hủy đơn');
+    expect(detailHtml).not.toContain('Chuyển sang Sẵn sàng');
     expect(detailHtml).toContain('Đồ ăn');
     expect(detailHtml).toContain('Đồ uống (Dì 2)');
     expect(detailHtml).toContain('Phở tái gầu');

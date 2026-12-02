@@ -23,7 +23,7 @@ export type FulfillmentStatus =
 export type SettlementStatus = 'pending' | 'succeeded' | 'failed';
 export type PaymentMethod = 'cash' | 'bank_transfer';
 export type MenuPriceMode = 'single' | 'variants';
-export type KitchenStation = 'food' | 'drink';
+export type KitchenStation = string;
 
 /** Canonical Vietnamese labels; code is authoritative, labels are presentation. */
 export const ORDER_STATUS_LABELS = {
@@ -500,7 +500,7 @@ export interface SettleSessionView { detail: TableSessionDetail; settlement: Set
 export interface SessionSettlementResult extends SettleSessionView { bill: TableBillView }
 export interface OwnerMenuItem extends MenuItem { active: boolean; imagePath?: string | null; archivedAt?: IsoTimestamp | null }
 export interface OwnerMenuView {
-  categories: (MenuCategory & { active: boolean })[];
+  categories: (MenuCategory & { active: boolean; station?: string | null })[];
   items: OwnerMenuItem[];
   menuRevision: string;
   serverTime: IsoTimestamp;
@@ -593,9 +593,9 @@ export interface WebhookReceipt {
 }
 
 // P2-C02 additive category CRUD contract; existing R03/R14/R15/R16 DTOs unchanged.
-export interface OwnerMenuCategory extends MenuCategory { active: boolean; updatedAt: IsoTimestamp; archivedAt?: IsoTimestamp | null }
-export interface CreateMenuCategoryInput extends RequestCommand { name: string; sortOrder: number; active: boolean }
-export type PatchMenuCategoryInput = RequestCommand & Partial<Pick<CreateMenuCategoryInput, 'name' | 'sortOrder' | 'active'>> & { expectedUpdatedAt: IsoTimestamp };
+export interface OwnerMenuCategory extends MenuCategory { active: boolean; station?: string | null; updatedAt: IsoTimestamp; archivedAt?: IsoTimestamp | null }
+export interface CreateMenuCategoryInput extends RequestCommand { name: string; sortOrder: number; active: boolean; station?: string | null }
+export type PatchMenuCategoryInput = RequestCommand & Partial<Pick<CreateMenuCategoryInput, 'name' | 'sortOrder' | 'active' | 'station'>> & { expectedUpdatedAt: IsoTimestamp };
 export type PublicMenuResponse = MenuV1View;
 export type OwnerMenuResponse = OwnerMenuView;
 

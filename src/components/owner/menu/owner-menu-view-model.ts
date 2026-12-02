@@ -1,6 +1,10 @@
 import type { MenuCategory, OwnerMenuItem } from '@contracts';
 
-export type CategoryItem = MenuCategory & { active: boolean; updatedAt?: string };
+export type CategoryItem = MenuCategory & {
+  active: boolean;
+  station?: string | null;
+  updatedAt?: string;
+};
 export type StatusFilter = 'all' | 'available' | 'out_of_stock' | 'hidden';
 
 function removeVietnameseDiacritics(str: string): string {

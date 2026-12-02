@@ -103,7 +103,56 @@ describe("Phase 4: Owner store profile settings API & dynamic PWA manifest", () 
       }),
     );
     expect(escalationRes.status).toBe(400);
+
+    const lockedFeatureRes = await patchStoreProfile(
+      makeReq("/api/owner/settings/store-profile", "PATCH", {
+        features: { enableDineIn: false },
+      }),
+    );
+    expect(lockedFeatureRes.status).toBe(400);
+
+    const lockedKitchenKeyRes = await patchStoreProfile(
+      makeReq("/api/owner/settings/store-profile", "PATCH", {
+        kitchen: { defaultStationKey: "bar" },
+      }),
+    );
+    expect(lockedKitchenKeyRes.status).toBe(400);
     expect(mocks.updateBranding).not.toHaveBeenCalled();
+  });
+
+  it("allows safe owner updates to station display labels and enableStationSplit", async () => {
+    const sampleRecord = {
+      id: ownerContext.storeId,
+      name: "Tiệm Trà Sữa May",
+      slug: "tra-sua-may",
+      storeType: "cafe_tea" as const,
+      status: "active" as const,
+      timezone: "Asia/Ho_Chi_Minh",
+      acceptingOrders: true,
+      profileConfig: getStoreTypePreset("cafe_tea").defaultProfile,
+    };
+    mocks.requireOwner.mockResolvedValue(ownerContext);
+    mocks.updateBranding.mockResolvedValue(sampleRecord);
+
+    const res = await patchStoreProfile(
+      makeReq("/api/owner/settings/store-profile", "PATCH", {
+        kitchen: {
+          stations: [{ key: "bar", label: "Quầy Pha Chế Tầng 1" }],
+        },
+        features: {
+          enableStationSplit: false,
+        },
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(mocks.updateBranding).toHaveBeenCalledWith(ownerContext.storeId, {
+      kitchen: {
+        stations: [{ key: "bar", label: "Quầy Pha Chế Tầng 1" }],
+      },
+      features: {
+        enableStationSplit: false,
+      },
+    });
   });
 
   it("serves and updates owner store profile cleanly with private/no-store cache headers", async () => {

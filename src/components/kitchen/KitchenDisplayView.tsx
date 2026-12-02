@@ -159,10 +159,16 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
     [snapshotStore],
   );
 
+  const isStationSplitEnabled =
+    storeProfile?.features.enableStationSplit ?? true;
+  const effectiveStationFilter: KitchenStationFilter = isStationSplitEnabled
+    ? stationFilter
+    : "all";
+
   // Lọc đơn và dòng món theo khu vực (?station=... / all), bảo toàn thứ tự FIFO
   const filteredOrders: KitchenOrder[] = useMemo(() => {
     const rawOrders = snapshot?.orders ?? [];
-    if (stationFilter === "all") return rawOrders;
+    if (effectiveStationFilter === "all") return rawOrders;
 
     const result: KitchenOrder[] = [];
     for (const order of rawOrders) {
@@ -175,7 +181,7 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
               name: line.name,
             },
             storeProfile ?? undefined,
-          ) === stationFilter,
+          ) === effectiveStationFilter,
       );
       if (matchingLines.length > 0) {
         result.push(
@@ -186,7 +192,7 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
       }
     }
     return result;
-  }, [snapshot?.orders, stationFilter, storeProfile]);
+  }, [snapshot?.orders, effectiveStationFilter, storeProfile]);
 
   // Cộng dồn tổng số lượng từng món trên tất cả các bàn đang chờ
   const aggregatedItems: AggregatedKitchenItem[] = useMemo(() => {
@@ -342,12 +348,12 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
       {/* 1. Thanh Tổng hợp món đang chờ & Bộ lọc khu vực động theo quán */}
       <KitchenSummaryBar
         aggregatedItems={aggregatedItems}
-        stationFilter={stationFilter}
+        stationFilter={effectiveStationFilter}
         onStationChange={handleStationChange}
         connectionMode={state.mode}
         isStale={state.isStale}
         storeName={snapshot?.store?.name}
-        stations={storeProfile?.kitchen.stations}
+        stations={isStationSplitEnabled ? storeProfile?.kitchen.stations : []}
         showSummaryBar={storeProfile?.kitchen.showSummaryBar}
       />
 

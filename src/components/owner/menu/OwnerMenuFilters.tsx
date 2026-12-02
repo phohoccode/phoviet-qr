@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Plus,
   FolderCog,
+  Pencil,
 } from "lucide-react";
 import type { OwnerMenuItem } from "@contracts";
 import type { CategoryItem, StatusFilter } from "./owner-menu-view-model";
@@ -27,6 +28,7 @@ export interface OwnerMenuFiltersProps {
   setViewMode?: (mode: "table" | "grid") => void;
   handleOpenCreate?: () => void;
   onOpenCategoryDialog?: () => void;
+  onEditSelectedCategory?: () => void;
 }
 
 export function OwnerMenuFilters({
@@ -42,6 +44,7 @@ export function OwnerMenuFilters({
   setViewMode,
   handleOpenCreate,
   onOpenCategoryDialog,
+  onEditSelectedCategory,
 }: OwnerMenuFiltersProps) {
   // 1. Tính toán danh sách đã lọc theo Category & Search để hiển thị số lượng chính xác trên từng tab trạng thái
   const baseFiltered = useMemo(() => {
@@ -190,16 +193,29 @@ export function OwnerMenuFilters({
             })}
           </div>
 
-          {onOpenCategoryDialog && (
-            <button
-              type="button"
-              onClick={onOpenCategoryDialog}
-              className="shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-[#35977D] hover:text-[#35977D] active:scale-95 text-slate-700 text-xs font-semibold shadow-none transition-all"
-            >
-              <FolderCog className="w-4 h-4 text-[#35977D]" />
-              <span>Danh mục</span>
-            </button>
-          )}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {selectedCategoryId !== "all" && onEditSelectedCategory && (
+              <button
+                type="button"
+                onClick={onEditSelectedCategory}
+                aria-label="Sửa danh mục đang chọn"
+                title="Sửa danh mục đang chọn"
+                className="shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:border-[#35977D] hover:text-[#35977D] active:scale-95 text-slate-600 shadow-none transition-all"
+              >
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
+            {onOpenCategoryDialog && (
+              <button
+                type="button"
+                onClick={onOpenCategoryDialog}
+                className="shrink-0 h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-[#35977D] hover:text-[#35977D] active:scale-95 text-slate-700 text-xs font-semibold shadow-none transition-all"
+              >
+                <FolderCog className="w-4 h-4 text-[#35977D]" />
+                <span>Danh mục</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
