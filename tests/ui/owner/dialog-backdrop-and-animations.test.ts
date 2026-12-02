@@ -7,7 +7,7 @@ import { DineInCancelOrderDialog } from '../../../src/components/owner/orders/Di
 import type { OwnerTable } from '../../../src/types/contracts/table-qr';
 import type { OwnerOrder } from '../../../src/types/contracts/order-cancellation';
 
-import type { OrderDetail } from '../../../../docs/contracts/types';
+import type { OrderDetail } from '@contracts';
 
 describe('Dialog Backdrop and Animation System Audit', () => {
   const dummyTable: OwnerTable = {

@@ -21,8 +21,8 @@ import {
   Info,
   ShoppingBag,
 } from "lucide-react";
-import type { OrderDetail } from "../../../../docs/contracts/types";
-import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
+import type { OrderDetail } from "@contracts";
+import { ORDER_STATUS_LABELS } from "@contracts";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { Badge } from "@/components/ui";
 import {

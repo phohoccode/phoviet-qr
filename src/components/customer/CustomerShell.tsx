@@ -7,7 +7,7 @@ import type {
   OrderType,
   MenuCategory,
   MenuItem,
-} from "../../../docs/contracts/types";
+} from "@contracts";
 import { CustomerModeBadge } from "./CustomerModeBadge";
 import { CategoryChips } from "./CategoryChips";
 import { MenuItemPreviewCard } from "./MenuItemPreviewCard";

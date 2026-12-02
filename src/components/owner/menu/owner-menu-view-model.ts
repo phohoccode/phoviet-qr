@@ -1,4 +1,4 @@
-import type { MenuCategory, OwnerMenuItem } from '../../../../docs/contracts/types';
+import type { MenuCategory, OwnerMenuItem } from '@contracts';
 
 export type CategoryItem = MenuCategory & { active: boolean; updatedAt?: string };
 export type StatusFilter = 'all' | 'available' | 'out_of_stock' | 'hidden';

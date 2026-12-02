@@ -7,7 +7,7 @@ import type {
   TakeawayPaymentViewState,
   CompleteOrderInput,
   QRResolution,
-} from '../../../docs/contracts/types';
+} from '@contracts';
 import type { PaymentUiStatus } from '@/components/customer/payment/types';
 
 describe('P4-G04 Full Flow QA: Customer QR & Mode Separation', () => {

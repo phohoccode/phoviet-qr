@@ -8,7 +8,7 @@ import type {
   OrderType,
   TableOrderingAccess,
   TableEntryMode,
-} from "../../../docs/contracts/types";
+} from "@contracts";
 import { CustomerModeBadge } from "./CustomerModeBadge";
 
 interface CustomerOrderModeHeaderProps {

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { getMenuItemPriceDisplay } from "../../../types/contracts/menu-variants";
 import { isOptimizableImageUrl } from "@/lib/format/image-url";
-import type { OwnerMenuItem } from "../../../../docs/contracts/types";
+import type { OwnerMenuItem } from "@contracts";
 import type { CategoryItem, StatusFilter } from "./owner-menu-view-model";
 import { OwnerMenuListSkeleton } from "../OwnerTabSkeletons";
 import { Badge } from "@/components/ui";

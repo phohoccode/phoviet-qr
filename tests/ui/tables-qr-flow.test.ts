@@ -9,7 +9,7 @@ import {
   MOCK_TABLES_LIST,
   MOCK_QR_CODES_LIST,
 } from '@/lib/mocks/ui-preview';
-import type { TableSummary } from '../../docs/contracts/types';
+import type { TableSummary } from '@contracts';
 
 describe('P2-G04 QR Code Generator (ISO/IEC 18004 with qrcode library)', () => {
   it('generates a valid QR matrix for public table URL', () => {

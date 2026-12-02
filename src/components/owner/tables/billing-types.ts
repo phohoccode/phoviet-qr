@@ -2,7 +2,7 @@ import type {
   OwnerTablePinView,
   TableSummary,
   QRCodeView,
-} from '../../../../docs/contracts/types';
+} from '@contracts';
 import type { TableBillView, TablePaymentMethod } from '../../customer/bill/types';
 import type { ToastVariant } from '@/components/ui/Toast';
 import type { StoreBankTransferSettingsView } from '@/lib/validations/bank-transfer-settings';

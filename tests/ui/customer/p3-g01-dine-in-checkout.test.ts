@@ -3,8 +3,8 @@ import type {
   CreateOrderV1Input,
   OrderDetail,
   QRResolution,
-} from '../../../docs/contracts/types';
-import { ORDER_STATUS_LABELS } from '../../../docs/contracts/types';
+} from '@contracts';
+import { ORDER_STATUS_LABELS } from '@contracts';
 import { createCartStore } from '@/features/cart';
 import { DEV_MOCK_ORDER_DETAIL_ACCEPTED } from '@/components/customer/order/order-api';
 import { MOCK_QR_TAKEAWAY } from '@/lib/mocks/ui-preview';

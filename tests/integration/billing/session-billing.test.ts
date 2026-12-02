@@ -6,8 +6,8 @@ import { getOwnerSessionBill, getGuestSessionBill, getGuestSessionReceipt, getOw
 import { claimNextOrder, markOwnerOrderReady, completeOwnerOrder, getOwnerOrders } from "../../../src/server/orders/owner-service";
 import { hashSecret } from "../../../src/server/security/crypto";
 import { paymentRpc } from "../../../src/server/payments/database";
-import type { OrderDetail } from "../../../docs/contracts/types";
-import type { CreateOrderV1Input, SettleSessionInput, TableBillView } from "../../../docs/contracts/types";
+import type { OrderDetail } from "@contracts";
+import type { CreateOrderV1Input, SettleSessionInput, TableBillView } from "@contracts";
 
 // TEST ONLY. Fail closed before any IO against a non-loopback database.
 const status = JSON.parse(execFileSync(process.execPath, ["node_modules/supabase/dist/supabase.js", "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));

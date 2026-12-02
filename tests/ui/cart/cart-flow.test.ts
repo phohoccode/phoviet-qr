@@ -5,7 +5,7 @@ import {
   generateCartLineId,
   CustomerCartItem,
 } from '@/components/customer/cart/types';
-import type { CartLine, MenuV1View, QRResolution } from '../../../docs/contracts/types';
+import type { CartLine, MenuV1View, QRResolution } from '@contracts';
 import { MOCK_CART_ITEMS, MOCK_CART_ITEMS_WITH_UNAVAILABLE } from '@/lib/mocks/ui-preview';
 import { createCartStore, formatVnd } from '@/features/cart';
 

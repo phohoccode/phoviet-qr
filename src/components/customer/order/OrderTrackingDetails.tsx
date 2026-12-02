@@ -1,6 +1,6 @@
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { Info } from "lucide-react";
-import type { OrderDetail } from "../../../../docs/contracts/types";
+import type { OrderDetail } from "@contracts";
 
 interface Props {
   order: OrderDetail;

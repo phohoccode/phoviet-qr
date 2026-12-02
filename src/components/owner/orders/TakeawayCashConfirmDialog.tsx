@@ -8,7 +8,7 @@ import {
   Loader2,
   CheckCircle2,
 } from 'lucide-react';
-import type { OrderDetail } from '../../../../docs/contracts/types';
+import type { OrderDetail } from '@contracts';
 import { useScrollLock } from '@/hooks/use-scroll-lock';
 import { useAnimatedDialogClose } from '../use-animated-dialog-close';
 import { Badge } from '@/components/ui';

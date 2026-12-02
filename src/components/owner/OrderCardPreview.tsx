@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Clock, ShoppingBag, MapPin } from 'lucide-react';
-import type { OrderDetail } from '../../../docs/contracts/types';
+import type { OrderDetail } from '@contracts';
 import { OwnerStatusBadge } from './OwnerStatusBadge';
 import { Badge } from '@/components/ui';
 

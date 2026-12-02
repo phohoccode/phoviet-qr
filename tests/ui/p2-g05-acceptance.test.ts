@@ -7,7 +7,7 @@ import {
   MOCK_QR_TABLE_VERIFIED,
   MOCK_QR_TAKEAWAY,
 } from '@/lib/mocks/ui-preview';
-import type { QRResolution } from '../../docs/contracts/types';
+import type { QRResolution } from '@contracts';
 import { calculateLineTotalVnd } from '@/components/customer/cart/types';
 import { createCartStore } from '@/features/cart';
 

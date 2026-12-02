@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction, type RefObject } from 'react';
-import type { KitchenStation, OrderDetail, OrderSummary } from '../../../../docs/contracts/types';
+import type { KitchenStation, OrderDetail, OrderSummary } from '@contracts';
 import { claimNextOrder, markOrderReady, completeOrder, serveOrderItems, MenuApiError } from '@/features/owner/api-client';
 import type { ToastVariant } from '@/components/ui/Toast';
 import { useOwnerOrderDialogActions } from './use-owner-order-dialog-actions';

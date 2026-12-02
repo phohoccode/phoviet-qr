@@ -16,7 +16,7 @@ import type {
   MenuItem,
   MenuOption,
   MenuVariant,
-} from "../../../docs/contracts/types";
+} from "@contracts";
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
 import { formatVndPrice } from "@/lib/format/currency";
 import { isOptimizableImageUrl } from "@/lib/format/image-url";

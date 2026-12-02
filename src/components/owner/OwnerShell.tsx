@@ -15,7 +15,7 @@ import type {
   OrderDetail,
   TableSummary,
   MenuItem,
-} from "../../../docs/contracts/types";
+} from "@contracts";
 import type { OwnerTable } from "@/types/contracts/table-qr";
 import type {
   StoreProfileConfig,

@@ -7,7 +7,7 @@ import {
   Inbox,
   Bell,
 } from "lucide-react";
-import type { OrderDetail } from "../../../../docs/contracts/types";
+import type { OrderDetail } from "@contracts";
 import { QueueHeader } from "./QueueHeader";
 import { useOwnerOrderActions } from "./use-owner-order-actions";
 import { OrderFilters } from "./OrderFilters";

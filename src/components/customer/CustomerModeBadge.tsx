@@ -1,6 +1,6 @@
 import React from 'react';
 import { MapPin, ShoppingBag, Lock, CheckCircle2 } from 'lucide-react';
-import type { OrderType, TableOrderingAccess, TableEntryMode } from '../../../docs/contracts/types';
+import type { OrderType, TableOrderingAccess, TableEntryMode } from '@contracts';
 import { Badge } from '@/components/ui';
 
 interface CustomerModeBadgeProps {

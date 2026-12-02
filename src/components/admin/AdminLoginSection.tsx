@@ -75,24 +75,20 @@ export const AdminLoginSection: React.FC<AdminLoginSectionProps> = ({
           >
             Email Super Admin
           </label>
-          <div className="relative">
-            <Mail
-              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <Input
-              id={emailInputId}
-              name="email"
-              type="email"
-              required
-              autoComplete="username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@platform.vn"
-              className="pl-10 min-h-[44px]"
-              aria-invalid={Boolean(emailError)}
-            />
-          </div>
+          <Input
+            id={emailInputId}
+            name="email"
+            type="email"
+            controlSize="xl"
+            required
+            hasError={Boolean(emailError)}
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="superadmin@gmail.com"
+            leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
+            aria-invalid={Boolean(emailError)}
+          />
           {emailError && (
             <p className="text-xs text-rose-600">{emailError}</p>
           )}
@@ -105,36 +101,35 @@ export const AdminLoginSection: React.FC<AdminLoginSectionProps> = ({
           >
             Mật khẩu
           </label>
-          <div className="relative">
-            <Lock
-              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <Input
-              id={passwordInputId}
-              name="password"
-              type={showPassword ? "text" : "password"}
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Nhập mật khẩu"
-              className="pl-10 pr-11 min-h-[44px]"
-              aria-invalid={Boolean(passwordError)}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 flex items-center justify-center"
-              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-            >
-              {showPassword ? (
-                <EyeOff className="w-4 h-4" />
-              ) : (
-                <Eye className="w-4 h-4" />
-              )}
-            </button>
-          </div>
+          <Input
+            id={passwordInputId}
+            name="password"
+            type={showPassword ? "text" : "password"}
+            controlSize="xl"
+            required
+            hasError={Boolean(passwordError)}
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Nhập mật khẩu"
+            leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
+            rightIconClassName="right-1"
+            rightIcon={
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+            }
+            aria-invalid={Boolean(passwordError)}
+          />
           {passwordError && (
             <p className="text-xs text-rose-600">{passwordError}</p>
           )}

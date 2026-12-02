@@ -4,7 +4,7 @@ import type { CartState, CartAction } from "../../../src/features/cart/types";
 import { cartReducer, initialCartState } from "../../../src/features/cart/domain";
 export const id = (n: number) => `c0230000-0000-4000-8000-${String(n).padStart(12,"0")}`;
 export const qrCode = "CART_DEMO_TABLE";
-export const menu = (): MenuV1View => JSON.parse(readFileSync("docs/contracts/fixtures/menu-public.json","utf8")).data;
+export const menu = (): MenuV1View => JSON.parse(readFileSync("tests/fixtures/contracts/menu-public.json","utf8")).data;
 export const resolution = (mode: "dine_in" | "takeaway" = "takeaway", verified = false, session = id(3)): QRResolution => {
   const store = { id:id(1),name:"Quán demo",timezone:"Asia/Ho_Chi_Minh",acceptingOrders:true };
   if(mode === "takeaway")return { type:"takeaway",mode,store,table:null,requiresSessionCode:false,session:null };

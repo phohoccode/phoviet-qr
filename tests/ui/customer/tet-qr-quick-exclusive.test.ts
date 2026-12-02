@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { CustomerOrderModeHeader } from '../../../src/components/customer/CustomerOrderModeHeader';
 import { CustomerModeBadge } from '../../../src/components/customer/CustomerModeBadge';
 import { QRResolutionStateView } from '../../../src/components/customer/QRResolutionStateView';
-import type { StoreView } from '../../../docs/contracts/types';
+import type { StoreView } from '@contracts';
 
 describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', () => {
   const store: StoreView = {

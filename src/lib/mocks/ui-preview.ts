@@ -19,7 +19,7 @@ import type {
   OwnerMenuItem,
   OwnerMenuView,
   OwnerMenuCategory,
-} from '../../../docs/contracts/types';
+} from '@contracts';
 
 export const MOCK_STORE: StoreView = {
   id: 'c0200000-0000-4000-8000-000000000001',
@@ -483,7 +483,7 @@ export const MOCK_CUSTOMER_STATES = {
 /**
  * QR bàn chưa xác minh phiên: requiresSessionCode = true, session = null
  */
-export const MOCK_QR_TABLE_UNVERIFIED: import('../../../docs/contracts/types').QRResolution = {
+export const MOCK_QR_TABLE_UNVERIFIED: import('@contracts').QRResolution = {
   type: 'table',
   mode: 'dine_in',
   store: MOCK_STORE,
@@ -495,7 +495,7 @@ export const MOCK_QR_TABLE_UNVERIFIED: import('../../../docs/contracts/types').Q
 /**
  * QR bàn đã xác minh phiên thành công: requiresSessionCode = false, session = { id, status: 'open' }
  */
-export const MOCK_QR_TABLE_VERIFIED: import('../../../docs/contracts/types').QRResolution = {
+export const MOCK_QR_TABLE_VERIFIED: import('@contracts').QRResolution = {
   type: 'table',
   mode: 'dine_in',
   store: MOCK_STORE,
@@ -510,7 +510,7 @@ export const MOCK_QR_TABLE_VERIFIED: import('../../../docs/contracts/types').QRR
 /**
  * QR bàn đang chờ tính tiền (checkout pending): requiresSessionCode = false, status = 'checkout_pending'
  */
-export const MOCK_QR_TABLE_CHECKOUT_PENDING: import('../../../docs/contracts/types').QRResolution = {
+export const MOCK_QR_TABLE_CHECKOUT_PENDING: import('@contracts').QRResolution = {
   type: 'table',
   mode: 'dine_in',
   store: MOCK_STORE,
@@ -525,7 +525,7 @@ export const MOCK_QR_TABLE_CHECKOUT_PENDING: import('../../../docs/contracts/typ
 /**
  * QR mang đi tại quầy: type = 'takeaway', mode = 'takeaway', table = null, requiresSessionCode = false, session = null
  */
-export const MOCK_QR_TAKEAWAY: import('../../../docs/contracts/types').QRResolution = {
+export const MOCK_QR_TAKEAWAY: import('@contracts').QRResolution = {
   type: 'takeaway',
   mode: 'takeaway',
   store: MOCK_STORE,

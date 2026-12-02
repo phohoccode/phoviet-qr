@@ -10,7 +10,7 @@ vi.mock('next/navigation', () => ({
     prefetch: vi.fn(),
   }),
 }));
-import type { OrderDetail, TakeawayOrderSummary } from '../../docs/contracts/types';
+import type { OrderDetail, TakeawayOrderSummary } from '@contracts';
 import { isPaymentReviewRequired } from '@/lib/validations/orders';
 import { OrderQueueCard } from '@/components/owner/orders/OrderQueueCard';
 import { OrderDetailPanel } from '@/components/owner/orders/OrderDetailPanel';

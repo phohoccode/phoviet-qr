@@ -11,7 +11,7 @@ import {
   uploadMenuItemImage,
 } from '@/features/owner/api-client';
 import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
-import type { OwnerMenuItem, MenuCategory } from '../../../docs/contracts/types';
+import type { OwnerMenuItem, MenuCategory } from '@contracts';
 
 describe('OWNER HOTFIX 01 — UI Unit & Acceptance Tests', () => {
   // Mock data setup

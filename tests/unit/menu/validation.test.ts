@@ -9,7 +9,7 @@ const item = { requestId: randomUUID(), categoryId: randomUUID(), name: "  Cà p
 afterEach(() => vi.unstubAllGlobals());
 it("published JSON fixtures match runtime schemas and contain consistent category references",()=>{
   for(const [file,schema] of [["menu-public.json",publicMenuResponse],["menu-owner.json",ownerMenuResponse]] as const){
-    const envelope=JSON.parse(readFileSync(`docs/contracts/fixtures/${file}`,"utf8"));
+    const envelope=JSON.parse(readFileSync(`tests/fixtures/contracts/${file}`,"utf8"));
     expect(envelope.error).toBeNull();const menu=schema.parse(envelope.data);expect(menu.categories).toHaveLength(2);
     expect(menu.categories[0].name).toBe("Cà phê");
     expect(menu.items.length).toBeGreaterThanOrEqual(4);

@@ -8,7 +8,7 @@ import {
   Loader2,
   AlertCircle,
 } from "lucide-react";
-import type { OwnerMenuCategory } from "../../../../docs/contracts/types";
+import type { OwnerMenuCategory } from "@contracts";
 import type { KitchenStationConfig } from "@/types/contracts/store-profile";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { Input } from "@/components/ui";

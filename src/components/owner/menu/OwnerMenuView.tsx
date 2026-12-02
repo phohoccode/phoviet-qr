@@ -10,7 +10,7 @@ import {
   Layers,
   Pencil,
 } from "lucide-react";
-import type { OwnerMenuItem } from "../../../../docs/contracts/types";
+import type { OwnerMenuItem } from "@contracts";
 import { Toast, useToastState } from "@/components/ui";
 import { OwnerMenuItemForm } from "./OwnerMenuItemForm";
 import { OwnerCategoryDialog } from "./OwnerCategoryDialog";

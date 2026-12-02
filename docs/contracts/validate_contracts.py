@@ -17,9 +17,10 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+CONTRACT_TYPES_PATH = ROOT.parent.parent / "src" / "types" / "contracts" / "core.ts"
 SAFE_INTEGER = 2**53 - 1
 REQUIRED = {
-    "DOMAIN_MODEL.md", "STATE_MACHINES.md", "types.ts",
+    "DOMAIN_MODEL.md", "STATE_MACHINES.md",
     "EXAMPLES.md", "OPEN_QUESTIONS.md", "API_CONTRACT_V1.md",
     "SECURITY_AND_CONCURRENCY.md", "UI_DATA_HANDOFF.md", "P0_C02_REVIEW.md",
 }
@@ -110,8 +111,9 @@ def order_check(order: dict, order_labels: dict, payment_labels: dict) -> None:
 
 
 def main() -> None:
+    assert CONTRACT_TYPES_PATH.is_file(), f"Missing contract types: {CONTRACT_TYPES_PATH}"
     assert all((ROOT / filename).is_file() for filename in REQUIRED)
-    source = (ROOT / "types.ts").read_text(encoding="utf-8")
+    source = CONTRACT_TYPES_PATH.read_text(encoding="utf-8")
     examples = (ROOT / "EXAMPLES.md").read_text(encoding="utf-8")
     api = (ROOT / "API_CONTRACT_V1.md").read_text(encoding="utf-8")
     assert "\ufffd" not in examples and "\ufffd" not in source
@@ -183,7 +185,7 @@ def main() -> None:
     compiler = shutil.which("tsc.cmd") or shutil.which("tsc")
     assert compiler, "Existing TypeScript compiler (tsc) required; no packages are installed."
     imports = sorted({name for typ, _ in blocks for name in re.findall(r"\b[A-Z]\w*", typ)} | {"OrderSummary"})
-    ts = ["import type { " + ", ".join(imports) + " } from './types';"]
+    ts = ["import type { " + ", ".join(imports) + " } from '../../src/types/contracts/core';"]
     for index, ((typ, _), value) in enumerate(zip(blocks, values), 1):
         ts.append(f"const example{index} = {json.dumps(value, ensure_ascii=False)} satisfies {typ};")
     # Negative samples prove ticket/type/status constraints are effective, rather
@@ -199,9 +201,9 @@ def main() -> None:
     invalid.pop("payment"); invalid.pop("lines"); invalid.pop("note")
     invalid["paymentStatus"] = "pending"
     ts.append("// @ts-expect-error accepted takeaway must be paid\nconst badPaid: OrderSummary = " + json.dumps(invalid, ensure_ascii=False) + ";")
-    ts.append("// @ts-expect-error v1 creation requires menuRevision\nconst missingRevision: import('./types').CreateOrderV1Input = " + json.dumps(values[4], ensure_ascii=False) + ";")
+    ts.append("// @ts-expect-error v1 creation requires menuRevision\nconst missingRevision: import('../../src/types/contracts/core').CreateOrderV1Input = " + json.dumps(values[4], ensure_ascii=False) + ";")
     ts.append("// @ts-expect-error no pickup field belongs to the shared order DTO\nconst leakedPickup = { ...example6.data, pickupCode: 'DEMO' } satisfies OrderSummary;")
-    ts.append("// @ts-expect-error unknown state not allowed\nconst unknownStatus: import('./types').OrderStatus = 'SESSION_CLOSED';")
+    ts.append("// @ts-expect-error unknown state not allowed\nconst unknownStatus: import('../../src/types/contracts/core').OrderStatus = 'SESSION_CLOSED';")
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".ts", prefix=".contract-check-", dir=ROOT, delete=False) as file:

@@ -13,7 +13,7 @@ import { usePresentationCart } from '@/components/customer/cart/usePresentationC
 import { createCartStore } from '@/features/cart/store';
 import { menu, resolution, id, memoryStorage } from '../../unit/cart/fixtures';
 import type { CustomerCartItem } from '@/components/customer/cart/types';
-import type { MenuCategory, MenuItem } from '../../../docs/contracts/types';
+import type { MenuCategory, MenuItem } from '@contracts';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({

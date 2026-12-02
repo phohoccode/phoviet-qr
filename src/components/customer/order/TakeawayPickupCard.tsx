@@ -17,7 +17,7 @@ import {
   Sparkles,
   PackageCheck,
 } from "lucide-react";
-import type { OrderStatus } from "../../../../docs/contracts/types";
+import type { OrderStatus } from "@contracts";
 import { Badge } from "@/components/ui";
 
 export interface TakeawayPickupCardProps {

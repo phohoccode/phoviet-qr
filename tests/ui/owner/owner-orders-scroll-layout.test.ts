@@ -3,7 +3,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { OwnerOrdersView } from '@/components/owner/orders/OwnerOrdersView';
 import { OrderDetailPanel } from '@/components/owner/orders/OrderDetailPanel';
-import type { OrderDetail } from '../../../docs/contracts/types';
+import type { OrderDetail } from '@contracts';
 
 describe('Owner Orders — Scrollable & Bounded Viewport Layout QA', () => {
   const sampleOrder: OrderDetail = {

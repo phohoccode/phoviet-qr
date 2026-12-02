@@ -5,7 +5,7 @@ import type {
   MenuVariantWrite,
   OwnerMenuItem,
   PatchMenuItemInput,
-} from "../../../../docs/contracts/types";
+} from "@contracts";
 
 export interface OwnerMenuItemDraft {
   name: string;

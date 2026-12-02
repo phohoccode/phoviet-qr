@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import type { OrderDetail, QRResolution } from "../../../docs/contracts/types";
+import type { OrderDetail, QRResolution } from "@contracts";
 import {
   ORDER_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
-} from "../../../docs/contracts/types";
+} from "@contracts";
 import { generateQrMatrix, matrixToSvg } from "@/lib/qr/qr-code";
 import { createCartStore } from "@/features/cart";
 import React from "react";

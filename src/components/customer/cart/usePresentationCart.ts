@@ -14,7 +14,7 @@
  */
 
 import { useState, useMemo, useCallback } from 'react';
-import type { MenuItem } from '../../../../docs/contracts/types';
+import type { MenuItem } from '@contracts';
 import {
   createCartStore,
   useCart,

@@ -6,7 +6,7 @@ import { ItemDetailSheet } from '@/components/customer/ItemDetailSheet';
 import { CartLineItem } from '@/components/customer/cart/CartLineItem';
 import { CartSheet } from '@/components/customer/cart/CartSheet';
 import type { CustomerCartItem } from '@/components/customer/cart/types';
-import type { MenuItem } from '../../../docs/contracts/types';
+import type { MenuItem } from '@contracts';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({

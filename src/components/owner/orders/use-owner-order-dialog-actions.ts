@@ -1,5 +1,5 @@
 import { useCallback, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
-import type { OrderDetail, OrderSummary } from '../../../../docs/contracts/types';
+import type { OrderDetail, OrderSummary } from '@contracts';
 import { confirmOwnerCashPayment, getOwnerOrders, MenuApiError } from '@/features/owner/api-client';
 import type { ToastVariant } from '@/components/ui/Toast';
 import { cancelOwnerOrder, type CancelOwnerOrderInput } from './order-cancellation-types';

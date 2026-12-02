@@ -1,4 +1,4 @@
-import type { CreateOrderV1Input } from '../../../../docs/contracts/types';
+import type { CreateOrderV1Input } from '@contracts';
 
 const PENDING_ORDER_STORAGE_PREFIX = 'pv_pending_order_';
 

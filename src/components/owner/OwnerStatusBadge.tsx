@@ -12,7 +12,7 @@ import {
   CreditCard,
   Check,
 } from 'lucide-react';
-import type { OrderStatus, PaymentStatus } from '../../../docs/contracts/types';
+import type { OrderStatus, PaymentStatus } from '@contracts';
 import { Badge, type BadgeVariant } from '@/components/ui';
 
 interface OwnerStatusBadgeProps {

@@ -1,5 +1,5 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import type { OwnerSessionOpenedView } from '../../../../docs/contracts/types';
+import type { OwnerSessionOpenedView } from '@contracts';
 import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
 import type { TableManagementViewProps } from './TableManagementView';
 import { openOwnerTableSession, updateOwnerTable, deleteOwnerTable, MenuApiError } from '@/features/owner/api-client';

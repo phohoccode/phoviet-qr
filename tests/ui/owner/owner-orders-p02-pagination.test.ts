@@ -8,7 +8,7 @@ import {
 import { OrderFilters } from "@/components/owner/orders/OrderFilters";
 import { OrdersPaginationFooter } from "@/components/owner/orders/OrdersPaginationFooter";
 import { OwnerOrdersView } from "@/components/owner/orders/OwnerOrdersView";
-import type { OrderDetail } from "../../../docs/contracts/types";
+import type { OrderDetail } from "@contracts";
 
 describe("PHỞ VIỆT — OWNER ORDERS PAGINATION P02 UI & LIFECYCLE TESTS", () => {
   const mockCounts = {

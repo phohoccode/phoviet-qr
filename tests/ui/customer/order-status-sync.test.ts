@@ -9,7 +9,7 @@ import {
   isTerminalOrderStatus,
   type ActiveOrderSummary,
 } from '@/components/customer/order/active-order-storage';
-import { ORDER_STATUS_LABELS } from '../../../docs/contracts/types';
+import { ORDER_STATUS_LABELS } from '@contracts';
 
 describe('Customer Order Status Synchronization (3-Screen Consistency)', () => {
   const store: Record<string, string> = {};

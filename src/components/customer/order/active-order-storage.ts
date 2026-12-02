@@ -1,6 +1,6 @@
 'use client';
 
-import { ORDER_STATUS_LABELS, type OrderStatus } from '../../../../docs/contracts/types';
+import { ORDER_STATUS_LABELS, type OrderStatus } from '@contracts';
 import {
   BADGE_SURFACE_CLASS,
   BADGE_VARIANT_STYLES,

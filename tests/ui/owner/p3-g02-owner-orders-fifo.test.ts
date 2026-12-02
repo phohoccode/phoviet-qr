@@ -7,8 +7,8 @@ import type {
   RequestCommand,
   OrderTransitionInput,
   CompleteOrderInput,
-} from '../../../docs/contracts/types';
-import { ORDER_STATUS_LABELS } from '../../../docs/contracts/types';
+} from '@contracts';
+import { ORDER_STATUS_LABELS } from '@contracts';
 import {
   MOCK_OWNER_ORDERS,
 } from '@/lib/mocks/ui-preview';

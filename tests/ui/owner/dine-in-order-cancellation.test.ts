@@ -11,7 +11,7 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-import type { OrderDetail, TakeawayOrderDetail } from '../../../docs/contracts/types';
+import type { OrderDetail, TakeawayOrderDetail } from '@contracts';
 import {
   resolveOrderCancellationEligibility,
   formatCancellationErrorMessage,

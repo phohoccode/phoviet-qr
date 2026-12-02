@@ -9,7 +9,7 @@ import {
 import type {
   OwnerMenuItem,
   MenuCategory,
-} from "../../../../docs/contracts/types";
+} from "@contracts";
 import { useOwnerMenuItemForm } from "./use-owner-menu-item-form";
 import { MenuItemPricingFields } from "./MenuItemPricingFields";
 import { MenuItemImageFields } from "./MenuItemImageFields";

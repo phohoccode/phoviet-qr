@@ -1,6 +1,6 @@
 'use client';
 
-import type { OrderDetail, TakeawayPaymentViewState } from '../../../../docs/contracts/types';
+import type { OrderDetail, TakeawayPaymentViewState } from '@contracts';
 
 export type PaymentUiStatus =
   | 'pending_payment'   // Đang chờ thanh toán (hiển thị VietQR, đếm ngược)

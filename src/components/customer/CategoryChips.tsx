@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import type { MenuCategory } from "../../../docs/contracts/types";
+import type { MenuCategory } from "@contracts";
 
 export interface CategoryChipsProps {
   categories: MenuCategory[];

@@ -23,7 +23,7 @@ import type {
   TableSummary,
   QRCodeView,
   OwnerTablePinView,
-} from "../../../docs/contracts/types";
+} from "@contracts";
 import { useOwnerSessionPin } from "./tables/use-owner-session-pin";
 import { useAnimatedDialogClose } from "./use-animated-dialog-close";
 import { useScrollLock } from "@/hooks/use-scroll-lock";

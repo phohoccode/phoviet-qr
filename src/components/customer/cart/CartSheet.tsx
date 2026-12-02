@@ -26,7 +26,7 @@ import {
   Loader2,
   Clock,
 } from "lucide-react";
-import type { MenuItem, OrderDetail } from "../../../../docs/contracts/types";
+import type { MenuItem, OrderDetail } from "@contracts";
 import type {
   CustomerCartState,
   CustomerCartActions,

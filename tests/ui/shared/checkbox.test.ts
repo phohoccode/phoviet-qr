@@ -7,7 +7,7 @@ import {
   CheckboxCard,
 } from "@/components/ui/Checkbox";
 import { ItemDetailSheet } from "@/components/customer/ItemDetailSheet";
-import type { MenuItem } from "../../../docs/contracts/types";
+import type { MenuItem } from "@contracts";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({

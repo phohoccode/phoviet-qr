@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { TableManagementView } from '../../../src/components/owner/tables/TableManagementView';
 import { TableSessionOpenedDialog } from '../../../src/components/owner/TableSessionDialog';
 import type { OwnerTable, OwnerQrCode } from '../../../src/types/contracts/table-qr';
-import type { OwnerSessionOpenedView } from '../../../docs/contracts/types';
+import type { OwnerSessionOpenedView } from '@contracts';
 
 describe('Table QR Rotation Sync Audit & Verification', () => {
   const table02: OwnerTable = {

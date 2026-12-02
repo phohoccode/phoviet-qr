@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { createDineInOrder, getGuestOrder } from "../../../src/server/orders/service";
 import { hashSecret } from "../../../src/server/security/crypto";
 import type { GuestRequestContext } from "../../../src/server/security/request-context";
-import type { CreateOrderV1Input } from "../../../docs/contracts/types";
+import type { CreateOrderV1Input } from "@contracts";
 
 const status = JSON.parse(execFileSync(process.execPath, ["node_modules/supabase/dist/supabase.js", "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
 if (status.API_URL !== "http://127.0.0.1:15421") throw Error("Refusing non-local order tests");

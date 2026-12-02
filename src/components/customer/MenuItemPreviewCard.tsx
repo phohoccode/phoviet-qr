@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { Coffee, Plus, ChevronRight, Layers } from "lucide-react";
-import type { MenuItem } from "../../../docs/contracts/types";
+import type { MenuItem } from "@contracts";
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
 import { isOptimizableImageUrl } from "@/lib/format/image-url";
 import { Badge } from "@/components/ui";

@@ -13,7 +13,7 @@ import type {
   KitchenStation,
   OrderSummary,
   OrderDetail,
-} from "../../../../docs/contracts/types";
+} from "@contracts";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { Badge } from "@/components/ui";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import scenarios from "../../../docs/contracts/fixtures/cart-scenarios.json";
+import scenarios from "../../fixtures/contracts/cart-scenarios.json";
 import { addCartLineSchema, cartResolutionSchema } from "../../../src/lib/validations/cart";
 import { cartReducer, getCheckoutReadiness, initialCartState } from "../../../src/features/cart/domain";
 import { menu } from "./fixtures";

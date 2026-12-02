@@ -3,8 +3,8 @@ import type {
   CreateOrderV1Input,
   OrderDetail,
   QRResolution,
-} from '../../docs/contracts/types';
-import { ORDER_STATUS_LABELS } from '../../docs/contracts/types';
+} from '@contracts';
+import { ORDER_STATUS_LABELS } from '@contracts';
 import { createCartStore } from '@/features/cart';
 
 describe('P3-G03 Acceptance: Mandatory UI Test Suite (P3-UI-01 to P3-UI-14)', () => {

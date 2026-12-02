@@ -15,7 +15,7 @@ import {
 import type {
   QRResolution,
   OwnerSessionOpenedView,
-} from '../../../docs/contracts/types';
+} from '@contracts';
 
 describe('P2-G01 QR Resolution Contract & Verification Flow', () => {
   it('correctly models unverified table QR resolution', () => {

@@ -7,7 +7,7 @@ import {
   formatOrderLineVariantLabel,
   QUICK_PRESET_SIZES,
 } from '@/types/contracts/menu-variants';
-import type { OwnerMenuItem, MenuCategory } from '../../../docs/contracts/types';
+import type { OwnerMenuItem, MenuCategory } from '@contracts';
 
 describe('MENU VARIANTS I01 — Owner Menu & Variants UI Tests', () => {
   const mockCategories: (MenuCategory & { active: boolean })[] = [

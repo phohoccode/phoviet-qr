@@ -2,8 +2,8 @@
 
 import React from "react";
 import { AlertTriangle, BellRing, CheckCircle2, ChefHat, Clock, XCircle } from "lucide-react";
-import type { OrderDetail, OrderStatus } from "../../../../docs/contracts/types";
-import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
+import type { OrderDetail, OrderStatus } from "@contracts";
+import { ORDER_STATUS_LABELS } from "@contracts";
 
 type OrderTrackingStep = {
   status: OrderStatus;

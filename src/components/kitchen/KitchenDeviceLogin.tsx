@@ -103,7 +103,7 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
               Email thiết bị
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#727B77] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              <Mail className="w-4 h-4 text-[#727B77] absolute z-10 left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
               <input
                 id="kds-email"
                 type="email"
@@ -125,7 +125,7 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
               Mật khẩu thiết bị
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#727B77] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              <Lock className="w-4 h-4 text-[#727B77] absolute z-10 left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
               <input
                 id="kds-password"
                 type={showPassword ? 'text' : 'password'}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
-import type { OrderDetail, QRResolution } from '../../../../docs/contracts/types';
+import type { OrderDetail, QRResolution } from '@contracts';
 import { getCustomerOrderTracking } from '@/features/orders/api-client';
 import {
   isTerminalOrderStatus,

@@ -12,7 +12,7 @@
 import type {
   CreateOrderV1Input,
   OrderDetail,
-} from '../../../../docs/contracts/types';
+} from '@contracts';
 import {
   submitCustomerOrder,
   getCustomerOrderTracking,

@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('../../src', import.meta.url)),
-      '@contracts': fileURLToPath(new URL('../../docs/contracts/types.ts', import.meta.url)),
+      '@contracts': fileURLToPath(new URL('../../src/types/contracts/core.ts', import.meta.url)),
       'server-only': fileURLToPath(new URL('../auth/server-only-stub.ts', import.meta.url)),
     },
   },

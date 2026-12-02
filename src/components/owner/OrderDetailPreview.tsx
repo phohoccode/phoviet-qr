@@ -11,7 +11,7 @@ import {
   FileText,
   AlertCircle,
 } from "lucide-react";
-import type { OrderDetail } from "../../../docs/contracts/types";
+import type { OrderDetail } from "@contracts";
 import { OwnerStatusBadge } from "./OwnerStatusBadge";
 import { Badge } from "@/components/ui";
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createCartStore } from '../../../src/features/cart/store';
 import { publicMenuResponse } from '../../../src/lib/validations/menu';
-import type { MenuV1View } from '../../../docs/contracts/types';
+import type { MenuV1View } from '@contracts';
 
 describe('Edit Cart Item — Variant & Option Preservation Audit', () => {
   const qrCode = 'TEST_QR_EDIT_VARIANT';

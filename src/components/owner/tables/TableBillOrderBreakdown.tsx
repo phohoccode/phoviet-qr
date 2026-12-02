@@ -3,7 +3,7 @@
 import React from "react";
 import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import type { TableBillOrder, TableBillView } from "../../customer/bill/types";
-import { ORDER_STATUS_LABELS } from "../../../../docs/contracts/types";
+import { ORDER_STATUS_LABELS } from "@contracts";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { Badge } from "@/components/ui";
 import { formatVndPrice } from "@/lib/format/currency";

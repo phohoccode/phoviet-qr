@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CategoryChips } from '../../../src/components/customer/CategoryChips';
-import type { MenuCategory } from '../../../docs/contracts/types';
+import type { MenuCategory } from '@contracts';
 
 describe('CategoryChips — Tùy chọn "Tất cả" và danh mục thực đơn khách hàng', () => {
   const sampleCategories: MenuCategory[] = [

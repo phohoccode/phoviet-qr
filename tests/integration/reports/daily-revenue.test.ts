@@ -5,7 +5,7 @@ import { createDineInOrder } from "../../../src/server/orders/service";
 import { getOwnerSessionBill, settleSession } from "../../../src/server/table-sessions/billing";
 import { getDailyRevenue, dailyRevenueCsv } from "../../../src/server/reports/daily-revenue";
 import { hashSecret } from "../../../src/server/security/crypto";
-import type { DailyRevenueReport } from "../../../docs/contracts/types";
+import type { DailyRevenueReport } from "@contracts";
 
 const status = JSON.parse(execFileSync(process.execPath, ["node_modules/supabase/dist/supabase.js", "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
 if (status.API_URL !== "http://127.0.0.1:15421") throw Error("Refusing non-local revenue tests");

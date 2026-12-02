@@ -9,7 +9,7 @@ import {
   MapPin,
   UtensilsCrossed,
 } from "lucide-react";
-import type { OrderDetail } from "../../../../docs/contracts/types";
+import type { OrderDetail } from "@contracts";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { RadioIndicator } from "@/components/ui/Radio";
 import { Textarea } from "@/components/ui";

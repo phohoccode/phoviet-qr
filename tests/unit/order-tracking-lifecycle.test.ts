@@ -1,6 +1,6 @@
 import React, { type ReactElement } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OrderDetail } from "../../docs/contracts/types";
+import type { OrderDetail } from "@contracts";
 
 // TEST ONLY hook host: exercise the real component's requests, timer callbacks,
 // cleanup and child props without adding a browser/DOM runtime dependency.

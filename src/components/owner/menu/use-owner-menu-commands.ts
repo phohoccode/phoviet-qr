@@ -1,5 +1,5 @@
 import { useRef, useState, type Dispatch, type SetStateAction, type MouseEvent } from 'react';
-import type { OwnerMenuItem } from '../../../../docs/contracts/types';
+import type { OwnerMenuItem } from '@contracts';
 import type { CategoryItem } from './owner-menu-view-model';
 import type { OwnerMenuViewProps } from './OwnerMenuView';
 import { updateMenuItem, deleteCategory, deleteMenuItem, MenuApiError } from '@/features/owner/api-client';

@@ -13,7 +13,7 @@ import { OwnerOrdersView } from '@/components/owner/orders/OwnerOrdersView';
 import { OrderTrackingView } from '@/components/customer/order/OrderTrackingView';
 import { TakeawayPaymentView } from '@/components/customer/payment/TakeawayPaymentView';
 import { TableBillSheet } from '@/components/customer/bill/TableBillSheet';
-import type { OrderDetail } from '@/docs/contracts/types';
+import type { OrderDetail } from '@contracts';
 import type { TableBillView } from '@/components/customer/bill/types';
 
 vi.mock('next/navigation', () => ({

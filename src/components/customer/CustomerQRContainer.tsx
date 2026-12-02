@@ -13,7 +13,7 @@ import type {
   MenuCategory,
   MenuItem,
   OrderDetail,
-} from "../../../docs/contracts/types";
+} from "@contracts";
 import type { OrderAdmissionView } from "../shared/admission-types";
 import { CustomerOrderModeHeader } from "./CustomerOrderModeHeader";
 import type { QRResolutionUiState } from "./QRResolutionStateView";

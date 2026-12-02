@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { OwnerMenuItem } from '../../../../docs/contracts/types';
+import type { OwnerMenuItem } from '@contracts';
 import { fetchOwnerMenu } from '@/features/owner/api-client';
 import type { CategoryItem } from './owner-menu-view-model';
 

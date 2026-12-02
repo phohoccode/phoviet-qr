@@ -10,7 +10,7 @@ import { hashSecret } from "../../../src/server/security/crypto";
 import { createDineInOrder } from "../../../src/server/orders/service";
 import type { GuestRequestContext } from "../../../src/server/security/request-context";
 import { getOwnerOrders, syncOwnerOrders, markOwnerOrderReady, completeOwnerOrder } from "../../../src/server/orders/owner-service";
-import type { CreateOrderV1Input, OrderDetail } from "../../../docs/contracts/types";
+import type { CreateOrderV1Input, OrderDetail } from "@contracts";
 
 // TEST ONLY. Local Docker DB + signed fixture events, never provider network.
 // Run serially with HTTP scripts: reconcile can recover deliberately failed

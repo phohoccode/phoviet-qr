@@ -15,7 +15,7 @@ import type {
   OwnerSessionOpenedView,
   QRResolution,
   TableSummary,
-} from '../../docs/contracts/types';
+} from '@contracts';
 
 describe('P2-HF01: 6-Digit Table PIN Formatting & Normalization', () => {
   it('formats 6-digit PIN into XXX XXX display format', () => {

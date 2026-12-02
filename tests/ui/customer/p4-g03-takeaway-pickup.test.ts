@@ -5,7 +5,7 @@ import { TakeawayPickupCard } from '@/components/customer/order/TakeawayPickupCa
 import type {
   OrderDetail,
   CompleteOrderInput,
-} from '../../../docs/contracts/types';
+} from '@contracts';
 
 describe('P4-G03: Customer Takeaway Tracking UX (No 6-digit Pickup Code)', () => {
   it('1. does not render 6-digit pickup codes or copy/present prompts while preparing', () => {

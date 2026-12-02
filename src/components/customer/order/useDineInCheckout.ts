@@ -15,7 +15,7 @@ import { useState, useRef, useCallback } from 'react';
 import type {
   CreateOrderV1Input,
   OrderDetail,
-} from '../../../../docs/contracts/types';
+} from '@contracts';
 import type { CartResult, OrderDraft } from '@/features/cart';
 import { submitCustomerOrder } from '@/features/orders/api-client';
 import {

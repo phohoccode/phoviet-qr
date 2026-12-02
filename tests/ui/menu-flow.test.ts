@@ -11,7 +11,7 @@ import type {
   OwnerMenuItem,
   CreateMenuItemInput,
   PatchMenuItemInput,
-} from '../../docs/contracts/types';
+} from '@contracts';
 import type { SelectedItemPayload } from '@/components/customer/ItemDetailSheet';
 
 function removeVietnameseDiacritics(str: string): string {

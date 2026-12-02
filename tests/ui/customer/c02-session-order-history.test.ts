@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CustomerSessionOrderHistory } from '../../../src/components/customer/order/CustomerSessionOrderHistory';
 import { CustomerActiveOrderCard } from '../../../src/components/customer/CustomerActiveOrderCard';
-import type { CustomerSessionOrderHistory as SessionHistory } from '../../../docs/contracts/types';
+import type { CustomerSessionOrderHistory as SessionHistory } from '@contracts';
 import type { ActiveOrderSummary } from '../../../src/components/customer/order/active-order-storage';
 
 const order = (number: number, status: SessionHistory['orders'][number]['status']): SessionHistory['orders'][number] => ({

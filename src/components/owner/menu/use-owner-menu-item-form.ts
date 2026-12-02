@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import type {
   MenuCategory,
   OwnerMenuItem,
-} from "../../../../docs/contracts/types";
+} from "@contracts";
 import {
   createMenuItem,
   updateMenuItem,

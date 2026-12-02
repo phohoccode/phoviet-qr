@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import type { OwnerMenuItem } from "../../../../docs/contracts/types";
+import type { OwnerMenuItem } from "@contracts";
 import { uploadMenuItemImage, MenuApiError } from "../../../features/owner/api-client";
 
 type UploadStatus = "idle" | "validating" | "uploading" | "uploaded" | "failed";

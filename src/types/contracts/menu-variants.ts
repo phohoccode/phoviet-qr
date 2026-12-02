@@ -3,7 +3,7 @@ import type {
   MenuVariant,
   MenuVariantWrite,
   MenuItem,
-} from '../../../docs/contracts/types';
+} from '@contracts';
 import { formatVndPrice } from '@/lib/format/currency';
 
 export type { MenuPriceMode, MenuVariant, MenuVariantWrite };

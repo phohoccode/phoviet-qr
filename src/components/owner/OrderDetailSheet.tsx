@@ -10,7 +10,7 @@ import {
   PackageCheck,
   AlertCircle,
 } from "lucide-react";
-import type { OrderDetail } from "../../../docs/contracts/types";
+import type { OrderDetail } from "@contracts";
 import { OwnerStatusBadge } from "./OwnerStatusBadge";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { Badge, Drawer } from "@/components/ui";

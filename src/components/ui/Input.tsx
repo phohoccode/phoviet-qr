@@ -111,7 +111,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <div className={`relative ${containerClassName}`}>
         {leftIcon && (
           <div
-            className={`absolute ${iconLeftOffset[controlSize]} top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none flex items-center justify-center shrink-0 ${leftIconClassName}`}
+            className={`absolute z-10 ${iconLeftOffset[controlSize]} top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none flex items-center justify-center shrink-0 ${leftIconClassName}`}
           >
             {leftIcon}
           </div>
@@ -127,7 +127,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         />
         {rightIcon && (
           <div
-            className={`absolute ${iconRightOffset[controlSize]} top-1/2 -translate-y-1/2 text-slate-500 flex items-center justify-center shrink-0 ${rightIconClassName}`}
+            className={`absolute z-10 ${iconRightOffset[controlSize]} top-1/2 -translate-y-1/2 text-slate-500 flex items-center justify-center shrink-0 ${rightIconClassName}`}
           >
             {rightIcon}
           </div>

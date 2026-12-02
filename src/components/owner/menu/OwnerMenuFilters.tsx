@@ -9,7 +9,7 @@ import {
   Plus,
   FolderCog,
 } from "lucide-react";
-import type { OwnerMenuItem } from "../../../../docs/contracts/types";
+import type { OwnerMenuItem } from "@contracts";
 import type { CategoryItem, StatusFilter } from "./owner-menu-view-model";
 import { Badge, Input } from "@/components/ui";
 

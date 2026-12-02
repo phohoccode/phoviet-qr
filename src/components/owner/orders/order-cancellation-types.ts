@@ -1,4 +1,4 @@
-import type { Id, IsoTimestamp, OrderDetail, OrderSummary } from '../../../../docs/contracts/types';
+import type { Id, IsoTimestamp, OrderDetail, OrderSummary } from '@contracts';
 import { menuRequest, MenuApiError } from '@/features/customer/api-client';
 
 /**

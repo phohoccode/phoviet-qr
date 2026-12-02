@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useDeferredValue } from "react";
 import { Search, Coffee, AlertCircle, RefreshCw, X } from "lucide-react";
-import type { MenuCategory, MenuItem } from "../../../docs/contracts/types";
+import type { MenuCategory, MenuItem } from "@contracts";
 import type { OrderAdmissionView } from "../shared/admission-types";
 import { CategoryChips } from "./CategoryChips";
 import { MenuItemPreviewCard } from "./MenuItemPreviewCard";

@@ -12,7 +12,7 @@
  * Tuyệt đối không tự viết logic thanh toán hay tạo order giả.
  */
 
-import type { MenuItem, Id, MoneyVnd } from '../../../../docs/contracts/types';
+import type { MenuItem, Id, MoneyVnd } from '@contracts';
 import type {
   CartIssue,
   CheckoutStatus,

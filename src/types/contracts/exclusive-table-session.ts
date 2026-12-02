@@ -9,7 +9,7 @@
  * - Takeaway orders remain multi-client shared QR (no single-device lock).
  */
 
-import type { Id, IsoTimestamp } from '../../../docs/contracts/types';
+import type { Id, IsoTimestamp } from '@contracts';
 
 /** Trạng thái phân quyền gọi món trực quan của khách tại bàn (Presentation State) */
 export type TableSessionOrderingAccess =

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { QRResolution } from '../../../docs/contracts/types';
+import type { QRResolution } from '@contracts';
 import type { CartStore } from '@/features/cart';
 import { menuRequest, MenuApiError, authorizeQuickTableSession } from '@/features/customer/api-client';
 

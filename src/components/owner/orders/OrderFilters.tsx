@@ -13,7 +13,7 @@ import {
   LayoutGrid,
   List,
 } from "lucide-react";
-import type { OrderStatus } from "../../../../docs/contracts/types";
+import type { OrderStatus } from "@contracts";
 import {
   DropdownMenu,
   DropdownMenuItem,

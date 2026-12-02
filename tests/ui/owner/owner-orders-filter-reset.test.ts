@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { OrderDetailPanel } from '@/components/owner/orders/OrderDetailPanel';
-import type { OrderDetail, OrderSummary, OwnerOrdersQuery } from '../../../../docs/contracts/types';
+import type { OrderDetail, OrderSummary, OwnerOrdersQuery } from '@contracts';
 
 describe('Owner Orders Filter Selection Reset (Fix all tab/filter empty states)', () => {
   const storeId = 'store-test-p3-01';

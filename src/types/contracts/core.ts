@@ -394,7 +394,7 @@ export interface OwnerOrdersSyncView extends Omit<OwnerOrdersView, 'endCursor'> 
   needsRevalidation: boolean;
 }
 export interface OwnerTablesView { tables: TableSummary[]; detail: TableSessionDetail | null }
-export interface OpenTableSessionInput extends RequestCommand { }
+export type OpenTableSessionInput = RequestCommand;
 export interface CloseEmptySessionInput extends RequestCommand {
   expectedVersion: number;
   reason: 'empty' | 'expired';

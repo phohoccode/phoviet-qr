@@ -21,7 +21,7 @@ import type {
   KitchenStation as ContractKitchenStation,
   OrderDetail,
   OrderLine,
-} from "../../../../docs/contracts/types";
+} from "@contracts";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { formatVndPrice } from "@/lib/format/currency";
 import { resolveOrderLineStation, STATION_LABELS, type KitchenStation } from "@/lib/orders/station";

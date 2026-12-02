@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { KitchenSnapshot } from '@/features/kitchen/schemas';
-import type { OrderDetail } from '../../../docs/contracts/types';
+import type { OrderDetail } from '@contracts';
 import { KitchenDisplayView } from '@/components/kitchen/KitchenDisplayView';
 import { KitchenTicketCard } from '@/components/kitchen/KitchenTicketCard';
 import { OrderQueueCard } from '@/components/owner/orders/OrderQueueCard';

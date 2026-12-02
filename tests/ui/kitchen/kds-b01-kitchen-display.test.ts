@@ -7,7 +7,7 @@ import { KitchenTicketCard } from '@/components/kitchen/KitchenTicketCard';
 import { QueueHeader } from '@/components/owner/orders/QueueHeader';
 import { ClaimNextButton } from '@/components/owner/orders/ClaimNextButton';
 import { OrderDetailPanel } from '@/components/owner/orders/OrderDetailPanel';
-import type { OrderDetail } from '../../../docs/contracts/types';
+import type { OrderDetail } from '@contracts';
 
 describe('KDS B01: Passive Multi-Order Kitchen Display — UI & Integration Test Suite', () => {
   const storeId = '11111111-1111-4000-8000-111111111111';

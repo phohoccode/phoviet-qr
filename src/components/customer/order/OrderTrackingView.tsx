@@ -31,7 +31,7 @@ import {
 import type {
   OrderDetail,
   OrderStatus,
-} from "../../../../docs/contracts/types";
+} from "@contracts";
 import {
   saveActiveOrderSummary,
   type ActiveOrderSummary,

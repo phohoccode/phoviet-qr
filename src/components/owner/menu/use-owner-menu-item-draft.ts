@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
-import type { MenuOptionWrite, MenuPriceMode, MenuVariantWrite, OwnerMenuItem } from "../../../../docs/contracts/types";
+import type { MenuOptionWrite, MenuPriceMode, MenuVariantWrite, OwnerMenuItem } from "@contracts";
 import { QUICK_PRESET_SIZES } from "../../../types/contracts/menu-variants";
 import { createOwnerMenuItemDraft, parseMenuNumberInput } from "./owner-menu-item-form-model";
 
