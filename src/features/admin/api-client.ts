@@ -5,6 +5,7 @@ import type {
   ProvisionStoreKdsInput,
   SeedPresetAdminInput,
   UpdateStoreAdminInput,
+  UpsertStorePayosInput,
 } from "@/lib/validations/admin";
 import type { SeedStorePresetResult } from "@/server/stores/seed-preset";
 import type {
@@ -117,5 +118,23 @@ export function seedStorePresetApi(
   return requestJson(`/api/admin/stores/${encodeURIComponent(storeId)}/seed`, {
     method: "POST",
     body: JSON.stringify(input),
+  });
+}
+
+export function upsertStorePayosApi(
+  storeId: string,
+  input: UpsertStorePayosInput,
+): Promise<AdminStoreSummary> {
+  return requestJson(`/api/admin/stores/${encodeURIComponent(storeId)}/payos`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteStorePayosApi(
+  storeId: string,
+): Promise<AdminStoreSummary> {
+  return requestJson(`/api/admin/stores/${encodeURIComponent(storeId)}/payos`, {
+    method: "DELETE",
   });
 }

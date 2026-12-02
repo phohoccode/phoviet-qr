@@ -19,6 +19,17 @@ export interface AdminStoreOwnerSummary {
   assignedAt: string;
 }
 
+export interface AdminStorePayosConfigSummary {
+  configured: boolean;
+  source: "database" | "env" | "none";
+  enabled: boolean;
+  clientIdMasked: string | null;
+  accountNumberMasked: string | null;
+  returnOrigin: string | null;
+  updatedAt: string | null;
+  hasDbRecord: boolean;
+}
+
 export interface AdminStoreSummary {
   id: string;
   name: string;
@@ -28,6 +39,7 @@ export interface AdminStoreSummary {
   timezone: string;
   acceptingOrders: boolean;
   payosConfigured: boolean;
+  payosConfig?: AdminStorePayosConfigSummary;
   createdAt: string;
   updatedAt: string;
   profileConfig: StoreProfileConfig;

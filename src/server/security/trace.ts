@@ -36,7 +36,9 @@ export type ApiTraceOperation =
   | "admin.stores.assign_owner"
   | "admin.stores.kds_provision"
   | "admin.stores.kds_manage"
-  | "admin.stores.seed_preset";
+  | "admin.stores.seed_preset"
+  | "admin.stores.payos.upsert"
+  | "admin.stores.payos.delete";
 export async function withApiTrace<T extends Response>(request: Request, action: () => Promise<T>, operation?: ApiTraceOperation): Promise<T> {
   // Never trust or reflect an inbound X-Request-Id (may contain secrets or log injection).
   const correlationId = randomUUID(), started = performance.now();

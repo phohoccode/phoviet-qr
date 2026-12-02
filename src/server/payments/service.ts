@@ -18,12 +18,14 @@ import { createDineInOrder } from "@/server/orders/service";
 import { OrderFault } from "@/server/orders/database";
 import {
   PayosGateway,
-  listPaymentConfigs,
   paymentConfig,
-  paymentConfigForStore,
   payosChannelMeta,
   type PayosStoreConfig,
 } from "./payos";
+import {
+  resolveAllPaymentConfigs,
+  resolvePaymentConfigForStore,
+} from "./store-configs";
 import type { PaymentIntent } from "./gateway";
 import { paymentDatabase, paymentRpc } from "./database";
 import { verifyInternalBearerSecret } from "@/server/security/internal-auth";
@@ -32,8 +34,10 @@ const proof = (context: GuestRequestContext) => ({
   browserHash: context.browserHash,
   grantProof: context.grantProof,
 });
-function channel(storeId?: string) {
-  const env = storeId ? paymentConfigForStore(storeId) : paymentConfig();
+async function channel(storeId?: string) {
+  const env = storeId
+    ? await resolvePaymentConfigForStore(storeId)
+    : paymentConfig();
   return payosChannelMeta(env);
 }
 
@@ -78,7 +82,7 @@ export async function createCustomerOrder(
   if (!data) throw new OrderFault("INVALID_QR");
   if (data.type === "table") return createDineInOrder(command, context);
   const value = await paymentRpc("p4_checkout", {
-    input: { command, ...proof(context), ...channel(data.store_id) },
+    input: { command, ...proof(context), ...(await channel(data.store_id)) },
   });
   // Immutable command response contains the persisted pending intent. Instructions
   // are fetched via R06, so retries always return precisely the original result.
@@ -133,7 +137,7 @@ export async function getCustomerPayment(
 export async function renewCustomerPayment(id: string, context: GuestRequestContext): Promise<OrderDetail> {
   const validatedId = validate(orderId, id);
   const storeId = await resolveIntentStoreId(validatedId);
-  const scope = storeId ? channel(storeId) : channel();
+  const scope = storeId ? await channel(storeId) : await channel();
   return validate(orderResponse, await paymentRpc("p4_renew_payment", {
     input: { intentId: validatedId, ...proof(context), ...scope },
   }));
@@ -141,7 +145,7 @@ export async function renewCustomerPayment(id: string, context: GuestRequestCont
 
 export async function provisionPayment(intentId: string, configOverride?: PayosStoreConfig) {
   const resolvedStoreId = configOverride ? null : await resolveIntentStoreId(intentId);
-  const env = configOverride ?? (resolvedStoreId ? paymentConfigForStore(resolvedStoreId) : paymentConfig());
+  const env = configOverride ?? (resolvedStoreId ? await resolvePaymentConfigForStore(resolvedStoreId) : paymentConfig());
   const gateway = new PayosGateway(env);
   const scope = payosChannelMeta(env);
   const work = await paymentRpc<
@@ -202,7 +206,7 @@ export async function provisionPayment(intentId: string, configOverride?: PayosS
 export async function receivePayosWebhook(
   body: unknown,
 ): Promise<WebhookReceipt> {
-  const configs = listPaymentConfigs();
+  const configs = await resolveAllPaymentConfigs();
   if (configs.length === 0) {
     throw new ApiFault("PAYMENT_PROVIDER_UNAVAILABLE");
   }
@@ -353,7 +357,7 @@ async function reconcileChannel(env: PayosStoreConfig) {
 }
 
 export async function reconcilePayments() {
-  const configs = listPaymentConfigs();
+  const configs = await resolveAllPaymentConfigs();
   if (configs.length === 0) {
     paymentConfig();
   }

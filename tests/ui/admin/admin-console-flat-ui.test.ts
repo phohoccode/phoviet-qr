@@ -100,5 +100,29 @@ describe("Super Admin Flat UI, Skeleton & Standardized Animated Dialogs", () => 
     expect(manageHtml).toContain("animate-dialog-backdrop-in");
     expect(manageHtml).toContain("animate-sheet-slide-up sm:animate-dialog-card-in");
     expect(manageHtml).toContain('role="tablist"');
+    expect(manageHtml).toContain("Thanh toán PayOS");
+
+    const unconfiguredHtml = renderToStaticMarkup(
+      React.createElement(ManageStoreDialog, {
+        store: {
+          ...sampleOverview.stores[0],
+          payosConfigured: false,
+          payosConfig: {
+            configured: false,
+            source: "none",
+            enabled: false,
+            clientIdMasked: null,
+            accountNumberMasked: null,
+            returnOrigin: null,
+            updatedAt: null,
+            hasDbRecord: false,
+          },
+        },
+        storeTypes: sampleOverview.storeTypes,
+        onClose: () => {},
+        onUpdated: () => {},
+      }),
+    );
+    expect(unconfiguredHtml).toContain("Cấu hình PayOS ngay");
   });
 });

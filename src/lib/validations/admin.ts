@@ -97,3 +97,42 @@ export const seedPresetAdminInput = z.strictObject({
 });
 
 export type SeedPresetAdminInput = z.infer<typeof seedPresetAdminInput>;
+
+export const upsertStorePayosInput = z.strictObject({
+  clientId: z.string().trim().max(128).optional(),
+  apiKey: z.string().trim().max(512).optional(),
+  checksumKey: z.string().trim().max(512).optional(),
+  accountNumber: z
+    .string()
+    .trim()
+    .refine(
+      (value) => !value || /^\d{4,40}$/.test(value),
+      "Số tài khoản ngân hàng chỉ gồm 4–40 chữ số.",
+    )
+    .optional(),
+  returnOrigin: z
+    .string()
+    .trim()
+    .max(255)
+    .optional()
+    .refine(
+      (value) => {
+        if (!value) return true;
+        try {
+          const u = new URL(value);
+          return (
+            u.origin === value &&
+            !u.username &&
+            !u.password &&
+            (u.protocol === "https:" || u.protocol === "http:")
+          );
+        } catch {
+          return false;
+        }
+      },
+      "URL trả về phải là origin hợp lệ (vd: https://ten-mien.vn).",
+    ),
+  enabled: z.boolean().default(true),
+});
+
+export type UpsertStorePayosInput = z.infer<typeof upsertStorePayosInput>;

@@ -8,7 +8,8 @@ import { ApiFault, validate } from "@/server/security/api";
 import { orderId, orderResponse } from "@/lib/validations/orders";
 import { confirmTakeawayCashInput, requestTakeawayCashInput } from "@/lib/validations/takeaway-cash";
 import { paymentRpc } from "./database";
-import { PayosGateway, paymentConfigForStore } from "./payos";
+import { PayosGateway } from "./payos";
+import { resolvePaymentConfigForStore } from "./store-configs";
 
 export async function requestTakeawayCash(id: string, input: unknown, guest: GuestRequestContext): Promise<OrderDetail> {
   return validate(orderResponse, await paymentRpc("b02_cash_execute", {
@@ -25,7 +26,7 @@ export async function confirmTakeawayCash(id: string, input: unknown, owner: Own
   const command = { ...validate(confirmTakeawayCashInput, input), orderId: validate(orderId, id), storeId: owner.storeId, ownerId: owner.authUserId };
   let prepared = validate(preparation, await paymentRpc("b02_cash_execute", { action: "prepare", input: command }));
   if (!("order" in prepared) && prepared.attempts > 0) {
-    const config = paymentConfigForStore(owner.storeId);
+    const config = await resolvePaymentConfigForStore(owner.storeId);
     if (config.PAYOS_STORE_ID !== owner.storeId || config.PAYOS_ACCOUNT_NUMBER !== prepared.accountNumber || createHash("sha256").update(config.PAYOS_CLIENT_ID).digest("hex") !== prepared.channelHash) throw new ApiFault("PAYMENT_REVIEW_REQUIRED");
     if (prepared.leaseUntil && Date.parse(prepared.leaseUntil) > Date.now()) throw new ApiFault("PAYMENT_REVIEW_REQUIRED");
     try {

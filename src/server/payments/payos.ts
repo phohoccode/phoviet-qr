@@ -19,13 +19,8 @@ export interface PayosStoreConfig {
   PAYMENT_RETURN_ORIGIN: string;
 }
 
-const config = z.object({
-  PAYOS_STORE_ID: z.uuid(),
-  PAYOS_CLIENT_ID: z.string().trim().min(1),
-  PAYOS_API_KEY: z.string().trim().min(1),
-  PAYOS_CHECKSUM_KEY: z.string().trim().min(1),
-  PAYOS_ACCOUNT_NUMBER: z.string().regex(/^\d{4,40}$/),
-  PAYMENT_RETURN_ORIGIN: z.url().refine((value) => {
+export function isValidPaymentReturnOrigin(value: string): boolean {
+  try {
     const u = new URL(value);
     return (
       u.origin === value &&
@@ -37,8 +32,20 @@ const config = z.object({
             value.startsWith(p + ":"),
           )))
     );
-  }),
+  } catch {
+    return false;
+  }
+}
+
+export const payosStoreConfigSchema = z.object({
+  PAYOS_STORE_ID: z.uuid(),
+  PAYOS_CLIENT_ID: z.string().trim().min(1).max(128),
+  PAYOS_API_KEY: z.string().trim().min(1).max(512),
+  PAYOS_CHECKSUM_KEY: z.string().trim().min(1).max(512),
+  PAYOS_ACCOUNT_NUMBER: z.string().regex(/^\d{4,40}$/),
+  PAYMENT_RETURN_ORIGIN: z.url().refine(isValidPaymentReturnOrigin),
 });
+const config = payosStoreConfigSchema;
 
 const rawStoreConfigEntry = z.object({
   storeId: z.string().optional(),

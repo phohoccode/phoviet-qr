@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
   provisionKds: vi.fn(),
   manageKds: vi.fn(),
   seedPreset: vi.fn(),
+  upsertPayos: vi.fn(),
+  deletePayos: vi.fn(),
 }));
 
 vi.mock("@/server/security/platform-admin", () => ({
@@ -25,6 +27,8 @@ vi.mock("@/server/admin/service", () => ({
   provisionStoreKdsByAdmin: mocks.provisionKds,
   manageStoreKdsDeviceByAdmin: mocks.manageKds,
   seedStorePresetByAdmin: mocks.seedPreset,
+  upsertStorePayosByAdmin: mocks.upsertPayos,
+  deleteStorePayosByAdmin: mocks.deletePayos,
 }));
 
 import { GET as listStores, POST as createStore } from "../../src/app/api/admin/stores/route";
@@ -32,6 +36,7 @@ import { PATCH as updateStore } from "../../src/app/api/admin/stores/[id]/route"
 import { POST as assignOwner } from "../../src/app/api/admin/stores/[id]/owner/route";
 import { POST as provisionKds, PATCH as manageKds } from "../../src/app/api/admin/stores/[id]/kds/route";
 import { POST as seedPreset } from "../../src/app/api/admin/stores/[id]/seed/route";
+import { PUT as upsertPayos, DELETE as deletePayos } from "../../src/app/api/admin/stores/[id]/payos/route";
 
 const storeId = "c0200000-0000-4000-8000-000000000001";
 const origin = "http://localhost:3000";
@@ -183,5 +188,63 @@ describe("admin API security boundaries & routing", () => {
       { params: Promise.resolve({ id: storeId }) },
     );
     expect(seedRes.status).toBe(200);
+
+    // PayOS vault routes: security checks + happy path
+    const payosCrossOrigin = await upsertPayos(
+      makeReq(
+        `/api/admin/stores/${storeId}/payos`,
+        "PUT",
+        {
+          clientId: "client-1",
+          apiKey: "api-1",
+          checksumKey: "chk-1",
+          accountNumber: "1903686868",
+        },
+        "https://evil.example",
+      ),
+      { params: Promise.resolve({ id: storeId }) },
+    );
+    expect(payosCrossOrigin.status).toBe(403);
+    expect(mocks.upsertPayos).not.toHaveBeenCalled();
+
+    const payosInvalidAccount = await upsertPayos(
+      makeReq(`/api/admin/stores/${storeId}/payos`, "PUT", {
+        clientId: "client-1",
+        accountNumber: "NOT_DIGITS",
+      }),
+      { params: Promise.resolve({ id: storeId }) },
+    );
+    expect(payosInvalidAccount.status).toBe(400);
+    expect(mocks.upsertPayos).not.toHaveBeenCalled();
+
+    mocks.upsertPayos.mockResolvedValueOnce({
+      id: storeId,
+      payosConfigured: true,
+    });
+    const payosPutRes = await upsertPayos(
+      makeReq(`/api/admin/stores/${storeId}/payos`, "PUT", {
+        clientId: "client-1",
+        apiKey: "api-1",
+        checksumKey: "chk-1",
+        accountNumber: "1903686868",
+        returnOrigin: "https://phoviet.work",
+        enabled: true,
+      }),
+      { params: Promise.resolve({ id: storeId }) },
+    );
+    expect(payosPutRes.status).toBe(200);
+    expect(payosPutRes.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(mocks.upsertPayos).toHaveBeenCalledTimes(1);
+
+    mocks.deletePayos.mockResolvedValueOnce({
+      id: storeId,
+      payosConfigured: false,
+    });
+    const payosDelRes = await deletePayos(
+      makeReq(`/api/admin/stores/${storeId}/payos`, "DELETE"),
+      { params: Promise.resolve({ id: storeId }) },
+    );
+    expect(payosDelRes.status).toBe(200);
+    expect(mocks.deletePayos).toHaveBeenCalledTimes(1);
   });
 });

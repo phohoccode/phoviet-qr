@@ -1,9 +1,10 @@
 /** Real local PostgreSQL + Auth + RLS integration test for Phase 2 Super Admin. */
 import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createClient } from "@supabase/supabase-js";
+import { PayOS } from "@payos/node";
 
 const transport = vi.hoisted(() => ({
   jar: new Map<string, string>(),
@@ -29,12 +30,19 @@ vi.mock("next/navigation", async (original) => ({
 import {
   assignStoreOwnerByAdmin,
   createAdminStore,
+  deleteStorePayosByAdmin,
   listAdminOverview,
   manageStoreKdsDeviceByAdmin,
   provisionStoreKdsByAdmin,
   seedStorePresetByAdmin,
   updateAdminStore,
+  upsertStorePayosByAdmin,
 } from "../../src/server/admin/service";
+import { PayosGateway } from "../../src/server/payments/payos";
+import {
+  resolveAllPaymentConfigs,
+  resolvePaymentConfigForStore,
+} from "../../src/server/payments/store-configs";
 import { signInPlatformAdminAction } from "../../src/features/admin/auth-actions";
 import { getCurrentPlatformAdmin } from "../../src/server/auth/require-platform-admin";
 
@@ -388,5 +396,176 @@ describe("Phase 2 Super Admin real DB & Auth lifecycle", () => {
       `select count(*) from auth.users where lower(email) = lower('${freshOwnerEmail}');`,
     );
     expect(remainingUserCount).toBe("0");
+  });
+
+  it("encrypts per-store PayOS credentials in DB vault, enforces RLS denial, resolves dynamically, and redacts audit logs", async () => {
+    const slug = `payos-vault-${randomUUID().slice(0, 8)}`;
+    const ownerEmail = `payos-own-${randomUUID()}@example.invalid`;
+    const created = await createAdminStore(
+      { authUserId: adminUserId, label: "Test Boss" },
+      {
+        name: "Quán PayOS Vault Test",
+        slug,
+        storeType: "cafe_tea",
+        seedSampleTables: false,
+        seedSampleMenu: false,
+        owner: { email: ownerEmail, password: "OwnerPassword123!" },
+      },
+    );
+    const sid = created.store.id;
+    createdStoreIds.push(sid);
+    if (created.store.owner?.authUserId) {
+      createdUserIds.push(created.store.owner.authUserId);
+    }
+
+    vi.stubEnv(
+      "PAYMENT_CREDENTIALS_ENCRYPTION_KEYS",
+      JSON.stringify({ v1: randomBytes(32).toString("base64") }),
+    );
+    vi.stubEnv("PAYMENT_CREDENTIALS_ACTIVE_KEY_ID", "v1");
+
+    try {
+      expect(created.store.payosConfigured).toBe(false);
+      expect(created.store.payosConfig?.source).toBe("none");
+
+      const secretApiKey = "TEST_ONLY_DB_VAULT_API_KEY_9988";
+      const secretChecksumKey = "TEST_ONLY_DB_VAULT_CHECKSUM_KEY_7766";
+
+      const saved = await upsertStorePayosByAdmin(
+        { authUserId: adminUserId, label: "Test Boss" },
+        sid,
+        {
+          clientId: "VAULT_CLIENT_123456",
+          apiKey: secretApiKey,
+          checksumKey: secretChecksumKey,
+          accountNumber: "19036868684321",
+          returnOrigin: "https://vault.test.invalid",
+          enabled: true,
+        },
+      );
+
+      // Summary exposes only masked values, never secrets
+      expect(saved.payosConfigured).toBe(true);
+      expect(saved.payosConfig?.source).toBe("database");
+      expect(saved.payosConfig?.hasDbRecord).toBe(true);
+      expect(saved.payosConfig?.accountNumberMasked).toBe("••••••4321");
+      expect(saved.payosConfig?.clientIdMasked).toBe("VAUL••••3456");
+      expect(JSON.stringify(saved)).not.toContain(secretApiKey);
+      expect(JSON.stringify(saved)).not.toContain(secretChecksumKey);
+
+      // Raw DB row stores encrypted secrets (never plaintext)
+      const rawEncrypted = sql(
+        `select encrypted_secrets::text from public.store_payment_configs where store_id = '${sid}';`,
+      );
+      expect(rawEncrypted).toContain('"iv"');
+      expect(rawEncrypted).toContain('"tag"');
+      expect(rawEncrypted).toContain('"ciphertext"');
+      expect(rawEncrypted).not.toContain(secretApiKey);
+      expect(rawEncrypted).not.toContain(secretChecksumKey);
+
+      // Anon and authenticated owner clients must be denied access to store_payment_configs
+      const anonClient = createClient(status.API_URL, publicKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const anonRead = await anonClient
+        .from("store_payment_configs")
+        .select("*")
+        .eq("store_id", sid);
+      expect(anonRead.error).not.toBeNull();
+
+      const ownerClient = createClient(status.API_URL, publicKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const ownerLogin = await ownerClient.auth.signInWithPassword({
+        email: ownerEmail,
+        password: "OwnerPassword123!",
+      });
+      expect(ownerLogin.error).toBeNull();
+      const ownerRead = await ownerClient
+        .from("store_payment_configs")
+        .select("*")
+        .eq("store_id", sid);
+      expect(ownerRead.error).not.toBeNull();
+
+      // Dynamic resolver returns decrypted PayosStoreConfig & verifies webhooks signed with that store's key
+      const resolvedCfg = await resolvePaymentConfigForStore(sid);
+      expect(resolvedCfg.PAYOS_API_KEY).toBe(secretApiKey);
+      expect(resolvedCfg.PAYOS_CHECKSUM_KEY).toBe(secretChecksumKey);
+      expect(resolvedCfg.PAYOS_ACCOUNT_NUMBER).toBe("19036868684321");
+
+      const allCfgs = await resolveAllPaymentConfigs();
+      expect(allCfgs.some((c) => c.PAYOS_STORE_ID === sid)).toBe(true);
+
+      const sdk = new PayOS({
+        clientId: "VAULT_CLIENT_123456",
+        apiKey: secretApiKey,
+        checksumKey: secretChecksumKey,
+        logLevel: "off",
+      });
+      const sampleWebhookData = {
+        orderCode: 1000000000099,
+        amount: 45000,
+        description: "QR ORDER",
+        accountNumber: "19036868684321",
+        reference: "VAULT_TX_1",
+        transactionDateTime: "2026-12-02 10:15:00",
+        currency: "VND",
+        paymentLinkId: "0123456789abcdef0123456789abcdef",
+        code: "00",
+      };
+      const signedWebhook = {
+        data: sampleWebhookData,
+        code: "00",
+        success: true,
+        signature: await sdk.crypto.createSignatureFromObj(
+          sampleWebhookData,
+          secretChecksumKey,
+        ),
+      };
+      await expect(
+        new PayosGateway(resolvedCfg).verifyWebhook(signedWebhook),
+      ).resolves.toMatchObject({ accountNumber: "19036868684321" });
+
+      // Partial update (toggling enabled=false without re-submitting secrets) preserves secrets and blocks checkout resolution
+      const disabled = await upsertStorePayosByAdmin(
+        { authUserId: adminUserId, label: "Test Boss" },
+        sid,
+        { enabled: false },
+      );
+      expect(disabled.payosConfigured).toBe(false);
+      expect(disabled.payosConfig?.hasDbRecord).toBe(true);
+      await expect(resolvePaymentConfigForStore(sid)).rejects.toMatchObject({
+        code: "PAYMENT_PROVIDER_UNAVAILABLE",
+      });
+
+      // Re-enabling without re-entering secrets restores decrypted config
+      const reenabled = await upsertStorePayosByAdmin(
+        { authUserId: adminUserId, label: "Test Boss" },
+        sid,
+        { enabled: true },
+      );
+      expect(reenabled.payosConfigured).toBe(true);
+      const restoredCfg = await resolvePaymentConfigForStore(sid);
+      expect(restoredCfg.PAYOS_API_KEY).toBe(secretApiKey);
+
+      // Delete DB record cleanly
+      const deleted = await deleteStorePayosByAdmin(
+        { authUserId: adminUserId, label: "Test Boss" },
+        sid,
+      );
+      expect(deleted.payosConfigured).toBe(false);
+      expect(deleted.payosConfig?.hasDbRecord).toBe(false);
+
+      // Audit logs recorded without leaking plaintext secrets
+      const auditMeta = sql(
+        `select coalesce(string_agg(action || ':' || metadata::text, '|'), '') from public.admin_audit_logs where target_store_id = '${sid}';`,
+      );
+      expect(auditMeta).toContain("store.payos_updated");
+      expect(auditMeta).toContain("store.payos_deleted");
+      expect(auditMeta).not.toContain(secretApiKey);
+      expect(auditMeta).not.toContain(secretChecksumKey);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

@@ -13,12 +13,14 @@ import {
   provisionStoreKdsInput,
   seedPresetAdminInput,
   updateStoreAdminInput,
+  upsertStorePayosInput,
   type AssignStoreOwnerInput,
   type CreateStoreAdminInput,
   type ManageStoreKdsInput,
   type ProvisionStoreKdsInput,
   type SeedPresetAdminInput,
   type UpdateStoreAdminInput,
+  type UpsertStorePayosInput,
 } from "@/lib/validations/admin";
 import { resourceId } from "@/lib/validations/table-sessions";
 import type { PlatformAdminContext } from "@/server/auth/verify-platform-admin";
@@ -27,12 +29,17 @@ import {
   seedStoreFromPreset,
   type SeedStorePresetResult,
 } from "@/server/stores/seed-preset";
-import { isPayosConfiguredForStore } from "@/server/payments/payos";
+import {
+  deleteStorePayosConfig,
+  getStorePayosSummaryMap,
+  upsertStorePayosConfig,
+} from "@/server/payments/store-configs";
 import { getServiceRoleSupabaseClient } from "@/server/supabase/service-role";
 import type {
   AdminAuditLogItem,
   AdminKdsDeviceSummary,
   AdminOverviewPayload,
+  AdminStorePayosConfigSummary,
   AdminStoreSummary,
 } from "@/types/contracts/admin";
 import type {
@@ -238,11 +245,22 @@ function buildStoreSummary(
   itemCounts: Map<string, number>,
   orderCounts: Map<string, number>,
   emailById: Map<string, string>,
+  payosByStore: Map<string, AdminStorePayosConfigSummary>,
 ): AdminStoreSummary {
   const storeType = normalizeStoreType(row.store_type);
   const ownerRow = ownersByStore.get(row.id) ?? null;
   const kdsRows = kdsByStore.get(row.id) ?? [];
   const nowMs = Date.now();
+  const payosConfig: AdminStorePayosConfigSummary = payosByStore.get(row.id) ?? {
+    configured: false,
+    source: "none",
+    enabled: false,
+    clientIdMasked: null,
+    accountNumberMasked: null,
+    returnOrigin: null,
+    updatedAt: null,
+    hasDbRecord: false,
+  };
 
   const kdsDevices: AdminKdsDeviceSummary[] = kdsRows.map((d) => {
     const active =
@@ -265,7 +283,8 @@ function buildStoreSummary(
     status: row.status === "suspended" ? "suspended" : "active",
     timezone: row.timezone || "Asia/Ho_Chi_Minh",
     acceptingOrders: Boolean(row.accepting_orders),
-    payosConfigured: isPayosConfiguredForStore(row.id),
+    payosConfigured: payosConfig.configured,
+    payosConfig,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     profileConfig: resolveStoreProfileConfig(storeType, row.profile_config),
@@ -334,9 +353,12 @@ export async function getAdminStoreSummary(
     throw new ApiFault("INTERNAL_ERROR");
   }
 
-  const emailById = await resolveAuthUserEmailMap(client, [
-    ...(ownerRes.data ?? []).map((row) => row.auth_user_id),
-    ...(kdsRes.data ?? []).map((row) => row.auth_user_id),
+  const [emailById, payosByStore] = await Promise.all([
+    resolveAuthUserEmailMap(client, [
+      ...(ownerRes.data ?? []).map((row) => row.auth_user_id),
+      ...(kdsRes.data ?? []).map((row) => row.auth_user_id),
+    ]),
+    getStorePayosSummaryMap([id]),
   ]);
 
   const ownersByStore = new Map<string, OwnerMemberDbRow>();
@@ -352,6 +374,7 @@ export async function getAdminStoreSummary(
     new Map([[id, itemsRes.count ?? 0]]),
     new Map([[id, ordersRes.count ?? 0]]),
     emailById,
+    payosByStore,
   );
 }
 
@@ -416,10 +439,13 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
     throw new ApiFault("INTERNAL_ERROR");
   }
 
-  const emailById = await resolveAuthUserEmailMap(client, [
-    ...(ownersRes.data ?? []).map((row) => row.auth_user_id),
-    ...(kdsRes.data ?? []).map((row) => row.auth_user_id),
-    ...(auditRes.data ?? []).map((row) => row.admin_user_id),
+  const [emailById, payosByStore] = await Promise.all([
+    resolveAuthUserEmailMap(client, [
+      ...(ownersRes.data ?? []).map((row) => row.auth_user_id),
+      ...(kdsRes.data ?? []).map((row) => row.auth_user_id),
+      ...(auditRes.data ?? []).map((row) => row.admin_user_id),
+    ]),
+    getStorePayosSummaryMap((storesRes.data ?? []).map((row) => row.id)),
   ]);
 
   const ownersByStore = new Map<string, OwnerMemberDbRow>();
@@ -460,6 +486,7 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
       itemCounts,
       orderCounts,
       emailById,
+      payosByStore,
     ),
   );
 
@@ -934,4 +961,65 @@ export async function seedStorePresetByAdmin(
     store: await getAdminStoreSummary(id),
     summary,
   };
+}
+
+export async function upsertStorePayosByAdmin(
+  admin: PlatformAdminContext,
+  storeId: string,
+  rawInput: UpsertStorePayosInput,
+): Promise<AdminStoreSummary> {
+  const id = validate(resourceId, storeId);
+  const input = validate(upsertStorePayosInput, rawInput);
+  const client = getServiceRoleSupabaseClient(15000);
+
+  const { data: storeRow, error: storeErr } = await client
+    .from("stores")
+    .select("id")
+    .eq("id", id)
+    .maybeSingle();
+  if (storeErr) throw new ApiFault("INTERNAL_ERROR");
+  if (!storeRow) throw new ApiFault("RESOURCE_NOT_FOUND");
+
+  const summary = await upsertStorePayosConfig(id, input, admin.authUserId);
+
+  await recordAdminAuditLog(client, {
+    adminUserId: admin.authUserId,
+    action: "store.payos_updated",
+    targetStoreId: id,
+    metadata: {
+      enabled: summary.enabled,
+      accountNumberMasked: summary.accountNumberMasked,
+      clientIdMasked: summary.clientIdMasked,
+      returnOrigin: summary.returnOrigin,
+    },
+  });
+
+  return getAdminStoreSummary(id);
+}
+
+export async function deleteStorePayosByAdmin(
+  admin: PlatformAdminContext,
+  storeId: string,
+): Promise<AdminStoreSummary> {
+  const id = validate(resourceId, storeId);
+  const client = getServiceRoleSupabaseClient(15000);
+
+  const { data: storeRow, error: storeErr } = await client
+    .from("stores")
+    .select("id")
+    .eq("id", id)
+    .maybeSingle();
+  if (storeErr) throw new ApiFault("INTERNAL_ERROR");
+  if (!storeRow) throw new ApiFault("RESOURCE_NOT_FOUND");
+
+  await deleteStorePayosConfig(id);
+
+  await recordAdminAuditLog(client, {
+    adminUserId: admin.authUserId,
+    action: "store.payos_deleted",
+    targetStoreId: id,
+    metadata: {},
+  });
+
+  return getAdminStoreSummary(id);
 }
