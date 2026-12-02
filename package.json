@@ -15,6 +15,7 @@
     "start": "next start",
     "bootstrap:owner": "node scripts/bootstrap-owner.mjs",
     "bootstrap:kds": "node scripts/bootstrap-kds.mjs",
+    "bootstrap:admin": "node scripts/bootstrap-platform-admin.mjs",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "test:auth": "vitest run --config tests/auth/vitest.config.mts",

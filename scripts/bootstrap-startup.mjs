@@ -1,6 +1,10 @@
 import nextEnv from "@next/env";
 import { bootstrapOwner, OwnerBootstrapError } from "./lib/owner-bootstrap.mjs";
 import { bootstrapKds, KdsBootstrapError } from "./lib/kds-bootstrap.mjs";
+import {
+  bootstrapPlatformAdmin,
+  PlatformAdminBootstrapError,
+} from "./lib/platform-admin-bootstrap.mjs";
 
 nextEnv.loadEnvConfig(
   process.cwd(),
@@ -10,14 +14,16 @@ nextEnv.loadEnvConfig(
 
 function errorCode(error) {
   return error instanceof OwnerBootstrapError ||
-    error instanceof KdsBootstrapError
+    error instanceof KdsBootstrapError ||
+    error instanceof PlatformAdminBootstrapError
     ? error.code
     : "service_unavailable";
 }
 
 function errorMessage(error) {
   return error instanceof OwnerBootstrapError ||
-    error instanceof KdsBootstrapError
+    error instanceof KdsBootstrapError ||
+    error instanceof PlatformAdminBootstrapError
     ? error.message
     : "Bootstrap không hoàn tất. Kiểm tra kết nối Supabase và cấu hình server.";
 }
@@ -84,5 +90,40 @@ if (kds.status === "fulfilled") {
   );
 }
 
-if (owner.status === "rejected" || kds.status === "rejected")
+console.log(JSON.stringify({ event: "platform_admin.bootstrap_started" }));
+let platformAdmin;
+try {
+  platformAdmin = {
+    status: "fulfilled",
+    value: await bootstrapPlatformAdmin(process.env),
+  };
+} catch (reason) {
+  platformAdmin = { status: "rejected", reason };
+}
+
+if (platformAdmin.status === "fulfilled") {
+  console.log(
+    JSON.stringify({
+      event:
+        platformAdmin.value.status === "disabled"
+          ? "platform_admin.bootstrap_disabled"
+          : "platform_admin.bootstrap_completed",
+      status: platformAdmin.value.status,
+    }),
+  );
+} else {
+  console.error(
+    JSON.stringify({
+      event: "platform_admin.bootstrap_failed",
+      code: errorCode(platformAdmin.reason),
+      message: errorMessage(platformAdmin.reason),
+    }),
+  );
+}
+
+if (
+  owner.status === "rejected" ||
+  kds.status === "rejected" ||
+  platformAdmin.status === "rejected"
+)
   process.exitCode = 1;
