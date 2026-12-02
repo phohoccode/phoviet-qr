@@ -138,20 +138,21 @@ async function findAuthUserByEmail(
   email: string,
 ): Promise<User | null> {
   const normalized = email.trim().toLowerCase();
-  for (let page = 1; ; page++) {
-    const { data, error } = await client.auth.admin.listUsers({
-      page,
-      perPage: 1000,
-    });
-    if (error || !data) {
-      throw new ApiFault("INTERNAL_ERROR");
-    }
-    const found = data.users.find(
-      (candidate) => candidate.email?.toLowerCase() === normalized,
-    );
-    if (found) return found;
-    if (data.users.length < 1000) return null;
+  const { data: userId, error: rpcErr } = await client.rpc(
+    "admin_find_auth_user_id_by_email",
+    { p_email: normalized },
+  );
+  if (rpcErr) {
+    throw new ApiFault("INTERNAL_ERROR");
   }
+  if (!userId || typeof userId !== "string") {
+    return null;
+  }
+  const { data, error } = await client.auth.admin.getUserById(userId);
+  if (error) {
+    throw new ApiFault("INTERNAL_ERROR");
+  }
+  return data.user ?? null;
 }
 
 async function getOrCreateAuthUser(

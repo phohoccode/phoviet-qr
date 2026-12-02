@@ -8,7 +8,10 @@ function jsonResponse(body: unknown, status = 200): Response {
     status,
     headers: {
       "Content-Type": "application/manifest+json; charset=utf-8",
-      "Cache-Control": "no-store, max-age=0",
+      "Cache-Control":
+        status === 200
+          ? "public, max-age=60, stale-while-revalidate=300"
+          : "no-store, max-age=0",
     },
   });
 }
@@ -18,13 +21,20 @@ async function resolveStoreNameByQrCode(code: string): Promise<string | null> {
     const client = getServiceRoleSupabaseClient(8000);
     const { data, error } = await client
       .from("qr_codes")
-      .select("stores(name)")
+      .select("stores(name, status)")
       .eq("public_code", code)
       .eq("active", true)
-      .maybeSingle<{ stores: { name: string } | { name: string }[] | null }>();
+      .is("retired_at", null)
+      .maybeSingle<{
+        stores:
+          | { name: string; status?: string | null }
+          | { name: string; status?: string | null }[]
+          | null;
+      }>();
 
     if (error || !data?.stores) return null;
     const storeRow = Array.isArray(data.stores) ? data.stores[0] : data.stores;
+    if (storeRow?.status && storeRow.status !== "active") return null;
     const trimmed = storeRow?.name?.trim();
     return trimmed || null;
   } catch {

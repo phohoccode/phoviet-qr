@@ -42,6 +42,7 @@ import { PayosGateway } from "../../src/server/payments/payos";
 import {
   resolveAllPaymentConfigs,
   resolvePaymentConfigForStore,
+  resolvePaymentConfigsForWebhook,
 } from "../../src/server/payments/store-configs";
 import { signInPlatformAdminAction } from "../../src/features/admin/auth-actions";
 import { getCurrentPlatformAdmin } from "../../src/server/auth/require-platform-admin";
@@ -535,6 +536,49 @@ describe("Phase 2 Super Admin real DB & Auth lifecycle", () => {
 
       const allCfgs = await resolveAllPaymentConfigs();
       expect(allCfgs.some((c) => c.PAYOS_STORE_ID === sid)).toBe(true);
+
+      // Indexed webhook lookup resolves matching accountNumber directly without full scan
+      const webhookLookup = await resolvePaymentConfigsForWebhook("19036868684321");
+      expect(webhookLookup.exhaustedAll).toBe(false);
+      expect(webhookLookup.candidates.some((c) => c.PAYOS_STORE_ID === sid)).toBe(true);
+
+      // Non-service-role clients cannot invoke admin_find_auth_user_id_by_email RPC
+      const anonEmailRpc = await anonClient.rpc("admin_find_auth_user_id_by_email", {
+        p_email: ownerEmail,
+      });
+      expect(anonEmailRpc.error).not.toBeNull();
+
+      // Fault isolation: one corrupted store_payment_configs row must not break healthy stores in resolveAllPaymentConfigs
+      const brokenStore = await createAdminStore(
+        { authUserId: adminUserId, label: "Test Boss" },
+        {
+          name: "Quán PayOS Broken Key Test",
+          slug: `payos-broken-${randomUUID().slice(0, 8)}`,
+          storeType: "cafe_tea",
+          seedSampleTables: false,
+          seedSampleMenu: false,
+        },
+      );
+      createdStoreIds.push(brokenStore.store.id);
+      await upsertStorePayosByAdmin(
+        { authUserId: adminUserId, label: "Test Boss" },
+        brokenStore.store.id,
+        {
+          clientId: "BROKEN_CLIENT_1234",
+          apiKey: "BROKEN_API_1",
+          checksumKey: "BROKEN_CHK_1",
+          accountNumber: "999900001111",
+          returnOrigin: "https://broken.test.invalid",
+          enabled: true,
+        },
+      );
+      // Corrupt tag on brokenStore only
+      sql(
+        `update public.store_payment_configs set encrypted_secrets = jsonb_set(encrypted_secrets, '{tag}', '"AAAAAAAAAAAAAAAAAAAAAA=="') where store_id = '${brokenStore.store.id}';`,
+      );
+      const isolatedCfgs = await resolveAllPaymentConfigs();
+      expect(isolatedCfgs.some((c) => c.PAYOS_STORE_ID === sid)).toBe(true);
+      expect(isolatedCfgs.some((c) => c.PAYOS_STORE_ID === brokenStore.store.id)).toBe(false);
 
       const sdk = new PayOS({
         clientId: "VAULT_CLIENT_123456",

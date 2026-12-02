@@ -201,8 +201,9 @@ describe("Phase 4: Owner store profile settings API & dynamic PWA manifest", () 
     const chain = {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      is: vi.fn().mockReturnThis(),
       maybeSingle: vi.fn().mockResolvedValue({
-        data: { stores: { name: "Tiệm Trà Sữa May" } },
+        data: { stores: { name: "Tiệm Trà Sữa May", status: "active" } },
         error: null,
       }),
     };
@@ -213,9 +214,21 @@ describe("Phase 4: Owner store profile settings API & dynamic PWA manifest", () 
       { params: Promise.resolve({ code: "may-qr-01" }) },
     );
     expect(storeManifest.status).toBe(200);
+    expect(storeManifest.headers.get("cache-control")).toContain("max-age=60");
     const json = (await storeManifest.json()) as { name: string; short_name: string };
     expect(json.name).toBe("Tiệm Trà Sữa May - Đặt món");
     expect(json.short_name).toBe("Tiệm Trà Sữa");
+
+    chain.maybeSingle.mockResolvedValueOnce({
+      data: { stores: { name: "Quán Bị Khóa", status: "suspended" } },
+      error: null,
+    });
+    const suspendedManifest = await getPwaManifest(
+      new NextRequest(`${origin}/api/pwa/q/suspended-qr`),
+      { params: Promise.resolve({ code: "suspended-qr" }) },
+    );
+    const suspendedJson = (await suspendedManifest.json()) as { name: string; short_name: string };
+    expect(suspendedJson.name).toBe("Đặt món bằng mã QR");
 
     chain.maybeSingle.mockResolvedValueOnce({ data: null, error: null });
     const fallbackManifest = await getPwaManifest(
@@ -231,5 +244,6 @@ describe("Phase 4: Owner store profile settings API & dynamic PWA manifest", () 
       { params: Promise.resolve({ code: "bad!code" }) },
     );
     expect(badCode.status).toBe(400);
+    expect(badCode.headers.get("cache-control")).toContain("no-store");
   });
 });

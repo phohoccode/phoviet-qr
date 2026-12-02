@@ -25,6 +25,7 @@ import {
 import {
   resolveAllPaymentConfigs,
   resolvePaymentConfigForStore,
+  resolvePaymentConfigsForWebhook,
 } from "./store-configs";
 import type { PaymentIntent } from "./gateway";
 import { paymentDatabase, paymentRpc } from "./database";
@@ -206,10 +207,6 @@ export async function provisionPayment(intentId: string, configOverride?: PayosS
 export async function receivePayosWebhook(
   body: unknown,
 ): Promise<WebhookReceipt> {
-  const configs = await resolveAllPaymentConfigs();
-  if (configs.length === 0) {
-    throw new ApiFault("PAYMENT_PROVIDER_UNAVAILABLE");
-  }
   const rawAccountNumber =
     typeof body === "object" &&
     body !== null &&
@@ -220,34 +217,43 @@ export async function receivePayosWebhook(
       ? ((body as { data: Record<string, unknown> }).data.accountNumber as string)
       : null;
 
-  const prioritized = rawAccountNumber
-    ? [
-        ...configs.filter((cfg) => cfg.PAYOS_ACCOUNT_NUMBER === rawAccountNumber),
-        ...configs.filter((cfg) => cfg.PAYOS_ACCOUNT_NUMBER !== rawAccountNumber),
-      ]
-    : configs;
+  const { candidates: initialCandidates, exhaustedAll } =
+    await resolvePaymentConfigsForWebhook(rawAccountNumber);
+  if (initialCandidates.length === 0) {
+    throw new ApiFault("PAYMENT_PROVIDER_UNAVAILABLE");
+  }
 
-  let matchedConfig: PayosStoreConfig | null = null;
-  let gateway: PayosGateway | null = null;
-  let verified: unknown = null;
-  for (const cfg of prioritized) {
-    const candidateGateway = new PayosGateway(cfg);
-    try {
-      verified = await candidateGateway.verifyWebhook(body);
-      matchedConfig = cfg;
-      gateway = candidateGateway;
-      break;
-    } catch (error) {
-      if (error instanceof ApiFault && error.code === "UNAUTHORIZED") {
-        continue;
+  const tryVerifyAgainst = async (configs: PayosStoreConfig[]) => {
+    for (const cfg of configs) {
+      const candidateGateway = new PayosGateway(cfg);
+      try {
+        const verified = await candidateGateway.verifyWebhook(body);
+        return { matchedConfig: cfg, gateway: candidateGateway, verified };
+      } catch (error) {
+        if (error instanceof ApiFault && error.code === "UNAUTHORIZED") {
+          continue;
+        }
+        throw error;
       }
-      throw error;
+    }
+    return null;
+  };
+
+  let verifiedMatch = await tryVerifyAgainst(initialCandidates);
+  if (!verifiedMatch && !exhaustedAll) {
+    const triedStores = new Set(initialCandidates.map((c) => c.PAYOS_STORE_ID));
+    const remaining = (await resolveAllPaymentConfigs()).filter(
+      (c) => !triedStores.has(c.PAYOS_STORE_ID),
+    );
+    if (remaining.length > 0) {
+      verifiedMatch = await tryVerifyAgainst(remaining);
     }
   }
-  if (!matchedConfig || !gateway || verified === null) {
+  if (!verifiedMatch) {
     throw new ApiFault("UNAUTHORIZED");
   }
 
+  const { matchedConfig, gateway, verified } = verifiedMatch;
   const event = gateway.parseEvent(verified);
   const inbox = await paymentRpc<{ id: string }>("p4_ingest", {
     input: {
@@ -270,7 +276,7 @@ export function verifyReconcileSecret(request: Request) {
 export function verifyReconcileCronSecret(request: Request) {
   verifyInternalBearerSecret(request, "CRON_SECRET");
 }
-async function reconcileChannel(env: PayosStoreConfig) {
+async function reconcileChannel(env: PayosStoreConfig, processEvents: boolean) {
   const scope = payosChannelMeta(env);
   const jobs = await paymentRpc<{
     events: Array<{ id: string; storeId: string | null }>;
@@ -279,28 +285,30 @@ async function reconcileChannel(env: PayosStoreConfig) {
     "p4_payment_execute",
     { action: "reconcile_jobs", input: scope },
   );
-  const eventGroups = new Map<string | null, string[]>();
-  for (const { id, storeId } of jobs.events) {
-    const ids = eventGroups.get(storeId) ?? [];
-    ids.push(id);
-    eventGroups.set(storeId, ids);
-  }
   let retried = 0;
   let failedEvents = 0;
-  for (const [storeId, ids] of eventGroups) {
-    for (let start = 0; start < ids.length; start += 10) {
-      const batch = ids.slice(start, start + 10);
-      try {
-        const result = await paymentRpc<{ retried: number; failed: number; deferred: boolean }>(
-          "p4_payment_execute",
-          { action: "reconcile_events", input: { storeId, ids: batch } },
-        );
-        retried += result.retried;
-        failedEvents += result.failed;
-        if (result.deferred) break;
-      } catch {
-        failedEvents += batch.length;
-        break;
+  if (processEvents) {
+    const eventGroups = new Map<string | null, string[]>();
+    for (const { id, storeId } of jobs.events) {
+      const ids = eventGroups.get(storeId) ?? [];
+      ids.push(id);
+      eventGroups.set(storeId, ids);
+    }
+    for (const [storeId, ids] of eventGroups) {
+      for (let start = 0; start < ids.length; start += 10) {
+        const batch = ids.slice(start, start + 10);
+        try {
+          const result = await paymentRpc<{ retried: number; failed: number; deferred: boolean }>(
+            "p4_payment_execute",
+            { action: "reconcile_events", input: { storeId, ids: batch } },
+          );
+          retried += result.retried;
+          failedEvents += result.failed;
+          if (result.deferred) break;
+        } catch {
+          failedEvents += batch.length;
+          break;
+        }
       }
     }
   }
@@ -367,8 +375,8 @@ export async function reconcilePayments() {
     failedEvents: 0,
     failedIntents: 0,
   };
-  for (const cfg of configs) {
-    const result = await reconcileChannel(cfg);
+  for (let i = 0; i < configs.length; i++) {
+    const result = await reconcileChannel(configs[i], i === 0);
     summary.retried += result.retried;
     summary.checked += result.checked;
     summary.failedEvents += result.failedEvents;

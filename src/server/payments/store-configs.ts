@@ -1,5 +1,6 @@
 import "server-only";
 import { ApiFault } from "@/server/security/api";
+import { traceEvent } from "@/server/security/trace";
 import type { AdminStorePayosConfigSummary } from "@/types/contracts/admin";
 import { paymentDatabase } from "./database";
 import {
@@ -131,14 +132,50 @@ export async function resolvePaymentConfigForStore(
   return paymentConfigForStore(storeId);
 }
 
+function tryHydrateDbRowToPayosConfig(
+  row: StorePaymentConfigDbRow,
+): PayosStoreConfig | null {
+  try {
+    return hydrateDbRowToPayosConfig(row);
+  } catch {
+    traceEvent("payment.reconcile_failed");
+    return null;
+  }
+}
+
+async function fetchDbRowsByAccountNumber(
+  accountNumber: string,
+): Promise<StorePaymentConfigDbRow[]> {
+  const { data, error } = await paymentDatabase()
+    .from("store_payment_configs")
+    .select(
+      "store_id, provider, client_id, channel_hash, account_number, return_origin, encrypted_secrets, encryption_key_id, enabled, updated_by, created_at, updated_at",
+    )
+    .eq("provider", "payos")
+    .eq("enabled", true)
+    .eq("account_number", accountNumber)
+    .returns<StorePaymentConfigDbRow[]>();
+  if (error) {
+    throw new ApiFault("INTERNAL_ERROR");
+  }
+  return data ?? [];
+}
+
 /**
  * Resolves all active PayOS channels across DB vault and `.env` fallback.
  * Enabled DB rows override `.env` entries for the same store; disabled DB rows suppress `.env` for that store.
+ * Isolates decryption/config faults per store so one broken store never breaks other active stores.
  */
 export async function resolveAllPaymentConfigs(): Promise<PayosStoreConfig[]> {
   const byStore = new Map<string, PayosStoreConfig>();
-  for (const envCfg of listPaymentConfigs()) {
-    byStore.set(envCfg.PAYOS_STORE_ID, envCfg);
+  let envError: unknown = null;
+  try {
+    for (const envCfg of listPaymentConfigs()) {
+      byStore.set(envCfg.PAYOS_STORE_ID, envCfg);
+    }
+  } catch (error) {
+    envError = error;
+    traceEvent("payment.reconcile_failed");
   }
 
   const dbRows = await fetchAllDbRows();
@@ -147,9 +184,61 @@ export async function resolveAllPaymentConfigs(): Promise<PayosStoreConfig[]> {
       byStore.delete(row.store_id);
       continue;
     }
-    byStore.set(row.store_id, hydrateDbRowToPayosConfig(row));
+    const hydrated = tryHydrateDbRowToPayosConfig(row);
+    if (hydrated) {
+      byStore.set(row.store_id, hydrated);
+    } else {
+      byStore.delete(row.store_id);
+    }
+  }
+
+  if (byStore.size === 0 && envError) {
+    throw envError;
   }
   return Array.from(byStore.values());
+}
+
+/**
+ * Fast indexed lookup for PayOS webhook verification using `idx_store_payment_configs_account_enabled`.
+ * Avoids decrypting unrelated stores on the hot webhook path.
+ */
+export async function resolvePaymentConfigsForWebhook(
+  accountNumber: string | null,
+): Promise<{ candidates: PayosStoreConfig[]; exhaustedAll: boolean }> {
+  const trimmedAccount = accountNumber?.trim() || null;
+  if (!trimmedAccount) {
+    return { candidates: await resolveAllPaymentConfigs(), exhaustedAll: true };
+  }
+
+  const byStore = new Map<string, PayosStoreConfig>();
+  const dbRows = await fetchDbRowsByAccountNumber(trimmedAccount);
+  const dbStoreIds = new Set(dbRows.map((r) => r.store_id));
+
+  for (const row of dbRows) {
+    const hydrated = tryHydrateDbRowToPayosConfig(row);
+    if (hydrated) {
+      byStore.set(row.store_id, hydrated);
+    }
+  }
+
+  try {
+    for (const envCfg of listPaymentConfigs()) {
+      if (
+        envCfg.PAYOS_ACCOUNT_NUMBER === trimmedAccount &&
+        !dbStoreIds.has(envCfg.PAYOS_STORE_ID)
+      ) {
+        byStore.set(envCfg.PAYOS_STORE_ID, envCfg);
+      }
+    }
+  } catch {
+    traceEvent("payment.reconcile_failed");
+  }
+
+  if (byStore.size > 0) {
+    return { candidates: Array.from(byStore.values()), exhaustedAll: false };
+  }
+
+  return { candidates: await resolveAllPaymentConfigs(), exhaustedAll: true };
 }
 
 function buildSummaryForStore(
