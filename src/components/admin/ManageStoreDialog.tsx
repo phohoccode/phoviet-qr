@@ -1,13 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
-  Loader2,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
   Plus,
   RefreshCw,
   Save,
+  Settings2,
   ShieldAlert,
   Sparkles,
   Trash2,
@@ -32,7 +36,16 @@ import type {
   StoreStatus,
   StoreType,
 } from "@/types/contracts/store-profile";
-import { Input } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Input,
+  SegmentedControl,
+  Select,
+} from "@/components/ui";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
 
 interface ManageStoreDialogProps {
   store: AdminStoreSummary | null;
@@ -49,6 +62,9 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
   onClose,
   onUpdated,
 }) => {
+  useScrollLock(Boolean(store));
+
+  const titleId = useId();
   const [activeTab, setActiveTab] = useState<DialogTab>("config");
   const [name, setName] = useState(store?.name ?? "");
   const [slug, setSlug] = useState(store?.slug ?? "");
@@ -84,8 +100,10 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
   // Accounts form state
   const [ownerEmail, setOwnerEmail] = useState(store?.owner?.email ?? "");
   const [ownerPassword, setOwnerPassword] = useState("");
+  const [showOwnerPassword, setShowOwnerPassword] = useState(false);
   const [kdsEmail, setKdsEmail] = useState("");
   const [kdsPassword, setKdsPassword] = useState("");
+  const [showKdsPassword, setShowKdsPassword] = useState(false);
   const [kdsTtlDays, setKdsTtlDays] = useState(30);
 
   // Seed state
@@ -95,6 +113,23 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const { isClosing, handleAnimatedClose: closeDialog } =
+    useAnimatedDialogClose(onClose);
+  const handleAnimatedClose = useCallback(() => {
+    if (!isBusy) closeDialog();
+  }, [isBusy, closeDialog]);
+
+  useEffect(() => {
+    if (!store) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isBusy) {
+        handleAnimatedClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [store, isBusy, handleAnimatedClose]);
 
   if (!store) return null;
 
@@ -282,74 +317,91 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[1.5px] p-3 sm:p-4 overflow-y-auto"
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs overflow-y-auto ${
+        isClosing
+          ? "animate-dialog-backdrop-out"
+          : "animate-dialog-backdrop-in"
+      }`}
       role="dialog"
       aria-modal="true"
-      aria-label={`Quản lý ${store.name}`}
+      aria-labelledby={titleId}
+      onClick={handleAnimatedClose}
     >
-      <div className="w-full max-w-3xl bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto flex flex-col max-h-[90dvh]">
+      <div
+        className={`w-full sm:max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl border-t border-slate-200 sm:border sm:border-slate-200 shadow-none sm:shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[calc(100dvh-1.5rem)] ${
+          isClosing
+            ? "animate-sheet-slide-down sm:animate-dialog-card-out"
+            : "animate-sheet-slide-up sm:animate-dialog-card-in"
+        }`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Mobile grab handle */}
+        <div className="sm:hidden pt-3 pb-1 flex justify-center shrink-0 bg-white">
+          <div className="w-10 h-1.5 rounded-full bg-slate-300" />
+        </div>
+
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-slate-900 truncate">
-                {store.name}
-              </h2>
-              <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                  store.status === "active"
-                    ? "bg-emerald-50 text-[#1D725E]"
-                    : "bg-rose-50 text-rose-700"
-                }`}
-              >
-                {store.status === "active" ? "Đang hoạt động" : "Đang khóa"}
-              </span>
+        <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
+              <Settings2 className="w-4 h-4" aria-hidden="true" />
             </div>
-            <p className="text-[11px] font-mono text-slate-400 mt-0.5">
-              ID: {store.id}
-            </p>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2
+                  id={titleId}
+                  className="text-base font-semibold text-slate-900 truncate"
+                >
+                  {store.name}
+                </h2>
+                <Badge
+                  variant={store.status === "active" ? "success" : "error"}
+                  size="sm"
+                >
+                  {store.status === "active" ? "Đang hoạt động" : "Đang khóa"}
+                </Badge>
+              </div>
+              <p className="text-[11px] font-mono text-slate-400 mt-0.5 truncate">
+                ID: {store.id}
+              </p>
+            </div>
           </div>
           <button
             type="button"
             disabled={isBusy}
-            onClick={onClose}
-            className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center"
-            aria-label="Đóng"
+            onClick={handleAnimatedClose}
+            className="w-10 h-10 shrink-0 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+            aria-label="Đóng hộp thoại"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Tabs */}
-        <div className="px-5 pt-3 border-b border-slate-100 flex items-center gap-2 shrink-0">
-          {(
-            [
+        {/* Flat Segmented Tabs */}
+        <div className="px-4 sm:px-5 py-2.5 border-b border-slate-100 bg-slate-50/50 shrink-0 overflow-x-auto no-scrollbar">
+          <SegmentedControl
+            size="sm"
+            value={activeTab}
+            disabled={isBusy}
+            onChange={(nextTab) => {
+              setActiveTab(nextTab);
+              setError(null);
+              setNotice(null);
+            }}
+            options={[
               { id: "config", label: "Cấu hình & Trạm bếp" },
-              { id: "accounts", label: "Chủ quán & KDS" },
+              {
+                id: "accounts",
+                label: "Chủ quán & KDS",
+                badge: store.kdsDevices.length || undefined,
+              },
               { id: "seed", label: "Dữ liệu mẫu" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                setActiveTab(tab.id);
-                setError(null);
-                setNotice(null);
-              }}
-              className={`px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-                activeTab === tab.id
-                  ? "border-[#35977D] text-[#1D725E]"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+            ]}
+          />
         </div>
 
         {/* Body */}
-        <div className="p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 overscroll-contain">
           {error && (
             <div
               role="alert"
@@ -379,6 +431,7 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                   </label>
                   <Input
                     value={name}
+                    disabled={isBusy}
                     onChange={(e) => setName(e.target.value)}
                   />
                 </div>
@@ -388,6 +441,7 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                   </label>
                   <Input
                     value={slug}
+                    disabled={isBusy}
                     onChange={(e) => setSlug(e.target.value)}
                     placeholder="vd: quan-pho-viet"
                   />
@@ -396,42 +450,43 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                   <label className="block text-xs font-semibold text-slate-700">
                     Loại quán
                   </label>
-                  <select
+                  <Select
                     value={storeType}
+                    disabled={isBusy}
                     onChange={(e) => setStoreType(e.target.value as StoreType)}
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm bg-white"
                   >
                     {storeTypes.map((t) => (
                       <option key={t.type} value={t.type}>
                         {t.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-slate-700">
                     Trạng thái quán
                   </label>
-                  <select
+                  <Select
                     value={status}
+                    disabled={isBusy}
                     onChange={(e) => setStatus(e.target.value as StoreStatus)}
-                    className="w-full min-h-[42px] rounded-xl border border-slate-200 px-3 text-sm bg-white"
                   >
                     <option value="active">Đang hoạt động (Active)</option>
                     <option value="suspended">Tạm khóa (Suspended)</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 
-              <div className="space-y-2.5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div className="space-y-2.5 p-4 rounded-xl bg-slate-50/70 border border-slate-200/80">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-900">
                     Danh sách trạm Kitchen / Pha chế
                   </span>
                   <button
                     type="button"
+                    disabled={isBusy}
                     onClick={handleAddStation}
-                    className="text-xs font-semibold text-[#1D725E] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-semibold text-[#1D725E] hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Thêm trạm
@@ -443,25 +498,28 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                     <div key={`${st.key}-${idx}`} className="flex items-center gap-2">
                       <Input
                         value={st.key}
+                        disabled={isBusy}
                         onChange={(e) =>
                           handleStationChange(idx, "key", e.target.value)
                         }
                         placeholder="key (vd: bar)"
-                        className="w-36 font-mono text-xs"
+                        containerClassName="w-36 shrink-0"
+                        className="font-mono text-xs"
                       />
                       <Input
                         value={st.label}
+                        disabled={isBusy}
                         onChange={(e) =>
                           handleStationChange(idx, "label", e.target.value)
                         }
                         placeholder="Tên hiển thị (vd: Quầy pha chế)"
-                        className="flex-1 text-xs"
+                        className="text-xs"
                       />
                       <button
                         type="button"
-                        disabled={stations.length <= 1}
+                        disabled={isBusy || stations.length <= 1}
                         onClick={() => handleRemoveStation(idx)}
-                        className="w-9 h-9 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-40 flex items-center justify-center"
+                        className="w-9 h-9 shrink-0 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-40 flex items-center justify-center cursor-pointer"
                         aria-label="Xóa trạm"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -471,64 +529,55 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl border border-slate-200">
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={acceptingOrders}
-                    onChange={(e) => setAcceptingOrders(e.target.checked)}
-                    className="w-4 h-4 accent-[#35977D]"
-                  />
-                  <span>Cho phép nhận đơn</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={enableDineIn}
-                    onChange={(e) => setEnableDineIn(e.target.checked)}
-                    className="w-4 h-4 accent-[#35977D]"
-                  />
-                  <span>Bật phục vụ Tại bàn (tab Bàn)</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={enableTakeaway}
-                    onChange={(e) => setEnableTakeaway(e.target.checked)}
-                    className="w-4 h-4 accent-[#35977D]"
-                  />
-                  <span>Bật Mang đi</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={enableStationSplit}
-                    onChange={(e) => setEnableStationSplit(e.target.checked)}
-                    className="w-4 h-4 accent-[#35977D]"
-                  />
-                  <span>Chia nhóm món theo trạm</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showSummaryBar}
-                    onChange={(e) => setShowSummaryBar(e.target.checked)}
-                    className="w-4 h-4 accent-[#35977D]"
-                  />
-                  <span>KDS: Hiện thanh cộng dồn món</span>
-                </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl border border-slate-200/80">
+                <Checkbox
+                  size="sm"
+                  checked={acceptingOrders}
+                  disabled={isBusy}
+                  onCheckedChange={setAcceptingOrders}
+                  label="Cho phép nhận đơn"
+                />
+                <Checkbox
+                  size="sm"
+                  checked={enableDineIn}
+                  disabled={isBusy}
+                  onCheckedChange={setEnableDineIn}
+                  label="Bật phục vụ Tại bàn (tab Bàn)"
+                />
+                <Checkbox
+                  size="sm"
+                  checked={enableTakeaway}
+                  disabled={isBusy}
+                  onCheckedChange={setEnableTakeaway}
+                  label="Bật Mang đi"
+                />
+                <Checkbox
+                  size="sm"
+                  checked={enableStationSplit}
+                  disabled={isBusy}
+                  onCheckedChange={setEnableStationSplit}
+                  label="Chia nhóm món theo trạm"
+                />
+                <Checkbox
+                  size="sm"
+                  checked={showSummaryBar}
+                  disabled={isBusy}
+                  onCheckedChange={setShowSummaryBar}
+                  label="KDS: Hiện thanh cộng dồn món"
+                />
                 <div className="flex items-center gap-2 text-xs text-slate-700">
-                  <span className="shrink-0">Layout KDS:</span>
-                  <select
+                  <span className="shrink-0 font-medium">Layout KDS:</span>
+                  <Select
+                    controlSize="sm"
                     value={layoutMode}
+                    disabled={isBusy}
                     onChange={(e) =>
                       setLayoutMode(e.target.value as KitchenLayoutMode)
                     }
-                    className="flex-1 rounded-lg border border-slate-200 px-2 py-1 text-xs bg-white"
                   >
                     <option value="batch_summary">Gom mẻ (Phở/Cơm)</option>
                     <option value="ticket_detail">Chi tiết ly (Cafe/Trà)</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 
@@ -538,44 +587,43 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                 </label>
                 <Input
                   value={receiptFooter}
+                  disabled={isBusy}
                   onChange={(e) => setReceiptFooter(e.target.value)}
                   placeholder="Cảm ơn quý khách!"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                <button
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   disabled={isBusy}
                   onClick={() => handleSaveConfig(true)}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer"
+                  leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
                   Đặt lại theo mặc định loại quán
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
-                  disabled={isBusy}
+                  variant="primary"
+                  size="md"
+                  isLoading={isBusy}
                   onClick={() => handleSaveConfig(false)}
-                  className="px-5 py-2.5 rounded-xl bg-[#35977D] hover:bg-[#2a7d67] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                  leftIcon={<Save className="w-4 h-4" />}
                 >
-                  {isBusy ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Save className="w-4 h-4" />
-                  )}
                   Lưu cấu hình quán
-                </button>
+                </Button>
               </div>
             </div>
           )}
 
           {activeTab === "accounts" && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               {/* Owner assignment */}
               <form
                 onSubmit={handleAssignOwner}
-                className="p-4 rounded-2xl border border-slate-200 space-y-3"
+                className="p-4 rounded-xl border border-slate-200/80 space-y-3"
               >
                 <div className="flex items-center gap-2">
                   <UserCheck className="w-4 h-4 text-[#35977D]" />
@@ -593,28 +641,50 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                   <Input
                     type="email"
                     required
+                    disabled={isBusy}
                     value={ownerEmail}
                     onChange={(e) => setOwnerEmail(e.target.value)}
                     placeholder="Email chủ quán"
+                    leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
                   />
                   <Input
-                    type="password"
+                    type={showOwnerPassword ? "text" : "password"}
+                    disabled={isBusy}
                     value={ownerPassword}
                     onChange={(e) => setOwnerPassword(e.target.value)}
                     placeholder="Mật khẩu mới (bỏ trống nếu giữ cũ)"
+                    leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
+                    rightIconClassName="right-1"
+                    rightIcon={
+                      <button
+                        type="button"
+                        onClick={() => setShowOwnerPassword((v) => !v)}
+                        className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                        aria-label={
+                          showOwnerPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+                        }
+                      >
+                        {showOwnerPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    }
                   />
                 </div>
-                <button
+                <Button
                   type="submit"
+                  variant="secondary"
+                  size="sm"
                   disabled={isBusy}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   Cập nhật / Đổi chủ quán
-                </button>
+                </Button>
               </form>
 
               {/* KDS devices */}
-              <div className="p-4 rounded-2xl border border-slate-200 space-y-4">
+              <div className="p-4 rounded-xl border border-slate-200/80 space-y-4">
                 <div className="flex items-center gap-2">
                   <Tv className="w-4 h-4 text-[#35977D]" />
                   <h3 className="text-xs font-bold text-slate-900">
@@ -623,11 +693,11 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                 </div>
 
                 {store.kdsDevices.length > 0 && (
-                  <div className="space-y-2">
+                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-slate-50/50">
                     {store.kdsDevices.map((dev) => (
                       <div
                         key={dev.authUserId}
-                        className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2"
+                        className="p-3 flex flex-wrap items-center justify-between gap-2"
                       >
                         <div>
                           <div className="text-xs font-semibold text-slate-800">
@@ -644,32 +714,36 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                                   : "text-rose-600 font-semibold"
                               }
                             >
-                              {dev.active ? "Đang hoạt động" : "Đã thu hồi / hết hạn"}
+                              {dev.active
+                                ? "Đang hoạt động"
+                                : "Đã thu hồi / hết hạn"}
                             </span>
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="xs"
                             disabled={isBusy}
                             onClick={() =>
                               handleManageKds(dev.authUserId, "renew")
                             }
-                            className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
                           >
                             Gia hạn 30 ngày
-                          </button>
+                          </Button>
                           {dev.active && (
-                            <button
+                            <Button
                               type="button"
+                              variant="danger"
+                              size="xs"
                               disabled={isBusy}
                               onClick={() =>
                                 handleManageKds(dev.authUserId, "revoke")
                               }
-                              className="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
                             >
                               Thu hồi
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -679,7 +753,7 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
 
                 <form
                   onSubmit={handleProvisionKds}
-                  className="pt-2 border-t border-slate-100 space-y-3"
+                  className="pt-3 border-t border-slate-100 space-y-3"
                 >
                   <div className="text-xs font-semibold text-slate-700">
                     Cấp thêm tài khoản KDS cho quán
@@ -688,40 +762,63 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                     <Input
                       type="email"
                       required
+                      disabled={isBusy}
                       value={kdsEmail}
                       onChange={(e) => setKdsEmail(e.target.value)}
                       placeholder="kds-bep@quan.vn"
+                      leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
                     />
                     <Input
-                      type="password"
+                      type={showKdsPassword ? "text" : "password"}
                       required
+                      disabled={isBusy}
                       value={kdsPassword}
                       onChange={(e) => setKdsPassword(e.target.value)}
                       placeholder="Mật khẩu (>= 12 ký tự)"
+                      leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
+                      rightIconClassName="right-1"
+                      rightIcon={
+                        <button
+                          type="button"
+                          onClick={() => setShowKdsPassword((v) => !v)}
+                          className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                          aria-label={
+                            showKdsPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+                          }
+                        >
+                          {showKdsPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      }
                     />
                     <Input
                       type="number"
                       min={1}
                       max={365}
+                      disabled={isBusy}
                       value={kdsTtlDays}
                       onChange={(e) => setKdsTtlDays(Number(e.target.value))}
                       placeholder="Số ngày (30)"
                     />
                   </div>
-                  <button
+                  <Button
                     type="submit"
+                    variant="primary"
+                    size="sm"
                     disabled={isBusy}
-                    className="px-4 py-2 rounded-xl bg-[#35977D] hover:bg-[#2a7d67] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                   >
                     Cấp tài khoản KDS
-                  </button>
+                  </Button>
                 </form>
               </div>
             </div>
           )}
 
           {activeTab === "seed" && (
-            <div className="p-4 rounded-2xl border border-slate-200 space-y-4">
+            <div className="p-4 rounded-xl border border-slate-200/80 space-y-4">
               <div className="flex items-start gap-2.5">
                 <Sparkles className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5" />
                 <div>
@@ -735,25 +832,21 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4">
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={seedSampleTables}
-                    onChange={(e) => setSeedSampleTables(e.target.checked)}
-                    className="w-4 h-4 accent-[#35977D]"
-                  />
-                  <span>Seed bàn & QR mẫu</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={seedSampleMenu}
-                    onChange={(e) => setSeedSampleMenu(e.target.checked)}
-                    className="w-4 h-4 accent-[#35977D]"
-                  />
-                  <span>Seed danh mục & món mẫu</span>
-                </label>
+              <div className="flex flex-col sm:flex-row gap-4 py-2">
+                <Checkbox
+                  size="sm"
+                  checked={seedSampleTables}
+                  disabled={isBusy}
+                  onCheckedChange={setSeedSampleTables}
+                  label="Seed bàn & QR mẫu"
+                />
+                <Checkbox
+                  size="sm"
+                  checked={seedSampleMenu}
+                  disabled={isBusy}
+                  onCheckedChange={setSeedSampleMenu}
+                  label="Seed danh mục & món mẫu"
+                />
               </div>
 
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start gap-2">
@@ -764,19 +857,17 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                 </span>
               </div>
 
-              <button
+              <Button
                 type="button"
-                disabled={isBusy || (!seedSampleTables && !seedSampleMenu)}
+                variant="primary"
+                size="md"
+                isLoading={isBusy}
+                disabled={!seedSampleTables && !seedSampleMenu}
                 onClick={handleSeedPreset}
-                className="px-4 py-2.5 rounded-xl bg-[#35977D] hover:bg-[#2a7d67] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                leftIcon={<Sparkles className="w-4 h-4" />}
               >
-                {isBusy ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Sparkles className="w-4 h-4" />
-                )}
                 Chạy Seed dữ liệu mẫu
-              </button>
+              </Button>
             </div>
           )}
         </div>

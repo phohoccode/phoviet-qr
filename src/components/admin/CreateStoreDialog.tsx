@@ -1,14 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
-import { AlertCircle, Loader2, Plus, Store, X } from "lucide-react";
+import React, { useCallback, useEffect, useId, useState } from "react";
+import {
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  Plus,
+  Store,
+  X,
+} from "lucide-react";
 import { createAdminStoreApi } from "@/features/admin/api-client";
 import type {
   AdminStoreSummary,
   AdminStoreTypeOption,
 } from "@/types/contracts/admin";
 import type { StoreType } from "@/types/contracts/store-profile";
-import { Input } from "@/components/ui";
+import { Badge, Button, Checkbox, Input } from "@/components/ui";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
 
 interface CreateStoreDialogProps {
   isOpen: boolean;
@@ -23,6 +34,9 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
   onClose,
   onCreated,
 }) => {
+  useScrollLock(isOpen);
+
+  const titleId = useId();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [storeType, setStoreType] = useState<StoreType>("pho_noodle");
@@ -31,11 +45,30 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
   const [createOwner, setCreateOwner] = useState(true);
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerPassword, setOwnerPassword] = useState("");
+  const [showOwnerPassword, setShowOwnerPassword] = useState(false);
   const [createKds, setCreateKds] = useState(false);
   const [kdsEmail, setKdsEmail] = useState("");
   const [kdsPassword, setKdsPassword] = useState("");
+  const [showKdsPassword, setShowKdsPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const { isClosing, handleAnimatedClose: closeDialog } =
+    useAnimatedDialogClose(onClose);
+  const handleAnimatedClose = useCallback(() => {
+    if (!isSubmitting) closeDialog();
+  }, [isSubmitting, closeDialog]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isSubmitting) {
+        handleAnimatedClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, isSubmitting, handleAnimatedClose]);
 
   if (!isOpen) return null;
 
@@ -53,12 +86,16 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
     }
 
     if (createOwner && (!ownerEmail.trim() || ownerPassword.length < 8)) {
-      setError("Tài khoản chủ quán cần email hợp lệ và mật khẩu tối thiểu 8 ký tự.");
+      setError(
+        "Tài khoản chủ quán cần email hợp lệ và mật khẩu tối thiểu 8 ký tự.",
+      );
       return;
     }
 
     if (createKds && (!kdsEmail.trim() || kdsPassword.length < 12)) {
-      setError("Tài khoản KDS cần email hợp lệ và mật khẩu tối thiểu 12 ký tự.");
+      setError(
+        "Tài khoản KDS cần email hợp lệ và mật khẩu tối thiểu 12 ký tự.",
+      );
       return;
     }
 
@@ -95,7 +132,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
       setKdsEmail("");
       setKdsPassword("");
       onCreated(result.store);
-      onClose();
+      closeDialog();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Không thể tạo quán mới.",
@@ -107,22 +144,43 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[1.5px] p-3 sm:p-4 overflow-y-auto"
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs overflow-y-auto ${
+        isClosing
+          ? "animate-dialog-backdrop-out"
+          : "animate-dialog-backdrop-in"
+      }`}
       role="dialog"
       aria-modal="true"
-      aria-label="Tạo quán mới"
+      aria-labelledby={titleId}
+      onClick={handleAnimatedClose}
     >
-      <div className="w-full max-w-2xl bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center">
-              <Store className="w-4 h-4" />
+      <div
+        className={`w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-2xl border-t border-slate-200 sm:border sm:border-slate-200 shadow-none sm:shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[calc(100dvh-1.5rem)] ${
+          isClosing
+            ? "animate-sheet-slide-down sm:animate-dialog-card-out"
+            : "animate-sheet-slide-up sm:animate-dialog-card-in"
+        }`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Mobile grab handle */}
+        <div className="sm:hidden pt-3 pb-1 flex justify-center shrink-0 bg-white">
+          <div className="w-10 h-1.5 rounded-full bg-slate-300" />
+        </div>
+
+        {/* Header */}
+        <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
+              <Store className="w-4 h-4" aria-hidden="true" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
+            <div className="min-w-0">
+              <h2
+                id={titleId}
+                className="text-base font-semibold text-slate-900 truncate"
+              >
                 Tạo quán mới theo mô hình
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Chọn loại quán để tự động nạp cấu hình bếp, tính năng và dữ liệu mẫu.
               </p>
             </div>
@@ -130,213 +188,245 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
           <button
             type="button"
             disabled={isSubmitting}
-            onClick={onClose}
-            className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center"
-            aria-label="Đóng"
+            onClick={handleAnimatedClose}
+            className="w-10 h-10 shrink-0 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+            aria-label="Đóng hộp thoại"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="p-5 space-y-5 max-h-[82dvh] overflow-y-auto"
+          className="flex flex-col flex-1 min-h-0 overflow-hidden"
         >
-          {error && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2"
-            >
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
+          <div className="p-4 sm:p-5 space-y-5 overflow-y-auto flex-1 overscroll-contain">
+            {error && (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="space-y-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Tên quán <span className="text-rose-500">*</span>
+                </label>
+                <Input
+                  value={name}
+                  disabled={isSubmitting}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="VD: Cà phê Mộc Sài Gòn"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Slug định danh (tùy chọn)
+                </label>
+                <Input
+                  value={slug}
+                  disabled={isSubmitting}
+                  onChange={(e) => setSlug(e.target.value)}
+                  placeholder="vd: cafe-moc-saigon"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
               <label className="block text-xs font-semibold text-slate-700">
-                Tên quán *
+                Loại quán (Preset)
               </label>
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="VD: Cà phê Mộc Sài Gòn"
-                required
-              />
-            </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {storeTypes.map((preset) => {
+                  const active = preset.type === storeType;
+                  return (
+                    <button
+                      key={preset.type}
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => setStoreType(preset.type)}
+                      className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
+                        active
+                          ? "border-[#35977D] bg-[#E8F4F0]/55"
+                          : "border-slate-200 hover:border-slate-300 bg-white"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-900">
+                          {preset.label}
+                        </span>
+                        <Badge
+                          variant={active ? "success" : "neutral"}
+                          size="sm"
+                        >
+                          {preset.defaultProfile.kitchen.stations.length} trạm
+                        </Badge>
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                        {preset.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
-                Slug định danh (tùy chọn)
-              </label>
-              <Input
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                placeholder="vd: cafe-moc-saigon"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">
-              Loại quán (Preset)
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {storeTypes.map((preset) => {
-                const active = preset.type === storeType;
-                return (
-                  <button
-                    key={preset.type}
-                    type="button"
-                    onClick={() => setStoreType(preset.type)}
-                    className={`text-left p-3 rounded-2xl border transition-all cursor-pointer ${
-                      active
-                        ? "border-[#35977D] bg-[#E8F4F0]/60 ring-1 ring-[#35977D]"
-                        : "border-slate-200 hover:border-slate-300 bg-white"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900">
-                        {preset.label}
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                        {preset.defaultProfile.kitchen.stations.length} trạm
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                      {preset.description}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-
-            {selectedPreset && (
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600 flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-slate-700">
-                  Trạm bếp mặc định:
-                </span>
-                {selectedPreset.defaultProfile.kitchen.stations.map((st) => (
-                  <span
-                    key={st.key}
-                    className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 font-medium"
-                  >
-                    {st.label} ({st.key})
+              {selectedPreset && (
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-slate-700">
+                    Trạm bếp mặc định:
                   </span>
-                ))}
-              </div>
-            )}
-          </div>
+                  {selectedPreset.defaultProfile.kitchen.stations.map((st) => (
+                    <Badge key={st.key} variant="neutral" size="sm">
+                      {st.label} ({st.key})
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-3 border-y border-slate-100">
+              <Checkbox
                 checked={seedSampleTables}
-                onChange={(e) => setSeedSampleTables(e.target.checked)}
-                className="w-4 h-4 accent-[#35977D]"
+                disabled={isSubmitting}
+                onCheckedChange={setSeedSampleTables}
+                label="Tạo sẵn bàn & mã QR mẫu"
               />
-              <span>Tạo sẵn bàn & mã QR mẫu</span>
-            </label>
-            <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={seedSampleMenu}
-                onChange={(e) => setSeedSampleMenu(e.target.checked)}
-                className="w-4 h-4 accent-[#35977D]"
+                disabled={isSubmitting}
+                onCheckedChange={setSeedSampleMenu}
+                label="Seed thực đơn mẫu theo loại quán"
               />
-              <span>Seed thực đơn mẫu theo loại quán</span>
-            </label>
-          </div>
+            </div>
 
-          {/* Owner Account */}
-          <div className="p-4 rounded-2xl border border-slate-200 space-y-3">
-            <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-xs font-bold text-slate-900">
-                Cấp tài khoản Chủ quán (1 quán = 1 chủ)
-              </span>
-              <input
-                type="checkbox"
+            {/* Owner Account */}
+            <div className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-3">
+              <Checkbox
                 checked={createOwner}
-                onChange={(e) => setCreateOwner(e.target.checked)}
-                className="w-4 h-4 accent-[#35977D]"
+                disabled={isSubmitting}
+                onCheckedChange={setCreateOwner}
+                label={
+                  <span className="block text-xs font-bold leading-4 text-slate-900">
+                    Cấp tài khoản Chủ quán (1 quán = 1 chủ)
+                  </span>
+                }
               />
-            </label>
-            {createOwner && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <Input
-                  type="email"
-                  value={ownerEmail}
-                  onChange={(e) => setOwnerEmail(e.target.value)}
-                  placeholder="owner@quancafe.vn"
-                />
-                <Input
-                  type="password"
-                  value={ownerPassword}
-                  onChange={(e) => setOwnerPassword(e.target.value)}
-                  placeholder="Mật khẩu (>= 8 ký tự)"
-                />
-              </div>
-            )}
-          </div>
+              {createOwner && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <Input
+                    type="email"
+                    disabled={isSubmitting}
+                    value={ownerEmail}
+                    onChange={(e) => setOwnerEmail(e.target.value)}
+                    placeholder="owner@quancafe.vn"
+                    leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
+                  />
+                  <Input
+                    type={showOwnerPassword ? "text" : "password"}
+                    disabled={isSubmitting}
+                    value={ownerPassword}
+                    onChange={(e) => setOwnerPassword(e.target.value)}
+                    placeholder="Mật khẩu (>= 8 ký tự)"
+                    leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
+                    rightIconClassName="right-1"
+                    rightIcon={
+                      <button
+                        type="button"
+                        onClick={() => setShowOwnerPassword((v) => !v)}
+                        className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                        aria-label={
+                          showOwnerPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+                        }
+                      >
+                        {showOwnerPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    }
+                  />
+                </div>
+              )}
+            </div>
 
-          {/* Optional KDS Account */}
-          <div className="p-4 rounded-2xl border border-slate-200 space-y-3">
-            <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-xs font-bold text-slate-900">
-                Cấp sẵn tài khoản màn hình Kitchen (tùy chọn)
-              </span>
-              <input
-                type="checkbox"
+            {/* Optional KDS Account */}
+            <div className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-3">
+              <Checkbox
                 checked={createKds}
-                onChange={(e) => setCreateKds(e.target.checked)}
-                className="w-4 h-4 accent-[#35977D]"
+                disabled={isSubmitting}
+                onCheckedChange={setCreateKds}
+                label={
+                  <span className="block text-xs font-bold leading-4 text-slate-900">
+                    Cấp sẵn tài khoản màn hình Kitchen (tùy chọn)
+                  </span>
+                }
               />
-            </label>
-            {createKds && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <Input
-                  type="email"
-                  value={kdsEmail}
-                  onChange={(e) => setKdsEmail(e.target.value)}
-                  placeholder="kds@quancafe.vn"
-                />
-                <Input
-                  type="password"
-                  value={kdsPassword}
-                  onChange={(e) => setKdsPassword(e.target.value)}
-                  placeholder="Mật khẩu KDS (>= 12 ký tự)"
-                />
-              </div>
-            )}
+              {createKds && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <Input
+                    type="email"
+                    disabled={isSubmitting}
+                    value={kdsEmail}
+                    onChange={(e) => setKdsEmail(e.target.value)}
+                    placeholder="kds@quancafe.vn"
+                    leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
+                  />
+                  <Input
+                    type={showKdsPassword ? "text" : "password"}
+                    disabled={isSubmitting}
+                    value={kdsPassword}
+                    onChange={(e) => setKdsPassword(e.target.value)}
+                    placeholder="Mật khẩu KDS (>= 12 ký tự)"
+                    leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
+                    rightIconClassName="right-1"
+                    rightIcon={
+                      <button
+                        type="button"
+                        onClick={() => setShowKdsPassword((v) => !v)}
+                        className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                        aria-label={
+                          showKdsPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+                        }
+                      >
+                        {showKdsPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    }
+                  />
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
-            <button
+          <div className="px-4 py-3.5 md:px-5 border-t border-slate-100 bg-white flex items-center justify-end gap-2.5 shrink-0">
+            <Button
               type="button"
+              variant="ghost"
+              size="md"
               disabled={isSubmitting}
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+              onClick={handleAnimatedClose}
             >
               Hủy
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-[#35977D] hover:bg-[#2a7d67] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+              variant="primary"
+              size="md"
+              isLoading={isSubmitting}
+              leftIcon={<Plus className="w-4 h-4" aria-hidden="true" />}
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Đang tạo...</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4" />
-                  <span>Tạo quán mới</span>
-                </>
-              )}
-            </button>
+              {isSubmitting ? "Đang tạo quán..." : "Tạo quán ngay"}
+            </Button>
           </div>
         </form>
       </div>

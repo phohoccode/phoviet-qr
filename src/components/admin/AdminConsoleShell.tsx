@@ -20,7 +20,8 @@ import type {
   AdminStoreSummary,
 } from "@/types/contracts/admin";
 import type { StoreType } from "@/types/contracts/store-profile";
-import { Input } from "@/components/ui";
+import { Badge, Button, Input } from "@/components/ui";
+import { AdminOverviewSkeleton } from "./AdminOverviewSkeleton";
 import { CreateStoreDialog } from "./CreateStoreDialog";
 import { ManageStoreDialog } from "./ManageStoreDialog";
 
@@ -118,63 +119,69 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#F7F8F7] text-slate-900">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0F382C] text-white flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-[#1D725E] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="text-[10px] font-bold tracking-wider uppercase text-[#35977D] block">
                 SUPER ADMIN · CHỦ HỆ THỐNG
               </span>
-              <h1 className="text-base font-extrabold text-slate-900 leading-tight">
+              <h1 className="text-base font-bold text-slate-900 leading-tight truncate">
                 Quản lý đa quán ({adminLabel || "Platform Owner"})
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button
               type="button"
+              variant={showAuditLogs ? "secondary" : "outline"}
+              size="sm"
               onClick={() => setShowAuditLogs((v) => !v)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
+              leftIcon={<History className="w-4 h-4" aria-hidden="true" />}
             >
-              <History className="w-4 h-4 text-slate-500" />
-              <span>Nhật ký ({overview.auditLogs.length})</span>
-            </button>
+              Nhật ký ({overview.auditLogs.length})
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={isRefreshing}
               onClick={handleRefresh}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              leftIcon={
+                <RefreshCw
+                  className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+              }
             >
-              <RefreshCw
-                className={`w-4 h-4 text-slate-500 ${isRefreshing ? "animate-spin" : ""}`}
-              />
-              <span>Làm mới</span>
-            </button>
+              Làm mới
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2 rounded-xl bg-[#35977D] hover:bg-[#2a7d67] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              leftIcon={<Plus className="w-4 h-4" aria-hidden="true" />}
             >
-              <Plus className="w-4 h-4" />
-              <span>Tạo quán mới</span>
-            </button>
+              Tạo quán mới
+            </Button>
 
             <form action={logoutAction}>
               <button
                 type="submit"
-                className="p-2.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                 title="Đăng xuất"
                 aria-label="Đăng xuất Super Admin"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4" aria-hidden="true" />
               </button>
             </form>
           </div>
@@ -182,7 +189,7 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
       </header>
 
       {/* Main Content */}
-      <main className="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 space-y-5">
         {refreshError && (
           <div
             role="alert"
@@ -192,230 +199,270 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
           </div>
         )}
 
-        {/* KPI Cards */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>Tổng số quán</span>
-              <Store className="w-4 h-4 text-[#35977D]" />
-            </div>
-            <div className="text-2xl font-black text-slate-900 mt-1.5 tabular-nums">
-              {totals.totalStores}
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>Đang hoạt động</span>
-              <Activity className="w-4 h-4 text-emerald-600" />
-            </div>
-            <div className="text-2xl font-black text-emerald-700 mt-1.5 tabular-nums">
-              {totals.activeStores}
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>Thiết bị KDS active</span>
-              <Tv className="w-4 h-4 text-[#35977D]" />
-            </div>
-            <div className="text-2xl font-black text-slate-900 mt-1.5 tabular-nums">
-              {totals.totalKds}
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>Tổng đơn toàn hệ thống</span>
-              <Utensils className="w-4 h-4 text-[#35977D]" />
-            </div>
-            <div className="text-2xl font-black text-slate-900 mt-1.5 tabular-nums">
-              {totals.totalOrders}
-            </div>
-          </div>
-        </section>
-
-        {/* Filter Bar */}
-        <section className="bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm theo tên quán, slug hoặc email chủ quán..."
-              className="pl-10"
-            />
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0">
-            <button
-              type="button"
-              onClick={() => setTypeFilter("all")}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer ${
-                typeFilter === "all"
-                  ? "bg-[#35977D] text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              Tất cả ({overview.stores.length})
-            </button>
-            {overview.storeTypes.map((t) => (
-              <button
-                key={t.type}
-                type="button"
-                onClick={() => setTypeFilter(t.type)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer ${
-                  typeFilter === t.type
-                    ? "bg-[#35977D] text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* Stores Grid */}
-        {filteredStores.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-10 text-center">
-            <p className="text-sm font-semibold text-slate-700">
-              Chưa có quán nào khớp bộ lọc.
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Bấm &ldquo;Tạo quán mới&rdquo; để khởi tạo một quán theo mô hình bạn muốn.
-            </p>
-          </div>
+        {isRefreshing ? (
+          <AdminOverviewSkeleton includeHeader={false} />
         ) : (
-          <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filteredStores.map((store) => (
-              <article
-                key={store.id}
-                className="bg-white rounded-3xl border border-slate-200/80 p-5 flex flex-col justify-between gap-4 hover:border-[#35977D]/50 transition-colors"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F4F0] text-[#1D725E]">
-                          {storeTypeLabelByKey.get(store.storeType) ??
-                            store.storeType}
-                        </span>
-                        <span
-                          className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                            store.status === "active"
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-rose-50 text-rose-700"
-                          }`}
-                        >
-                          {store.status === "active" ? "Hoạt động" : "Tạm khóa"}
-                        </span>
-                      </div>
-                      <h2 className="text-base font-extrabold text-slate-900 mt-2 truncate">
-                        {store.name}
-                      </h2>
-                      {store.slug && (
-                        <p className="text-xs font-mono text-slate-400">
-                          /{store.slug}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="text-xs text-slate-600 space-y-1">
-                    <div>
-                      <span className="text-slate-400">Chủ quán: </span>
-                      <span className="font-semibold text-slate-800">
-                        {store.owner?.email ?? "Chưa gán"}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {store.profileConfig.kitchen.stations.map((st) => (
-                        <span
-                          key={st.key}
-                          className="text-[11px] px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-medium"
-                        >
-                          {st.label}
-                        </span>
-                      ))}
-                    </div>
+          <>
+            {/* KPI Cards — Modern Flat UI matching DailyRevenueSummaryCards */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+              <div className="p-4 md:p-5 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-500">
+                    Tổng số quán
+                  </span>
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
+                    <Store className="w-4 h-4" aria-hidden="true" />
                   </div>
                 </div>
+                <div className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
+                  {totals.totalStores}
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Tất cả điểm bán trong hệ thống
+                </p>
+              </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 text-xs text-slate-500 tabular-nums">
-                    <span>
-                      <strong className="text-slate-800">
-                        {store.stats.tablesCount}
-                      </strong>{" "}
-                      bàn
-                    </span>
-                    <span>
-                      <strong className="text-slate-800">
-                        {store.stats.menuItemsCount}
-                      </strong>{" "}
-                      món
-                    </span>
-                    <span>
-                      <strong className="text-slate-800">
-                        {store.stats.activeKdsCount}
-                      </strong>{" "}
-                      KDS
-                    </span>
+              <div className="p-4 md:p-5 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-500">
+                    Đang hoạt động
+                  </span>
+                  <div className="w-8 h-8 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
+                    <Activity className="w-4 h-4" aria-hidden="true" />
                   </div>
+                </div>
+                <div className="text-2xl md:text-3xl font-bold text-[#1D725E] tracking-tight tabular-nums">
+                  {totals.activeStores}
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Quán đang mở nhận đơn QR
+                </p>
+              </div>
 
+              <div className="p-4 md:p-5 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-500">
+                    Thiết bị KDS active
+                  </span>
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                    <Tv className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                </div>
+                <div className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
+                  {totals.totalKds}
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Màn hình bếp đang còn hạn
+                </p>
+              </div>
+
+              <div className="p-4 md:p-5 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-500">
+                    Tổng đơn toàn hệ thống
+                  </span>
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                    <Utensils className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                </div>
+                <div className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
+                  {totals.totalOrders}
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Lũy kế đơn qua các quán
+                </p>
+              </div>
+            </section>
+
+            {/* Filter & Search Bar */}
+            <section className="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+              <div className="flex-1 max-w-md">
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm theo tên quán, slug hoặc email chủ quán..."
+                  leftIcon={<Search className="w-4 h-4" aria-hidden="true" />}
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
+                <button
+                  type="button"
+                  onClick={() => setTypeFilter("all")}
+                  className={`h-8 px-3 rounded-lg text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
+                    typeFilter === "all"
+                      ? "bg-[#35977D] text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  Tất cả ({overview.stores.length})
+                </button>
+                {overview.storeTypes.map((t) => (
                   <button
+                    key={t.type}
                     type="button"
-                    onClick={() => setSelectedStoreId(store.id)}
-                    className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => setTypeFilter(t.type)}
+                    className={`h-8 px-3 rounded-lg text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
+                      typeFilter === t.type
+                        ? "bg-[#35977D] text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
                   >
-                    <Settings2 className="w-3.5 h-3.5" />
-                    Quản lý
+                    {t.label}
                   </button>
-                </div>
-              </article>
-            ))}
-          </section>
-        )}
-
-        {/* Audit Logs Panel */}
-        {showAuditLogs && (
-          <section className="bg-white rounded-3xl border border-slate-200/80 p-5 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">
-              Nhật ký thao tác Super Admin gần đây
-            </h3>
-            {overview.auditLogs.length === 0 ? (
-              <p className="text-xs text-slate-500">Chưa có nhật ký nào.</p>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {overview.auditLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-                  >
-                    <div>
-                      <span className="font-mono font-semibold text-[#1D725E]">
-                        {log.action}
-                      </span>
-                      {log.targetStoreName && (
-                        <span className="text-slate-700 font-semibold ml-2">
-                          · {log.targetStoreName}
-                        </span>
-                      )}
-                      {log.adminEmail && (
-                        <span className="text-slate-400 ml-2">
-                          bởi {log.adminEmail}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[11px] text-slate-400 tabular-nums">
-                      {new Date(log.createdAt).toLocaleString("vi-VN")}
-                    </span>
-                  </div>
                 ))}
               </div>
+            </section>
+
+            {/* Stores Grid */}
+            {filteredStores.length === 0 ? (
+              <div className="rounded-xl bg-white border border-slate-200/80 shadow-none p-10 text-center">
+                <p className="text-sm font-semibold text-slate-700">
+                  Chưa có quán nào khớp bộ lọc.
+                </p>
+                <p className="text-xs text-slate-500 mt-1">
+                  Bấm &ldquo;Tạo quán mới&rdquo; để khởi tạo một quán theo mô
+                  hình bạn muốn.
+                </p>
+              </div>
+            ) : (
+              <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {filteredStores.map((store) => (
+                  <article
+                    key={store.id}
+                    className="rounded-xl bg-white border border-slate-200/80 shadow-none p-5 flex flex-col justify-between gap-4 hover:border-[#35977D]/60 transition-colors"
+                  >
+                    <div className="space-y-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Badge variant="success" size="sm">
+                            {storeTypeLabelByKey.get(store.storeType) ??
+                              store.storeType}
+                          </Badge>
+                          <Badge
+                            variant={
+                              store.status === "active" ? "info" : "error"
+                            }
+                            size="sm"
+                          >
+                            {store.status === "active"
+                              ? "Hoạt động"
+                              : "Tạm khóa"}
+                          </Badge>
+                        </div>
+                        <h2 className="text-base font-bold text-slate-900 mt-2.5 truncate">
+                          {store.name}
+                        </h2>
+                        {store.slug && (
+                          <p className="text-xs font-mono text-slate-400 truncate">
+                            /{store.slug}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="text-xs text-slate-600 space-y-2">
+                        <div className="truncate">
+                          <span className="text-slate-400">Chủ quán: </span>
+                          <span className="font-semibold text-slate-800">
+                            {store.owner?.email ?? "Chưa gán"}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {store.profileConfig.kitchen.stations.map((st) => (
+                            <Badge key={st.key} variant="neutral" size="sm">
+                              {st.label}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 text-xs text-slate-500 tabular-nums">
+                        <span>
+                          <strong className="text-slate-800">
+                            {store.stats.tablesCount}
+                          </strong>{" "}
+                          bàn
+                        </span>
+                        <span>
+                          <strong className="text-slate-800">
+                            {store.stats.menuItemsCount}
+                          </strong>{" "}
+                          món
+                        </span>
+                        <span>
+                          <strong className="text-slate-800">
+                            {store.stats.activeKdsCount}
+                          </strong>{" "}
+                          KDS
+                        </span>
+                      </div>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelectedStoreId(store.id)}
+                        leftIcon={
+                          <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        }
+                      >
+                        Quản lý
+                      </Button>
+                    </div>
+                  </article>
+                ))}
+              </section>
             )}
-          </section>
+
+            {/* Audit Logs Panel */}
+            {showAuditLogs && (
+              <section className="rounded-xl bg-white border border-slate-200/80 shadow-none p-5 space-y-3 animate-dialog-card-in">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Nhật ký thao tác Super Admin gần đây
+                  </h3>
+                  <Badge variant="neutral" size="sm">
+                    {overview.auditLogs.length} bản ghi
+                  </Badge>
+                </div>
+                {overview.auditLogs.length === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    Chưa có nhật ký nào.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-slate-100">
+                    {overview.auditLogs.map((log) => (
+                      <div
+                        key={log.id}
+                        className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                      >
+                        <div>
+                          <span className="font-mono font-semibold text-[#1D725E]">
+                            {log.action}
+                          </span>
+                          {log.targetStoreName && (
+                            <span className="text-slate-700 font-semibold ml-2">
+                              · {log.targetStoreName}
+                            </span>
+                          )}
+                          {log.adminEmail && (
+                            <span className="text-slate-400 ml-2">
+                              bởi {log.adminEmail}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-slate-400 tabular-nums">
+                          {new Date(log.createdAt).toLocaleString("vi-VN")}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+          </>
         )}
       </main>
 

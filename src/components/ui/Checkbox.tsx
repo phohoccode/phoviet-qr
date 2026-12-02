@@ -158,18 +158,28 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       );
     }
 
+    const hasDescription = Boolean(description);
+
     return (
       <label
         htmlFor={inputId}
-        className={`flex items-start justify-between gap-3 cursor-pointer select-none ${
+        className={`flex ${hasDescription ? "items-start" : "items-center"} justify-between gap-3 cursor-pointer select-none ${
           disabled ? "cursor-not-allowed opacity-50" : ""
         } ${containerClassName} ${className}`}
       >
-        <div className="flex items-start gap-2.5 min-w-0">
-          <div className="pt-0.5">{checkboxElement}</div>
-          <div className="space-y-0.5 min-w-0">
+        <div
+          className={`flex ${hasDescription ? "items-start" : "items-center"} gap-2.5 min-w-0`}
+        >
+          {hasDescription ? (
+            <div className="flex h-5 items-center shrink-0">
+              {checkboxElement}
+            </div>
+          ) : (
+            checkboxElement
+          )}
+          <div className={hasDescription ? "space-y-0.5 min-w-0" : "min-w-0"}>
             {label && (
-              <span className="text-xs sm:text-sm font-medium text-slate-900 block leading-tight">
+              <span className="text-xs sm:text-sm font-medium text-slate-900 block leading-5">
                 {label}
               </span>
             )}
