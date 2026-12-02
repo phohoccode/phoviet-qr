@@ -18,13 +18,14 @@ import {
   CupSoda,
 } from "lucide-react";
 import type {
-  KitchenStation,
+  KitchenStation as ContractKitchenStation,
   OrderDetail,
   OrderLine,
 } from "../../../../docs/contracts/types";
 import { formatOrderLineVariantLabel } from "@/types/contracts/menu-variants";
 import { formatVndPrice } from "@/lib/format/currency";
-import { resolveOrderLineStation, STATION_LABELS } from "@/lib/orders/station";
+import { resolveOrderLineStation, STATION_LABELS, type KitchenStation } from "@/lib/orders/station";
+import type { StoreProfileConfig } from "@/types/contracts/store-profile";
 import { OwnerStatusBadge } from "../OwnerStatusBadge";
 import { Badge } from "@/components/ui";
 import { isPaymentReviewRequired } from "@/lib/validations/orders";
@@ -41,6 +42,7 @@ export interface OrderDetailPanelProps {
   order:
     | (OrderDetail & { cancellation?: OwnerOrderCancellationView | null })
     | null;
+  storeProfile?: StoreProfileConfig;
   isLoadingDetail?: boolean;
   showFullReceivedAt?: boolean;
   isActionPending?: boolean;
@@ -50,7 +52,7 @@ export interface OrderDetailPanelProps {
   onComplete?: (order: OrderDetail) => Promise<void>;
   onServeItems?: (
     order: OrderDetail,
-    target: { itemIds?: string[]; station?: KitchenStation },
+    target: { itemIds?: string[]; station?: ContractKitchenStation },
   ) => Promise<void>;
   onOpenCashConfirm?: (order: OrderDetail) => void;
   onOpenCancel?: (order: OrderDetail) => void | Promise<void>;
@@ -60,6 +62,7 @@ export interface OrderDetailPanelProps {
 
 export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   order,
+  storeProfile,
   isLoadingDetail = false,
   showFullReceivedAt = false,
   isActionPending = false,
@@ -74,6 +77,73 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   const orderLines = order?.lines;
   const stationGroups = useMemo(() => {
     if (!orderLines || orderLines.length === 0) return [];
+
+    if (storeProfile) {
+      if (!storeProfile.features.enableStationSplit) {
+        const primaryStation =
+          storeProfile.kitchen.stations[0] ?? {
+            key: storeProfile.kitchen.defaultStationKey,
+            label: "Món đặt",
+          };
+        return [
+          {
+            station: primaryStation.key,
+            label: primaryStation.label,
+            items: orderLines,
+            unservedCount: orderLines.filter((i) => !i.served).length,
+          },
+        ];
+      }
+
+      const grouped = new Map<string, OrderLine[]>();
+      for (const line of orderLines) {
+        const st = resolveOrderLineStation(
+          {
+            station: line.station,
+            categoryName: line.categoryName,
+            name: line.name,
+          },
+          storeProfile,
+        );
+        const list = grouped.get(st);
+        if (list) list.push(line);
+        else grouped.set(st, [line]);
+      }
+
+      const groups: {
+        station: KitchenStation;
+        label: string;
+        items: OrderLine[];
+        unservedCount: number;
+      }[] = [];
+
+      for (const cfg of storeProfile.kitchen.stations) {
+        const items = grouped.get(cfg.key);
+        if (items && items.length > 0) {
+          groups.push({
+            station: cfg.key,
+            label: cfg.label,
+            items,
+            unservedCount: items.filter((i) => !i.served).length,
+          });
+          grouped.delete(cfg.key);
+        }
+      }
+
+      for (const [key, items] of grouped.entries()) {
+        if (items.length > 0) {
+          groups.push({
+            station: key,
+            label: STATION_LABELS[key] ?? key,
+            items,
+            unservedCount: items.filter((i) => !i.served).length,
+          });
+        }
+      }
+
+      return groups;
+    }
+
     const food: OrderLine[] = [];
     const drink: OrderLine[] = [];
     for (const line of orderLines) {
@@ -108,7 +178,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
       });
     }
     return groups;
-  }, [orderLines]);
+  }, [orderLines, storeProfile]);
 
   if (isLoadingDetail) {
     return <OrderDetailSkeleton className={className} />;
@@ -255,7 +325,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
 
         {stationGroups.length > 0 ? (
           stationGroups.map((group) => {
-            const isDrink = group.station === "drink";
+            const isDrink = group.station === "drink" || group.station === "bar";
 
             return (
               <div

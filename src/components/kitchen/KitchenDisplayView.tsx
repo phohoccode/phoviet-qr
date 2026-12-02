@@ -20,6 +20,7 @@ import { KitchenDeviceLogin } from "./KitchenDeviceLogin";
 import { playNotificationChime, type KitchenOrder } from "./types";
 import { soundManager } from "@/lib/audio/sound-manager";
 import { soundDeduplicator } from "@/lib/audio/sound-deduplicator";
+import { resolveStoreProfileConfig } from "@/lib/stores/presets";
 
 export interface KitchenDisplayViewProps {
   overrideSnapshot?: KitchenSnapshot | null;
@@ -146,7 +147,19 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
     ...overrideConnection,
   };
 
-  // Lọc đơn và dòng món theo khu vực (?station=food / ?station=drink / all), bảo toàn thứ tự FIFO
+  const snapshotStore = snapshot?.store;
+  const storeProfile = useMemo(
+    () =>
+      snapshotStore
+        ? resolveStoreProfileConfig(
+            snapshotStore.storeType,
+            snapshotStore.profileConfig,
+          )
+        : null,
+    [snapshotStore],
+  );
+
+  // Lọc đơn và dòng món theo khu vực (?station=... / all), bảo toàn thứ tự FIFO
   const filteredOrders: KitchenOrder[] = useMemo(() => {
     const rawOrders = snapshot?.orders ?? [];
     if (stationFilter === "all") return rawOrders;
@@ -155,11 +168,14 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
     for (const order of rawOrders) {
       const matchingLines = order.lines.filter(
         (line) =>
-          resolveOrderLineStation({
-            station: line.station,
-            categoryName: line.categoryName,
-            name: line.name,
-          }) === stationFilter,
+          resolveOrderLineStation(
+            {
+              station: line.station,
+              categoryName: line.categoryName,
+              name: line.name,
+            },
+            storeProfile ?? undefined,
+          ) === stationFilter,
       );
       if (matchingLines.length > 0) {
         result.push(
@@ -170,7 +186,7 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
       }
     }
     return result;
-  }, [snapshot?.orders, stationFilter]);
+  }, [snapshot?.orders, stationFilter, storeProfile]);
 
   // Cộng dồn tổng số lượng từng món trên tất cả các bàn đang chờ
   const aggregatedItems: AggregatedKitchenItem[] = useMemo(() => {
@@ -323,13 +339,16 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
       data-testid="kds-root-view"
       className={`h-screen h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] bg-[#F5F6F5] text-slate-900 flex flex-col font-sans antialiased select-none overflow-hidden overscroll-x-none ${className}`}
     >
-      {/* 1. Thanh Tổng hợp món đang chờ & Bộ lọc khu vực gọn nhẹ (?station=food | ?station=drink) */}
+      {/* 1. Thanh Tổng hợp món đang chờ & Bộ lọc khu vực động theo quán */}
       <KitchenSummaryBar
         aggregatedItems={aggregatedItems}
         stationFilter={stationFilter}
         onStationChange={handleStationChange}
         connectionMode={state.mode}
         isStale={state.isStale}
+        storeName={snapshot?.store?.name}
+        stations={storeProfile?.kitchen.stations}
+        showSummaryBar={storeProfile?.kitchen.showSummaryBar}
       />
 
       {/* 2. Cảnh báo mất kết nối mạng (chỉ hiện khi đứt kết nối) */}
@@ -367,6 +386,7 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
                   key={order.id}
                   order={order}
                   isSingleTicket={filteredOrders.length === 1}
+                  layoutMode={storeProfile?.kitchen.layoutMode}
                 />
               ))}
             </div>

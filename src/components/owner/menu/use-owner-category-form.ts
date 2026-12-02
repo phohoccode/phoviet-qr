@@ -5,11 +5,18 @@ import type { OwnerCategoryDialogProps } from './OwnerCategoryDialog';
 
 /** Category draft, validation and confirmed save through the owner adapter. */
 export function useOwnerCategoryForm({
-  isOpen, onClose, onCategoryCreated, existingCategoriesCount = 0,
+  isOpen,
+  onClose,
+  onCategoryCreated,
+  existingCategoriesCount = 0,
+  stations,
+  defaultStationKey,
 }: OwnerCategoryDialogProps) {
+  const initialStation = defaultStationKey || stations?.[0]?.key || '';
   const pendingRequestIdRef = useRef<string | null>(null);
   const [name, setName] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<number>(existingCategoriesCount + 1);
+  const [station, setStation] = useState<string>(initialStation);
   const [isActive, setIsActive] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -22,6 +29,7 @@ export function useOwnerCategoryForm({
     if (isOpen) {
       setName('');
       setSortOrder(existingCategoriesCount + 1);
+      setStation(initialStation);
       setIsActive(true);
       setFieldError(null);
       setServerError(null);
@@ -79,7 +87,8 @@ export function useOwnerCategoryForm({
         sortOrder: Number(sortOrder) || 1,
         active: isActive,
         requestId,
-      });
+        ...(station ? { station } : {}),
+      } as Parameters<typeof createCategory>[0]);
 
       pendingRequestIdRef.current = null;
       setSuccessMessage('Đã thêm danh mục thành công!');
@@ -112,7 +121,7 @@ export function useOwnerCategoryForm({
   };
 
   return {
-    name, setName, sortOrder, setSortOrder, isActive, setIsActive, isSubmitting,
+    name, setName, sortOrder, setSortOrder, station, setStation, isActive, setIsActive, isSubmitting,
     fieldError, setFieldError, serverError, successMessage, isClosing,
     handleAnimatedClose, handleSubmit,
   };

@@ -36,6 +36,7 @@ export interface SelectedItemPayload {
 
 interface ItemDetailSheetProps {
   item: MenuItem | null;
+  storeName?: string;
   isOpen: boolean;
   onClose: () => void;
   canAddToCart?: boolean;
@@ -75,6 +76,7 @@ export function findDefaultVariant(variants: MenuVariant[]): MenuVariant | null 
  */
 export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
   item,
+  storeName,
   isOpen,
   onClose,
   canAddToCart = true,
@@ -296,7 +298,9 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                   <Coffee className="w-8 h-8" aria-hidden="true" />
                 </div>
                 <span className="text-xs font-medium text-[#727B77] mt-2">
-                  Phở Việt QR · Món ngon
+                  {storeName?.trim()
+                    ? `${storeName.trim()} · Món ngon`
+                    : "Thực đơn · Món ngon"}
                 </span>
               </div>
             )}

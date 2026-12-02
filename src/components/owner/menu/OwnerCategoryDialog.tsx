@@ -9,6 +9,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import type { OwnerMenuCategory } from "../../../../docs/contracts/types";
+import type { KitchenStationConfig } from "@/types/contracts/store-profile";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { Input } from "@/components/ui";
 
@@ -17,6 +18,8 @@ export interface OwnerCategoryDialogProps {
   onClose: () => void;
   onCategoryCreated?: (category: OwnerMenuCategory) => void;
   existingCategoriesCount?: number;
+  stations?: KitchenStationConfig[];
+  defaultStationKey?: string;
 }
 
 /**
@@ -28,6 +31,8 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
   onClose,
   onCategoryCreated,
   existingCategoriesCount = 0,
+  stations,
+  defaultStationKey,
 }) => {
   useScrollLock(isOpen);
 
@@ -37,6 +42,8 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
     setName,
     sortOrder,
     setSortOrder,
+    station,
+    setStation,
     isActive,
     setIsActive,
     isSubmitting,
@@ -51,6 +58,8 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
     onClose,
     onCategoryCreated,
     existingCategoriesCount,
+    stations,
+    defaultStationKey,
   });
 
   if (!isOpen) return null;
@@ -148,6 +157,33 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               <p className="text-[11px] text-rose-600 mt-1">{fieldError}</p>
             )}
           </div>
+
+          {stations && stations.length > 0 && (
+            <div>
+              <label
+                htmlFor="cat-station-select"
+                className="text-xs font-semibold text-slate-700 block mb-1.5"
+              >
+                Quầy / Khu vực chế biến
+              </label>
+              <select
+                id="cat-station-select"
+                disabled={isSubmitting}
+                value={station}
+                onChange={(e) => setStation(e.target.value)}
+                className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#35977D]/20 focus:border-[#35977D]"
+              >
+                {stations.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs font-normal text-slate-500 mt-1">
+                Phiếu bếp sẽ gom món thuộc danh mục này vào quầy đã chọn.
+              </p>
+            </div>
+          )}
 
           {/* Thứ tự hiển thị */}
           <div>

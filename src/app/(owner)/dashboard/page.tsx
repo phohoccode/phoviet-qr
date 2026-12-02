@@ -3,10 +3,15 @@ import { signOutOwnerAction } from '@/features/owner/auth-actions';
 import { OwnerShell } from '@/components/owner/OwnerShell';
 import type { OwnerTabType } from '@/components/owner/OwnerHeaderPills';
 import { requireOwnerCached } from '@/server/auth/require-owner';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getStoreRuntimeRecord } from '@/server/stores/profile';
+import type {
+  StoreProfileConfig,
+  StoreStatus,
+  StoreType,
+} from '@/types/contracts/store-profile';
 
 export const metadata: Metadata = {
-  title: 'Quản lý quán | Phở Việt QR',
+  title: 'Quản lý quán | Đặt món QR',
   description: 'Quản lý đơn hàng, bàn và thực đơn dành cho chủ quán.',
 };
 
@@ -33,37 +38,43 @@ export default async function OwnerDashboardPage({ searchParams }: OwnerDashboar
   const tabParam = params?.tab as OwnerTabType | undefined;
   const initialTab = tabParam && validTabs.includes(tabParam) ? tabParam : 'orders';
 
-  // Lấy snapshot store thực tế từ database (UI-05, dùng chung kết quả xác thực với layout)
+  // Lấy snapshot store & profile theo loại quán từ database
   const owner = await requireOwnerCached();
-  let storeName = 'PHỞ VIỆT QR';
+  let storeName = 'QUÁN CỦA BẠN';
   let acceptingOrders = true;
+  let storeType: StoreType | undefined;
+  let storeStatus: StoreStatus | undefined;
+  let storeProfile: StoreProfileConfig | undefined;
 
   try {
-    const supabase = await createServerSupabaseClient({ cookieMode: 'read-only' });
-    const { data: storeData } = await supabase
-      .from('stores')
-      .select('name, accepting_orders')
-      .eq('id', owner.storeId)
-      .maybeSingle();
-
-    if (storeData) {
-      if (storeData.name) storeName = storeData.name;
-      if (typeof storeData.accepting_orders === 'boolean') {
-        acceptingOrders = storeData.accepting_orders;
-      }
+    const store = await getStoreRuntimeRecord(owner.storeId);
+    if (store) {
+      storeName = store.name;
+      acceptingOrders = store.acceptingOrders;
+      storeType = store.storeType;
+      storeStatus = store.status;
+      storeProfile = store.profileConfig;
     }
   } catch {
     // Giữ default nếu query SSR gặp lỗi mạng tạm thời
   }
 
+  const effectiveInitialTab =
+    initialTab === 'tables' && storeProfile?.features.enableDineIn === false
+      ? 'orders'
+      : initialTab;
+
   return (
     <OwnerShell
       storeName={storeName}
+      storeType={storeType}
+      storeStatus={storeStatus}
+      storeProfile={storeProfile}
       acceptingOrders={acceptingOrders}
       orders={[]}
       tables={[]}
       menuItems={[]}
-      initialTab={initialTab}
+      initialTab={effectiveInitialTab}
       ownerName="Chủ quán"
       roleLabel="Quản lý"
       logoutAction={signOutOwnerAction}

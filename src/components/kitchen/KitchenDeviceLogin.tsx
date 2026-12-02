@@ -74,7 +74,7 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
           </div>
 
           <span className="text-[11px] font-bold tracking-wider text-[#1D725E] uppercase mb-1">
-            PHỞ VIỆT · BẾP
+            MÀN HÌNH BẾP · KDS
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-[#17221D] leading-tight">
             Đăng nhập Màn hình Bếp
@@ -110,7 +110,7 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="kds-screen1@phoviet.vn"
+                placeholder="kds-screen1@quan.vn"
                 disabled={isLoading}
                 className="w-full h-11 pl-10 pr-4 bg-white border border-[#E9ECEA] rounded-xl text-sm text-[#1D2522] placeholder-[#727B77]/60 focus:outline-none focus:border-[#35977D] focus:ring-2 focus:ring-[#35977D]/20 transition-all disabled:opacity-50"
               />

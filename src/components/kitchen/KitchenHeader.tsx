@@ -13,6 +13,7 @@ export interface KitchenHeaderProps {
   connectionMode: ConnectionMode;
   isStale?: boolean;
   storeName?: string;
+  logoUrl?: string | null;
   isSoundEnabled?: boolean;
   onToggleSound?: () => void;
   className?: string;
@@ -21,12 +22,14 @@ export interface KitchenHeaderProps {
 /**
  * KitchenHeader — Thanh Header KDS Minimal Modern Flat UI.
  * - Header cao 56–58px, phẳng, không shadow, không card bao quanh.
- * - Trái: Logo bếp + "BẾP PHỞ VIỆT" + status dot trạng thái kết nối.
+ * - Trái: Logo bếp + tên bếp quán + status dot trạng thái kết nối.
  * - Phải: "x phiếu" + "y phần món" + đồng hồ (không nền, không viền) + icon âm thanh + icon toàn màn hình.
  */
 export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
   connectionMode,
   isStale = false,
+  storeName,
+  logoUrl,
   isSoundEnabled: propSoundEnabled,
   onToggleSound,
   className = "",
@@ -62,18 +65,25 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
     }
   };
 
+  const resolvedStoreName = storeName?.trim();
+  const displayTitle = resolvedStoreName
+    ? `BẾP ${resolvedStoreName.toUpperCase()}`
+    : "BẾP PHỞ VIỆT";
+  const resolvedLogoSrc = logoUrl?.trim() || "/icons/kitchen-192.png";
+
   return (
     <header
       className={`bg-white border-b border-slate-200 px-4 py-2 sm:px-6 min-h-14 flex-wrap flex items-center justify-between shrink-0 z-20 select-none ${className}`}
     >
-      {/* 1. Trái: Logo bếp + BẾP PHỞ VIỆT + Trạng thái kết nối */}
+      {/* 1. Trái: Logo bếp + Tên bếp quán + Trạng thái kết nối */}
       <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 mr-6">
         <div className="w-8 h-8 rounded-lg overflow-hidden bg-white flex items-center justify-center shrink-0">
           <Image
-            src="/icons/kitchen-192.png"
-            alt="Logo Bếp Phở Việt"
+            src={resolvedLogoSrc}
+            alt={`Logo Bếp ${resolvedStoreName || "Phở Việt"}`}
             width={32}
             height={32}
+            unoptimized={resolvedLogoSrc.startsWith("http")}
             className="w-full h-full object-cover"
             priority
           />
@@ -81,10 +91,10 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
 
         <div className="flex items-center gap-2 sm:gap-2.5">
           <span className="text-sm sm:text-[15px] font-bold tracking-tight text-slate-900 uppercase">
-            BẾP PHỞ VIỆT
+            {displayTitle}
           </span>
           <span className="sr-only">BẾP</span>
-          <span className="sr-only">Phở Việt</span>
+          <span className="sr-only">{resolvedStoreName || "Phở Việt"}</span>
           <span className="sr-only">
             Quầy Pha Chế &amp; Bếp · Màn hình chế biến
           </span>

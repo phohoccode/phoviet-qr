@@ -10,11 +10,13 @@ import {
 } from './types';
 import { KitchenItemLine } from './KitchenItemLine';
 import { useKitchenClock } from './use-kitchen-clock';
+import type { KitchenLayoutMode } from '@/types/contracts/store-profile';
 
 export interface KitchenTicketCardProps {
   order: KitchenOrder;
   isSingleTicket?: boolean;
   isNew?: boolean;
+  layoutMode?: KitchenLayoutMode;
   simulatedElapsedSec?: number;
   simulatedOffsetSec?: number;
   className?: string;
@@ -38,6 +40,7 @@ const KitchenTicketCardComponent: React.FC<KitchenTicketCardProps> = ({
   order,
   isSingleTicket = false,
   isNew = false,
+  layoutMode = 'board_compact',
   simulatedElapsedSec,
   simulatedOffsetSec = 0,
   className = '',
@@ -128,12 +131,16 @@ const KitchenTicketCardComponent: React.FC<KitchenTicketCardProps> = ({
       )}
 
       {/* 3. Danh sách món ăn + số lượng + ghi chú từng món */}
-      <div className="p-3.5 sm:p-4 divide-y divide-slate-100 min-w-0">
+      <div
+        data-layout-mode={layoutMode}
+        className="p-3.5 sm:p-4 divide-y divide-slate-100 min-w-0"
+      >
         {order.lines.map((line) => (
           <KitchenItemLine
             key={line.id}
             line={line}
             isSingleTicket={isSingleTicket}
+            emphasizeModifiers={layoutMode === 'ticket_detail'}
           />
         ))}
       </div>

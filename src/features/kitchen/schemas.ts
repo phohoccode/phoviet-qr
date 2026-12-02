@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  stationKeySchema,
+  storeStatusSchema,
+  storeTypeSchema,
+} from "@/lib/validations/store-profile";
 
 export const kitchenLogin = z.strictObject({
   email: z.string().trim().max(254).pipe(z.email()),
@@ -12,12 +17,21 @@ const line = z.strictObject({
   variantName: z.string().nullable(),
   toppings: z.array(z.string()).max(50),
   note: z.string().nullable(),
-  station: z.enum(["food", "drink"]).optional(),
+  station: stationKeySchema.optional(),
   categoryName: z.string().nullable().optional(),
+});
+
+export const kitchenStoreView = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  storeType: storeTypeSchema.optional(),
+  status: storeStatusSchema.optional(),
+  profileConfig: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const kitchenSnapshot = z.strictObject({
   storeId: z.uuid(),
+  store: kitchenStoreView.optional(),
   orders: z.array(z.strictObject({
     id: z.uuid(),
     ticketNo: z.number().int().positive(),

@@ -9,6 +9,7 @@ export interface PrintQrVoucherProps {
   title: string; // e.g. "BÀN 05" or "MUA MANG ĐI"
   publicUrl: string;
   subtitle?: string;
+  footerText?: string;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ export const PrintQrVoucher: React.FC<PrintQrVoucherProps> = ({
   title,
   publicUrl,
   subtitle,
+  footerText,
   className = '',
 }) => {
   return (
@@ -84,7 +86,7 @@ export const PrintQrVoucher: React.FC<PrintQrVoucherProps> = ({
         )}
 
         <div className="mt-3 text-[10px] text-gray-400 print:text-black/50 tracking-wider uppercase">
-          Hệ thống đặt món nhanh Phở Việt QR
+          {footerText || 'Hệ thống đặt món nhanh bằng mã QR'}
         </div>
       </div>
     </div>

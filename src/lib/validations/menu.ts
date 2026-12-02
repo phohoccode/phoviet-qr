@@ -6,6 +6,7 @@ import type {
   OwnerMenuCategory,
 } from "@contracts";
 import { publicQrCode, resourceId } from "./table-sessions";
+import { stationKeySchema } from "./store-profile";
 
 export const MAX_MENU_OPTIONS = 50;
 export const MENU_IMAGE_HOSTS = ["images.unsplash.com"] as const;
@@ -107,6 +108,7 @@ const categoryFields = {
   name: menuName,
   sortOrder: z.number().int().min(-2147483648).max(2147483647),
   active: z.boolean(),
+  station: stationKeySchema.nullable().optional(),
 };
 export const createCategoryInput = z.strictObject({
   requestId: resourceId,
@@ -119,9 +121,10 @@ export const patchCategoryInput = z
     name: categoryFields.name.optional(),
     sortOrder: categoryFields.sortOrder.optional(),
     active: categoryFields.active.optional(),
+    station: categoryFields.station,
   })
   .refine(
-    (input) => ["name", "sortOrder", "active"].some((key) => key in input),
+    (input) => ["name", "sortOrder", "active", "station"].some((key) => key in input),
     "Cần ít nhất một trường thay đổi.",
   );
 
@@ -177,10 +180,16 @@ export const ownerMenuItemResponse = itemView.extend({
 }) satisfies z.ZodType<OwnerMenuItem>;
 export const ownerCategoryResponse = categoryView.extend({
   active: z.boolean(),
+  station: stationKeySchema.nullable().optional(),
   updatedAt: timestamp,
   archivedAt: timestamp.nullable().optional(),
 }) satisfies z.ZodType<OwnerMenuCategory>;
 export const ownerMenuResponse = publicMenuResponse.extend({
-  categories: z.array(categoryView.extend({ active: z.boolean() })),
+  categories: z.array(
+    categoryView.extend({
+      active: z.boolean(),
+      station: stationKeySchema.nullable().optional(),
+    }),
+  ),
   items: z.array(ownerMenuItemResponse),
 }) satisfies z.ZodType<OwnerMenuView>;

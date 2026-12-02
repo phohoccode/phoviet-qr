@@ -10,9 +10,29 @@ import { writeQrInput, rotateQrInput } from "@/lib/validations/table-qr";
 import { resourceId } from "@/lib/validations/table-sessions";
 import { executeTableQr } from "./database";
 import { qrBaseUrl, qrPublicUrl } from "./public-url";
+import { getStoreRuntimeRecord } from "@/server/stores/profile";
 
 export async function resolvePublicQr(code: string, context: GuestRequestContext): Promise<QRResolution> {
-  return (await executePhase2<QRResolution>("resolve", { qrCode: validate(publicQrCode, code), browserHash: context.browserHash, grantProof: context.grantProof, newBrowser: context.isNew, ipHash: context.ipHash })).data;
+  const res = (await executePhase2<QRResolution>("resolve", { qrCode: validate(publicQrCode, code), browserHash: context.browserHash, grantProof: context.grantProof, newBrowser: context.isNew, ipHash: context.ipHash })).data;
+  const storeId = res?.store?.id;
+  if (!storeId) return res;
+
+  try {
+    const runtime = await getStoreRuntimeRecord(storeId);
+    if (!runtime) return res;
+    if (runtime.status === "suspended" && res.store) {
+      res.store.acceptingOrders = false;
+    }
+    return Object.assign({}, res, {
+      storeStatus: runtime.status,
+      storeBranding: {
+        logoUrl: runtime.profileConfig.branding.logoUrl,
+        tagline: runtime.profileConfig.branding.tagline,
+      },
+    });
+  } catch {
+    return res;
+  }
 }
 export async function listOwnerQrCodes(owner: OwnerContext): Promise<QRCodeView[]> {
   return (await executePhase2<QRCodeView[]>("owner_qrs", { ownerId: owner.authUserId, storeId: owner.storeId })).data;

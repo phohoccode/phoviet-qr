@@ -26,8 +26,10 @@ import { OwnerMenuFilters } from "./OwnerMenuFilters";
 import { OwnerMenuGrid } from "./OwnerMenuGrid";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { useAnimatedDialogClose } from "../use-animated-dialog-close";
+import type { StoreProfileConfig } from "@/types/contracts/store-profile";
 
 export interface OwnerMenuViewProps {
+  storeProfile?: StoreProfileConfig;
   onDeleteCategory?: (categoryId: string) => Promise<boolean | void>;
   onDeleteMenuItem?: (itemId: string) => Promise<boolean | void>;
   onUploadImage?: (file: File) => Promise<{ url: string }>;
@@ -38,6 +40,7 @@ export interface OwnerMenuViewProps {
  * Hỗ trợ bố cục 2 cột (Sidebar 250px + Main area) trên Desktop và thanh điều khiển tối ưu trên Mobile.
  */
 export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
+  storeProfile,
   onDeleteCategory,
   onDeleteMenuItem,
   onUploadImage,
@@ -351,6 +354,8 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
           onClose={() => setIsCategoryDialogOpen(false)}
           onCategoryCreated={handleCategoryCreated}
           existingCategoriesCount={categories.length}
+          stations={storeProfile?.kitchen.stations}
+          defaultStationKey={storeProfile?.kitchen.defaultStationKey}
         />
       )}
 

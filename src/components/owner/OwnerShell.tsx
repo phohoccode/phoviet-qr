@@ -17,6 +17,11 @@ import type {
   MenuItem,
 } from "../../../docs/contracts/types";
 import type { OwnerTable } from "@/types/contracts/table-qr";
+import type {
+  StoreProfileConfig,
+  StoreStatus,
+  StoreType,
+} from "@/types/contracts/store-profile";
 import { type ConnectionViewState } from "@/components/realtime";
 import { OwnerHeader } from "./OwnerHeader";
 import { type OwnerTabType } from "./OwnerHeaderPills";
@@ -73,6 +78,9 @@ export type OwnerTabState = "ready" | "loading" | "empty" | "error";
 
 export interface OwnerShellProps {
   storeName: string;
+  storeType?: StoreType;
+  storeStatus?: StoreStatus;
+  storeProfile?: StoreProfileConfig;
   acceptingOrders?: boolean;
   orders: OrderDetail[];
   tables?: (OwnerTable | TableSummary)[];
@@ -107,6 +115,8 @@ export interface OwnerShellProps {
  */
 export const OwnerShell: React.FC<OwnerShellProps> = ({
   storeName,
+  storeStatus,
+  storeProfile,
   acceptingOrders = true,
   orders,
   tables = [],
@@ -157,6 +167,9 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
     fetchTablesAndQRs,
   });
 
+  const isTablesHidden = storeProfile?.features.enableDineIn === false;
+  const hiddenTabs: OwnerTabType[] = isTablesHidden ? ["tables"] : [];
+
   return (
     <div
       className={`h-screen h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] text-slate-900 flex flex-col overflow-hidden overscroll-x-none relative ${className}`}
@@ -164,6 +177,8 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
       {/* 1. Header chuẩn ảnh tham chiếu */}
       <OwnerHeader
         storeName={storeName}
+        logoUrl={storeProfile?.branding.logoUrl}
+        hiddenTabs={hiddenTabs}
         activeTab={activeTab}
         onTabChange={handleTabChange}
         ownerName={ownerName}
@@ -173,6 +188,15 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
         onLogout={onLogout}
         logoutAction={logoutAction}
       />
+
+      {storeStatus === "suspended" && (
+        <div
+          role="alert"
+          className="w-full bg-rose-50 border-b border-rose-200 px-4 py-2 text-xs text-rose-800 text-center font-medium shrink-0"
+        >
+          Quán hiện đang ở trạng thái tạm khóa bởi quản trị nền tảng. Khách hàng tạm thời không thể gửi đơn mới.
+        </div>
+      )}
 
       {/* 2. Nội dung các Tab */}
       <main
@@ -189,6 +213,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           <OwnerOrdersView
             initialOrders={orders}
             storeName={storeName}
+            storeProfile={storeProfile}
             connectionState={connectionState}
             onRetryConnection={onRetryConnection}
           />
@@ -197,11 +222,12 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
         {/* =================================================================
               TAB 2: BÀN (Toàn diện: Danh sách, Thêm/Sửa, QR Preview/Tải/In, R12)
              ================================================================= */}
-        {activeTab === "tables" && (
+        {activeTab === "tables" && !isTablesHidden && (
           <TableManagementView
             tables={tablesList}
             qrCodes={qrCodesList}
             storeName={storeName}
+            receiptFooter={storeProfile?.branding.receiptFooter}
             isLoading={
               isTablesLoading ||
               (currentTablesState === "loading" && tablesList.length === 0)
@@ -222,14 +248,14 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
         {/* =================================================================
               TAB 3: MENU (Quản lý món ăn P2-G02)
              ================================================================= */}
-        {activeTab === "menu" && <OwnerMenuView />}
+        {activeTab === "menu" && <OwnerMenuView storeProfile={storeProfile} />}
 
         {/* =================================================================
               TAB 4: BÁO CÁO (Doanh thu cuối ngày R01, phân bổ danh mục, kênh, đối soát)
              ================================================================= */}
         {activeTab === "reports" && (
           <div className="flex-1 w-full min-w-0 max-w-full py-2 sm:py-4 space-y-4">
-            <DailyRevenueReportView />
+            <DailyRevenueReportView storeName={storeName} />
           </div>
         )}
 
@@ -303,7 +329,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
       {/* 3. Bottom Navigation Bar chuẩn Mobile UX (5 Tab: Đơn hàng, Bàn, Thực đơn, Báo cáo, Cài đặt) */}
       <nav
         aria-label="Thanh điều hướng chính trên di động"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200/80 px-1 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] grid grid-cols-5 shrink-0 shadow-lg"
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200/80 px-1 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] ${isTablesHidden ? "grid-cols-4" : "grid-cols-5"} grid shrink-0 shadow-lg`}
       >
         <button
           type="button"
@@ -327,27 +353,29 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           </span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => handleTabChange("tables")}
-          aria-label="Bàn"
-          className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
-            activeTab === "tables"
-              ? "text-[#35977D] font-bold"
-              : "text-slate-500 hover:text-slate-800 font-medium"
-          }`}
-        >
-          <div
-            className={`px-3.5 py-1 rounded-full transition-all ${
-              activeTab === "tables" ? "bg-[#35977D] text-white shadow-xs" : ""
+        {!isTablesHidden && (
+          <button
+            type="button"
+            onClick={() => handleTabChange("tables")}
+            aria-label="Bàn"
+            className={`flex flex-col items-center justify-center gap-1 py-1 transition-all ${
+              activeTab === "tables"
+                ? "text-[#35977D] font-bold"
+                : "text-slate-500 hover:text-slate-800 font-medium"
             }`}
           >
-            <LayoutGrid className="w-4 h-4" />
-          </div>
-          <span className="text-[11px] font-medium leading-none truncate">
-            Bàn
-          </span>
-        </button>
+            <div
+              className={`px-3.5 py-1 rounded-full transition-all ${
+                activeTab === "tables" ? "bg-[#35977D] text-white shadow-xs" : ""
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </div>
+            <span className="text-[11px] font-medium leading-none truncate">
+              Bàn
+            </span>
+          </button>
+        )}
 
         <button
           type="button"

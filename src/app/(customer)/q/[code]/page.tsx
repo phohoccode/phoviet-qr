@@ -11,7 +11,7 @@ export async function generateMetadata({
   const { code } = await params;
 
   return {
-    title: 'Đặt món QR | Phở Việt QR',
+    title: 'Đặt món QR',
     description:
       'Trang chào và thực đơn gọi món tối giản bằng mã QR cho khách tại bàn hoặc mang đi.',
     manifest: `/api/pwa/q/${encodeURIComponent(code)}`,

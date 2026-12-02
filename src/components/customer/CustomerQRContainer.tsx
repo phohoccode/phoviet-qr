@@ -393,8 +393,8 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
         <div className="w-full max-w-lg mx-auto bg-white min-h-screen shadow-sm flex flex-col pb-12">
           {/* Header trung tính tối giản */}
           <header className="px-4 py-3 border-b border-[#E9ECEA] bg-white flex items-center justify-between">
-            <h1 className="text-sm font-bold text-[#1D2522]">Phở Việt QR</h1>
-            <span className="text-xs text-[#727B77]">Đặt món bằng QR</span>
+            <h1 className="text-sm font-bold text-[#1D2522]">Đặt món QR</h1>
+            <span className="text-xs text-[#727B77]">Đặt món bằng mã QR</span>
           </header>
 
           <QRResolutionStateView
@@ -458,6 +458,13 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
            ================================================================= */}
         <CustomerOrderModeHeader
           store={resolution.store}
+          logoUrl={
+            (
+              resolution as QRResolution & {
+                storeBranding?: { logoUrl?: string | null };
+              }
+            ).storeBranding?.logoUrl
+          }
           mode={resolution.mode}
           tableLabel={tableLabel}
           cartItemCount={cartState.totalQuantity}
@@ -735,6 +742,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       {isDetailOpen && selectedItemForDetail && (
         <ItemDetailSheet
           item={selectedItemForDetail}
+          storeName={resolution.store.name}
           isOpen={isDetailOpen}
           onClose={() => setIsDetailOpen(false)}
           canAddToCart={

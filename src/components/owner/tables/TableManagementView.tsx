@@ -43,6 +43,7 @@ export interface TableManagementViewProps {
   tables: OwnerTable[];
   qrCodes: OwnerQrCode[];
   storeName?: string;
+  receiptFooter?: string | null;
   isLoading?: boolean;
   isRefreshing?: boolean;
   errorMessage?: string | null;
@@ -118,7 +119,8 @@ export interface TableManagementViewProps {
 export const TableManagementView: React.FC<TableManagementViewProps> = ({
   tables,
   qrCodes,
-  storeName = "PHỞ VIỆT QR",
+  storeName = "ĐẶT MÓN QR",
+  receiptFooter,
   isLoading = false,
   isRefreshing = false,
   errorMessage = null,
@@ -693,6 +695,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           <TableReceiptPrintView
             receipt={printableReceipt.data}
             storeName={storeName}
+            receiptFooter={receiptFooter}
             paperSize={receiptPrintSettings.paperSize}
           />,
           document.body,

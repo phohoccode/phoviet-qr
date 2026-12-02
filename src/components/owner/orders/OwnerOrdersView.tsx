@@ -24,10 +24,12 @@ import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { Drawer, Toast, useToastState } from "@/components/ui";
 import { TakeawayCashConfirmDialog } from "./TakeawayCashConfirmDialog";
 import { DineInCancelOrderDialog } from "./DineInCancelOrderDialog";
+import type { StoreProfileConfig } from "@/types/contracts/store-profile";
 
 export interface OwnerOrdersViewProps {
   initialOrders?: OrderDetail[];
   storeName?: string;
+  storeProfile?: StoreProfileConfig;
   connectionState?: ConnectionViewState;
   onRetryConnection?: () => void;
   className?: string;
@@ -46,6 +48,7 @@ export interface OwnerOrdersViewProps {
  */
 export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
   initialOrders = [],
+  storeProfile,
   connectionState,
   onRetryConnection,
   className = "",
@@ -443,6 +446,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           ) : (
             <OrderDetailPanel
               order={selectedOrder}
+              storeProfile={storeProfile}
               showFullReceivedAt={view === "history"}
               isLoadingDetail={isLoadingDetail}
               isActionPending={isActionPending}
@@ -488,6 +492,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
             <OrderDetailPanel
               order={selectedOrder}
+              storeProfile={storeProfile}
               className="flex-1 min-h-0"
               showFullReceivedAt={view === "history"}
               isLoadingDetail={isLoadingDetail}

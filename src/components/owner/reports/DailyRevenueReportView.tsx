@@ -36,6 +36,7 @@ export type { ChannelFilter } from "./use-daily-revenue-report";
 
 interface DailyRevenueReportViewProps {
   initialDate?: string;
+  storeName?: string;
   className?: string;
 }
 
@@ -61,6 +62,7 @@ function formatPillDate(dateStr: string): string {
  */
 export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
   initialDate,
+  storeName,
   className = "",
 }) => {
   const todayInVn = getVietnamBusinessDate();
@@ -98,7 +100,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
         : selectedChannel === "takeaway"
           ? "Mang đi"
           : "Tất cả";
-    downloadDailyRevenueCsv(reportData, channelLabel);
+    downloadDailyRevenueCsv(reportData, channelLabel, storeName);
   };
 
   const isToday = selectedDate === todayInVn;

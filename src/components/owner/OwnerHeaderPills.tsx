@@ -19,6 +19,7 @@ export type OwnerTabType =
 interface OwnerHeaderPillsProps {
   activeTab: OwnerTabType;
   onTabChange: (tab: OwnerTabType) => void;
+  hiddenTabs?: OwnerTabType[];
   className?: string;
 }
 
@@ -47,14 +48,19 @@ const TABS: TabItem[] = [
 export const OwnerHeaderPills: React.FC<OwnerHeaderPillsProps> = ({
   activeTab,
   onTabChange,
+  hiddenTabs,
   className = "",
 }) => {
+  const visibleTabs = hiddenTabs?.length
+    ? TABS.filter((tab) => !hiddenTabs.includes(tab.id))
+    : TABS;
+
   return (
     <nav
       className={`inline-flex items-center p-1 bg-slate-100 border border-slate-200/80 rounded-full max-w-full overflow-x-auto scrollbar-none ${className}`}
       aria-label="Các phân hệ quản trị của chủ quán"
     >
-      {TABS.map((tab) => {
+      {visibleTabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = activeTab === tab.id;
 

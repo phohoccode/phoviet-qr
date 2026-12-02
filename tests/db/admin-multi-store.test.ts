@@ -257,5 +257,68 @@ describe("Phase 2 Super Admin real DB & Auth lifecycle", () => {
           l.targetStoreId === created.store.id && l.action === "store.created",
       ),
     ).toBe(true);
+
+    // Phase 3 DB checks: custom station on menu categories + kds_b01_execute store metadata + kds_resolve_station
+    const activeOwnerId = reassigned.owner!.authUserId;
+    const customCatRes = await sbAdmin.rpc("p2_menu_execute", {
+      action: "create_category",
+      input: {
+        storeId: created.store.id,
+        ownerId: activeOwnerId,
+        name: "Bánh Ngọt Thủ Công",
+        sortOrder: 9,
+        active: true,
+        station: "pastry",
+        requestId: randomUUID(),
+      },
+    });
+    expect(customCatRes.error).toBeNull();
+    const customCat = (
+      customCatRes.data as { data?: { id?: string; station?: string } }
+    ).data!;
+    expect(customCat.station).toBe("pastry");
+
+    const patchedCatRes = await sbAdmin.rpc("p2_menu_execute", {
+      action: "patch_category",
+      input: {
+        storeId: created.store.id,
+        ownerId: activeOwnerId,
+        id: customCat.id,
+        station: "bar",
+        requestId: randomUUID(),
+      },
+    });
+    expect(patchedCatRes.error).toBeNull();
+    expect(
+      (patchedCatRes.data as { data?: { station?: string } }).data?.station,
+    ).toBe("bar");
+
+    const kdsClient = createClient(status.API_URL, publicKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const kdsLogin = await kdsClient.auth.signInWithPassword({
+      email: kdsEmail,
+      password: "KdsPassword12345!",
+    });
+    expect(kdsLogin.error).toBeNull();
+
+    const kdsSnapshotRes = await kdsClient.rpc("kds_b01_execute", {
+      action: "snapshot",
+    });
+    expect(kdsSnapshotRes.error).toBeNull();
+    const kdsSnapshot = (
+      kdsSnapshotRes.data as {
+        data?: {
+          store?: { id: string; name: string; storeType: string; status: string };
+        };
+      }
+    ).data!;
+    expect(kdsSnapshot.store?.id).toBe(created.store.id);
+    expect(kdsSnapshot.store?.storeType).toBe("cafe_tea");
+
+    const resolvedStationSql = sql(
+      `select public.kds_resolve_station('pastry', 'Đồ ăn vặt', 'Khoai tây lắc');`,
+    );
+    expect(resolvedStationSql).toBe("pastry");
   });
 });

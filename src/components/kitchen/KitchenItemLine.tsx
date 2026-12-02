@@ -8,6 +8,7 @@ import { isAllergyNote } from './types';
 interface KitchenItemLineProps {
   line: KitchenLine;
   isSingleTicket?: boolean;
+  emphasizeModifiers?: boolean;
   className?: string;
 }
 
@@ -20,6 +21,7 @@ interface KitchenItemLineProps {
 const KitchenItemLineComponent: React.FC<KitchenItemLineProps> = ({
   line,
   isSingleTicket = false,
+  emphasizeModifiers = false,
   className = '',
 }) => {
   const isAllergy = isAllergyNote(line.note);
@@ -53,7 +55,11 @@ const KitchenItemLineComponent: React.FC<KitchenItemLineProps> = ({
               {line.name}
             </p>
             {line.variantName && (
-              <span className="inline-flex items-center text-xs sm:text-sm font-bold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-md border border-[#C6E7DC] max-w-full truncate">
+              <span
+                className={`inline-flex items-center font-bold text-[#1D725E] bg-[#E8F4F0] px-2 py-0.5 rounded-md border border-[#C6E7DC] max-w-full truncate ${
+                  emphasizeModifiers ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'
+                }`}
+              >
                 {line.variantName}
               </span>
             )}
@@ -65,7 +71,11 @@ const KitchenItemLineComponent: React.FC<KitchenItemLineProps> = ({
               {line.toppings.map((topping, idx) => (
                 <span
                   key={`${topping}-${idx}`}
-                  className="inline-flex items-center px-2 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 border border-slate-200 max-w-full truncate"
+                  className={`inline-flex items-center px-2 py-0.5 rounded-md font-bold max-w-full truncate ${
+                    emphasizeModifiers
+                      ? 'text-sm sm:text-base bg-amber-50 text-amber-900 border border-amber-200'
+                      : 'text-xs sm:text-sm bg-slate-100 text-slate-700 border border-slate-200'
+                  }`}
                 >
                   + {topping}
                 </span>

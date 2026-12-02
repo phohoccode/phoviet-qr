@@ -10,6 +10,7 @@ import type {
 export interface TableReceiptPrintViewProps {
   receipt: PrintableReceiptData | null;
   storeName?: string;
+  receiptFooter?: string | null;
   paperSize?: ReceiptPaperSize;
 }
 
@@ -32,6 +33,7 @@ function formatReceiptDateTime(iso: string): string {
 export const TableReceiptPrintView: React.FC<TableReceiptPrintViewProps> = ({
   receipt,
   storeName = 'PHỞ VIỆT',
+  receiptFooter,
   paperSize = 'k80',
 }) => {
   if (!receipt) return null;
@@ -164,7 +166,9 @@ export const TableReceiptPrintView: React.FC<TableReceiptPrintViewProps> = ({
             Vui lòng kiểm tra món trước khi thanh toán.
           </p>
         ) : (
-          <p className="font-semibold">Cảm ơn quý khách &amp; hẹn gặp lại!</p>
+          <p className="font-semibold">
+            {receiptFooter || 'Cảm ơn quý khách & hẹn gặp lại!'}
+          </p>
         )}
       </div>
     </section>

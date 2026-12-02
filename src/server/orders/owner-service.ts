@@ -102,7 +102,11 @@ export async function claimNextOrder(owner: OwnerContext, input: RequestCommand)
 export async function markOwnerOrderReady(owner: OwnerContext, id: string, input: OrderTransitionInput): Promise<OrderDetail> {
   return snapshot(await executeOwnerOrder("ready", { ...context(owner), orderId: validate(orderId, id), ...validate(readyOrderInput, input) }));
 }
-export async function serveOwnerOrderItems(owner: OwnerContext, id: string, input: ServeOrderItemsInput): Promise<OrderDetail> {
+export async function serveOwnerOrderItems(
+  owner: OwnerContext,
+  id: string,
+  input: Omit<ServeOrderItemsInput, "station"> & { station?: string },
+): Promise<OrderDetail> {
   return snapshot(await executeOwnerOrder("serve_items", { ...context(owner), orderId: validate(orderId, id), ...validate(serveOrderItemsInput, input) }));
 }
 export async function completeOwnerOrder(owner: OwnerContext, id: string, input: CompleteOrderInput): Promise<OrderDetail> {

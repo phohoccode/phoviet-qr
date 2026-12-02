@@ -8,6 +8,8 @@ import { OwnerHeaderPills, type OwnerTabType } from "./OwnerHeaderPills";
 
 interface OwnerHeaderProps {
   storeName: string;
+  logoUrl?: string | null;
+  hiddenTabs?: OwnerTabType[];
   activeTab: OwnerTabType;
   onTabChange: (tab: OwnerTabType) => void;
   ownerName?: string;
@@ -56,6 +58,8 @@ function LogoutSubmitButton({ isMobile }: { isMobile?: boolean }) {
  */
 export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   storeName,
+  logoUrl,
+  hiddenTabs,
   activeTab,
   onTabChange,
   ownerName = "Sania",
@@ -93,10 +97,11 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-[#35977D] overflow-hidden flex items-center justify-center text-white shadow-xs shrink-0 border border-emerald-600/30">
                 <Image
-                  src="/brand/logo.png"
+                  src={logoUrl || "/brand/logo.png"}
                   alt={storeName}
                   width={40}
                   height={40}
+                  unoptimized={Boolean(logoUrl?.startsWith("http"))}
                   className="w-full h-full object-cover"
                   priority
                 />
@@ -177,7 +182,11 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
 
           {/* 2. Thanh Tab viên thuốc căn giữa (Hiển thị trên >= md; tại md xuống hàng riêng để không bị cắt tab) */}
           <div className="hidden md:flex md:order-3 md:w-full lg:order-2 lg:w-auto lg:flex-1 justify-center overflow-x-auto py-0.5 scrollbar-none">
-            <OwnerHeaderPills activeTab={activeTab} onTabChange={onTabChange} />
+            <OwnerHeaderPills
+              activeTab={activeTab}
+              onTabChange={onTabChange}
+              hiddenTabs={hiddenTabs}
+            />
           </div>
 
           {/* 3. Khu vực tài khoản chủ quán bên phải (Desktop) */}

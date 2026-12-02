@@ -13,6 +13,7 @@ import { CustomerModeBadge } from "./CustomerModeBadge";
 
 interface CustomerOrderModeHeaderProps {
   store: StoreView;
+  logoUrl?: string | null;
   mode: OrderType;
   tableLabel?: string | null;
   cartItemCount?: number;
@@ -39,6 +40,7 @@ export const CustomerOrderModeHeader: React.FC<
   CustomerOrderModeHeaderProps
 > = ({
   store,
+  logoUrl,
   mode,
   tableLabel,
   cartItemCount = 0,
@@ -86,10 +88,11 @@ export const CustomerOrderModeHeader: React.FC<
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="w-10 h-10 rounded-md bg-[#E8F4F0] overflow-hidden flex items-center justify-center shrink-0 text-[#1D725E] shadow-xs">
           <Image
-            src="/brand/logo.png"
+            src={logoUrl?.trim() || "/brand/logo.png"}
             alt={store.name}
             width={40}
             height={40}
+            unoptimized={Boolean(logoUrl?.trim().startsWith("http"))}
             className="w-full h-full object-cover"
             priority
           />

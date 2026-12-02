@@ -26,11 +26,18 @@ function escapeCsvCell(value: string | number | null | undefined): string {
 /**
  * Tạo nội dung chuỗi CSV với UTF-8 BOM (\uFEFF) để Excel hiển thị đúng tiếng Việt có dấu.
  */
-export function generateDailyRevenueCsv(report: DailyRevenueReportView, channelFilterLabel = "Tất cả"): string {
+export function generateDailyRevenueCsv(
+  report: DailyRevenueReportView,
+  channelFilterLabel = "Tất cả",
+  storeName?: string,
+): string {
   const lines: string[] = [];
+  const headerStoreLabel = storeName?.trim()
+    ? storeName.trim().toUpperCase()
+    : "PHỞ VIỆT QR";
 
   // Tiêu đề báo cáo
-  lines.push([escapeCsvCell("BÁO CÁO DOANH THU CUỐI NGÀY — PHỞ VIỆT QR")].join(","));
+  lines.push([escapeCsvCell(`BÁO CÁO DOANH THU CUỐI NGÀY — ${headerStoreLabel}`)].join(","));
   lines.push([escapeCsvCell(`Ngày kinh doanh: ${formatVietnamDateDisplay(report.businessDate)} (${report.businessDate})`)].join(","));
   lines.push([escapeCsvCell(`Kênh phục vụ: ${channelFilterLabel}`)].join(","));
   lines.push([escapeCsvCell(`Múi giờ: ${report.timezone}`), escapeCsvCell(`Thời gian tạo: ${formatVietnamTimeDisplay(report.generatedAt)}`)].join(","));
@@ -153,8 +160,12 @@ export function generateDailyRevenueCsv(report: DailyRevenueReportView, channelF
 /**
  * Kích hoạt tải tệp CSV về máy khách.
  */
-export function downloadDailyRevenueCsv(report: DailyRevenueReportView, channelFilterLabel = "Tất cả"): void {
-  const csvContent = generateDailyRevenueCsv(report, channelFilterLabel);
+export function downloadDailyRevenueCsv(
+  report: DailyRevenueReportView,
+  channelFilterLabel = "Tất cả",
+  storeName?: string,
+): void {
+  const csvContent = generateDailyRevenueCsv(report, channelFilterLabel, storeName);
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

@@ -1,16 +1,21 @@
-export type KitchenStation = "food" | "drink";
+import { resolveStationForStoreLine } from "@/lib/stores/presets";
+import type { StoreProfileConfig } from "@/types/contracts/store-profile";
+
+export type KitchenStation = string;
 export type KitchenStationFilter = "all" | KitchenStation;
 
-export const STATION_LABELS: Record<KitchenStation, string> = {
+export const STATION_LABELS: Record<string, string> = {
   food: "Đồ ăn",
   drink: "Đồ uống (Dì 2)",
 };
 
-export const KDS_STATION_FILTER_LABELS: Record<KitchenStationFilter, string> = {
+export const KDS_STATION_FILTER_LABELS: Record<string, string> = {
   all: "Tất cả",
   food: "Bếp Phở",
   drink: "Quầy Nước (Dì 2)",
 };
+
+const STATION_KEY_REGEX = /^[a-z][a-z0-9_]{0,31}$/;
 
 function normalizeVi(input: string | null | undefined): string {
   if (!input) return "";
@@ -108,15 +113,22 @@ const DRINK_ITEM_PATTERNS = [
 ];
 
 /**
- * Phân loại dòng món thuộc Bếp Phở ("food") hay Quầy Nước Dì 2 ("drink").
- * Ưu tiên trường `station` từ server; nếu chưa có thì suy luận nhất quán từ tên danh mục & tên món.
+ * Phân loại dòng món theo cấu hình trạm của quán (`StoreProfileConfig`) nếu có;
+ * fallback về luật Phở/Quầy Nước mặc định để tương thích ngược với dữ liệu cũ.
  */
-export function resolveOrderLineStation(input: {
-  station?: KitchenStation | null;
-  categoryName?: string | null;
-  name: string;
-}): KitchenStation {
-  if (input.station === "food" || input.station === "drink") {
+export function resolveOrderLineStation(
+  input: {
+    station?: KitchenStation | null;
+    categoryName?: string | null;
+    name: string;
+  },
+  profile?: StoreProfileConfig | null,
+): KitchenStation {
+  if (profile) {
+    return resolveStationForStoreLine(profile, input);
+  }
+
+  if (input.station && STATION_KEY_REGEX.test(input.station)) {
     return input.station;
   }
 
@@ -160,9 +172,9 @@ export function parseKitchenStationParam(
 ): KitchenStationFilter {
   if (!raw) return "all";
   const clean = raw.trim().toLowerCase();
-  if (clean === "food" || clean === "bep" || clean === "pho") return "food";
-  if (clean === "drink" || clean === "drinks" || clean === "nuoc" || clean === "bar") {
-    return "drink";
-  }
+  if (clean === "all") return "all";
+  if (clean === "bep" || clean === "pho") return "food";
+  if (clean === "drinks" || clean === "nuoc") return "drink";
+  if (STATION_KEY_REGEX.test(clean)) return clean;
   return "all";
 }
