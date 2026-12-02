@@ -385,9 +385,7 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
     storesRes,
     ownersRes,
     kdsRes,
-    tablesRes,
-    itemsRes,
-    ordersRes,
+    statsRes,
     auditRes,
   ] = await Promise.all([
     client
@@ -406,17 +404,7 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
       .select("auth_user_id, store_id, created_at, expires_at, revoked_at")
       .order("created_at", { ascending: false })
       .returns<KdsDeviceDbRow[]>(),
-    client
-      .from("dining_tables")
-      .select("store_id")
-      .is("archived_at", null)
-      .returns<{ store_id: string }[]>(),
-    client
-      .from("menu_items")
-      .select("store_id")
-      .is("archived_at", null)
-      .returns<{ store_id: string }[]>(),
-    client.from("orders").select("store_id").returns<{ store_id: string }[]>(),
+    client.rpc("admin_store_stats_summary"),
     client
       .from("admin_audit_logs")
       .select(
@@ -431,9 +419,7 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
     storesRes.error ||
     ownersRes.error ||
     kdsRes.error ||
-    tablesRes.error ||
-    itemsRes.error ||
-    ordersRes.error ||
+    statsRes.error ||
     auditRes.error
   ) {
     throw new ApiFault("INTERNAL_ERROR");
@@ -462,17 +448,20 @@ export async function listAdminOverview(): Promise<AdminOverviewPayload> {
     kdsByStore.set(row.store_id, arr);
   }
 
-  const countByStore = (rows: { store_id: string }[] | null) => {
-    const map = new Map<string, number>();
-    for (const row of rows ?? []) {
-      map.set(row.store_id, (map.get(row.store_id) ?? 0) + 1);
-    }
-    return map;
-  };
-
-  const tableCounts = countByStore(tablesRes.data);
-  const itemCounts = countByStore(itemsRes.data);
-  const orderCounts = countByStore(ordersRes.data);
+  const tableCounts = new Map<string, number>();
+  const itemCounts = new Map<string, number>();
+  const orderCounts = new Map<string, number>();
+  const statsRows = (statsRes.data ?? []) as Array<{
+    store_id: string;
+    tables_count: number | string;
+    menu_items_count: number | string;
+    orders_count: number | string;
+  }>;
+  for (const row of statsRows) {
+    tableCounts.set(row.store_id, Number(row.tables_count ?? 0));
+    itemCounts.set(row.store_id, Number(row.menu_items_count ?? 0));
+    orderCounts.set(row.store_id, Number(row.orders_count ?? 0));
+  }
   const storeNameById = new Map(
     (storesRes.data ?? []).map((s) => [s.id, s.name]),
   );
@@ -647,6 +636,11 @@ export async function createAdminStore(
     if (slugTaken) throw new ApiFault("DUPLICATE_REQUEST_CONFLICT");
   }
 
+  const resolvedProfile = resolveStoreProfileConfig(
+    input.storeType,
+    input.profileOverride,
+  );
+
   const { data: createdStore, error: storeErr } = await client
     .from("stores")
     .insert({
@@ -655,6 +649,8 @@ export async function createAdminStore(
       store_type: input.storeType,
       status: "active",
       accepting_orders: true,
+      accept_dine_in: resolvedProfile.features.enableDineIn,
+      accept_takeaway: resolvedProfile.features.enableTakeaway,
       profile_config: (input.profileOverride ?? {}) as Record<string, unknown>,
     })
     .select("id")
@@ -764,9 +760,14 @@ export async function updateAdminStore(
     if (slugTaken) throw new ApiFault("DUPLICATE_REQUEST_CONFLICT");
   }
 
+  const nextStoreType = normalizeStoreType(input.storeType ?? existing.store_type);
   const nextProfileConfig = input.resetProfileToPreset
     ? ((input.profileConfig ?? {}) as Record<string, unknown>)
     : mergeProfileOverride(existing.profile_config, input.profileConfig);
+  const resolvedNextProfile = resolveStoreProfileConfig(
+    nextStoreType,
+    nextProfileConfig,
+  );
 
   const nextStatus = input.status ?? existing.status;
   if (nextStatus === "suspended" && input.acceptingOrders === true) {
@@ -779,6 +780,13 @@ export async function updateAdminStore(
         ? input.acceptingOrders
         : existing.accepting_orders;
 
+  const shouldSyncDineIn =
+    input.resetProfileToPreset ||
+    input.profileConfig?.features?.enableDineIn !== undefined;
+  const shouldSyncTakeaway =
+    input.resetProfileToPreset ||
+    input.profileConfig?.features?.enableTakeaway !== undefined;
+
   const { error: updateErr } = await client
     .from("stores")
     .update({
@@ -787,6 +795,12 @@ export async function updateAdminStore(
       ...(input.storeType !== undefined ? { store_type: input.storeType } : {}),
       ...(input.status !== undefined ? { status: nextStatus } : {}),
       accepting_orders: nextAcceptingOrders,
+      ...(shouldSyncDineIn
+        ? { accept_dine_in: resolvedNextProfile.features.enableDineIn }
+        : {}),
+      ...(shouldSyncTakeaway
+        ? { accept_takeaway: resolvedNextProfile.features.enableTakeaway }
+        : {}),
       ...(input.profileConfig !== undefined || input.resetProfileToPreset
         ? { profile_config: nextProfileConfig }
         : {}),

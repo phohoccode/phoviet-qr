@@ -293,15 +293,55 @@ describe("Phase 2 Super Admin real DB & Auth lifecycle", () => {
     );
     expect(seededAgain.summary.itemsCreated).toBe(0);
 
-    // Overview lists store and audit logs
+    // Overview lists store and audit logs (backed by admin_store_stats_summary RPC)
     const overview = await listAdminOverview();
-    expect(overview.stores.some((s) => s.id === created.store.id)).toBe(true);
+    const overviewStore = overview.stores.find((s) => s.id === created.store.id);
+    expect(overviewStore).toBeDefined();
+    expect(overviewStore?.stats.tablesCount).toBe(4);
+    expect(overviewStore?.stats.menuItemsCount).toBe(5);
     expect(
       overview.auditLogs.some(
         (l) =>
           l.targetStoreId === created.store.id && l.action === "store.created",
       ),
     ).toBe(true);
+
+    // Non-service-role clients cannot invoke admin_store_stats_summary RPC
+    const anonStatsRes = await createClient(status.API_URL, publicKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    }).rpc("admin_store_stats_summary");
+    expect(anonStatsRes.error).not.toBeNull();
+
+    // Disabling features.enableTakeaway via Admin syncs stores.accept_takeaway = false and blocks owner override
+    await updateAdminStore(
+      { authUserId: adminUserId, label: "Test Boss" },
+      created.store.id,
+      {
+        status: "active",
+        acceptingOrders: true,
+        profileConfig: { features: { enableTakeaway: false } },
+      },
+    );
+    expect(
+      sql(`select accept_takeaway from public.stores where id = '${created.store.id}';`),
+    ).toBe("f");
+    const verAfterDisableTakeaway = Number(
+      sql(`select version from public.stores where id = '${created.store.id}';`),
+    );
+    const ownerEnableTakeawayBlocked = await sbAdmin.rpc("p6_ordering_execute", {
+      action: "patch",
+      input: {
+        storeId: created.store.id,
+        ownerId: reassigned.owner!.authUserId,
+        expectedVersion: verAfterDisableTakeaway,
+        acceptTakeaway: true,
+        requestId: randomUUID(),
+      },
+    });
+    expect(ownerEnableTakeawayBlocked.error).toBeNull();
+    expect(ownerEnableTakeawayBlocked.data).toMatchObject({
+      error: "INVALID_STATE_TRANSITION",
+    });
 
     // Phase 3 DB checks: custom station on menu categories + kds_b01_execute store metadata + kds_resolve_station
     const activeOwnerId = reassigned.owner!.authUserId;

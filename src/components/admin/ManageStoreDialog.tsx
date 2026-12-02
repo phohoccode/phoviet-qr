@@ -184,12 +184,14 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
     setNotice(null);
     setIsBusy(true);
     try {
+      const effectiveAcceptingOrders =
+        status === "suspended" ? false : acceptingOrders;
       const updated = await updateAdminStoreApi(store.id, {
         name: name.trim(),
         slug: slug.trim() ? slug.trim().toLowerCase() : null,
         storeType,
         status,
-        acceptingOrders,
+        acceptingOrders: effectiveAcceptingOrders,
         resetProfileToPreset: resetToPreset,
         ...(resetToPreset
           ? {}
@@ -212,6 +214,11 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
               },
             }),
       });
+      setName(updated.name);
+      setSlug(updated.slug ?? "");
+      setStoreType(updated.storeType);
+      setStatus(updated.status);
+      setAcceptingOrders(updated.acceptingOrders);
       setStations(updated.profileConfig.kitchen.stations);
       setShowSummaryBar(updated.profileConfig.kitchen.showSummaryBar);
       setLayoutMode(updated.profileConfig.kitchen.layoutMode);
@@ -557,7 +564,13 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                   <Select
                     value={status}
                     disabled={isBusy}
-                    onChange={(e) => setStatus(e.target.value as StoreStatus)}
+                    onChange={(e) => {
+                      const nextStatus = e.target.value as StoreStatus;
+                      setStatus(nextStatus);
+                      if (nextStatus === "suspended") {
+                        setAcceptingOrders(false);
+                      }
+                    }}
                   >
                     <option value="active">Đang hoạt động (Active)</option>
                     <option value="suspended">Tạm khóa (Suspended)</option>
@@ -620,10 +633,14 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl border border-slate-200/80">
                 <Checkbox
                   size="sm"
-                  checked={acceptingOrders}
-                  disabled={isBusy}
+                  checked={status === "suspended" ? false : acceptingOrders}
+                  disabled={isBusy || status === "suspended"}
                   onCheckedChange={setAcceptingOrders}
-                  label="Cho phép nhận đơn"
+                  label={
+                    status === "suspended"
+                      ? "Cho phép nhận đơn (tự tắt khi tạm khóa)"
+                      : "Cho phép nhận đơn"
+                  }
                 />
                 <Checkbox
                   size="sm"

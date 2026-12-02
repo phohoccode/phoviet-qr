@@ -124,5 +124,19 @@ describe("Super Admin Flat UI, Skeleton & Standardized Animated Dialogs", () => 
       }),
     );
     expect(unconfiguredHtml).toContain("Cấu hình PayOS ngay");
+
+    const suspendedHtml = renderToStaticMarkup(
+      React.createElement(ManageStoreDialog, {
+        store: {
+          ...sampleOverview.stores[0],
+          status: "suspended",
+          acceptingOrders: false,
+        },
+        storeTypes: sampleOverview.storeTypes,
+        onClose: () => {},
+        onUpdated: () => {},
+      }),
+    );
+    expect(suspendedHtml).toContain("Cho phép nhận đơn (tự tắt khi tạm khóa)");
   });
 });
