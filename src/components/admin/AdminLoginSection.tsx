@@ -138,7 +138,7 @@ export const AdminLoginSection: React.FC<AdminLoginSectionProps> = ({
         <button
           type="submit"
           disabled={isPending}
-          className="w-full min-h-[46px] rounded-xl bg-[#35977D] hover:bg-[#2a7d67] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+          className="w-full min-h-[46px] mt-2 rounded-xl bg-[#35977D] hover:bg-[#2a7d67] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
         >
           {isPending ? (
             <>

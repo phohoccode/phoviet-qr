@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  Activity,
   History,
   LogOut,
   Plus,
@@ -11,8 +10,6 @@ import {
   Settings2,
   ShieldCheck,
   Store,
-  Tv,
-  Utensils,
 } from "lucide-react";
 import { fetchAdminOverview } from "@/features/admin/api-client";
 import type {
@@ -40,7 +37,7 @@ const ADMIN_AUDIT_ACTION_LABELS: Record<string, string> = {
 interface AdminConsoleShellProps {
   initialData: AdminOverviewPayload;
   adminLabel: string | null;
-  logoutAction: () => void | Promise<void>;
+  logoutAction: () => Promise<void>;
 }
 
 export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
@@ -128,7 +125,6 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
       ...prev,
       stores: prev.stores.map((s) => (s.id === updated.id ? updated : s)),
     }));
-    // Quietly refresh audit logs in the background without triggering the top spinner
     void fetchAdminOverview()
       .then((fresh) => {
         setOverview((prev) => ({
@@ -140,38 +136,48 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8F7] text-slate-900">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen bg-white text-slate-900 shadow-none">
+      {/* Flat Top Bar */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-[#1D725E] flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-            </div>
+            <ShieldCheck
+              className="w-5 h-5 text-[#1D725E] shrink-0"
+              aria-hidden="true"
+            />
             <div className="min-w-0">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#35977D] block">
-                SUPER ADMIN · CHỦ HỆ THỐNG
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">
+                  Quản lý đa quán
+                </h1>
+                <span className="hidden sm:inline-block text-xs text-slate-300">
+                  /
+                </span>
+                <span className="hidden sm:inline-block text-xs font-medium text-slate-500 truncate">
+                  {adminLabel || "Platform Owner"}
+                </span>
+              </div>
+              <span className="text-[10px] font-semibold tracking-wider uppercase text-[#35977D] block">
+                SUPER ADMIN
               </span>
-              <h1 className="text-base font-bold text-slate-900 leading-tight truncate">
-                Quản lý đa quán ({adminLabel || "Platform Owner"})
-              </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               type="button"
-              variant={showAuditLogs ? "secondary" : "outline"}
+              variant={showAuditLogs ? "secondary" : "ghost"}
               size="sm"
               onClick={() => setShowAuditLogs((v) => !v)}
               leftIcon={<History className="w-4 h-4" aria-hidden="true" />}
             >
-              Nhật ký ({overview.auditLogs.length})
+              <span className="hidden sm:inline">Nhật ký</span> (
+              {overview.auditLogs.length})
             </Button>
 
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
               disabled={isRefreshing}
               onClick={handleRefresh}
@@ -182,7 +188,7 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                 />
               }
             >
-              Làm mới
+              <span className="hidden sm:inline">Làm mới</span>
             </Button>
 
             <Button
@@ -195,10 +201,10 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
               Tạo quán mới
             </Button>
 
-            <form action={logoutAction}>
+            <form action={logoutAction} className="pl-1 border-l border-slate-200">
               <button
                 type="submit"
-                className="w-9 h-9 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                className="w-9 h-9 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                 title="Đăng xuất"
                 aria-label="Đăng xuất Super Admin"
               >
@@ -209,12 +215,12 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+      {/* Single Flat Canvas */}
+      <main className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         {refreshError && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800"
+            className="mt-4 py-2.5 px-3 border-l-2 border-rose-500 bg-rose-50/70 text-xs text-rose-800"
           >
             {refreshError}
           </div>
@@ -224,79 +230,62 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
           <AdminOverviewSkeleton includeHeader={false} />
         ) : (
           <>
-            {/* KPI Cards — Modern Flat UI matching DailyRevenueSummaryCards */}
-            <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-              <div className="p-4 md:p-5 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-500">
-                    Tổng số quán
-                  </span>
-                  <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
-                    <Store className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                </div>
-                <div className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
+            {/* Flat KPI Strip — hairline divided, zero boxes */}
+            <section
+              aria-label="Chỉ số tổng quan"
+              className="grid grid-cols-2 lg:grid-cols-4 border-b border-slate-200 divide-y lg:divide-y-0 lg:divide-x divide-slate-200"
+            >
+              <div className="py-5 pr-4 lg:pr-6">
+                <span className="text-xs font-medium text-slate-500">
+                  Tổng số quán
+                </span>
+                <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
                   {totals.totalStores}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-[11px] text-slate-400 mt-1">
                   Tất cả điểm bán trong hệ thống
                 </p>
               </div>
 
-              <div className="p-4 md:p-5 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-500">
-                    Đang hoạt động
-                  </span>
-                  <div className="w-8 h-8 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
-                    <Activity className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                </div>
-                <div className="text-2xl md:text-3xl font-bold text-[#1D725E] tracking-tight tabular-nums">
+              <div className="py-5 pl-4 lg:px-6">
+                <span className="text-xs font-medium text-slate-500">
+                  Đang hoạt động
+                </span>
+                <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#1D725E] tracking-tight tabular-nums">
                   {totals.activeStores}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-[11px] text-slate-400 mt-1">
                   Quán đang mở nhận đơn QR
                 </p>
               </div>
 
-              <div className="p-4 md:p-5 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-500">
-                    Thiết bị KDS active
-                  </span>
-                  <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                    <Tv className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                </div>
-                <div className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
+              <div className="py-5 pr-4 lg:px-6">
+                <span className="text-xs font-medium text-slate-500">
+                  Thiết bị KDS active
+                </span>
+                <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
                   {totals.totalKds}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-[11px] text-slate-400 mt-1">
                   Màn hình bếp đang còn hạn
                 </p>
               </div>
 
-              <div className="p-4 md:p-5 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-500">
-                    Tổng đơn toàn hệ thống
-                  </span>
-                  <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                    <Utensils className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                </div>
-                <div className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
+              <div className="py-5 pl-4 lg:pl-6">
+                <span className="text-xs font-medium text-slate-500">
+                  Tổng đơn toàn hệ thống
+                </span>
+                <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
                   {totals.totalOrders}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-[11px] text-slate-400 mt-1">
                   Lũy kế đơn qua các quán
                 </p>
               </div>
             </section>
 
-            {/* Filter & Search Bar */}
-            <section className="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-200/80 shadow-none flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            {/* Flat Search & Filter Toolbar */}
+            <section className="py-4 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
               <div className="flex-1 max-w-md">
                 <Input
                   value={searchQuery}
@@ -306,14 +295,14 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
+              <div className="flex items-center gap-1 overflow-x-auto pb-0.5 md:pb-0 no-scrollbar">
                 <button
                   type="button"
                   onClick={() => setTypeFilter("all")}
                   className={`h-8 px-3 rounded-lg text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
                     typeFilter === "all"
-                      ? "bg-[#35977D] text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-[#E8F4F0] text-[#1D725E]"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
                   Tất cả ({overview.stores.length})
@@ -325,8 +314,8 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                     onClick={() => setTypeFilter(t.type)}
                     className={`h-8 px-3 rounded-lg text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
                       typeFilter === t.type
-                        ? "bg-[#35977D] text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        ? "bg-[#E8F4F0] text-[#1D725E]"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                     }`}
                   >
                     {t.label}
@@ -335,9 +324,13 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
               </div>
             </section>
 
-            {/* Stores Grid */}
+            {/* Flat Store List — zero nested cards, hairline row dividers */}
             {filteredStores.length === 0 ? (
-              <div className="rounded-xl bg-white border border-slate-200/80 shadow-none p-10 text-center">
+              <div className="py-16 text-center border-b border-slate-200">
+                <Store
+                  className="w-8 h-8 text-slate-300 mx-auto mb-3"
+                  aria-hidden="true"
+                />
                 <p className="text-sm font-semibold text-slate-700">
                   Chưa có quán nào khớp bộ lọc.
                 </p>
@@ -347,85 +340,90 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                 </p>
               </div>
             ) : (
-              <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <section aria-label="Danh sách quán" className="divide-y divide-slate-200/80 border-b border-slate-200">
                 {filteredStores.map((store) => (
                   <article
                     key={store.id}
-                    className="rounded-xl bg-white border border-slate-200/80 shadow-none p-5 flex flex-col justify-between gap-4 hover:border-[#35977D]/60 transition-colors"
+                    className="py-4 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 transition-colors"
                   >
-                    <div className="space-y-3">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <Badge variant="success" size="sm">
-                            {storeTypeLabelByKey.get(store.storeType) ??
-                              store.storeType}
-                          </Badge>
-                          <Badge
-                            variant={
-                              store.status === "active" ? "info" : "error"
-                            }
-                            size="sm"
-                          >
-                            {store.status === "active"
-                              ? "Hoạt động"
-                              : "Tạm khóa"}
-                          </Badge>
-                          {store.profileConfig.features.enableTakeaway && (
-                            <Badge
-                              variant={
-                                store.payosConfigured ? "success" : "warning"
-                              }
-                              size="sm"
-                            >
-                              {store.payosConfigured
-                                ? "PayOS sẵn sàng"
-                                : "Chưa gán PayOS"}
-                            </Badge>
-                          )}
-                        </div>
-                        <h2 className="text-base font-bold text-slate-900 mt-2.5 truncate">
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">
                           {store.name}
                         </h2>
                         {store.slug && (
-                          <p className="text-xs font-mono text-slate-400 truncate">
+                          <span className="text-xs font-mono text-slate-400 truncate">
                             /{store.slug}
-                          </p>
+                          </span>
+                        )}
+                        <Badge
+                          variant={
+                            store.status === "active" ? "success" : "error"
+                          }
+                          size="sm"
+                        >
+                          {store.status === "active"
+                            ? "Hoạt động"
+                            : "Tạm khóa"}
+                        </Badge>
+                        {store.profileConfig.features.enableTakeaway && (
+                          <Badge
+                            variant={
+                              store.payosConfigured ? "info" : "warning"
+                            }
+                            size="sm"
+                          >
+                            {store.payosConfigured
+                              ? "PayOS sẵn sàng"
+                              : "Chưa gán PayOS"}
+                          </Badge>
                         )}
                       </div>
 
-                      <div className="text-xs text-slate-600 space-y-2">
-                        <div className="truncate">
-                          <span className="text-slate-400">Chủ quán: </span>
-                          <span className="font-semibold text-slate-800">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                        <span className="font-medium text-slate-700">
+                          {storeTypeLabelByKey.get(store.storeType) ??
+                            store.storeType}
+                        </span>
+                        <span>
+                          Chủ quán:{" "}
+                          <strong className="font-semibold text-slate-800">
                             {store.owner?.email ?? "Chưa gán"}
+                          </strong>
+                        </span>
+                        <span className="text-slate-400">
+                          Trạm:{" "}
+                          <span className="text-slate-600">
+                            {store.profileConfig.kitchen.stations
+                              .map((st) => st.label)
+                              .join(" · ")}
                           </span>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {store.profileConfig.kitchen.stations.map((st) => (
-                            <Badge key={st.key} variant="neutral" size="sm">
-                              {st.label}
-                            </Badge>
-                          ))}
-                        </div>
+                        </span>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 text-xs text-slate-500 tabular-nums">
+                    <div className="flex items-center justify-between lg:justify-end gap-5 shrink-0">
+                      <div className="flex items-center gap-4 text-xs text-slate-500 tabular-nums">
                         <span>
-                          <strong className="text-slate-800">
+                          <strong className="text-slate-900 font-semibold">
                             {store.stats.tablesCount}
                           </strong>{" "}
                           bàn
                         </span>
                         <span>
-                          <strong className="text-slate-800">
+                          <strong className="text-slate-900 font-semibold">
                             {store.stats.menuItemsCount}
                           </strong>{" "}
                           món
                         </span>
                         <span>
-                          <strong className="text-slate-800">
+                          <strong className="text-slate-900 font-semibold">
+                            {store.stats.ordersCount}
+                          </strong>{" "}
+                          đơn
+                        </span>
+                        <span>
+                          <strong className="text-slate-900 font-semibold">
                             {store.stats.activeKdsCount}
                           </strong>{" "}
                           KDS
@@ -449,19 +447,19 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
               </section>
             )}
 
-            {/* Audit Logs Panel */}
+            {/* Flat Audit Logs Section */}
             {showAuditLogs && (
-              <section className="rounded-xl bg-white border border-slate-200/80 shadow-none p-5 space-y-3 animate-dialog-card-in">
-                <div className="flex items-center justify-between">
+              <section className="pt-8 space-y-3 animate-dialog-card-in">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                   <h3 className="text-sm font-bold text-slate-900">
                     Nhật ký thao tác Super Admin gần đây
                   </h3>
-                  <Badge variant="neutral" size="sm">
+                  <span className="text-xs font-medium text-slate-500 tabular-nums">
                     {overview.auditLogs.length} bản ghi
-                  </Badge>
+                  </span>
                 </div>
                 {overview.auditLogs.length === 0 ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 py-4">
                     Chưa có nhật ký nào.
                   </p>
                 ) : (
@@ -469,7 +467,7 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                     {overview.auditLogs.map((log) => (
                       <div
                         key={log.id}
-                        className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                        className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs"
                       >
                         <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5">
                           <span className="font-semibold text-[#1D725E]">

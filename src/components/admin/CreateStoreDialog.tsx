@@ -155,7 +155,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
       onClick={handleAnimatedClose}
     >
       <div
-        className={`w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-2xl border-t border-slate-200 sm:border sm:border-slate-200 shadow-none sm:shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[calc(100dvh-1.5rem)] ${
+        className={`w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-2xl border-t border-slate-200 sm:border sm:border-slate-200 shadow-none overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[calc(100dvh-1.5rem)] ${
           isClosing
             ? "animate-sheet-slide-down sm:animate-dialog-card-out"
             : "animate-sheet-slide-up sm:animate-dialog-card-in"
@@ -168,15 +168,13 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
         </div>
 
         {/* Header */}
-        <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
-              <Store className="w-4 h-4" aria-hidden="true" />
-            </div>
+            <Store className="w-4 h-4 text-[#1D725E] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <h2
                 id={titleId}
-                className="text-base font-semibold text-slate-900 truncate"
+                className="text-base font-bold text-slate-900 truncate"
               >
                 Tạo quán mới theo mô hình
               </h2>
@@ -189,7 +187,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
             type="button"
             disabled={isSubmitting}
             onClick={handleAnimatedClose}
-            className="w-10 h-10 shrink-0 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+            className="w-9 h-9 shrink-0 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
             aria-label="Đóng hộp thoại"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -200,18 +198,19 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
           onSubmit={handleSubmit}
           className="flex flex-col flex-1 min-h-0 overflow-hidden"
         >
-          <div className="p-4 sm:p-5 space-y-5 overflow-y-auto flex-1 overscroll-contain">
+          <div className="px-5 py-2 overflow-y-auto flex-1 overscroll-contain divide-y divide-slate-200/80">
             {error && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2"
+                className="my-3 py-2.5 px-3 border-l-2 border-rose-500 bg-rose-50/70 text-xs text-rose-800 flex items-start gap-2"
               >
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {/* 1. Basic Info */}
+            <div className="py-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
                   Tên quán <span className="text-rose-500">*</span>
@@ -238,11 +237,24 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
               </div>
             </div>
 
-            <div className="space-y-2.5">
-              <label className="block text-xs font-semibold text-slate-700">
-                Loại quán (Preset)
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* 2. Preset Selection — flat selectable list */}
+            <div className="py-4 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Loại quán (Preset)
+                </label>
+                {selectedPreset && (
+                  <span className="text-[11px] text-slate-500">
+                    Trạm mặc định:{" "}
+                    <strong className="font-semibold text-slate-700">
+                      {selectedPreset.defaultProfile.kitchen.stations
+                        .map((st) => `${st.label} (${st.key})`)
+                        .join(" · ")}
+                    </strong>
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {storeTypes.map((preset) => {
                   const active = preset.type === storeType;
                   return (
@@ -251,9 +263,9 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                       type="button"
                       disabled={isSubmitting}
                       onClick={() => setStoreType(preset.type)}
-                      className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
+                      className={`text-left px-3.5 py-3 rounded-lg border transition-colors cursor-pointer ${
                         active
-                          ? "border-[#35977D] bg-[#E8F4F0]/55"
+                          ? "border-[#35977D] bg-[#E8F4F0]/50"
                           : "border-slate-200 hover:border-slate-300 bg-white"
                       }`}
                     >
@@ -275,22 +287,10 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                   );
                 })}
               </div>
-
-              {selectedPreset && (
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-slate-700">
-                    Trạm bếp mặc định:
-                  </span>
-                  {selectedPreset.defaultProfile.kitchen.stations.map((st) => (
-                    <Badge key={st.key} variant="neutral" size="sm">
-                      {st.label} ({st.key})
-                    </Badge>
-                  ))}
-                </div>
-              )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-3 border-y border-slate-100">
+            {/* 3. Sample Seed Toggles */}
+            <div className="py-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Checkbox
                 checked={seedSampleTables}
                 disabled={isSubmitting}
@@ -305,8 +305,8 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
               />
             </div>
 
-            {/* Owner Account */}
-            <div className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-3">
+            {/* 4. Owner Account — flat section, zero box */}
+            <div className="py-4 space-y-3">
               <Checkbox
                 checked={createOwner}
                 disabled={isSubmitting}
@@ -356,8 +356,8 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
               )}
             </div>
 
-            {/* Optional KDS Account */}
-            <div className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-3">
+            {/* 5. Optional KDS Account — flat section, zero box */}
+            <div className="py-4 space-y-3">
               <Checkbox
                 checked={createKds}
                 disabled={isSubmitting}
@@ -408,7 +408,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
             </div>
           </div>
 
-          <div className="px-4 py-3.5 md:px-5 border-t border-slate-100 bg-white flex items-center justify-end gap-2.5 shrink-0">
+          <div className="px-5 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end gap-2.5 shrink-0">
             <Button
               type="button"
               variant="ghost"

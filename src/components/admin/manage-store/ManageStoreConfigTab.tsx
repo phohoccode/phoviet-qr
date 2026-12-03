@@ -178,8 +178,9 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+    <div className="divide-y divide-slate-200/80">
+      {/* 1. Core store identity */}
+      <div className="pb-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700">
             Tên quán
@@ -238,7 +239,8 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
         </div>
       </div>
 
-      <div className="space-y-2.5 p-4 rounded-xl bg-slate-50/70 border border-slate-200/80">
+      {/* 2. Kitchen stations — flat section */}
+      <div className="py-5 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-slate-900">
             Danh sách trạm Kitchen / Pha chế
@@ -280,7 +282,7 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
                 type="button"
                 disabled={isBusy || stations.length <= 1}
                 onClick={() => handleRemoveStation(st.uid)}
-                className="w-9 h-9 shrink-0 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-40 flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 shrink-0 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-40 flex items-center justify-center cursor-pointer"
                 aria-label="Xóa trạm"
               >
                 <Trash2 className="w-4 h-4" />
@@ -290,117 +292,123 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl border border-slate-200/80">
-        <Checkbox
-          size="sm"
-          checked={status === "suspended" ? false : acceptingOrders}
-          disabled={isBusy || status === "suspended"}
-          onCheckedChange={setAcceptingOrders}
-          label={
-            status === "suspended"
-              ? "Cho phép nhận đơn (tự tắt khi tạm khóa)"
-              : "Cho phép nhận đơn"
-          }
-        />
-        <Checkbox
-          size="sm"
-          checked={enableDineIn}
-          disabled={isBusy}
-          onCheckedChange={setEnableDineIn}
-          label="Bật phục vụ Tại bàn (tab Bàn)"
-        />
-        <Checkbox
-          size="sm"
-          checked={enableTakeaway}
-          disabled={isBusy}
-          onCheckedChange={setEnableTakeaway}
-          label="Bật Mang đi"
-        />
-        <Checkbox
-          size="sm"
-          checked={enableStationSplit}
-          disabled={isBusy}
-          onCheckedChange={setEnableStationSplit}
-          label="Chia nhóm món theo trạm"
-        />
-        <Checkbox
-          size="sm"
-          checked={showSummaryBar}
-          disabled={isBusy}
-          onCheckedChange={setShowSummaryBar}
-          label="KDS: Hiện thanh cộng dồn món"
-        />
-        <div className="flex items-center gap-2 text-xs text-slate-700">
-          <span className="shrink-0 font-medium">Layout KDS:</span>
-          <Select
-            controlSize="sm"
-            value={layoutMode}
+      {/* 3. Feature toggles & KDS layout — flat section */}
+      <div className="py-5 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Checkbox
+            size="sm"
+            checked={status === "suspended" ? false : acceptingOrders}
+            disabled={isBusy || status === "suspended"}
+            onCheckedChange={setAcceptingOrders}
+            label={
+              status === "suspended"
+                ? "Cho phép nhận đơn (tự tắt khi tạm khóa)"
+                : "Cho phép nhận đơn"
+            }
+          />
+          <Checkbox
+            size="sm"
+            checked={enableDineIn}
             disabled={isBusy}
-            onChange={(e) => setLayoutMode(e.target.value as KitchenLayoutMode)}
-          >
-            <option value="batch_summary">Gom mẻ (Phở/Cơm)</option>
-            <option value="ticket_detail">Chi tiết ly (Cafe/Trà)</option>
-          </Select>
-        </div>
-      </div>
-
-      {enableTakeaway && !store.payosConfigured && (
-        <div
-          role="status"
-          className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start justify-between gap-3 flex-wrap"
-        >
-          <div className="flex items-start gap-2 min-w-0 flex-1">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <span>
-              Quán này chưa có cấu hình PayOS. Khách hàng quét QR Mang đi sẽ
-              chưa thể tạo giao dịch VietQR cho đến khi được gán tài khoản
-              PayOS.
-            </span>
+            onCheckedChange={setEnableDineIn}
+            label="Bật phục vụ Tại bàn (tab Bàn)"
+          />
+          <Checkbox
+            size="sm"
+            checked={enableTakeaway}
+            disabled={isBusy}
+            onCheckedChange={setEnableTakeaway}
+            label="Bật Mang đi"
+          />
+          <Checkbox
+            size="sm"
+            checked={enableStationSplit}
+            disabled={isBusy}
+            onCheckedChange={setEnableStationSplit}
+            label="Chia nhóm món theo trạm"
+          />
+          <Checkbox
+            size="sm"
+            checked={showSummaryBar}
+            disabled={isBusy}
+            onCheckedChange={setShowSummaryBar}
+            label="KDS: Hiện thanh cộng dồn món"
+          />
+          <div className="flex items-center gap-2 text-xs text-slate-700">
+            <span className="shrink-0 font-medium">Layout KDS:</span>
+            <Select
+              controlSize="sm"
+              value={layoutMode}
+              disabled={isBusy}
+              onChange={(e) => setLayoutMode(e.target.value as KitchenLayoutMode)}
+            >
+              <option value="batch_summary">Gom mẻ (Phở/Cơm)</option>
+              <option value="ticket_detail">Chi tiết ly (Cafe/Trà)</option>
+            </Select>
           </div>
-          <button
-            type="button"
-            disabled={isBusy}
-            onClick={onGoToPayosTab}
-            className="text-xs font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-700 shrink-0 cursor-pointer"
-          >
-            Cấu hình PayOS ngay →
-          </button>
         </div>
-      )}
 
-      <div className="space-y-1.5">
-        <label className="block text-xs font-semibold text-slate-700">
-          Lời chân hóa đơn / Bill in
-        </label>
-        <Input
-          value={receiptFooter}
-          disabled={isBusy}
-          onChange={(e) => setReceiptFooter(e.target.value)}
-          placeholder="Cảm ơn quý khách!"
-        />
+        {enableTakeaway && !store.payosConfigured && (
+          <div
+            role="status"
+            className="py-2.5 px-3 border-l-2 border-amber-500 bg-amber-50/50 text-xs text-amber-900 flex items-start justify-between gap-3 flex-wrap"
+          >
+            <div className="flex items-start gap-2 min-w-0 flex-1">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                Quán này chưa có cấu hình PayOS. Khách hàng quét QR Mang đi sẽ
+                chưa thể tạo giao dịch VietQR cho đến khi được gán tài khoản
+                PayOS.
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={onGoToPayosTab}
+              className="text-xs font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-700 shrink-0 cursor-pointer"
+            >
+              Cấu hình PayOS ngay →
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={isBusy}
-          onClick={() => handleSaveConfig(true)}
-          leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
-        >
-          Đặt lại theo mặc định loại quán
-        </Button>
-        <Button
-          type="button"
-          variant="primary"
-          size="md"
-          isLoading={isBusy}
-          onClick={() => handleSaveConfig(false)}
-          leftIcon={<Save className="w-4 h-4" />}
-        >
-          Lưu cấu hình quán
-        </Button>
+      {/* 4. Receipt footer & save actions */}
+      <div className="pt-5 space-y-4">
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-slate-700">
+            Lời chân hóa đơn / Bill in
+          </label>
+          <Input
+            value={receiptFooter}
+            disabled={isBusy}
+            onChange={(e) => setReceiptFooter(e.target.value)}
+            placeholder="Cảm ơn quý khách!"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200/80">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isBusy}
+            onClick={() => handleSaveConfig(true)}
+            leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+          >
+            Đặt lại theo mặc định loại quán
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            isLoading={isBusy}
+            onClick={() => handleSaveConfig(false)}
+            leftIcon={<Save className="w-4 h-4" />}
+          >
+            Lưu cấu hình quán
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -50,9 +50,9 @@ export const ManageStoreSeedTab: React.FC<ManageStoreSeedTabProps> = ({
   };
 
   return (
-    <div className="p-4 rounded-xl border border-slate-200/80 space-y-4">
+    <div className="space-y-5">
       <div className="flex items-start gap-2.5">
-        <Sparkles className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5" />
+        <Sparkles className="w-4 h-4 text-[#1D725E] shrink-0 mt-0.5" />
         <div>
           <h3 className="text-xs font-bold text-slate-900">
             Khởi tạo dữ liệu mẫu theo loại quán ({store.storeType})
@@ -64,7 +64,7 @@ export const ManageStoreSeedTab: React.FC<ManageStoreSeedTabProps> = ({
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 py-2">
+      <div className="flex flex-col sm:flex-row gap-4 py-4 border-y border-slate-200/80">
         <Checkbox
           size="sm"
           checked={seedSampleTables}
@@ -81,7 +81,7 @@ export const ManageStoreSeedTab: React.FC<ManageStoreSeedTabProps> = ({
         />
       </div>
 
-      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start gap-2">
+      <div className="py-2 px-3 border-l-2 border-amber-500 bg-amber-50/50 text-[11px] text-amber-900 flex items-start gap-2">
         <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
         <span>
           Nếu quán đang có danh mục trùng tên với preset, hệ thống sẽ giữ nguyên
@@ -89,17 +89,19 @@ export const ManageStoreSeedTab: React.FC<ManageStoreSeedTabProps> = ({
         </span>
       </div>
 
-      <Button
-        type="button"
-        variant="primary"
-        size="md"
-        isLoading={isBusy}
-        disabled={!seedSampleTables && !seedSampleMenu}
-        onClick={handleSeedPreset}
-        leftIcon={<Sparkles className="w-4 h-4" />}
-      >
-        Chạy Seed dữ liệu mẫu
-      </Button>
+      <div>
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
+          isLoading={isBusy}
+          disabled={!seedSampleTables && !seedSampleMenu}
+          onClick={handleSeedPreset}
+          leftIcon={<Sparkles className="w-4 h-4" />}
+        >
+          Chạy Seed dữ liệu mẫu
+        </Button>
+      </div>
     </div>
   );
 };

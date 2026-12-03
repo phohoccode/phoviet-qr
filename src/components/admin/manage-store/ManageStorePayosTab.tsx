@@ -114,12 +114,12 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Current PayOS vault summary */}
-      <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-2.5">
+    <div className="divide-y divide-slate-200/80">
+      {/* 1. Current PayOS status — flat key/value strip */}
+      <div className="pb-5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-[#35977D]" />
+            <CreditCard className="w-4 h-4 text-[#1D725E]" />
             <h3 className="text-xs font-bold text-slate-900">
               Trạng thái cổng PayOS (VietQR Mang đi)
             </h3>
@@ -145,7 +145,7 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
         </div>
 
         {store.payosConfig && store.payosConfig.source !== "none" ? (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1 text-xs text-slate-600">
             <div>
               <span className="text-slate-400 block text-[11px]">
                 Client ID
@@ -172,7 +172,7 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
             </div>
           </div>
         ) : (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 leading-relaxed">
             Quán chưa có thông tin PayOS. Điền thông tin bên dưới để kích hoạt
             thanh toán chuyển khoản VietQR cho đơn Mang đi mà không cần sửa file
             cấu hình server.
@@ -180,11 +180,9 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
         )}
       </div>
 
-      <form
-        onSubmit={handleSavePayos}
-        className="p-4 rounded-xl border border-slate-200/80 space-y-3.5"
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* 2. Flat PayOS credentials form */}
+      <form onSubmit={handleSavePayos} className="pt-5 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-slate-700">
               PayOS Client ID
@@ -315,16 +313,16 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
           label="Kích hoạt cổng PayOS cho quán này"
         />
 
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 flex items-start gap-2">
-          <Lock className="w-3.5 h-3.5 text-[#35977D] shrink-0 mt-0.5" />
+        <p className="text-[11px] text-slate-500 flex items-start gap-1.5 leading-relaxed">
+          <Lock className="w-3.5 h-3.5 text-[#1D725E] shrink-0 mt-0.5" />
           <span>
             API Key và Checksum Key được mã hóa AES-256-GCM trên server theo
             đúng ID quán trước khi lưu vào bảng riêng và không bao giờ trả lại
             trình duyệt.
           </span>
-        </div>
+        </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200/80">
           {store.payosConfig?.hasDbRecord ? (
             <Button
               type="button"

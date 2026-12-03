@@ -112,24 +112,23 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Owner assignment */}
-      <form
-        onSubmit={handleAssignOwner}
-        className="p-4 rounded-xl border border-slate-200/80 space-y-3"
-      >
-        <div className="flex items-center gap-2">
-          <UserCheck className="w-4 h-4 text-[#35977D]" />
-          <h3 className="text-xs font-bold text-slate-900">
-            Chủ quán hiện tại (1 quán = 1 chủ)
-          </h3>
-        </div>
-        <p className="text-[11px] text-slate-500">
-          Hiện tại:{" "}
-          <span className="font-semibold text-slate-800">
-            {store.owner?.email ?? "Chưa gán chủ quán"}
+    <div className="divide-y divide-slate-200/80">
+      {/* 1. Owner assignment — flat section */}
+      <form onSubmit={handleAssignOwner} className="pb-5 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <UserCheck className="w-4 h-4 text-[#1D725E]" />
+            <h3 className="text-xs font-bold text-slate-900">
+              Chủ quán hiện tại (1 quán = 1 chủ)
+            </h3>
+          </div>
+          <span className="text-xs text-slate-500">
+            Hiện tại:{" "}
+            <strong className="font-semibold text-slate-800">
+              {store.owner?.email ?? "Chưa gán chủ quán"}
+            </strong>
           </span>
-        </p>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             type="email"
@@ -164,31 +163,26 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
             }
           />
         </div>
-        <Button
-          type="submit"
-          variant="secondary"
-          size="sm"
-          disabled={isBusy}
-        >
+        <Button type="submit" variant="secondary" size="sm" disabled={isBusy}>
           Cập nhật / Đổi chủ quán
         </Button>
       </form>
 
-      {/* KDS devices */}
-      <div className="p-4 rounded-xl border border-slate-200/80 space-y-4">
+      {/* 2. KDS devices — flat list & inline form */}
+      <div className="pt-5 space-y-4">
         <div className="flex items-center gap-2">
-          <Tv className="w-4 h-4 text-[#35977D]" />
+          <Tv className="w-4 h-4 text-[#1D725E]" />
           <h3 className="text-xs font-bold text-slate-900">
             Thiết bị màn hình Kitchen ({store.kdsDevices.length})
           </h3>
         </div>
 
         {store.kdsDevices.length > 0 && (
-          <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-slate-50/50">
+          <div className="divide-y divide-slate-100 border-y border-slate-200/70">
             {store.kdsDevices.map((dev) => (
               <div
                 key={dev.authUserId}
-                className="p-3 flex flex-wrap items-center justify-between gap-2"
+                className="py-3 flex flex-wrap items-center justify-between gap-2"
               >
                 <div>
                   <div className="text-xs font-semibold text-slate-800">
@@ -235,10 +229,7 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
           </div>
         )}
 
-        <form
-          onSubmit={handleProvisionKds}
-          className="pt-3 border-t border-slate-100 space-y-3"
-        >
+        <form onSubmit={handleProvisionKds} className="space-y-3 pt-1">
           <div className="text-xs font-semibold text-slate-700">
             Cấp thêm tài khoản KDS cho quán
           </div>
@@ -286,12 +277,7 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
               placeholder="Số ngày (30)"
             />
           </div>
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            disabled={isBusy}
-          >
+          <Button type="submit" variant="primary" size="sm" disabled={isBusy}>
             Cấp tài khoản KDS
           </Button>
         </form>

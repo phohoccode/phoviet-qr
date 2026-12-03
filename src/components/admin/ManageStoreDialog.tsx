@@ -6,7 +6,7 @@ import type {
   AdminStoreSummary,
   AdminStoreTypeOption,
 } from "@/types/contracts/admin";
-import { Badge, SegmentedControl } from "@/components/ui";
+import { Badge } from "@/components/ui";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { useAnimatedDialogClose } from "@/hooks/use-animated-dialog-close";
 import { ManageStoreConfigTab } from "./manage-store/ManageStoreConfigTab";
@@ -56,6 +56,17 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
 
   if (!store) return null;
 
+  const tabs: Array<{ id: DialogTab; label: string; badge?: number }> = [
+    { id: "config", label: "Cấu hình & Trạm bếp" },
+    { id: "payos", label: "Thanh toán PayOS" },
+    {
+      id: "accounts",
+      label: "Chủ quán & KDS",
+      badge: store.kdsDevices.length || undefined,
+    },
+    { id: "seed", label: "Dữ liệu mẫu" },
+  ];
+
   const sharedTabProps = {
     store,
     isBusy,
@@ -78,7 +89,7 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
       onClick={handleAnimatedClose}
     >
       <div
-        className={`w-full sm:max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl border-t border-slate-200 sm:border sm:border-slate-200 shadow-none sm:shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[calc(100dvh-1.5rem)] ${
+        className={`w-full sm:max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl border-t border-slate-200 sm:border sm:border-slate-200 shadow-none overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[calc(100dvh-1.5rem)] ${
           isClosing
             ? "animate-sheet-slide-down sm:animate-dialog-card-out"
             : "animate-sheet-slide-up sm:animate-dialog-card-in"
@@ -90,17 +101,18 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
           <div className="w-10 h-1.5 rounded-full bg-slate-300" />
         </div>
 
-        {/* Header */}
-        <div className="px-4 py-3.5 md:px-5 md:py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+        {/* Flat Header */}
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#35977D] flex items-center justify-center shrink-0">
-              <Settings2 className="w-4 h-4" aria-hidden="true" />
-            </div>
+            <Settings2
+              className="w-4 h-4 text-[#1D725E] shrink-0"
+              aria-hidden="true"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2
                   id={titleId}
-                  className="text-base font-semibold text-slate-900 truncate"
+                  className="text-base font-bold text-slate-900 truncate"
                 >
                   {store.name}
                 </h2>
@@ -120,43 +132,56 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
             type="button"
             disabled={isBusy}
             onClick={handleAnimatedClose}
-            className="w-10 h-10 shrink-0 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+            className="w-9 h-9 shrink-0 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
             aria-label="Đóng hộp thoại"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Flat Segmented Tabs */}
-        <div className="px-4 sm:px-5 py-2.5 border-b border-slate-100 bg-slate-50/50 shrink-0 overflow-x-auto no-scrollbar">
-          <SegmentedControl
-            size="sm"
-            value={activeTab}
-            disabled={isBusy}
-            onChange={(nextTab) => {
-              setActiveTab(nextTab);
-              setError(null);
-              setNotice(null);
-            }}
-            options={[
-              { id: "config", label: "Cấu hình & Trạm bếp" },
-              { id: "payos", label: "Thanh toán PayOS" },
-              {
-                id: "accounts",
-                label: "Chủ quán & KDS",
-                badge: store.kdsDevices.length || undefined,
-              },
-              { id: "seed", label: "Dữ liệu mẫu" },
-            ]}
-          />
+        {/* Flat Underline Tabs — zero nested pill container */}
+        <div
+          role="tablist"
+          aria-label="Chức năng quản lý quán"
+          className="px-5 border-b border-slate-200 bg-white flex items-center gap-5 shrink-0 overflow-x-auto no-scrollbar"
+        >
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                disabled={isBusy}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setError(null);
+                  setNotice(null);
+                }}
+                className={`py-3 text-xs font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 ${
+                  active
+                    ? "border-[#1D725E] text-[#1D725E]"
+                    : "border-transparent text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {tab.badge !== undefined && (
+                  <span className="text-[10px] font-bold text-slate-500 tabular-nums">
+                    ({tab.badge})
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 overscroll-contain">
+        {/* Flat Body */}
+        <div className="px-5 py-4 overflow-y-auto space-y-4 flex-1 overscroll-contain bg-white">
           {error && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2"
+              className="py-2.5 px-3 border-l-2 border-rose-500 bg-rose-50/70 text-xs text-rose-800 flex items-start gap-2"
             >
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span>{error}</span>
@@ -166,7 +191,7 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
           {notice && (
             <div
               role="status"
-              className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2"
+              className="py-2.5 px-3 border-l-2 border-emerald-500 bg-emerald-50/70 text-xs text-emerald-800 flex items-start gap-2"
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <span>{notice}</span>

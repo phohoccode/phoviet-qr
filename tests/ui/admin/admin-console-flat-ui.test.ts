@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AdminOverviewSkeleton } from "@/components/admin/AdminOverviewSkeleton";
 import { AdminConsoleShell } from "@/components/admin/AdminConsoleShell";
+import { AdminLoginSection } from "@/components/admin/AdminLoginSection";
 import { CreateStoreDialog } from "@/components/admin/CreateStoreDialog";
 import { ManageStoreDialog } from "@/components/admin/ManageStoreDialog";
 import { listStoreTypePresets } from "@/lib/stores/presets";
@@ -69,11 +70,21 @@ describe("Super Admin Flat UI, Skeleton & Standardized Animated Dialogs", () => 
     expect(html).toContain("lucide-search");
     expect(html).toContain("z-10");
     expect(html).toContain("shadow-none");
+    expect(html).toContain("bg-white");
+    expect(html).not.toContain("bg-[#F7F8F7]");
+    expect(html).not.toContain("shadow-sm");
     expect(html).toContain("Tiệm Trà Sữa May");
     expect(html).toContain("PayOS sẵn sàng");
+
+    const loginHtml = renderToStaticMarkup(
+      React.createElement(AdminLoginSection, { systemMessage: null }),
+    );
+    expect(loginHtml).toContain("Đăng nhập Super Admin");
+    expect(loginHtml).toContain("rounded-[24px]");
+    expect(loginHtml).toContain("border-slate-200/80");
   });
 
-  it("renders CreateStoreDialog & ManageStoreDialog with common animations, sheet handles, and UI primitives", () => {
+  it("renders CreateStoreDialog & ManageStoreDialog with common animations, sheet handles, and flat zero-nested-box sections", () => {
     const createHtml = renderToStaticMarkup(
       React.createElement(CreateStoreDialog, {
         isOpen: true,
@@ -87,6 +98,7 @@ describe("Super Admin Flat UI, Skeleton & Standardized Animated Dialogs", () => 
     expect(createHtml).toContain("animate-sheet-slide-up sm:animate-dialog-card-in");
     expect(createHtml).toContain("rounded-full bg-slate-300");
     expect(createHtml).toContain("lucide-eye");
+    expect(createHtml).not.toContain("sm:shadow-2xl");
 
     const manageHtml = renderToStaticMarkup(
       React.createElement(ManageStoreDialog, {
@@ -101,6 +113,8 @@ describe("Super Admin Flat UI, Skeleton & Standardized Animated Dialogs", () => 
     expect(manageHtml).toContain("animate-sheet-slide-up sm:animate-dialog-card-in");
     expect(manageHtml).toContain('role="tablist"');
     expect(manageHtml).toContain("Thanh toán PayOS");
+    expect(manageHtml).not.toContain("sm:shadow-2xl");
+    expect(manageHtml).not.toContain("bg-slate-50/70 border");
 
     const unconfiguredHtml = renderToStaticMarkup(
       React.createElement(ManageStoreDialog, {
