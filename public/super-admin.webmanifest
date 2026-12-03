@@ -1,0 +1,38 @@
+{
+  "name": "Phở Việt QR Super Admin",
+  "short_name": "Super Admin",
+  "description": "Quản lý đa quán và vận hành hệ thống Phở Việt QR",
+  "id": "/admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1D725E",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icons/super-admin-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/super-admin-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/super-admin-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/super-admin-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

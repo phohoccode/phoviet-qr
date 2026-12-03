@@ -93,6 +93,10 @@ export function securityHeaderRules(env: PolicyEnvironment) {
       headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }],
     },
     {
+      source: "/super-admin.webmanifest",
+      headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }],
+    },
+    {
       source: "/kitchen.webmanifest",
       headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }],
     },

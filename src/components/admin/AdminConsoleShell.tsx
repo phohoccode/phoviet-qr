@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Image from "next/image";
 import {
   History,
   LogOut,
@@ -8,7 +9,6 @@ import {
   RefreshCw,
   Search,
   Settings2,
-  ShieldCheck,
   Store,
 } from "lucide-react";
 import { fetchAdminOverview } from "@/features/admin/api-client";
@@ -141,9 +141,13 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <ShieldCheck
-              className="w-5 h-5 text-[#1D725E] shrink-0"
-              aria-hidden="true"
+            <Image
+              src="/icons/super-admin-192.png"
+              alt="Logo Super Admin"
+              width={36}
+              height={36}
+              className="w-9 h-9 rounded-xl border border-slate-200 object-cover shrink-0"
+              priority
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2">

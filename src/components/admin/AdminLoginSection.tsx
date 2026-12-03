@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useActionState, useId, useState } from "react";
+import Image from "next/image";
 import {
   AlertCircle,
   Eye,
@@ -8,7 +9,6 @@ import {
   Loader2,
   Lock,
   Mail,
-  ShieldCheck,
 } from "lucide-react";
 import {
   signInPlatformAdminAction,
@@ -43,8 +43,15 @@ export const AdminLoginSection: React.FC<AdminLoginSectionProps> = ({
   return (
     <div className="w-full max-w-[440px] bg-white rounded-[24px] border border-slate-200/80 p-6 sm:p-8 shadow-sm">
       <div className="flex flex-col items-center text-center mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center mb-3">
-          <ShieldCheck className="w-6 h-6" aria-hidden="true" />
+        <div className="w-14 h-14 rounded-2xl overflow-hidden border border-slate-200 mb-3 shrink-0">
+          <Image
+            src="/icons/super-admin-192.png"
+            alt="Logo Super Admin"
+            width={56}
+            height={56}
+            className="w-full h-full object-cover"
+            priority
+          />
         </div>
         <h1 className="text-xl font-extrabold text-slate-900 mt-1">
           Đăng nhập Super Admin
