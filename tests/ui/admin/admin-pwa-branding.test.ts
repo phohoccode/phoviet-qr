@@ -23,6 +23,9 @@ describe("Super Admin PWA branding UI", () => {
 
     expect(html).toContain('alt="Logo Super Admin"');
     expect(html).toContain("super-admin-192.png");
+    expect(html).toContain("sm:flex-row");
+    expect(html).toContain("sm:h-16");
+    expect(html).toContain("whitespace-nowrap");
     expect(html).not.toContain("shadow-sm");
   });
 

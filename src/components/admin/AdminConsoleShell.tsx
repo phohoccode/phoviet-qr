@@ -139,8 +139,8 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
     <div className="min-h-screen bg-white text-slate-900 shadow-none">
       {/* Flat Top Bar */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Image
               src="/icons/super-admin-192.png"
               alt="Logo Super Admin"
@@ -149,72 +149,83 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
               className="w-9 h-9 rounded-xl border border-slate-200 object-cover shrink-0"
               priority
             />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
                 <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">
                   Quản lý đa quán
                 </h1>
-                <span className="hidden sm:inline-block text-xs text-slate-300">
+                <span className="hidden sm:inline-block text-xs text-slate-300 shrink-0">
                   /
                 </span>
                 <span className="hidden sm:inline-block text-xs font-medium text-slate-500 truncate">
                   {adminLabel || "Quản trị viên"}
                 </span>
               </div>
-              <span className="text-[10px] font-semibold tracking-wider uppercase text-[#35977D] block">
+              <span className="text-[10px] font-semibold tracking-wider uppercase text-[#35977D] block whitespace-nowrap">
                 SUPER ADMIN
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              type="button"
-              variant={showAuditLogs ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => setShowAuditLogs((v) => !v)}
-              leftIcon={<History className="w-4 h-4" aria-hidden="true" />}
-            >
-              <span className="hidden sm:inline">Nhật ký</span> (
-              {overview.auditLogs.length})
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={isRefreshing}
-              onClick={handleRefresh}
-              leftIcon={
-                <RefreshCw
-                  className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
-                  aria-hidden="true"
-                />
-              }
-            >
-              <span className="hidden sm:inline">Làm mới</span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={() => setShowCreateModal(true)}
-              leftIcon={<Plus className="w-4 h-4" aria-hidden="true" />}
-            >
-              Tạo quán mới
-            </Button>
-
-            <form action={logoutAction} className="pl-1 border-l border-slate-200">
-              <button
-                type="submit"
-                className="w-9 h-9 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-                title="Đăng xuất"
-                aria-label="Đăng xuất Super Admin"
+          <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0 pt-2 border-t border-slate-100 sm:pt-0 sm:border-t-0">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <Button
+                type="button"
+                variant={showAuditLogs ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => setShowAuditLogs((v) => !v)}
+                aria-label={`Nhật ký (${overview.auditLogs.length})`}
+                className="px-2.5 sm:px-3"
+                leftIcon={<History className="w-4 h-4" aria-hidden="true" />}
               >
-                <LogOut className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </form>
+                <span className="whitespace-nowrap">
+                  <span className="hidden min-[380px]:inline">Nhật ký </span>(
+                  {overview.auditLogs.length})
+                </span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={isRefreshing}
+                onClick={handleRefresh}
+                aria-label="Làm mới dữ liệu"
+                title="Làm mới"
+                className="px-2.5 sm:px-3"
+                leftIcon={
+                  <RefreshCw
+                    className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
+                    aria-hidden="true"
+                  />
+                }
+              >
+                <span className="hidden sm:inline">Làm mới</span>
+              </Button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => setShowCreateModal(true)}
+                leftIcon={<Plus className="w-4 h-4" aria-hidden="true" />}
+              >
+                Tạo quán mới
+              </Button>
+
+              <form action={logoutAction} className="pl-1.5 border-l border-slate-200">
+                <button
+                  type="submit"
+                  className="w-9 h-9 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                  title="Đăng xuất"
+                  aria-label="Đăng xuất Super Admin"
+                >
+                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </header>
@@ -299,7 +310,7 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                 />
               </div>
 
-              <div className="flex items-center flex-wrap gap-1 min-w-0">
+              <div className="flex items-center overflow-x-auto gap-1 min-w-0">
                 <button
                   type="button"
                   onClick={() => setTypeFilter("all")}
