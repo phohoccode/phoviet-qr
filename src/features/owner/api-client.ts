@@ -13,6 +13,10 @@ import type {
 import type { OwnerStoreProfilePatch } from '@/lib/validations/store-profile';
 import type { StoreRuntimeRecord } from '@/types/contracts/store-profile';
 import type { AdminStorePayosConfigSummary } from '@/types/contracts/admin';
+import type {
+  OwnerAddTableOrderInput,
+  OwnerAddTableOrderResult,
+} from '@/lib/validations/owner-table-orders';
 export { MenuApiError };
 export const fetchOwnerMenu = (includeInactive = true): Promise<OwnerMenuView> => menuRequest(`/api/owner/menu?includeInactive=${includeInactive}`);
 export const createMenuItem = (input: CreateMenuItemInput): Promise<OwnerMenuItem> => menuRequest("/api/owner/menu", "POST", input);
@@ -53,6 +57,15 @@ export const confirmOwnerCashPayment = (
 export const fetchOwnerSessionBill = (id: string, signal?: AbortSignal): Promise<TableBillView> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/bill`, "GET", undefined, signal);
 export const settleOwnerSession = (id: string, input: SettleSessionInput): Promise<SessionSettlementResult> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/settle`, "POST", input);
 export const closeEmptyOwnerSession = (id: string, input: CloseEmptySessionInput): Promise<SessionLifecycleResult> => menuRequest(`/api/owner/table-sessions/${encodeURIComponent(id)}/close-empty`, "POST", input);
+export const createOwnerTableSessionOrder = (
+  sessionId: string,
+  input: OwnerAddTableOrderInput,
+): Promise<OwnerAddTableOrderResult> =>
+  menuRequest(
+    `/api/owner/table-sessions/${encodeURIComponent(sessionId)}/orders`,
+    "POST",
+    input,
+  );
 export const fetchOrderingSettings = (): Promise<OrderingSettingsView> => menuRequest("/api/owner/settings/ordering");
 export const patchOrderingSettings = (input: PatchOrderingSettingsInput): Promise<OrderingSettingsView> => menuRequest("/api/owner/settings/ordering", "PATCH", input);
 export const fetchStoreBankTransferSettings = (): Promise<StoreBankTransferSettingsView> =>

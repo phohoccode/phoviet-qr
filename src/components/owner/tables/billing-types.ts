@@ -46,6 +46,7 @@ export interface OwnerTableBillSettlementProps {
   bankTransferSettings?: StoreBankTransferSettingsView | null;
   onNavigateToSettings?: () => void;
   onPrintReceipt?: (receipt: PrintableReceiptData) => void;
+  onOpenAddOrder?: () => void;
   // Phase 2 PIN Lifecycle preserved props
   onRevealPin?: (tableId: string) => Promise<{ pin: string; isLegacy?: boolean }>;
   onRotatePin?: (tableId: string) => Promise<{ pin: string }>;

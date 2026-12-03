@@ -38,6 +38,8 @@ import { TableSessionOpenedDialog } from "../TableSessionDialog";
 import { DeleteTableDialog } from "./DeleteTableDialog";
 import { TransferTableDeviceDialog } from "./TransferTableDeviceDialog";
 import { CloseEmptySessionDialog } from "./CloseEmptySessionDialog";
+import { OwnerAddTableOrderDrawer } from "./OwnerAddTableOrderDrawer";
+import type { OwnerAddTableOrderResult } from "@/lib/validations/owner-table-orders";
 
 export interface TableManagementViewProps {
   tables: OwnerTable[];
@@ -216,6 +218,9 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   const [tableToEdit, setTableToEdit] = useState<OwnerTable | null>(null);
   const [selectedTableForQr, setSelectedTableForQr] =
     useState<OwnerTable | null>(null);
+  const [tableToAddOrder, setTableToAddOrder] = useState<OwnerTable | null>(
+    null,
+  );
   const resolveActiveTableQr = (tableId?: string | null) =>
     getActiveTableQr(tableId, qrCodes, tables);
 
@@ -291,6 +296,65 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     onDeleteTable,
     onTableDeleted,
   });
+
+  const handleOpenAddOrderForTable = async (table: OwnerTable) => {
+    setOpenMenuTableId(null);
+    if (table.session?.status === "open") {
+      setTableToAddOrder(table);
+      return;
+    }
+    if (!table.session && table.active) {
+      const opened = await handleOpenTableSession(table, { openModal: false });
+      if (opened?.session?.status === "open") {
+        setTableToAddOrder(opened);
+      }
+    }
+  };
+
+  const handleOwnerOrderAdded = (result: OwnerAddTableOrderResult) => {
+    const targetTable = tableToAddOrder;
+    setTableToAddOrder(null);
+
+    if (targetTable) {
+      const nextSession = {
+        ...(targetTable.session ?? {}),
+        id: result.bill.session.id,
+        status: result.bill.session.status,
+        openedAt: result.bill.session.openedAt,
+        closedAt: result.bill.session.closedAt,
+        orderCount: result.bill.session.orderCount,
+        totalVnd: result.bill.session.totalVnd,
+        paymentStatus: result.bill.session.paymentStatus,
+        version: result.bill.session.version,
+        pinState: result.bill.session.pinState,
+      };
+      const updatedTable: OwnerTable = {
+        ...targetTable,
+        session: nextSession,
+      };
+      onTableUpdated?.(updatedTable);
+      if (selectedTableForDetail?.id === targetTable.id) {
+        setSelectedTableForDetail(updatedTable);
+        setTableBill(result.bill);
+        setTableBillError(null);
+      }
+    }
+
+    onRefresh?.();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("owner:refresh-orders"));
+    }
+
+    const modeLabel =
+      result.order.status === "completed"
+        ? "đã cộng vào hóa đơn bàn"
+        : "đã gửi xuống bếp KDS";
+    showToast(
+      "success",
+      `Đã thêm ${result.order.itemCount} món vào ${result.bill.table.label}`,
+      `Phiếu #${result.order.ticketNo} · ${modeLabel}`,
+    );
+  };
 
   const {
     tableToEndEmptySession,
@@ -536,7 +600,8 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
               setTableToDelete(table);
             }}
             onOpenDetail={handleOpenTableDetail}
-            onOpenSession={handleOpenTableSession}
+            onOpenSession={(t) => void handleOpenTableSession(t)}
+            onAddOrder={(t) => void handleOpenAddOrderForTable(t)}
           />
         ) : null}
       </div>
@@ -632,6 +697,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           bankTransferSettings={bankTransferSettings}
           onNavigateToSettings={onNavigateToSettings}
           onPrintReceipt={handlePrintReceipt}
+          onOpenAddOrder={() => void handleOpenAddOrderForTable(selectedTableForDetail)}
           onRevealPin={onRevealTablePin}
           onRotatePin={onRotateTablePin}
           onMigrateLegacyPin={onMigrateLegacyTablePin}
@@ -639,6 +705,18 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           onSessionUpdated={sessionUpdated}
           onTableSessionClosed={tableSessionClosed}
           onNotify={showToast}
+        />
+      )}
+
+      {/* Drawer Chủ quán thêm món hộ vào bàn đang mở */}
+      {tableToAddOrder && tableToAddOrder.session && (
+        <OwnerAddTableOrderDrawer
+          key={`${tableToAddOrder.id}:${tableToAddOrder.session.id}`}
+          isOpen={Boolean(tableToAddOrder)}
+          table={tableToAddOrder}
+          sessionId={tableToAddOrder.session.id}
+          onClose={() => setTableToAddOrder(null)}
+          onOrderAdded={handleOwnerOrderAdded}
         />
       )}
 

@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Loader2,
   Printer,
+  Plus,
   ArrowRight,
 } from "lucide-react";
 import type { OwnerTableBillSettlementProps } from "./billing-types";
@@ -79,6 +80,7 @@ export const TableBillSettlementSheet: React.FC<
   bankTransferSettings,
   onNavigateToSettings,
   onPrintReceipt,
+  onOpenAddOrder,
   onRevealPin,
   onRotatePin,
   onSessionUpdated,
@@ -501,6 +503,19 @@ export const TableBillSettlementSheet: React.FC<
             </div>
 
             <div className="flex items-center gap-1">
+              {isOccupied &&
+                currentStatus === "open" &&
+                !isPaid &&
+                onOpenAddOrder && (
+                  <button
+                    type="button"
+                    onClick={onOpenAddOrder}
+                    className="h-9 px-2.5 sm:px-3 rounded-xl bg-[#E8F4F0] hover:bg-[#D3EDE4] text-[#1D725E] text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Thêm món</span>
+                  </button>
+                )}
               {isOccupied && hasOrders && localBill && (
                 <button
                   type="button"

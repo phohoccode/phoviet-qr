@@ -83,7 +83,10 @@ export function useOwnerTableCommands({
   };
 
   // Gọi R12 POST /api/owner/tables/:id/sessions để mở phiên bàn mới bằng typed client
-  const handleOpenTableSession = async (table: OwnerTable) => {
+  const handleOpenTableSession = async (
+    table: OwnerTable,
+    options?: { openModal?: boolean },
+  ): Promise<OwnerTable | null> => {
     setOpeningTableId(table.id);
     setOpenSessionError(null);
     setActionError(null);
@@ -102,13 +105,17 @@ export function useOwnerTableCommands({
 
       // Cập nhật lại table state
       const currentActiveQr = resolveActiveTableQr(table.id);
-      onTableUpdated?.({
+      const updatedTable: OwnerTable = {
         ...table,
         qr: currentActiveQr ?? table.qr,
         session: opened.session,
-      });
+      };
+      onTableUpdated?.(updatedTable);
 
-      setOpenedSessionView(opened);
+      if (options?.openModal !== false) {
+        setOpenedSessionView(opened);
+      }
+      return updatedTable;
     } catch (err: unknown) {
       if (err instanceof MenuApiError) {
         if (err.status === 409) {
@@ -117,7 +124,7 @@ export function useOwnerTableCommands({
           setOpenSessionError({ tableId: table.id, message });
           showToast("warning", message);
           onRefresh?.();
-          return;
+          return null;
         }
         const message = err.error.message || "Không thể mở phiên bàn.";
         setOpenSessionError({ tableId: table.id, message });
@@ -128,6 +135,7 @@ export function useOwnerTableCommands({
         setOpenSessionError({ tableId: table.id, message });
         showToast("error", message);
       }
+      return null;
     } finally {
       setOpeningTableId(null);
     }

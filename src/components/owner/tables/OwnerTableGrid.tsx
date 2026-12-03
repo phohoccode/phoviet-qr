@@ -1,6 +1,6 @@
 import {
   AlertCircle, AlertTriangle, CheckCircle2, Clock, Edit2, KeyRound, Loader2,
-  MoreVertical, Power, QrCode, RefreshCw, Trash2, UtensilsCrossed,
+  MoreVertical, Plus, Power, QrCode, RefreshCw, Trash2, UtensilsCrossed,
 } from "lucide-react";
 import type { OwnerTable } from "@/types/contracts/table-qr";
 import { canDeleteOwnerTable } from "./table-management-view-model";
@@ -27,6 +27,7 @@ interface OwnerTableGridProps {
   onDelete: (table: OwnerTable) => void;
   onOpenDetail: (table: OwnerTable) => void;
   onOpenSession: (table: OwnerTable) => void;
+  onAddOrder?: (table: OwnerTable) => void;
 }
 
 export function OwnerTableGrid({
@@ -44,6 +45,7 @@ export function OwnerTableGrid({
   onDelete,
   onOpenDetail,
   onOpenSession,
+  onAddOrder,
 }: OwnerTableGridProps) {
   return (
     <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4 pt-1">
@@ -147,6 +149,26 @@ export function OwnerTableGrid({
                         </DropdownMenuItem>
 
                         {/* Hỗ trợ chuyển thiết bị (Exclusive Session Recovery) */}
+                        {onAddOrder &&
+                          !isInactive &&
+                          (!isOccupied || t.session?.status === "open") && (
+                            <DropdownMenuItem
+                              tone="brand"
+                              disabled={isOpening}
+                              onClick={() => onAddOrder(t)}
+                              icon={
+                                <Plus
+                                  className="w-3.5 h-3.5"
+                                  aria-hidden="true"
+                                />
+                              }
+                            >
+                              {isOccupied
+                                ? "Thêm món vào bàn"
+                                : "Mở bàn & Gọi món hộ"}
+                            </DropdownMenuItem>
+                          )}
+
                         {onTransfer && isOccupied && (
                           <DropdownMenuItem
                             tone="brand"
@@ -344,6 +366,17 @@ export function OwnerTableGrid({
                   </button>
                 )}
               </div>
+
+              {onAddOrder && isOccupied && t.session?.status === "open" && (
+                <button
+                  type="button"
+                  onClick={() => onAddOrder(t)}
+                  className="w-full h-9 px-2.5 rounded-xl border border-[#35977D]/30 bg-white hover:bg-emerald-50/70 text-xs font-semibold text-[#1D725E] flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Thêm món</span>
+                </button>
+              )}
             </div>
           </div>
         );

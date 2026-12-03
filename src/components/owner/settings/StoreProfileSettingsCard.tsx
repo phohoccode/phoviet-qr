@@ -482,7 +482,7 @@ export const StoreProfileSettingsCard: React.FC<
           <button
             type="submit"
             disabled={isSaving || logoUploadStatus === "uploading"}
-            className="h-10 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white inline-flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+            className="h-10 px-4 rounded-xl text-xs sm:text-sm font-bold bg-brand hover:bg-brand-hover text-white inline-flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
           >
             {isSaving ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
