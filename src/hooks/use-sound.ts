@@ -52,6 +52,10 @@ export function useSound() {
     return soundManager.playNewOrder(role);
   }, []);
 
+  const playNewOrderWithSpeak = useCallback((role: 'admin' | 'kitchen' = 'kitchen') => {
+    return soundManager.playNewOrderWithSpeak(role);
+  }, []);
+
   const playOrderReady = useCallback((role: 'admin' | 'customer' = 'admin') => {
     return soundManager.playOrderReady(role);
   }, []);
@@ -72,6 +76,7 @@ export function useSound() {
     setVolume,
     unlockAudio,
     playNewOrder,
+    playNewOrderWithSpeak,
     playOrderReady,
     playPaymentSuccess,
     playTestSound,

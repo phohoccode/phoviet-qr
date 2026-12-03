@@ -42,53 +42,12 @@ function getAdaptiveGridClass(count: number): string {
   return "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4 w-full min-w-0 items-start";
 }
 
-function formatKitchenOrderTarget(order: KitchenOrder): string {
-  return (
-    order.tableLabel ||
-    (order.type === "dine_in"
-      ? `đơn số ${order.ticketNo}`
-      : `đơn mang đi số ${order.ticketNo}`)
-  );
-}
-
 function announceNewKitchenOrders(orders: KitchenOrder[]): void {
   if (orders.length === 0) return;
 
-  void soundManager.playNewOrder("kitchen").then((played) => {
-    if (!played && soundManager.isEnabled()) {
+  void soundManager.playNewOrderWithSpeak("kitchen").then((played) => {
+    if (!played && soundManager.isEnabled() && soundManager.isUnlocked()) {
       playNotificationChime();
-    }
-    if (
-      soundManager.isEnabled() &&
-      typeof window !== "undefined" &&
-      "speechSynthesis" in window
-    ) {
-      try {
-        // Ngắt câu đọc cũ đang xếp hàng để giờ cao điểm không bị trễ nhịp
-        window.speechSynthesis.cancel();
-
-        let text: string;
-        if (orders.length === 1) {
-          text = `Có đơn mới ${formatKitchenOrderTarget(orders[0])}`;
-        } else {
-          const preview = orders
-            .slice(0, 3)
-            .map(formatKitchenOrderTarget)
-            .join(", ");
-          const remaining = orders.length - 3;
-          text =
-            remaining > 0
-              ? `Có ${orders.length} đơn mới: ${preview}, và ${remaining} đơn khác`
-              : `Có ${orders.length} đơn mới: ${preview}`;
-        }
-
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "vi-VN";
-        utterance.rate = 1.05;
-        window.speechSynthesis.speak(utterance);
-      } catch {
-        // Bỏ qua nếu thiết bị TV không hỗ trợ Web Speech API
-      }
     }
   });
 }
@@ -222,6 +181,10 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
 
   // Phát chuông / giọng đọc thông báo khi có đơn mới nhảy vào Kitchen (lọc theo trạm hiện tại)
   const hasInitializedKitchenBaselineRef = useRef(false);
+
+  useEffect(() => {
+    soundManager.preload();
+  }, []);
 
   useEffect(() => {
     if (!snapshot) return;

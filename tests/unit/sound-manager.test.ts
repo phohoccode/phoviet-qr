@@ -1,6 +1,14 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { SoundDeduplicator } from '@/lib/audio/sound-deduplicator';
-import { SoundManager, SOUND_PATHS, DEFAULT_ROLE_VOLUMES } from '@/lib/audio/sound-manager';
+import {
+  SoundManager,
+  SOUND_PATHS,
+  NEW_ORDER_SPEAK_PATHS,
+  DEFAULT_ROLE_VOLUMES,
+  pickRandomNewOrderSpeakPath,
+} from '@/lib/audio/sound-manager';
 
 describe('Phở Việt — Sound Event Deduplicator Unit Tests', () => {
   let deduplicator: SoundDeduplicator;
@@ -13,22 +21,15 @@ describe('Phở Việt — Sound Event Deduplicator Unit Tests', () => {
     const existingOrders = ['order-001', 'order-002', 'order-003'];
     deduplicator.seedBaseline(existingOrders.map((id) => `new-order:${id}`));
 
-    // Tất cả các đơn trong baseline phải bị chặn
     expect(deduplicator.checkAndMark('new-order:order-001')).toBe(false);
     expect(deduplicator.checkAndMark('new-order:order-002')).toBe(false);
     expect(deduplicator.checkAndMark('new-order:order-003')).toBe(false);
-
-    // Đơn mới thực sự chưa có trong baseline phải được chấp nhận
     expect(deduplicator.checkAndMark('new-order:order-004')).toBe(true);
   });
 
   it('2. checkAndMark chỉ trả về true LẦN ĐẦU TIÊN và chặn toàn bộ các lần gọi lặp lại', () => {
     const key = 'new-order:order-100';
-
-    // Lần đầu tiên: Cho phép phát
     expect(deduplicator.checkAndMark(key)).toBe(true);
-
-    // Các lần tiếp theo (do React re-render, Strict Mode, Realtime reconnect, refetch): Chặn hoàn toàn
     expect(deduplicator.checkAndMark(key)).toBe(false);
     expect(deduplicator.checkAndMark(key)).toBe(false);
     expect(deduplicator.checkAndMark(key)).toBe(false);
@@ -36,17 +37,14 @@ describe('Phở Việt — Sound Event Deduplicator Unit Tests', () => {
 
   it('3. Các loại sự kiện khác nhau của cùng một đơn hàng có khóa riêng biệt và không chặn lẫn nhau', () => {
     const orderId = 'order-200';
-
     const newOrderKey = `new-order:${orderId}`;
     const orderReadyKey = `order-ready:${orderId}`;
     const paymentSuccessKey = `payment-success:${orderId}`;
 
-    // Cả 3 sự kiện đều phải được phát lần đầu cho cùng một orderId
     expect(deduplicator.checkAndMark(newOrderKey)).toBe(true);
     expect(deduplicator.checkAndMark(orderReadyKey)).toBe(true);
     expect(deduplicator.checkAndMark(paymentSuccessKey)).toBe(true);
 
-    // Nhưng khi gọi lại bất kỳ sự kiện nào thì đều bị chặn
     expect(deduplicator.checkAndMark(newOrderKey)).toBe(false);
     expect(deduplicator.checkAndMark(orderReadyKey)).toBe(false);
     expect(deduplicator.checkAndMark(paymentSuccessKey)).toBe(false);
@@ -58,7 +56,7 @@ describe('Phở Việt — Sound Event Deduplicator Unit Tests', () => {
     smallDeduplicator.checkAndMark('key-1');
     smallDeduplicator.checkAndMark('key-2');
     smallDeduplicator.checkAndMark('key-3');
-    smallDeduplicator.checkAndMark('key-4'); // Vượt maxKeys, sẽ loại bớt khóa cũ
+    smallDeduplicator.checkAndMark('key-4');
 
     expect(smallDeduplicator.checkAndMark('key-4')).toBe(false);
   });
@@ -68,12 +66,12 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
   let soundManager: SoundManager;
   let mockPlay: ReturnType<typeof vi.fn>;
   let mockPause: ReturnType<typeof vi.fn>;
+  let playbackEvents: Array<{ src: string; event: 'start' | 'end' }>;
 
   beforeEach(() => {
-    mockPlay = vi.fn().mockResolvedValue(undefined);
+    playbackEvents = [];
     mockPause = vi.fn();
 
-    // Stub window trong Node environment của unit test
     vi.stubGlobal('window', {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -83,14 +81,13 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
       },
     });
 
-    // Mock HTMLAudioElement
     class MockAudio {
       src: string;
       volume = 1;
       currentTime = 0;
       loop = false;
       preload = 'auto';
-      play = mockPlay;
+      duration = 0.05;
       pause = mockPause;
       private listeners: Record<string, ((...args: unknown[]) => void)[]> = {};
 
@@ -98,36 +95,83 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
         this.src = src;
       }
 
+      play = vi.fn(async () => {
+        playbackEvents.push({ src: this.src, event: 'start' });
+        setTimeout(() => {
+          playbackEvents.push({ src: this.src, event: 'end' });
+          this.emitEnded();
+        }, 10);
+      });
+
       addEventListener(event: string, cb: (...args: unknown[]) => void) {
         this.listeners[event] = this.listeners[event] || [];
         this.listeners[event].push(cb);
-        if (event === 'ended') {
-          setTimeout(() => cb(), 10);
-        }
       }
 
-      removeEventListener() {}
+      removeEventListener(event: string, cb: (...args: unknown[]) => void) {
+        this.listeners[event] = (this.listeners[event] || []).filter(
+          (fn) => fn !== cb,
+        );
+      }
+
+      emitEnded() {
+        const list = [...(this.listeners.ended || [])];
+        this.listeners.ended = [];
+        for (const fn of list) {
+          fn();
+        }
+      }
     }
 
-    vi.stubGlobal('Audio', MockAudio);
+    class TrackedMockAudio extends MockAudio {
+      override play = vi.fn(() => {
+        const result = mockPlay.call(this);
+        if (result && typeof (result as Promise<unknown>).then === 'function') {
+          return (result as Promise<unknown>).then(() => {
+            playbackEvents.push({ src: this.src, event: 'start' });
+            setTimeout(() => {
+              playbackEvents.push({ src: this.src, event: 'end' });
+              this.emitEnded();
+            }, 10);
+          });
+        }
+        return Promise.resolve();
+      });
+    }
+
+    mockPlay = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('Audio', TrackedMockAudio);
 
     soundManager = new SoundManager();
   });
 
-  it('1. Preload 3 file âm thanh gốc đúng đường dẫn', () => {
+  it('1. Cấu hình đúng new-order-ring.wav, payment-success.wav và 5 file speak 01–05 có thật trên ổ đĩa', () => {
     soundManager.preload();
 
-    expect(SOUND_PATHS['new-order']).toBe('/sounds/new-order.wav');
-    expect(SOUND_PATHS['order-ready']).toBe('/sounds/order-ready.wav');
+    expect(SOUND_PATHS['new-order']).toBe('/sounds/new-order-ring.wav');
     expect(SOUND_PATHS['payment-success']).toBe('/sounds/payment-success.wav');
+    expect(NEW_ORDER_SPEAK_PATHS).toEqual([
+      '/sounds/new-order-speak-01.mp3',
+      '/sounds/new-order-speak-02.mp3',
+      '/sounds/new-order-speak-03.mp3',
+      '/sounds/new-order-speak-04.mp3',
+      '/sounds/new-order-speak-05.mp3',
+    ]);
+
+    for (const relPath of [
+      SOUND_PATHS['new-order'],
+      SOUND_PATHS['payment-success'],
+      ...NEW_ORDER_SPEAK_PATHS,
+    ]) {
+      const absPath = path.join(process.cwd(), 'public', relPath.replace(/^\//, ''));
+      expect(existsSync(absPath)).toBe(true);
+    }
   });
 
   it('2. Quản lý trạng thái Bật / Tắt (Enable / Disable)', () => {
     expect(soundManager.isEnabled()).toBe(true);
-
     soundManager.disable();
     expect(soundManager.isEnabled()).toBe(false);
-
     soundManager.enable();
     expect(soundManager.isEnabled()).toBe(true);
   });
@@ -136,7 +180,6 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
     soundManager.setVolume(0.5);
     expect(soundManager.getVolume()).toBe(0.5);
 
-    // Giới hạn trong khoảng [0, 1]
     soundManager.setVolume(1.5);
     expect(soundManager.getVolume()).toBe(1.0);
 
@@ -153,25 +196,57 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
   it('4. Không phát âm thanh khi SoundManager bị vô hiệu hóa (disabled)', async () => {
     soundManager.disable();
 
-    const played = await soundManager.playNewOrder('admin');
+    const played = await soundManager.playNewOrderWithSpeak('kitchen');
     expect(played).toBe(false);
-    expect(mockPlay).not.toHaveBeenCalled();
+    expect(playbackEvents).toHaveLength(0);
   });
 
-  it('5. Phát âm thanh khi được kích hoạt (enabled)', async () => {
+  it('5. Phát new-order-ring.wav xong rồi mới phát ngẫu nhiên new-order-speak-01..05.mp3 cho bếp', async () => {
     soundManager.enable();
 
-    void soundManager.playNewOrder('admin');
-    expect(mockPlay).toHaveBeenCalled();
+    const played = await soundManager.playNewOrderWithSpeak('kitchen', () => 0.45);
+    expect(played).toBe(true);
+
+    expect(playbackEvents).toEqual([
+      { src: '/sounds/new-order-ring.wav', event: 'start' },
+      { src: '/sounds/new-order-ring.wav', event: 'end' },
+      { src: '/sounds/new-order-speak-03.mp3', event: 'start' },
+      { src: '/sounds/new-order-speak-03.mp3', event: 'end' },
+    ]);
   });
 
-  it('6. Xử lý an toàn khi trình duyệt chặn Autoplay (NotAllowedError)', async () => {
+  it('6. Chọn ngẫu nhiên phủ đủ 5 câu speak 01–05', () => {
+    expect(pickRandomNewOrderSpeakPath(() => 0.0)).toBe('/sounds/new-order-speak-01.mp3');
+    expect(pickRandomNewOrderSpeakPath(() => 0.25)).toBe('/sounds/new-order-speak-02.mp3');
+    expect(pickRandomNewOrderSpeakPath(() => 0.5)).toBe('/sounds/new-order-speak-03.mp3');
+    expect(pickRandomNewOrderSpeakPath(() => 0.75)).toBe('/sounds/new-order-speak-04.mp3');
+    expect(pickRandomNewOrderSpeakPath(() => 0.99)).toBe('/sounds/new-order-speak-05.mp3');
+  });
+
+  it('7. Không phát phần speak nếu new-order-ring bị chặn autoplay (NotAllowedError)', async () => {
     const notAllowedError = new Error('Autoplay blocked');
     notAllowedError.name = 'NotAllowedError';
     mockPlay.mockRejectedValueOnce(notAllowedError);
 
-    // Không được throw lỗi unhandled rejection ra ngoài
-    const result = await soundManager.playNewOrder('admin');
+    const result = await soundManager.playNewOrderWithSpeak('kitchen');
     expect(result).toBe(false);
+    expect(playbackEvents).toHaveLength(0);
+  });
+
+  it('8. Mô phỏng 10 đơn hàng liên tiếp vào bếp đều giữ đúng thứ tự ring -> speak', async () => {
+    soundManager.enable();
+    const rolls = [0.05, 0.25, 0.45, 0.65, 0.85, 0.15, 0.35, 0.55, 0.75, 0.95];
+
+    for (let i = 0; i < 10; i += 1) {
+      const ok = await soundManager.playNewOrderWithSpeak('kitchen', () => rolls[i]);
+      expect(ok).toBe(true);
+    }
+
+    const startEvents = playbackEvents.filter((e) => e.event === 'start');
+    expect(startEvents).toHaveLength(20);
+    for (let i = 0; i < 10; i += 1) {
+      expect(startEvents[i * 2].src).toBe('/sounds/new-order-ring.wav');
+      expect(startEvents[i * 2 + 1].src).toMatch(/^\/sounds\/new-order-speak-0[1-5]\.mp3$/);
+    }
   });
 });
