@@ -204,7 +204,7 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
             value={slug}
             disabled={isBusy}
             onChange={(e) => setSlug(e.target.value)}
-            placeholder="vd: quan-pho-viet"
+            placeholder="duong-dan-quan"
           />
         </div>
         <div className="space-y-1.5">
@@ -238,8 +238,8 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
               }
             }}
           >
-            <option value="active">Đang hoạt động (Active)</option>
-            <option value="suspended">Tạm khóa (Suspended)</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="suspended">Tạm khóa</option>
           </Select>
         </div>
       </div>
@@ -248,7 +248,7 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
       <div className="py-5 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-slate-900">
-            Danh sách trạm Kitchen / Pha chế
+            Khu vực chế biến / Pha chế
           </span>
           <button
             type="button"
@@ -270,7 +270,7 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
                 onChange={(e) =>
                   handleStationChange(st.uid, "key", e.target.value)
                 }
-                placeholder="key (vd: bar)"
+                placeholder="Mã khu vực"
                 containerClassName="w-36 shrink-0"
                 className="font-mono text-xs"
               />
@@ -280,7 +280,7 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
                 onChange={(e) =>
                   handleStationChange(st.uid, "label", e.target.value)
                 }
-                placeholder="Tên hiển thị (vd: Quầy pha chế)"
+                placeholder="Tên khu vực hiển thị"
                 className="text-xs"
               />
               <button
@@ -316,7 +316,7 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
             checked={enableDineIn}
             disabled={isBusy}
             onCheckedChange={setEnableDineIn}
-            label="Bật phục vụ Tại bàn (tab Bàn)"
+            label="Bật phục vụ Tại bàn"
           />
           <Checkbox
             size="sm"
@@ -344,10 +344,10 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
             checked={showSummaryBar}
             disabled={isBusy}
             onCheckedChange={setShowSummaryBar}
-            label="KDS: Hiện thanh cộng dồn món"
+            label="Màn hình bếp: Hiện thanh cộng dồn món"
           />
           <div className="flex items-center gap-2 text-xs text-slate-700">
-            <span className="shrink-0 font-medium">Layout KDS:</span>
+            <span className="shrink-0 font-medium">Kiểu hiển thị bếp:</span>
             <Select
               controlSize="sm"
               value={layoutMode}
@@ -368,9 +368,8 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <span>
-                Quán này chưa có cấu hình PayOS. Khách hàng quét QR Mang đi sẽ
-                chưa thể tạo giao dịch VietQR cho đến khi được gán tài khoản
-                PayOS.
+                Quán chưa cấu hình PayOS nên khách Mang đi chưa thể thanh toán
+                chuyển khoản VietQR.
               </span>
             </div>
             <button
@@ -395,7 +394,7 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
             value={receiptFooter}
             disabled={isBusy}
             onChange={(e) => setReceiptFooter(e.target.value)}
-            placeholder="Cảm ơn quý khách!"
+            placeholder="Lời cảm ơn cuối hóa đơn"
           />
         </div>
 

@@ -97,7 +97,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
         : [
             {
               key: "payment_exception",
-              label: `Cần đối soát (${counts?.paymentException ?? exceptionCount})`,
+              label: `Cần kiểm tra (${counts?.paymentException ?? exceptionCount})`,
             },
             { key: "pending_payment", label: "Chờ thanh toán" },
           ];
@@ -153,7 +153,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
         : [
             {
               key: "payment_exception",
-              label: "Cần đối soát",
+              label: "Cần kiểm tra",
               count: counts?.paymentException ?? exceptionCount,
               dot: "bg-rose-500",
             },
@@ -434,7 +434,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                       ? "bg-white text-[#35977D] shadow-none"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
-                  title="Lưới 2 cột (Giờ cao điểm)"
+                  title="Hiển thị dạng lưới"
                 >
                   <LayoutGrid className="w-4 h-4" />
                 </button>
@@ -446,7 +446,7 @@ export const OrderFilters: React.FC<OrderFiltersProps> = ({
                       ? "bg-white text-[#35977D] shadow-none"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
-                  title="Danh sách 1 cột"
+                  title="Hiển thị dạng danh sách"
                 >
                   <List className="w-4 h-4" />
                 </button>

@@ -77,10 +77,9 @@ export function CheckoutStatusBanners({
             aria-hidden="true"
           />
           <div className="flex-1">
-            <p className="font-bold text-[#D92D20]">Hệ thống đang bận</p>
+            <p className="font-bold text-[#D92D20]">Quán đang bận</p>
             <p className="text-[11px] mt-0.5 text-[#B42318] leading-relaxed">
-              Hệ thống đang bận. Vui lòng kiểm tra lại trạng thái đơn trước
-              khi đặt lại. Quán đang đông, thời gian chuẩn bị có thể lâu hơn.
+              Vui lòng kiểm tra trạng thái đơn trước khi đặt lại.
             </p>
           </div>
         </div>
@@ -159,16 +158,11 @@ export function CheckoutStatusBanners({
             </div>
             <div className="flex-1">
               <p className="font-bold text-sm text-[#8A4D00]">
-                Bàn đang được sử dụng
+                Bàn đang có khách dùng
               </p>
               <p className="text-xs text-[#8A4D00] mt-0.5 leading-relaxed">
-                Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn
-                đang ngồi tại bàn.
-              </p>
-              <p className="text-[11px] text-[#A76200] mt-1.5 leading-relaxed">
-                Mỗi bàn chỉ cho phép một thiết bị đại diện đặt món. Nếu quý
-                khách đi cùng nhóm, vui lòng nhờ thiết bị đã đặt món gọi thêm;
-                hoặc liên hệ nhân viên để được hỗ trợ.
+                Bàn này đã có người đặt món. Nếu đi cùng nhóm, bạn có thể nhờ
+                người đã đặt gọi thêm hoặc liên hệ nhân viên.
               </p>
             </div>
           </div>
@@ -180,7 +174,7 @@ export function CheckoutStatusBanners({
                 onClick={onBackToCart}
                 className="flex-1 h-9 rounded-xl bg-white hover:bg-[#F7F8F7] border border-[#F9DBAF] text-xs font-bold text-[#8A4D00] transition-colors"
               >
-                Xem lại giỏ hàng (chỉ xem)
+                Xem giỏ hàng
               </button>
             </div>
           )}
@@ -210,7 +204,7 @@ export function CheckoutStatusBanners({
                 onClick={onGoToVerifyTable}
                 className="text-xs font-bold text-[#D92D20] underline hover:text-[#912018] inline-flex items-center gap-1"
               >
-                <span>Nhập lại mã phiên bàn</span>
+                <span>Nhập lại mã PIN bàn</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
@@ -231,9 +225,9 @@ export function CheckoutStatusBanners({
                 Đang kiểm tra kết quả đơn hàng
               </p>
               <p className="text-[11px] mt-0.5 text-[#8A4D00] leading-relaxed">
-                Chưa thể xác nhận quán đã tiếp nhận đơn hay chưa do gián đoạn
-                kết nối. Hãy bấm nút dưới đây để kiểm tra lại với đúng mã yêu
-                cầu ban đầu (không gửi trùng đơn).
+                Mạng vừa bị gián đoạn nên chưa rõ đơn đã gửi thành công hay
+                chưa. Bấm nút bên dưới để kiểm tra lại mà không lo gửi trùng
+                đơn.
               </p>
             </div>
           </div>

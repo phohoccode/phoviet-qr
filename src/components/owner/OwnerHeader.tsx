@@ -62,7 +62,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   hiddenTabs,
   activeTab,
   onTabChange,
-  ownerName = "Sania",
+  ownerName = "Chủ quán",
   roleLabel = "Chủ quán",
   isLoggingOut = false,
   logoutError = null,

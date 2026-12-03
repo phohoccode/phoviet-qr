@@ -29,11 +29,11 @@ export type KitchenStation = string;
 export const ORDER_STATUS_LABELS = {
   pending_payment: 'Chờ thanh toán', accepted: 'Chờ làm', preparing: 'Đang làm',
   ready: 'Sẵn sàng', completed: 'Đã giao', cancelled: 'Đã hủy',
-  payment_exception: 'Cần đối soát thanh toán',
+  payment_exception: 'Cần kiểm tra thanh toán',
 } as const satisfies Record<OrderStatus, string>;
 export const PAYMENT_STATUS_LABELS = {
   unpaid: 'Chưa thanh toán', pending: 'Đang xác nhận thanh toán', paid: 'Đã thanh toán',
-  failed: 'Thanh toán thất bại', expired: 'Thanh toán hết hạn', exception: 'Cần đối soát',
+  failed: 'Thanh toán thất bại', expired: 'Thanh toán hết hạn', exception: 'Cần kiểm tra',
 } as const satisfies Record<PaymentStatus, string>;
 
 export interface StoreView {

@@ -113,7 +113,7 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
     expect(isPaymentReviewRequired(summaryOnly)).toBe(true);
   });
 
-  it('2. OrderQueueCard hiển thị huy hiệu "Cần đối soát" khi đơn Takeaway bị hold review', () => {
+  it('2. OrderQueueCard hiển thị huy hiệu "Cần kiểm tra" khi đơn Takeaway bị hold review', () => {
     const heldHtml = renderToStaticMarkup(
       React.createElement(OrderQueueCard, {
         order: mockHeldPreparingOrder,
@@ -121,7 +121,7 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
         onSelect: () => {},
       })
     );
-    expect(heldHtml).toContain('Cần đối soát');
+    expect(heldHtml).toContain('Cần kiểm tra');
     expect(heldHtml).toContain('Đang làm');
 
     const normalHtml = renderToStaticMarkup(
@@ -131,7 +131,7 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
         onSelect: () => {},
       })
     );
-    expect(normalHtml).not.toContain('Cần đối soát');
+    expect(normalHtml).not.toContain('Cần kiểm tra');
   });
 
   it('3. OrderDetailPanel hiển thị cảnh báo và KHÓA nút "Đã làm xong" khi đơn preparing bị hold', () => {
@@ -141,23 +141,22 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
       })
     );
 
-    // Có cảnh báo tạm giữ đối soát
-    expect(heldHtml).toContain('Đơn hàng đang bị tạm giữ để đối soát thanh toán');
-    expect(heldHtml).toContain('PAYMENT_REVIEW_REQUIRED');
+    // Có cảnh báo tạm giữ thanh toán
+    expect(heldHtml).toContain('Đơn đang tạm giữ để kiểm tra thanh toán');
 
-    // Nút "Đã làm xong" bị ẩn / khóa hoàn toàn để bảo vệ API contract 409
-    expect(heldHtml).not.toContain('Đã làm xong (Chuyển sang Sẵn sàng)');
+    // Nút "Đánh dấu sẵn sàng" bị ẩn / khóa hoàn toàn để bảo vệ API contract 409
+    expect(heldHtml).not.toContain('Đánh dấu sẵn sàng');
   });
 
-  it('4. OrderDetailPanel hiển thị cảnh báo và KHÓA nút "Xác minh nhận món & Giao đơn" khi đơn ready bị hold', () => {
+  it('4. OrderDetailPanel hiển thị cảnh báo và KHÓA nút "Xác nhận đã giao đơn" khi đơn ready bị hold', () => {
     const heldHtml = renderToStaticMarkup(
       React.createElement(OrderDetailPanel, {
         order: mockHeldReadyOrder,
       })
     );
 
-    expect(heldHtml).toContain('Đơn hàng đang bị tạm giữ để đối soát thanh toán');
-    expect(heldHtml).not.toContain('Xác minh nhận món & Giao đơn');
+    expect(heldHtml).toContain('Đơn đang tạm giữ để kiểm tra thanh toán');
+    expect(heldHtml).not.toContain('Xác nhận đã giao đơn');
   });
 
   it('5. OrderDetailPanel cho phép nút thao tác khi đơn KHÔNG bị hold', () => {
@@ -167,11 +166,11 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
       })
     );
 
-    expect(normalHtml).not.toContain('Đơn hàng đang bị tạm giữ để đối soát thanh toán');
-    expect(normalHtml).toContain('Đã làm xong (Chuyển sang Sẵn sàng)');
+    expect(normalHtml).not.toContain('Đơn đang tạm giữ để kiểm tra thanh toán');
+    expect(normalHtml).toContain('Đánh dấu sẵn sàng');
   });
 
-  it('6. OrderTrackingView (Khách hàng) hiển thị cảnh báo đối soát và ẨN thẻ mã nhận món khi bị hold', () => {
+  it('6. OrderTrackingView (Khách hàng) hiển thị cảnh báo kiểm tra và ẨN thẻ mã nhận món khi bị hold', () => {
     const heldHtml = renderToStaticMarkup(
       React.createElement(OrderTrackingView, {
         orderId: mockHeldReadyOrder.id,
@@ -179,21 +178,21 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
       })
     );
 
-    // Hiển thị banner chờ đối soát
-    expect(heldHtml).toContain('Đơn hàng đang chờ đối soát thanh toán');
-    expect(heldHtml).toContain('Đang đối soát thanh toán VietQR');
+    // Hiển thị banner chờ kiểm tra thanh toán
+    expect(heldHtml).toContain('Giao dịch đang cần kiểm tra');
+    expect(heldHtml).toContain('Quán đang kiểm tra lại giao dịch thanh toán');
 
     // Ẩn thẻ mã nhận món (TakeawayPickupCard) để không giục khách đến quầy khi chưa thể giao
     expect(heldHtml).not.toContain('Món của bạn đã sẵn sàng!');
     expect(heldHtml).not.toContain('Mã nhận món 6 chữ số');
   });
 
-  it('7. Không hiển thị trùng lặp 2 huy hiệu "Cần đối soát" khi đơn đã có status payment_exception', () => {
+  it('7. Không hiển thị trùng lặp 2 huy hiệu "Cần kiểm tra" khi đơn đã có status payment_exception', () => {
     const mockExceptionOrder: OrderDetail = {
       ...mockHeldPreparingOrder,
       id: 'c4000000-0000-4000-8000-000000000099',
       status: 'payment_exception',
-      statusLabel: 'Cần đối soát',
+      statusLabel: 'Cần kiểm tra',
     };
 
     const cardHtml = renderToStaticMarkup(
@@ -203,8 +202,8 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
         onSelect: () => {},
       })
     );
-    // Thẻ đơn hàng chỉ render đúng 1 huy hiệu "Cần đối soát" (không tính aria-label)
-    const cardBadgeMatches = cardHtml.match(/<span[^>]*>Cần đối soát<\/span>/g);
+    // Thẻ đơn hàng chỉ render đúng 1 huy hiệu "Cần kiểm tra" (không tính aria-label)
+    const cardBadgeMatches = cardHtml.match(/<span[^>]*>Cần kiểm tra<\/span>/g);
     expect(cardBadgeMatches).toHaveLength(1);
 
     const panelHtml = renderToStaticMarkup(
@@ -212,17 +211,17 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
         order: mockExceptionOrder,
       })
     );
-    // Header chi tiết đơn chỉ render đúng 1 huy hiệu "Cần đối soát"
-    const panelHeaderMatches = panelHtml.match(/<span[^>]*>Cần đối soát<\/span>/g);
+    // Header chi tiết đơn chỉ render đúng 1 huy hiệu "Cần kiểm tra"
+    const panelHeaderMatches = panelHtml.match(/<span[^>]*>Cần kiểm tra<\/span>/g);
     expect(panelHeaderMatches).toHaveLength(1);
   });
 
-  it('8. Không hiển thị trùng lặp 2 huy hiệu "Cần đối soát" khi đơn có status exception', () => {
+  it('8. Không hiển thị trùng lặp 2 huy hiệu "Cần kiểm tra" khi đơn có status exception', () => {
     const mockExceptionOrder: OrderDetail = {
       ...mockHeldPreparingOrder,
       id: 'c4000000-0000-4000-8000-000000000098',
       status: 'exception' as unknown as OrderDetail['status'],
-      statusLabel: 'Cần đối soát',
+      statusLabel: 'Cần kiểm tra',
     };
 
     const cardHtml = renderToStaticMarkup(
@@ -232,7 +231,7 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
         onSelect: () => {},
       })
     );
-    const cardBadgeMatches = cardHtml.match(/<span[^>]*>Cần đối soát<\/span>/g);
+    const cardBadgeMatches = cardHtml.match(/<span[^>]*>Cần kiểm tra<\/span>/g);
     expect(cardBadgeMatches).toHaveLength(1);
 
     const panelHtml = renderToStaticMarkup(
@@ -240,7 +239,7 @@ describe('P4-C04 / F08 Acceptance: Takeaway Payment Review Hold UI', () => {
         order: mockExceptionOrder,
       })
     );
-    const panelHeaderMatches = panelHtml.match(/<span[^>]*>Cần đối soát<\/span>/g);
+    const panelHeaderMatches = panelHtml.match(/<span[^>]*>Cần kiểm tra<\/span>/g);
     expect(panelHeaderMatches).toHaveLength(1);
   });
 });

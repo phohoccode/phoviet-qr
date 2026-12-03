@@ -61,7 +61,7 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
     { id: "payos", label: "Thanh toán PayOS" },
     {
       id: "accounts",
-      label: "Chủ quán & KDS",
+      label: "Chủ quán & Màn hình bếp",
       badge: store.kdsDevices.length || undefined,
     },
     { id: "seed", label: "Dữ liệu mẫu" },
@@ -123,9 +123,6 @@ export const ManageStoreDialog: React.FC<ManageStoreDialogProps> = ({
                   {store.status === "active" ? "Đang hoạt động" : "Đang khóa"}
                 </Badge>
               </div>
-              <p className="text-[11px] font-mono text-slate-400 mt-0.5 truncate">
-                ID: {store.id}
-              </p>
             </div>
           </div>
           <button

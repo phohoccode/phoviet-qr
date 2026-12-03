@@ -172,7 +172,7 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                     title="Mở liên kết trong tab mới"
                   >
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Mở tab mới</span>
+                    <span>Xem QR</span>
                   </a>
                 </div>
               </div>
@@ -185,9 +185,8 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                 aria-hidden="true"
               />
               <p>
-                Mã QR dán tại bàn chỉ dẫn đến trang gọi món công khai. Để tránh
-                gọi nhầm bàn, khách cần nhập <strong>mã phiên bàn</strong> do
-                bạn cung cấp khi bắt đầu.
+                In và dán mã QR này đúng bàn để khách quét xem thực đơn và gọi
+                món trực tiếp.
               </p>
             </div>
 
@@ -252,16 +251,16 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                         Đổi mã QR cho bàn
                       </h5>
                       <p className="text-[11px] text-rose-600 mt-0.5">
-                        Khi đổi mã, mã QR cũ đã in sẽ lập tức vô hiệu hóa. Bạn
-                        phải in và dán lại mã mới.
+                        Khi đổi mã, mã QR cũ sẽ ngừng hoạt động. Bạn cần in và
+                        dán lại mã mới.
                       </p>
                     </div>
                   </div>
 
                   {hasActiveSession ? (
                     <div className="p-2 bg-white rounded-xl border border-rose-200 text-[11px] text-rose-600 font-medium">
-                      Bàn đang có phiên hoạt động hoặc chờ thanh toán. Đổi mã bị
-                      khóa để tránh gián đoạn khách đang dùng bữa.
+                      Không thể đổi mã khi bàn đang có khách hoặc đang chờ thanh
+                      toán.
                     </div>
                   ) : (
                     <>
@@ -280,8 +279,8 @@ export const TableQrModal: React.FC<TableQrModalProps> = ({
                       ) : (
                         <div className="p-3 bg-white rounded-xl border border-rose-300 space-y-2.5 animate-in fade-in">
                           <p className="text-xs font-bold text-rose-700">
-                            Xác nhận: Mã QR cũ sẽ không còn hoạt động. Bạn chắc
-                            chắn muốn đổi?
+                            Mã QR cũ sẽ ngừng hoạt động ngay. Bạn chắc chắn muốn
+                            đổi?
                           </p>
                           <div className="flex items-center gap-2">
                             <button

@@ -147,10 +147,10 @@ export function TableSettlementDialog({
                 {isHoldOnly
                   ? selectedMethod === "cash"
                     ? "Xác nhận thu tiền mặt & Giữ bàn"
-                    : "Xác nhận đã nhận CK & Giữ bàn"
+                    : "Xác nhận đã chuyển khoản & Giữ bàn"
                   : selectedMethod === "cash"
                     ? "Xác nhận đã thu tiền mặt & Giải phóng bàn"
-                    : "Xác nhận đã nhận CK & Giải phóng bàn"}
+                    : "Xác nhận đã chuyển khoản & Giải phóng bàn"}
               </span>
             )}
           </button>
@@ -219,9 +219,8 @@ export function TablePinRotationDialog({
             id="rotate-dialog-desc"
             className="text-xs text-slate-500 mt-1.5 leading-relaxed"
           >
-            PIN cũ sẽ ngừng hiệu lực ngay lập tức. Thiết bị của khách đã xác
-            minh trước đó vẫn có thể tiếp tục gọi món. Lưu ý: Thao tác này
-            không gia hạn thời gian của phiên bàn.
+            PIN cũ sẽ hết hiệu lực ngay. Khách đã vào bàn vẫn gọi món bình
+            thường. Lưu ý: Đổi PIN không gia hạn thời gian mở bàn.
           </p>
         </div>
 

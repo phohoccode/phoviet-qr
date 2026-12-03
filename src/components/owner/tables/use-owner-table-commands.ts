@@ -120,7 +120,7 @@ export function useOwnerTableCommands({
       if (err instanceof MenuApiError) {
         if (err.status === 409) {
           delete pendingOpenSessionRequestIdsRef.current[table.id];
-          const message = "Bàn đã có phiên đang mở hoặc xung đột yêu cầu.";
+          const message = "Bàn đã được mở hoặc vừa có thay đổi. Vui lòng tải lại.";
           setOpenSessionError({ tableId: table.id, message });
           showToast("warning", message);
           onRefresh?.();

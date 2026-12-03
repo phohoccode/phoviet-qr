@@ -248,7 +248,7 @@ export function OwnerTableGrid({
                 {/* QR badge đồng bộ */}
                 {matchedQr ? (
                   <Badge variant="brand" size="xs" className="shrink-0">
-                    QR active
+                    Có mã QR
                   </Badge>
                 ) : (
                   <Badge variant="error" size="xs" className="shrink-0">

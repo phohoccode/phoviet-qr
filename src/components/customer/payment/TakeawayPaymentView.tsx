@@ -108,7 +108,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
       setCashRequestError(
         err instanceof Error
           ? err.message
-          : "Chưa thể gửi yêu cầu tiền mặt. Vui lòng thanh toán trực tiếp tại quầy thu ngân.",
+          : "Chưa thể chọn thanh toán tiền mặt lúc này. Vui lòng thanh toán trực tiếp tại quầy.",
       );
     } finally {
       setIsRequestingCash(false);
@@ -126,7 +126,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
     return (
       <div className="p-6 text-sm text-center" role="alert">
         <p>
-          Không còn quyền xem đơn này. Vui lòng kiểm tra lại quyền truy cập.
+          Không thể xem đơn này. Vui lòng thử tải lại hoặc liên hệ nhân viên.
         </p>
         <button
           type="button"
@@ -271,7 +271,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                       <strong className="text-[#1D2522]">
                         {formattedTotal}
                       </strong>{" "}
-                      tiền mặt cho chủ quán.
+                      tiền mặt cho nhân viên thu ngân.
                     </p>
                   </div>
                   <div className="flex items-start gap-2">
@@ -279,15 +279,15 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                       3
                     </span>
                     <p>
-                      Chủ quán xác nhận trên máy, màn hình sẽ tự động chuyển
-                      sang trang nhận món.
+                      Sau khi thu ngân xác nhận, màn hình sẽ tự chuyển sang trang
+                      nhận món.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-[#E8F4F0]/60 text-[#1D725E] text-xs font-semibold">
                   <Loader2 className="w-4 h-4 animate-spin text-[#1D725E]" />
-                  <span>Chờ chủ quán xác nhận đã nhận tiền mặt...</span>
+                  <span>Đang chờ thu ngân xác nhận tiền mặt...</span>
                 </div>
 
                 {!isExpiredLocal && activeStatus !== "expired" && (
@@ -477,8 +477,8 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                 {isChecking
                   ? "Đang kiểm tra..."
                   : paymentMode === "cash"
-                    ? "Tôi đã gửi tiền mặt / Kiểm tra trạng thái"
-                    : "Tôi đã chuyển khoản / Kiểm tra trạng thái"}
+                    ? "Tôi đã trả tiền mặt"
+                    : "Tôi đã chuyển khoản"}
               </span>
             </button>
           )}

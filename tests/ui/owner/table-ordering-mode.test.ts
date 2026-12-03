@@ -18,13 +18,13 @@ describe('TableOrderingModeCard — Owner QR Ordering Mode Settings', () => {
     expect(html).toContain('An toàn cao');
     // Mode 2: Quick
     expect(html).toContain('Quét QR và đặt món nhanh');
-    expect(html).toContain('không cần PIN');
+    expect(html).toContain('không cần nhập PIN');
     // Warning banner below QR Quick
-    expect(html).toContain('Mã QR tại bàn là mã cố định');
-    expect(html).toContain('Người có ảnh QR có thể thử đặt món từ xa');
+    expect(html).toContain('Mã QR bàn là mã cố định');
+    expect(html).toContain('người có ảnh QR có thể đặt từ xa');
     // Policy timing explanation
-    expect(html).toContain('chỉ áp dụng cho');
-    expect(html).toContain('các phiên bàn mới');
+    expect(html).toContain('áp dụng cho');
+    expect(html).toContain('khách mới vào bàn');
   });
 
   it('renders QR_QUICK as currently active mode when persisted', () => {

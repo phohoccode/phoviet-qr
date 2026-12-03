@@ -305,8 +305,7 @@ describe("TABLE SESSION LIFECYCLE VIEW MODEL & UI TESTS", () => {
       );
 
       expect(html).toContain("Kết thúc phiên hết hạn · Bàn 01");
-      expect(html).toContain("Mã phiên: <span class=\"font-mono font-medium text-slate-900\">sess-exp...</span>");
-      expect(html).toContain("Mã PIN và quyền truy cập QR Quick của khách tại phiên này sẽ");
+      expect(html).toContain("Mã PIN và quyền đặt món của khách tại bàn sẽ");
       expect(html).toContain("hết hiệu lực ngay lập tức");
       expect(html).toContain("Bàn trống");
       expect(html).toContain("Xác nhận kết thúc phiên");
@@ -454,7 +453,7 @@ describe("TABLE SESSION LIFECYCLE VIEW MODEL & UI TESTS", () => {
       expect(html).toContain("Bàn chưa có đơn hàng");
       // Footer có nút kết thúc phiên an toàn, không bắt chốt hóa đơn giả
       expect(html).toContain("Kết thúc phiên hết hạn (0 món)");
-      expect(html).toContain("Bàn chưa phát sinh đơn. Kết thúc phiên để thu hồi PIN và mở phiên mới mà không cần thanh toán giả.");
+      expect(html).toContain("Bàn chưa có đơn nào. Đóng bàn để thu hồi mã PIN và đón khách mới.");
     });
 
     it("Có ghi chú rõ ràng Đổi PIN không gia hạn phiên bàn", () => {
@@ -478,7 +477,7 @@ describe("TABLE SESSION LIFECYCLE VIEW MODEL & UI TESTS", () => {
 
       // Nút Tạo PIN mới có disclaimer đi kèm
       expect(html).toContain("Tạo PIN mới");
-      expect(html).toContain("* Lưu ý: Đổi PIN chỉ cấp mã số mới cho khách, không gia hạn thời hạn của phiên bàn.");
+      expect(html).toContain("* Lưu ý: Đổi PIN không gia hạn thời gian mở bàn.");
     });
   });
 
@@ -520,12 +519,12 @@ describe("TABLE SESSION LIFECYCLE VIEW MODEL & UI TESTS", () => {
 
     it("Dịch chính xác toàn bộ mã lỗi domain sang tiếng Việt cho chủ quán", () => {
       const errors = [
-        { code: "SESSION_HAS_ORDERS", expected: "Bàn đã phát sinh đơn hàng" },
-        { code: "PAYMENT_PENDING", expected: "Giao dịch thanh toán của bàn đang được xử lý" },
-        { code: "PAYMENT_REVIEW_REQUIRED", expected: "Đơn hàng đang chờ duyệt thanh toán" },
+        { code: "SESSION_HAS_ORDERS", expected: "Bàn đã có đơn hàng" },
+        { code: "PAYMENT_PENDING", expected: "Thanh toán của bàn đang được xử lý" },
+        { code: "PAYMENT_REVIEW_REQUIRED", expected: "Đơn hàng đang chờ kiểm tra thanh toán" },
         { code: "SESSION_CHECKOUT_PENDING", expected: "Bàn đang trong quá trình chốt hóa đơn" },
-        { code: "INVALID_STATE_TRANSITION", expected: "Trạng thái phiên không hợp lệ" },
-        { code: "SESSION_ALREADY_CLOSED", expected: "Phiên bàn đã được đóng từ thiết bị khác" },
+        { code: "INVALID_STATE_TRANSITION", expected: "Không thể thực hiện thao tác này lúc này" },
+        { code: "SESSION_ALREADY_CLOSED", expected: "Bàn đã được đóng từ thiết bị khác" },
         { code: "SESSION_STATE_CHANGED", expected: "Trạng thái bàn đã thay đổi ở thiết bị khác" },
       ];
 

@@ -192,7 +192,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   id="table-bill-title"
                   className="text-base font-bold text-[#1D2522] leading-tight"
                 >
-                  {isPaid ? "THANH TOÁN THÀNH CÔNG" : `Hóa đơn ${displayTable}`}
+                  {isPaid ? "Hóa đơn đã thanh toán" : `Hóa đơn ${displayTable}`}
                 </h2>
                 {/* Badge trạng thái phiên */}
                 {isPaid ? (
@@ -230,8 +230,8 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   : isLoading && !bill
                     ? "Đang tải thông tin hóa đơn..."
                     : bill?.orders.length
-                      ? `${bill.orders.length} lượt gọi món trong phiên này`
-                      : "Chi tiết các lần gọi món tại bàn"}
+                      ? `${bill.orders.length} lượt gọi món`
+                      : "Chi tiết các lượt gọi món tại bàn"}
               </p>
             </div>
           </div>
@@ -284,10 +284,10 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#1D2522]">
-                    Cảm ơn quý khách đã sử dụng dịch vụ!
+                    Cảm ơn bạn đã dùng bữa!
                   </h3>
                   <p className="text-xs text-[#55605C] mt-1 leading-relaxed">
-                    Hẹn gặp lại quý khách trong lần ghé quán tiếp theo.
+                    Hẹn gặp lại bạn lần sau.
                   </p>
                 </div>
               </div>
@@ -298,8 +298,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   <div className="flex items-center gap-2 min-w-0">
                     <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0" />
                     <span className="font-semibold truncate">
-                      Mất kết nối — Đang hiển thị hóa đơn đã thanh toán từ bộ
-                      nhớ đệm
+                      Mất kết nối — Đang hiển thị hóa đơn đã lưu
                     </span>
                   </div>
                   {onRefresh && (
@@ -334,9 +333,8 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   Không thể xem lại hóa đơn
                 </h3>
                 <p className="text-xs text-[#55605C] mt-1.5 leading-relaxed max-w-xs mx-auto">
-                  Phiên đặt món đã kết thúc hoặc quyền xem hóa đơn trên thiết bị
-                  này đã hết hiệu lực. Vui lòng liên hệ nhân viên quán để được
-                  hỗ trợ.
+                  Lượt phục vụ đã kết thúc hoặc hóa đơn không còn hiển thị trên
+                  thiết bị này. Vui lòng liên hệ nhân viên để được hỗ trợ.
                 </p>
               </div>
               {onRefresh && (
@@ -368,8 +366,8 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                     </h3>
                   </div>
                   <p className="text-[11px] text-[#55605C] leading-relaxed pl-6">
-                    Đang chờ xác nhận thanh toán từ quầy… Danh sách các món đã
-                    gọi được giữ nguyên bên dưới.
+                    Vui lòng chờ quầy xác nhận thanh toán. Danh sách món đã gọi
+                    được giữ nguyên bên dưới.
                   </p>
                 </div>
               )}
@@ -380,7 +378,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                   <div className="flex items-center gap-2 min-w-0">
                     <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0" />
                     <span className="font-semibold truncate">
-                      Mất kết nối — Đang hiển thị hóa đơn đã lưu (Chưa cập nhật)
+                      Mất kết nối — Đang hiển thị bản lưu gần nhất
                     </span>
                   </div>
                   {onRefresh && (
@@ -485,7 +483,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                         Tổng hóa đơn bàn
                       </span>
                       <span className="text-[11px] text-[#727B77] mt-0.5 block">
-                        Đã bao gồm tất cả các lượt gọi món hợp lệ
+                        Đã gồm tất cả các món đã gọi
                       </span>
                     </div>
                     <div className="text-right">
@@ -502,8 +500,8 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                       aria-hidden="true"
                     />
                     <p className="text-[11px] text-[#727B77] leading-relaxed">
-                      Khi dùng xong bữa, quý khách vui lòng báo nhân viên hoặc
-                      đến quầy để thanh toán toàn bộ hóa đơn của bàn.
+                      Khi dùng xong bữa, bạn vui lòng báo nhân viên hoặc đến
+                      quầy thanh toán.
                     </p>
                   </div>
                 </div>
@@ -545,7 +543,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
           ) : isClosed ? (
             <div className="w-full h-12 rounded-xl text-xs sm:text-sm font-semibold bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] flex items-center justify-center gap-2">
               <CheckCircle2 className="w-4 h-4" />
-              <span>Phiên bàn đã kết thúc</span>
+              <span>Lượt phục vụ đã kết thúc</span>
             </div>
           ) : null}
 

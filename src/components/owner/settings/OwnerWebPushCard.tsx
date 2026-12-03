@@ -97,7 +97,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
             icon={<Smartphone className="w-3.5 h-3.5 shrink-0" />}
             data-testid="push-status-badge-ios"
           >
-            Cần thêm vào MH chính
+            Cần thêm vào Màn hình chính
           </Badge>
         );
       case "unsupported":
@@ -166,7 +166,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
             <div className="py-2 space-y-4">
               <SettingsRow
                 label="Thiết bị này đã sẵn sàng nhận thông báo"
-                description="Trình duyệt sẽ hiển thị banner và chuông hệ thống khi có đơn mới hoặc yêu cầu thu tiền mặt."
+                description="Trình duyệt sẽ gửi thông báo khi có đơn mới hoặc yêu cầu thu tiền mặt."
                 control={
                   <div className="flex flex-wrap items-center gap-2">
                     <button
@@ -206,7 +206,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
               {preferences && (
                 <div className="pt-3 space-y-2.5">
                   <span className="text-xs font-semibold text-slate-900 block">
-                    Loại thông báo đẩy gửi tới thiết bị này:
+                    Loại thông báo nhận trên thiết bị này:
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <label
@@ -296,7 +296,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
           {(status === "default" || status === "subscribing") && (
             <SettingsRow
               label="Bật nhận thông báo trên thiết bị này"
-              description="Tự động gửi cảnh báo đẩy tới điện thoại hoặc máy tính khi quán nhận đơn hàng mới."
+              description="Nhận thông báo tức thì trên điện thoại hoặc máy tính khi có đơn hàng mới."
               control={
                 <button
                   type="button"
@@ -357,11 +357,11 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                       </li>
                       <li>
                         Cuộn xuống và chọn{" "}
-                        <strong className="text-slate-900">Thêm vào MH chính</strong>.
+                        <strong className="text-slate-900">Thêm vào Màn hình chính</strong>.
                       </li>
                       <li>
-                        <strong className="text-slate-900">Mở ứng dụng</strong> Phở
-                        Việt từ Màn hình chính vừa thêm và bật lại thông báo.
+                        <strong className="text-slate-900">Mở ứng dụng</strong>{" "}
+                        từ Màn hình chính vừa thêm và bật lại thông báo.
                       </li>
                     </ol>
                   </div>
@@ -379,10 +379,9 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
                   <span>Quyền thông báo đang bị chặn</span>
                 </div>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Trình duyệt đang chặn cấp quyền thông báo cho trang web này.
-                  Vui lòng nhấn vào biểu tượng ổ khóa hoặc cài đặt trang trên
-                  thanh địa chỉ, chọn Cho phép thông báo, sau đó bấm nút kiểm tra
-                  bên dưới.
+                  Trình duyệt đang chặn quyền thông báo. Vui lòng bật Cho phép
+                  thông báo trong cài đặt trang web trên thanh địa chỉ, rồi bấm
+                  Kiểm tra lại quyền.
                 </p>
                 <div className="pt-1 flex justify-end">
                   <button
@@ -401,8 +400,8 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
           {/* CASE 5: UNSUPPORTED */}
           {status === "unsupported" && (
             <SettingsRow
-              label="Trình duyệt chưa hỗ trợ Web Push"
-              description="Thiết bị hoặc trình duyệt hiện tại chưa hỗ trợ nhận thông báo ngoài ứng dụng. Hãy thử Google Chrome, Microsoft Edge hoặc Safari trên thiết bị được hỗ trợ."
+              label="Trình duyệt chưa hỗ trợ thông báo"
+              description="Thiết bị hoặc trình duyệt hiện tại chưa hỗ trợ nhận thông báo khi đóng trang. Hãy thử Chrome, Edge hoặc Safari phiên bản mới."
             />
           )}
 
@@ -410,7 +409,7 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
           {status === "error" && (
             <SettingsRow
               label="Lỗi kết nối"
-              description="Chưa thể hoàn tất thiết lập thông báo đẩy trên thiết bị này."
+              description="Chưa thể bật thông báo trên thiết bị này."
               control={
                 <button
                   type="button"

@@ -92,7 +92,7 @@ export function MenuItemImageFields({ form }: { form: Props }) {
             Chọn ảnh từ thiết bị
           </span>
           <span className="text-[11px] text-slate-500 mt-0.5">
-            Kéo thả hoặc bấm để duyệt file
+            Kéo thả hoặc bấm để chọn ảnh
           </span>
           <span className="text-[10px] text-slate-400 mt-1.5 font-medium">
             JPG, PNG, WebP · Tối đa 5 MB
@@ -128,7 +128,7 @@ export function MenuItemImageFields({ form }: { form: Props }) {
               <p className="text-[11px] text-slate-500">
                 {selectedFile
                   ? formatFileSize(selectedFile.size)
-                  : "Đã lưu trên hệ thống"}
+                  : "Ảnh đã lưu"}
               </p>
 
               <div className="flex items-center gap-3 mt-1.5">

@@ -25,8 +25,8 @@ describe('StoreAdmissionControlCard — Admission Control Integration & UI', () 
 
     // Takeaway channel: paused
     expect(html).toContain('Mua mang đi');
-    expect(html).toContain('QR quầy thanh toán VietQR');
-    expect(html).toContain('Khách chỉ có thể xem menu');
+    expect(html).toContain('QR đặt món tại quầy');
+    expect(html).toContain('Khách chỉ xem được thực đơn');
   });
 
   it('renders Master Gate control in header and reflects effective availability when Master Gate is false', () => {

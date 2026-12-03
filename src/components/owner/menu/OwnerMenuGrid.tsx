@@ -103,7 +103,7 @@ export function OwnerMenuGrid({
             }}
             className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors"
           >
-            Xóa tất cả bộ lọc
+            Xóa bộ lọc
           </button>
           <button
             type="button"
@@ -401,9 +401,6 @@ export function OwnerMenuGrid({
                 Đang hiển thị{" "}
                 <strong className="text-slate-800">{filteredItems.length}</strong>
                 {totalCount !== undefined ? ` / ${totalCount}` : ""} món ăn
-              </span>
-              <span className="hidden sm:inline text-[11px] text-slate-400">
-                Mẹo: Gạt công tắc để bật/tắt trạng thái còn hàng tức thì
               </span>
             </div>
           </div>

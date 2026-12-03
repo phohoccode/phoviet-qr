@@ -34,7 +34,7 @@ export function resolveTableEditorError(err: unknown): {
     if (code === 'DUPLICATE_REQUEST_CONFLICT') {
       return {
         fieldError: null,
-        formError: 'Yêu cầu bị trùng lặp với nội dung trước đó. Vui lòng thử lại.',
+        formError: 'Yêu cầu vừa được xử lý. Vui lòng kiểm tra lại.',
       };
     }
     if (code === 'RESOURCE_NOT_FOUND') {

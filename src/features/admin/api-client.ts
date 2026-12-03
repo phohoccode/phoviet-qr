@@ -45,7 +45,7 @@ async function requestJson<T>(
   if (!response.ok || !payload || payload.error) {
     throw new AdminApiError(
       payload?.error?.code ?? "INTERNAL_ERROR",
-      payload?.error?.message ?? "Yêu cầu quản trị không thành công.",
+      payload?.error?.message ?? "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
       response.status,
     );
   }

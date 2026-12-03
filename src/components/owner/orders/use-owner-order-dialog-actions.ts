@@ -47,7 +47,7 @@ export function useOwnerOrderDialogActions({
         if (err instanceof MenuApiError) {
           if (err.status === 409) {
             if (err.error.code === 'PAYMENT_REVIEW_REQUIRED') {
-              showToast('warning', 'Giao dịch cần đối soát');
+              showToast('warning', 'Giao dịch cần kiểm tra');
               throw new Error('Giao dịch cần được kiểm tra lại. Không thể xác nhận tiền mặt lúc này.');
             }
             showToast('info', 'Trạng thái vừa thay đổi');

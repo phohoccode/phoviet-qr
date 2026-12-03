@@ -101,8 +101,7 @@ export const TableVerificationCard: React.FC<TableVerificationCardProps> = ({
               Đã xác nhận {tableLabel}
             </h3>
             <p className="text-xs text-[#1D725E]/90 mt-0.5">
-              Phiên gọi món đã sẵn sàng. Bàn sẽ được giữ cho bạn sau khi đơn đầu
-              tiên được xác nhận.
+              Bạn có thể bắt đầu chọn món cho bàn ngay bây giờ.
             </p>
           </div>
         </div>
@@ -124,7 +123,7 @@ export const TableVerificationCard: React.FC<TableVerificationCardProps> = ({
           Chào mừng đến {tableLabel}
         </h2>
         <p id={hintId} className="text-xs sm:text-sm text-[#727B77] mt-1">
-          Nhập mã 6 số do quán cung cấp
+          Nhập mã PIN 6 số do nhân viên cung cấp
         </p>
       </div>
 
@@ -264,9 +263,9 @@ export const TableVerificationCard: React.FC<TableVerificationCardProps> = ({
           </button>
         </div>
 
-        {/* Gợi ý hỏi chủ quán */}
+        {/* Gợi ý hỏi nhân viên */}
         <p className="text-xs text-[#727B77] pt-1">
-          Chưa có mã? Hỏi chủ quán nhé.
+          Chưa có mã PIN? Hỏi nhân viên quán nhé.
         </p>
       </form>
     </section>

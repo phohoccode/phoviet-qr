@@ -9,7 +9,7 @@ it('labels authoritative CASH and PAYOS amounts separately in the existing repor
     { method: 'PAYOS', netCollected: 120000, paidOrderCount: 2 },
   ] }));
   expect(html).toContain('Tiền mặt');
-  expect(html).toContain('Chuyển khoản (payOS)');
+  expect(html).toContain('Chuyển khoản QR');
   expect(html).toContain('85.000');
   expect(html).toContain('120.000');
   expect(html).toContain('1 giao dịch');

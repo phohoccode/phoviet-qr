@@ -111,7 +111,7 @@ export const DailyRevenueCategoryTable: React.FC<
                 onClick={() => handleSort("attributedNet")}
                 className="py-3 px-3 sm:px-4 text-right cursor-pointer select-none hover:text-slate-900"
               >
-                Thực thu phân bổ {renderSortIcon("attributedNet")}
+                Thực thu {renderSortIcon("attributedNet")}
               </th>
               <th
                 scope="col"
@@ -194,7 +194,7 @@ export const DailyRevenueCategoryTable: React.FC<
         <div>
           <span>
             <strong>Lưu ý về tỷ trọng:</strong> Tỷ trọng (%) được tính trên tổng
-            thực thu đã phân bổ cho các danh mục (
+            doanh thu các danh mục (
             <strong className="text-slate-900">
               {formatVnd(totalAttributed)}
             </strong>
@@ -202,13 +202,13 @@ export const DailyRevenueCategoryTable: React.FC<
             {netCollected !== undefined && totalAttributed !== netCollected && (
               <span>
                 {" "}
-                Doanh thu toàn quán là{" "}
+                Thực thu toàn quán là{" "}
                 <strong className="text-slate-900">
                   {formatVnd(netCollected)}
                 </strong>
                 , chênh lệch{" "}
                 {formatVnd(Math.abs(netCollected - totalAttributed))} là các
-                khoản điều chỉnh/phụ thu chưa phân bổ.
+                khoản điều chỉnh hoặc phụ thu riêng.
               </span>
             )}
           </span>

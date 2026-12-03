@@ -58,16 +58,16 @@ describe('EXCLUSIVE TABLE SESSION I01 — Contract & Unit Verification', () => {
 
     it('maps exclusive session error codes to standardized Vietnamese customer messages', () => {
       expect(EXCLUSIVE_SESSION_ERROR_MESSAGES.TABLE_IN_USE).toBe(
-        'Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.'
+        'Bàn này đang có người đặt món. Hãy liên hệ nhân viên nếu bạn đang ngồi tại bàn.'
       );
       expect(EXCLUSIVE_SESSION_ERROR_MESSAGES.SESSION_CHECKOUT_IN_PROGRESS).toBe(
         'Bàn đang thanh toán, vui lòng chờ.'
       );
       expect(EXCLUSIVE_SESSION_ERROR_MESSAGES.SESSION_CLOSED).toBe(
-        'Phiên bàn đã kết thúc, hãy quét lại mã khi quán mở phiên mới.'
+        'Lượt phục vụ tại bàn đã kết thúc. Vui lòng quét lại mã QR trên bàn.'
       );
       expect(EXCLUSIVE_SESSION_ERROR_MESSAGES.GUEST_GRANT_EXPIRED).toBe(
-        'Phiên xác minh đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ khôi phục quyền gọi món.'
+        'Lượt xác nhận đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ.'
       );
     });
 

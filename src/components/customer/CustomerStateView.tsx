@@ -41,7 +41,7 @@ export const CustomerStateView: React.FC<CustomerStateViewProps> = ({
           </h3>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-xs leading-relaxed">
             {description ||
-              'Quán hiện chưa cập nhật món ăn hoặc đang chuẩn bị nguyên liệu phục vụ. Vui lòng quay lại sau ít phút hoặc hỏi nhân viên.'}
+              'Quán hiện chưa có món phục vụ. Vui lòng quay lại sau hoặc hỏi nhân viên.'}
           </p>
           {onRetry && (
             <button
@@ -71,7 +71,7 @@ export const CustomerStateView: React.FC<CustomerStateViewProps> = ({
           </h3>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-xs leading-relaxed">
             {description ||
-              'Đã xảy ra sự cố khi kết nối tới hệ thống của quán. Vui lòng kiểm tra lại kết nối và thử lại.'}
+              'Không thể kết nối đến quán. Vui lòng kiểm tra mạng và thử lại.'}
           </p>
           {onRetry && (
             <button
@@ -97,11 +97,11 @@ export const CustomerStateView: React.FC<CustomerStateViewProps> = ({
             <QrCode className="w-7 h-7" aria-hidden="true" />
           </div>
           <h3 className="text-base font-bold text-[#664D03]">
-            {title || 'Mã phiên bàn không hợp lệ hoặc đã hết hạn'}
+            {title || 'Mã bàn không hợp lệ hoặc đã hết hạn'}
           </h3>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-xs leading-relaxed">
             {description ||
-              'Phiên gọi món của bàn này đã đóng hoặc chưa được khởi tạo. Vui lòng quét lại mã QR tại bàn hoặc yêu cầu nhân viên hỗ trợ mở bàn.'}
+              'Bàn này hiện chưa sẵn sàng nhận đơn. Vui lòng quét lại mã QR trên bàn hoặc nhờ nhân viên hỗ trợ.'}
           </p>
           <div className="mt-4 flex flex-col sm:flex-row gap-2 w-full max-w-xs">
             <button
@@ -127,11 +127,11 @@ export const CustomerStateView: React.FC<CustomerStateViewProps> = ({
             <WifiOff className="w-7 h-7" aria-hidden="true" />
           </div>
           <h3 className="text-base font-bold text-[#1D2522]">
-            {title || 'Mất kết nối mạng Internet'}
+            {title || 'Mất kết nối mạng'}
           </h3>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-xs leading-relaxed">
             {description ||
-              'Không thể gửi đơn hoặc tải dữ liệu mới khi thiết bị ngoại tuyến. Hệ thống không tạo đơn giả; vui lòng kiểm tra Wi-Fi hoặc 4G/5G.'}
+              'Thiết bị đang ngoại tuyến nên chưa thể gửi đơn. Vui lòng kiểm tra Wi-Fi hoặc 4G/5G và thử lại.'}
           </p>
           {onRetry && (
             <button

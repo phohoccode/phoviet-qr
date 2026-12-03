@@ -55,7 +55,7 @@ export const VietQrPaymentSettingsCard: React.FC<
     status?.source === "database"
       ? "Cấu hình riêng của quán"
       : status?.source === "env"
-        ? "Cấu hình mặc định hệ thống"
+        ? "Cấu hình mặc định"
         : status !== undefined
           ? "Chưa cấu hình PayOS cho quán này"
           : null;
@@ -123,7 +123,7 @@ export const VietQrPaymentSettingsCard: React.FC<
           </Badge>
         </div>
       }
-      description="Hệ thống tự động sinh mã VietQR động NAPAS 247 cho từng đơn hàng và kiểm tra tiền về an toàn."
+      description="Tự động tạo mã VietQR cho từng đơn hàng và cập nhật trạng thái thanh toán an toàn."
       headerAction={
         <button
           type="button"
@@ -155,11 +155,11 @@ export const VietQrPaymentSettingsCard: React.FC<
             status?.accountNumberMasked
               ? `Tài khoản nhận: ${status.accountNumberMasked}${sourceLabel ? ` · ${sourceLabel}` : ""}`
               : sourceLabel ??
-                "VietQR · PayOS Gateway · Chuẩn NAPAS 247 · Liên kết 50+ ngân hàng Việt Nam và ví điện tử"
+                "PayOS · Chuẩn VietQR liên kết ngân hàng và ví điện tử"
           }
           control={
             <Badge variant="neutral" size="md">
-              VietQR · PayOS Gateway
+              PayOS · VietQR
             </Badge>
           }
         />
@@ -167,7 +167,7 @@ export const VietQrPaymentSettingsCard: React.FC<
         {/* HÀNG 2: BẢO MẬT WEBHOOK */}
         <SettingsRow
           label="Bảo mật thanh toán"
-          description={`Xác thực chữ ký HMAC-SHA256 tự động 24/7 (Kiểm tra: ${lastCheckTime})`}
+          description={`Xác thực giao dịch tự động 24/7 (Kiểm tra: ${lastCheckTime})`}
           control={
             <span
               className={`text-xs font-semibold ${
@@ -187,11 +187,8 @@ export const VietQrPaymentSettingsCard: React.FC<
         <div className="py-3.5 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-xs sm:text-sm font-semibold text-slate-900">
-              Địa chỉ Webhook nhận thông báo chuyển khoản tự động
+              Địa chỉ nhận thông báo chuyển khoản (Webhook)
             </span>
-            <Badge variant="neutral" size="md" className="font-mono">
-              POST Webhook Endpoint
-            </Badge>
           </div>
 
           <div className="flex items-center gap-2">
@@ -240,7 +237,7 @@ export const VietQrPaymentSettingsCard: React.FC<
         </div>
         <p>
           Trường hợp khách chuyển khoản trễ hạn hoặc sai số tiền, đơn hàng sẽ
-          được chuyển về trạng thái <strong>Cần đối soát</strong> trong tab Đơn
+          được chuyển về trạng thái <strong>Cần kiểm tra</strong> trong tab Đơn
           hàng để chủ quán kiểm tra.
         </p>
       </div>

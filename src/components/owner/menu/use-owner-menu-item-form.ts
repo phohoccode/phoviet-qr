@@ -148,7 +148,7 @@ export function useOwnerMenuItemForm({
       setIsSubmitting(false);
       if (error instanceof MenuApiError) {
         if (error.status === 409) {
-          setServerError("Dữ liệu món đã bị thay đổi bởi phiên làm việc khác (CAS conflict). Vui lòng tải lại trang để lấy phiên bản mới nhất.");
+          setServerError("Món vừa được chỉnh sửa ở nơi khác. Vui lòng tải lại trang rồi thử lại.");
         } else if (error.status === 422) {
           setServerError(error.error.message || "Dữ liệu không hợp lệ (danh mục không hoạt động hoặc tùy chọn trùng lặp).");
         } else if (error.status === 429) {

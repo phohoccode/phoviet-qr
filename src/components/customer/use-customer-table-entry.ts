@@ -25,19 +25,19 @@ export function useCustomerTableEntry(qrCode: string, cartStore: CartStore) {
     } catch (error) {
       if (error instanceof MenuApiError) {
         if (error.status === 401 || error.status === 400 || error.status === 422 || error.error.code === 'INVALID_SESSION_CODE') {
-          setVerifyError('Mã chưa đúng, vui lòng thử lại.');
+          setVerifyError('Mã PIN chưa đúng, vui lòng thử lại.');
         } else if (error.error.code === 'TABLE_IN_USE' || error.status === 409) {
-          setVerifyError('Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.');
+          setVerifyError('Bàn này đang có người đặt món. Hãy liên hệ nhân viên nếu bạn đang ngồi tại bàn.');
         } else if (error.error.code === 'GUEST_GRANT_EXPIRED') {
-          setVerifyError('Phiên xác minh đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ khôi phục quyền gọi món.');
+          setVerifyError('Lượt xác nhận đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ.');
         } else if (error.status === 429 || error.error.code === 'RATE_LIMITED') {
           setVerifyError('Bạn thử quá nhiều lần. Hãy đợi một chút rồi thử lại.');
         } else if (error.status === 410 || error.error.code === 'SESSION_EXPIRED' || error.error.code === 'SESSION_CHECKOUT_PENDING') {
-          setVerifyError('Phiên bàn đã kết thúc, vui lòng hỏi quán.');
+          setVerifyError('Lượt phục vụ tại bàn đã kết thúc. Vui lòng hỏi nhân viên để được hỗ trợ.');
         } else if (error.status === 409 || error.error.code === 'DUPLICATE_REQUEST_CONFLICT') {
-          setVerifyError('Mã PIN đã thay đổi. Vui lòng xin mã mới từ chủ quán.');
+          setVerifyError('Mã PIN đã thay đổi. Vui lòng xin mã mới từ nhân viên.');
         } else {
-          setVerifyError(error.error.message || 'Mã chưa đúng, vui lòng thử lại.');
+          setVerifyError(error.error.message || 'Mã PIN chưa đúng, vui lòng thử lại.');
         }
       } else {
         setVerifyError('Không thể kết nối. Kiểm tra mạng và thử lại.');
@@ -81,20 +81,20 @@ export function useCustomerTableEntry(qrCode: string, cartStore: CartStore) {
         } catch (err: unknown) {
           if (err instanceof MenuApiError) {
             if (err.error.code === 'LOCATION_OUTSIDE_ALLOWED_AREA') {
-              setLocationError('Vị trí thiết bị nằm ngoài phạm vi phục vụ tại quán.');
+              setLocationError('Vị trí của bạn nằm ngoài phạm vi phục vụ của quán.');
             } else if (err.error.code === 'LOCATION_ACCURACY_INSUFFICIENT') {
-              setLocationError('Độ chính xác vị trí chưa đủ (yêu cầu GPS tốt hơn). Vui lòng di chuyển lại gần quán hoặc nhập mã PIN.');
+              setLocationError('Vị trí chưa đủ chính xác. Vui lòng di chuyển lại gần quán hoặc nhập mã PIN.');
             } else if (err.error.code === 'LOCATION_REQUIRED') {
-              setLocationError('Cần cho phép vị trí để xác minh bàn.');
+              setLocationError('Vui lòng cho phép chia sẻ vị trí để xác nhận bàn.');
             } else if (err.error.code === 'TABLE_IN_USE' || err.status === 409) {
-              setLocationError('Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn đang ngồi tại bàn.');
+              setLocationError('Bàn này đang có người đặt món. Hãy liên hệ nhân viên nếu bạn đang ngồi tại bàn.');
             } else if (err.status === 429) {
-              setLocationError('Thao tác quá thường xuyên. Vui lòng thử lại sau.');
+              setLocationError('Bạn thao tác hơi nhanh. Vui lòng thử lại sau.');
             } else {
-              setLocationError(err.error.message || 'Không thể xác thực vị trí. Vui lòng thử lại.');
+              setLocationError(err.error.message || 'Không thể xác nhận vị trí. Vui lòng thử lại.');
             }
           } else {
-            setLocationError('Lỗi kết nối khi xác thực vị trí. Vui lòng thử lại.');
+            setLocationError('Không thể kết nối khi kiểm tra vị trí. Vui lòng thử lại.');
           }
         } finally {
           setIsLocating(false);
@@ -103,13 +103,13 @@ export function useCustomerTableEntry(qrCode: string, cartStore: CartStore) {
       (geoError) => {
         setIsLocating(false);
         if (geoError.code === 1) {
-          setLocationError('Quyền truy cập vị trí bị từ chối. Vui lòng bật định vị hoặc liên hệ nhân viên nhập mã PIN.');
+          setLocationError('Bạn chưa bật quyền chia sẻ vị trí. Hãy bật định vị hoặc nhập mã PIN bàn.');
         } else if (geoError.code === 2) {
-          setLocationError('Không thể xác định vị trí thiết bị. Vui lòng thử lại hoặc nhờ quán hỗ trợ.');
+          setLocationError('Không thể xác định vị trí lúc này. Vui lòng thử lại hoặc nhập mã PIN.');
         } else if (geoError.code === 3) {
-          setLocationError('Hết thời gian tìm kiếm GPS. Vui lòng thử lại hoặc nhờ quán hỗ trợ.');
+          setLocationError('Không thể xác định vị trí lúc này. Vui lòng thử lại hoặc nhập mã PIN.');
         } else {
-          setLocationError('Không thể truy cập GPS thiết bị. Vui lòng thử lại hoặc nhập PIN.');
+          setLocationError('Không thể truy cập vị trí thiết bị. Vui lòng thử lại hoặc nhập mã PIN.');
         }
       },
       {

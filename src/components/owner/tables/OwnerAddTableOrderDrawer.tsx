@@ -457,7 +457,7 @@ export const OwnerAddTableOrderDrawer: React.FC<
             }`}
           >
             <ChefHat className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">Gửi bếp KDS</span>
+            <span className="truncate">Gửi bếp</span>
           </button>
           <button
             type="button"
@@ -475,13 +475,13 @@ export const OwnerAddTableOrderDrawer: React.FC<
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">Đã mang ra (Ghi bill)</span>
+            <span className="truncate">Đã phục vụ (Ghi hóa đơn)</span>
           </button>
         </div>
 
         <p className="text-[11px] text-slate-500">
           {fulfillmentMode === "kitchen"
-            ? "Đơn sẽ hiện ngay trên màn hình bếp KDS và hàng đợi xử lý."
+            ? "Đơn sẽ hiện ngay trên màn hình bếp để chế biến."
             : "Phù hợp cho trà đá, quẩy, nước đóng chai hoặc món đã phục vụ — cộng thẳng vào hóa đơn bàn, không gửi xuống bếp."}
         </p>
 
@@ -616,7 +616,7 @@ export const OwnerAddTableOrderDrawer: React.FC<
                       activeVariants.length > 0 && (
                         <div className="space-y-1.5">
                           <span className="text-[11px] font-semibold text-slate-700 block">
-                            Kích thước <span className="text-rose-500">*</span>
+                            Chọn size <span className="text-rose-500">*</span>
                           </span>
                           <div className="flex flex-wrap gap-1.5">
                             {activeVariants.map((variant) => {
@@ -835,7 +835,7 @@ export const OwnerAddTableOrderDrawer: React.FC<
                 : totalItemCount > 0
                   ? fulfillmentMode === "kitchen"
                     ? `Gửi bếp (${totalItemCount} món)`
-                    : `Ghi bill (${totalItemCount} món)`
+                    : `Ghi hóa đơn (${totalItemCount} món)`
                   : "Chọn món để thêm"}
             </span>
           </button>

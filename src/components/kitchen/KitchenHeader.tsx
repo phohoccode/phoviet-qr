@@ -68,7 +68,7 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
   const resolvedStoreName = storeName?.trim();
   const displayTitle = resolvedStoreName
     ? `BẾP ${resolvedStoreName.toUpperCase()}`
-    : "BẾP PHỞ VIỆT";
+    : "MÀN HÌNH BẾP";
   const resolvedLogoSrc = logoUrl?.trim() || "/icons/kitchen-192.png";
 
   return (
@@ -80,7 +80,7 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
         <div className="w-8 h-8 rounded-lg overflow-hidden bg-white flex items-center justify-center shrink-0">
           <Image
             src={resolvedLogoSrc}
-            alt={`Logo Bếp ${resolvedStoreName || "Phở Việt"}`}
+            alt={resolvedStoreName ? `Logo Bếp ${resolvedStoreName}` : "Logo Màn hình Bếp"}
             width={32}
             height={32}
             unoptimized={resolvedLogoSrc.startsWith("http")}
@@ -94,7 +94,7 @@ export const KitchenHeader: React.FC<KitchenHeaderProps> = ({
             {displayTitle}
           </span>
           <span className="sr-only">BẾP</span>
-          <span className="sr-only">{resolvedStoreName || "Phở Việt"}</span>
+          <span className="sr-only">{resolvedStoreName || "Màn hình Bếp"}</span>
           <span className="sr-only">
             Quầy Pha Chế &amp; Bếp · Màn hình chế biến
           </span>

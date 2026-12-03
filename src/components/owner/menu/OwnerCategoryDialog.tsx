@@ -119,7 +119,7 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
               </h3>
               <p className="text-xs font-normal text-slate-500">
                 {isEditMode
-                  ? "Cập nhật tên, quầy KDS và thứ tự hiển thị"
+                  ? "Cập nhật tên, khu vực chế biến và thứ tự hiển thị"
                   : "Phân loại món ăn trong thực đơn"}
               </p>
             </div>
@@ -191,14 +191,14 @@ export const OwnerCategoryDialog: React.FC<OwnerCategoryDialogProps> = ({
                 onChange={(e) => setStation(e.target.value)}
                 className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#35977D]/20 focus:border-[#35977D]"
               >
-                <option value="">Tự động (theo từ khóa món)</option>
+                <option value="">Tự động phân loại</option>
                 {stations.map((s) => (
                   <option key={s.key} value={s.key}>
-                    {s.label} ({s.key})
+                    {s.label}
                   </option>
                 ))}
                 {hasLegacyStationOption && (
-                  <option value={station}>Quầy hiện tại ({station})</option>
+                  <option value={station}>Quầy hiện tại</option>
                 )}
               </select>
               <p className="text-xs font-normal text-slate-500 mt-1">

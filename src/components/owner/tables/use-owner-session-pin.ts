@@ -158,7 +158,7 @@ export function useOwnerSessionPin({
       if (err instanceof MenuApiError) {
         if (err.status === 409) {
           rotateRequestIdRef.current = null;
-          setRotateError('Xung đột phiên bàn hoặc phiên đã thay đổi. Vui lòng thử lại sau.');
+          setRotateError('Bàn vừa có thay đổi. Vui lòng thử lại.');
           onRefresh?.();
         } else if (err.status === 429) {
           setRotateError('Bạn thao tác quá nhanh. Vui lòng đợi một lát.');
@@ -216,7 +216,7 @@ export function useOwnerSessionPin({
       if (err instanceof MenuApiError) {
         if (err.status === 409) {
           migrateRequestIdRef.current = null;
-          setMigrateError('Xung đột phiên bàn hoặc phiên đã thay đổi. Vui lòng thử lại.');
+          setMigrateError('Bàn vừa có thay đổi. Vui lòng thử lại.');
           onRefresh?.();
         } else {
           setMigrateError(err.error.message || 'Không thể chuyển đổi sang PIN 6 số. Vui lòng thử lại.');

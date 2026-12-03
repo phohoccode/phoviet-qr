@@ -104,9 +104,8 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
               Kênh tại bàn đang tạm dừng nhận đơn.{" "}
             </span>
             <span>
-              Khách quét mã QR tại bàn lúc này chỉ có thể xem thực đơn. Bật lại
-              kênh Tại bàn trong phần Tiếp nhận đơn hàng phía trên để khách có
-              thể gửi đơn.
+              Khách quét mã QR tại bàn lúc này chỉ xem được thực đơn. Bật lại
+              kênh Tại bàn trong phần Tiếp nhận đơn hàng để khách có thể gửi đơn.
             </span>
           </div>
         </div>
@@ -148,9 +147,8 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 )}
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Khách quét mã QR tại bàn bắt buộc nhập mã PIN 6 số do nhân viên
-                quán cung cấp trước khi có thể xem thực đơn và đặt món. Giúp
-                kiểm soát chính xác khách ngồi đúng bàn.
+                Khách quét QR tại bàn cần nhập mã PIN 6 số do nhân viên cung cấp
+                trước khi đặt món.
               </p>
             </div>
           </div>
@@ -190,17 +188,16 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
                 )}
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Khách quét QR để xem thực đơn và đặt món, không cần PIN. Bàn
-                được khóa cho thiết bị đặt đơn đầu tiên, ngăn đặt trùng và bảo
-                vệ thông tin riêng tư.
+                Khách quét QR và đặt món ngay, không cần nhập PIN. Bàn được giữ
+                cho thiết bị đặt đơn đầu tiên.
               </p>
 
               {/* CẢNH BÁO RỦI RO NGẮN */}
               <div className="pt-2 text-[11px] text-amber-800 flex items-start gap-1.5">
                 <span className="leading-relaxed">
-                  <strong>Lưu ý rủi ro:</strong> Mã QR tại bàn là mã cố định.
-                  Người có ảnh QR có thể thử đặt món từ xa. Hãy theo dõi các đơn
-                  bất thường trên màn hình đơn hàng.
+                  <strong>Lưu ý rủi ro:</strong> Mã QR bàn là mã cố định nên
+                  người có ảnh QR có thể đặt từ xa. Hãy theo dõi các đơn bất
+                  thường trên màn hình đơn hàng.
                 </span>
               </div>
             </div>
@@ -212,9 +209,8 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
       <div className="pt-2 text-[11px] text-slate-500 flex items-start gap-1.5 leading-relaxed">
         <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
         <span>
-          <strong className="text-slate-700">Lưu ý hiệu lực:</strong> Thay đổi
-          chỉ áp dụng cho các phiên bàn mới sau khi lưu. Các bàn đang phục vụ
-          vẫn sử dụng quy trình cũ cho đến khi kết thúc phiên.
+          <strong className="text-slate-700">Lưu ý:</strong> Thay đổi áp dụng
+          cho khách mới vào bàn. Các bàn đang phục vụ vẫn giữ chế độ hiện tại.
         </span>
       </div>
 

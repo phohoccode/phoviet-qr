@@ -54,7 +54,7 @@ export function TableBillPaidReceipt({
           </div>
           {(bill as { receiptId?: string }).receiptId && (
             <div className="col-span-2 pt-1 border-t border-[#E9ECEA]/60 flex items-center justify-between text-[11px] text-[#727B77]">
-              <span>Mã biên nhận:</span>
+              <span>Mã hóa đơn:</span>
               <span className="font-mono font-medium text-[#1D2522]">
                 #
                 {(bill as { receiptId: string }).receiptId
@@ -140,9 +140,6 @@ export function TableBillPaidReceipt({
           <div>
             <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider block">
               Tổng đã thanh toán
-            </span>
-            <span className="text-[11px] text-[#027A48] font-medium block">
-              Giao dịch đã hoàn tất
             </span>
           </div>
           <div className="text-right">

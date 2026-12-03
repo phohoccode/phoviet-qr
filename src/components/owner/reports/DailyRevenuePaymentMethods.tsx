@@ -22,9 +22,6 @@ export const DailyRevenuePaymentMethods: React.FC<DailyRevenuePaymentMethodsProp
         <h3 className="text-sm sm:text-base font-bold text-slate-900">
           Phương thức thanh toán
         </h3>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Đối soát dòng tiền theo nguồn thu thực tế
-        </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -54,7 +51,7 @@ export const DailyRevenuePaymentMethods: React.FC<DailyRevenuePaymentMethodsProp
                 </div>
                 <div>
                   <h4 className="font-bold text-sm text-slate-900">
-                    {pm.methodName || pm.methodLabel || (isCash ? "Tiền mặt" : "Chuyển khoản (payOS)")}
+                    {pm.methodName || pm.methodLabel || (isCash ? "Tiền mặt" : "Chuyển khoản QR")}
                   </h4>
                   <p className="text-xs text-slate-500">
                     {count.toLocaleString("vi-VN")} giao dịch

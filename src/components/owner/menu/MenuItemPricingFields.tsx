@@ -46,8 +46,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
           Cách tính giá <span className="text-rose-600">*</span>
         </label>
         <p className="text-[11px] text-slate-500 mt-0.5">
-          Chọn định dạng giá cố định một mức hoặc thiết lập nhiều size với
-          giá riêng biệt.
+          Chọn giá cố định hoặc thiết lập nhiều size riêng biệt.
         </p>
       </div>
 
@@ -83,7 +82,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
             <RadioIndicator checked={priceMode === "single"} size="sm" />
           </div>
           <p className="text-[10px] text-slate-500 mt-1 leading-snug">
-            Phù hợp món ăn thông thường không chia cỡ
+            Phù hợp món chỉ có một mức giá
           </p>
         </button>
 
@@ -107,7 +106,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
               <span
                 className={`text-xs font-bold truncate ${priceMode === "variants" ? "text-slate-900" : "text-slate-700"}`}
               >
-                Nhiều size / biến thể
+                Nhiều size
               </span>
             </div>
             <RadioIndicator checked={priceMode === "variants"} size="sm" />
@@ -158,8 +157,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500 bg-emerald-50/60 p-2 px-2.5 rounded-xl border border-emerald-100/80">
             <Info className="w-3.5 h-3.5 text-[#35977D] shrink-0" />
             <span>
-              Mỗi size có giá bán riêng. Khách sẽ chọn một size khi gọi
-              món.
+              Khách sẽ chọn một size khi gọi món.
             </span>
           </div>
 
@@ -178,7 +176,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                 disabled={isSubmitting}
                 onClick={handleQuick3Sizes}
                 className="h-8 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-800 border-0 text-xs font-semibold flex items-center gap-1 transition-all whitespace-nowrap shadow-none"
-                title="Điền sẵn gợi ý 3 size: Thường, Vừa, Đặc biệt (không đặt giá giả)"
+                title="Điền sẵn 3 size: Thường, Vừa, Đặc biệt"
               >
                 <span>Tạo nhanh 3 size</span>
               </button>
@@ -205,7 +203,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
             <div className="p-4 rounded-xl bg-white border border-dashed border-slate-200 text-center text-xs text-slate-500">
               Chưa có size nào. Bấm{" "}
               <strong className="text-slate-800">&quot;Tạo nhanh 3 size&quot;</strong> hoặc{" "}
-              <strong className="text-[#35977D]">&quot;+ Thêm size&quot;</strong> để bắt đầu.
+              <strong className="text-[#35977D]">&quot;Thêm size&quot;</strong> để bắt đầu.
             </div>
           ) : (
             <div className="space-y-2">
@@ -221,10 +219,10 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                   >
                     {/* Hàng 1: Tên size & Giá bán & Nút Xóa */}
                     <div className="flex items-start gap-2">
-                      {/* 1. Tên cỡ */}
+                      {/* 1. Tên size */}
                       <div className="flex-1 min-w-0">
                         <label className="text-xs font-semibold text-slate-700 block mb-1.5">
-                          Tên size / biến thể <span className="text-rose-500">*</span>
+                          Tên size <span className="text-rose-500">*</span>
                         </label>
                         <Input
                           type="text"
@@ -285,11 +283,11 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                           disabled={isSubmitting || variants.length <= 1}
                           onClick={() => handleRemoveVariant(idx)}
                           className="w-9 h-9 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                          aria-label={`Xóa cỡ ${v.name || idx + 1}`}
+                          aria-label={`Xóa size ${v.name || idx + 1}`}
                           title={
                             variants.length <= 1
-                              ? "Cần giữ ít nhất 1 cỡ"
-                              : `Xóa cỡ ${v.name || idx + 1}`
+                              ? "Cần giữ ít nhất 1 size"
+                              : `Xóa size ${v.name || idx + 1}`
                           }
                         >
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -307,7 +305,7 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                         disabled={isSubmitting}
                         onClick={() => handleSetDefaultVariant(idx)}
                         className="inline-flex items-center gap-1.5 cursor-pointer group text-left"
-                        aria-label={`Đặt cỡ ${v.name || idx + 1} làm mặc định`}
+                        aria-label={`Đặt size ${v.name || idx + 1} làm mặc định`}
                       >
                         <RadioIndicator checked={v.isDefault} size="sm" />
                         <span
@@ -335,8 +333,8 @@ export function MenuItemPricingFields({ form }: { form: Props }) {
                         }`}
                         title={
                           v.isActive !== false
-                            ? "Đang bán (bấm để ngưng phục vụ cỡ này)"
-                            : "Đang tạm ngưng cỡ này (bấm để bán lại)"
+                            ? "Đang bán (bấm để ngưng size này)"
+                            : "Đang tạm ngưng size này (bấm để bán lại)"
                         }
                       >
                         <span

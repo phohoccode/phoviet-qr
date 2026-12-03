@@ -131,7 +131,7 @@ describe("Owner Dashboard Mobile UI Optimization (< md)", () => {
       // Mobile compact card
       expect(html).toContain("md:hidden");
       expect(html).toContain("Báo cáo doanh thu");
-      expect(html).toContain("CSV");
+      expect(html).toContain("Xuất file");
       expect(html).toContain("Hôm nay");
       expect(html).toContain("Hôm qua");
       expect(html).toContain("26/10");

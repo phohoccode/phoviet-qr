@@ -106,11 +106,11 @@ describe("OwnerWebPushCard — Web Push P01 UI & UX Tests (Codex Review & Contra
     );
 
     expect(html).toContain('data-testid="push-status-badge-ios"');
-    expect(html).toContain("Cần thêm vào MH chính");
+    expect(html).toContain("Cần thêm vào Màn hình chính");
     expect(html).toContain("Cần thêm ứng dụng vào Màn hình chính (iOS)");
     expect(html).toContain("Hướng dẫn 3 bước thực hiện:");
     expect(html).toContain("Chia sẻ");
-    expect(html).toContain("Thêm vào MH chính");
+    expect(html).toContain("Thêm vào Màn hình chính");
     expect(html).toContain("Mở ứng dụng");
     // Tuyệt đối không hiển thị nút xin quyền giả khi chưa cài PWA trên iOS
     expect(html).not.toContain("Bật thông báo trên thiết bị này");
@@ -152,7 +152,7 @@ describe("OwnerWebPushCard — Web Push P01 UI & UX Tests (Codex Review & Contra
 
     expect(htmlInsecure).toContain('data-testid="push-status-badge-unsupported"');
     expect(htmlInsecure).toContain("Chưa hỗ trợ");
-    expect(htmlInsecure).toContain("Trình duyệt chưa hỗ trợ Web Push");
+    expect(htmlInsecure).toContain("Trình duyệt chưa hỗ trợ thông báo");
 
     const htmlNoApi = renderToStaticMarkup(
       React.createElement(OwnerWebPushCard, {

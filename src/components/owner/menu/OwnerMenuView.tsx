@@ -463,9 +463,6 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                     ? `Không thể xóa danh mục "${categoryToDelete.category.name}"`
                     : `Xóa danh mục "${categoryToDelete.category.name}"?`}
                 </h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Quản lý cấu trúc thực đơn
-                </p>
               </div>
             </div>
 
@@ -480,8 +477,7 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
                 </p>
               ) : (
                 <p>
-                  Danh mục này hiện không chứa món ăn nào. Khi xóa, danh mục sẽ
-                  biến mất khỏi bộ lọc và thực đơn của khách hàng.
+                  Danh mục sẽ được gỡ khỏi thực đơn của khách.
                 </p>
               )}
             </div>
@@ -590,15 +586,12 @@ export const OwnerMenuView: React.FC<OwnerMenuViewProps> = ({
               className="space-y-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100"
             >
               <p>
-                Món ăn sẽ bị xóa khỏi thực đơn và khách hàng không thể đặt món
-                này nữa.
-              </p>
-              <p className="text-[11px] text-slate-500">
-                Lịch sử đơn hàng và báo cáo doanh thu vẫn được giữ nguyên.
+                Món sẽ bị xóa khỏi thực đơn (lịch sử đơn cũ vẫn được giữ
+                nguyên).
               </p>
               <p className="text-[11px] text-[#35977D] font-medium pt-1 border-t border-slate-200/60">
-                Nếu chỉ muốn tạm ngưng bán, hãy chuyển trạng thái sang &quot;Hết
-                hàng&quot; hoặc &quot;Đã ẩn&quot; thay vì xóa món.
+                Nếu chỉ muốn tạm ngưng bán, hãy chuyển sang &quot;Hết hàng&quot;
+                hoặc &quot;Đã ẩn&quot;.
               </p>
             </div>
 

@@ -30,7 +30,7 @@ describe('AddEditTableDialog State Reset on Re-open', () => {
     );
 
     expect(html).toContain('Thêm bàn mới');
-    expect(html).toContain('Tên / Nhãn bàn');
+    expect(html).toContain('Tên bàn');
     expect(html).toContain('table-label-input');
     expect(html).toContain('Tạo bàn');
     expect(html).not.toContain('Đã tạo thành công');
@@ -60,7 +60,7 @@ describe('AddEditTableDialog State Reset on Re-open', () => {
       })
     );
 
-    expect(html).toContain('Chỉnh sửa nhãn bàn');
+    expect(html).toContain('Đổi tên bàn');
     expect(html).toContain('value="Bàn 01"');
     expect(html).toContain('Lưu thay đổi');
   });

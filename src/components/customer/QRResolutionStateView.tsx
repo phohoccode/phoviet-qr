@@ -76,7 +76,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
           <div className="w-12 h-12 rounded-2xl bg-[#E9ECEA] mx-auto" />
           <div className="w-40 h-4 rounded-md bg-[#E9ECEA] mx-auto" />
           <div className="w-56 h-3 rounded bg-[#F7F8F7] mx-auto" />
-          <span className="sr-only">Đang phân giải mã QR từ quán...</span>
+          <span className="sr-only">Đang kiểm tra mã QR...</span>
         </section>
       );
 
@@ -95,8 +95,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Mã QR không hợp lệ
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Mã QR này không tồn tại trong hệ thống quán hoặc đường dẫn đã thay
-            đổi. Vui lòng quét lại mã QR tại bàn hoặc liên hệ nhân viên.
+            Mã QR không hợp lệ hoặc đã thay đổi. Vui lòng quét lại mã QR tại
+            bàn hoặc liên hệ nhân viên.
           </p>
           {onRetry && (
             <button
@@ -127,8 +127,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Khu vực đang tạm ngừng phục vụ
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Mã QR hoặc vị trí bàn này hiện đang được tạm dừng nhận khách. Vui
-            lòng chuyển sang bàn khác hoặc nhờ nhân viên hướng dẫn.
+            Bàn này hiện tạm dừng phục vụ. Vui lòng chuyển sang bàn khác hoặc
+            nhờ nhân viên hướng dẫn.
           </p>
         </main>
       );
@@ -145,11 +145,11 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             <ShieldAlert className="w-7 h-7" aria-hidden="true" />
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#664D03]">
-            Bàn chưa được mở phiên phục vụ
+            Bàn chưa được mở
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Bàn này hiện chưa được nhân viên kích hoạt phiên gọi món. Bạn có thể
-            nhờ chủ quán mở bàn, sau đó bấm nút kiểm tra lại.
+            Bàn này hiện chưa sẵn sàng gọi món. Vui lòng nhờ nhân viên mở bàn,
+            sau đó bấm kiểm tra lại.
           </p>
           {onRetry && (
             <button
@@ -176,11 +176,11 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             <Clock className="w-7 h-7" aria-hidden="true" />
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#1D2522]">
-            Bàn đang chờ thanh toán hoặc đã đóng
+            Bàn đang thanh toán hoặc đã đóng
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Phiên phục vụ của bàn này đang ở trạng thái tính tiền hoặc đã kết
-            thúc. Vui lòng liên hệ nhân viên nếu bạn muốn mở phiên mới.
+            Bàn này đang tính tiền hoặc đã kết thúc bữa ăn. Vui lòng liên hệ
+            nhân viên để được hỗ trợ.
           </p>
           {onRetry && (
             <button
@@ -208,11 +208,11 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
           </div>
           <div className="flex-1">
             <h3 className="text-xs sm:text-sm font-bold text-[#8A4D00]">
-              Quán hiện đang tạm ngừng nhận đơn
+              Quán đang tạm dừng nhận đơn
             </h3>
             <p className="text-[11px] text-[#A76200] mt-0.5">
-              Bạn vẫn có thể xem trước thực đơn bên dưới, nhưng tính năng gửi
-              đơn tạm khóa.
+              Bạn vẫn có thể xem trước thực đơn bên dưới nhưng chưa thể gửi đơn
+              lúc này.
             </p>
           </div>
         </aside>
@@ -230,14 +230,14 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             <AlertCircle className="w-7 h-7" aria-hidden="true" />
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#912018]">
-            Thao tác quá thường xuyên
+            Thao tác hơi nhanh
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
             {remainingSeconds
-              ? `Vui lòng chờ khoảng ${remainingSeconds} giây trước khi thử lại.`
+              ? `Vui lòng chờ ${remainingSeconds} giây trước khi thử lại.`
               : retryAt
                 ? "Bạn có thể thử lại ngay bây giờ."
-                : "Hệ thống đang tạm hạn chế yêu cầu để bảo đảm an toàn. Vui lòng chờ ít giây rồi thử lại."}
+                : "Vui lòng chờ ít giây rồi thử lại."}
           </p>
           {onRetry && (
             <button
@@ -266,11 +266,11 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             <WifiOff className="w-7 h-7" aria-hidden="true" />
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#1D2522]">
-            Không có kết nối mạng Internet
+            Mất kết nối mạng
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Không thể kiểm tra thông tin phiên bàn lúc này. Vui lòng kiểm tra
-            Wi-Fi hoặc 4G/5G rồi bấm thử lại.
+            Không thể kiểm tra bàn lúc này. Vui lòng kiểm tra Wi-Fi hoặc 4G/5G
+            rồi bấm thử lại.
           </p>
           {onRetry && (
             <button
@@ -330,10 +330,10 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             <ShieldAlert className="w-7 h-7" aria-hidden="true" />
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#664D03]">
-            Phiên truy cập hết hạn
+            Đã hết thời hạn truy cập
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Phiên truy cập hết hạn. Vui lòng xác minh hoặc nhờ quán hỗ trợ.
+            Vui lòng xác nhận lại bàn hoặc nhờ nhân viên hỗ trợ.
           </p>
           {onRetry && (
             <button
@@ -363,8 +363,8 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Mã QR không còn hiệu lực
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Mã QR này không còn hiệu lực hoặc đã được đổi mã mới. Vui lòng quét
-            lại mã QR tại bàn.
+            Mã QR này đã được thay bằng mã mới. Vui lòng quét lại mã QR trên
+            bàn.
           </p>
         </main>
       );
@@ -381,11 +381,10 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             <Store className="w-7 h-7" aria-hidden="true" />
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#8A4D00]">
-            Quán đang tạm ngừng nhận đơn tại bàn
+            Quán đang tạm dừng nhận đơn tại bàn
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Hiện tại quán đang tạm ngưng tiếp nhận đơn tại bàn. Quý khách vui
-            lòng kiểm tra lại sau hoặc liên hệ nhân viên.
+            Vui lòng kiểm tra lại sau hoặc liên hệ nhân viên để được hỗ trợ.
           </p>
           {onRetry && (
             <button
@@ -412,11 +411,10 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             <Clock className="w-7 h-7" aria-hidden="true" />
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#1D2522]">
-            Phiên bàn đã kết thúc
+            Lượt phục vụ đã kết thúc
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Phiên bàn đã kết thúc. Vui lòng quét lại QR khi bàn được phục vụ
-            phiên mới.
+            Vui lòng quét lại mã QR trên bàn hoặc nhờ nhân viên mở bàn mới.
           </p>
           {onRetry && (
             <button
@@ -446,7 +444,7 @@ export const QRResolutionStateView: React.FC<QRResolutionStateViewProps> = ({
             Bàn đang thanh toán
           </h2>
           <p className="text-xs sm:text-sm text-[#727B77] mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Bàn đang thanh toán. Hiện không thể gọi thêm món.
+            Tạm thời không thể gọi thêm món lúc này.
           </p>
           {onRetry && (
             <button

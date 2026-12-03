@@ -55,7 +55,7 @@ describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', (
         })
       );
 
-      expect(html).toContain('Bàn đang được sử dụng');
+      expect(html).toContain('Bàn đang có khách dùng');
     });
 
     it('renders "Bàn đang thanh toán" when session checkout is in progress', () => {
@@ -72,7 +72,7 @@ describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', (
       expect(html).toContain('Bàn đang thanh toán');
     });
 
-    it('renders "Phiên bàn đã kết thúc" when session is closed', () => {
+    it('renders "Lượt phục vụ đã kết thúc" when session is closed', () => {
       const html = renderToStaticMarkup(
         React.createElement(CustomerOrderModeHeader, {
           store,
@@ -83,7 +83,7 @@ describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', (
         })
       );
 
-      expect(html).toContain('Phiên bàn đã kết thúc');
+      expect(html).toContain('Lượt phục vụ đã kết thúc');
     });
   });
 
@@ -98,7 +98,7 @@ describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', (
       );
 
       expect(html).toContain('Bàn 05');
-      expect(html).toContain('đang có khách sử dụng');
+      expect(html).toContain('Bàn 05 đang có khách dùng');
     });
 
     it('renders checkmark indicator when claimed_by_me', () => {
@@ -111,7 +111,7 @@ describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', (
       );
 
       expect(html).toContain('Bàn 05');
-      expect(html).toContain('Bạn đang gọi món tại Bàn 05');
+      expect(html).toContain('Đang gọi món tại Bàn 05');
     });
 
     it('renders takeaway badge without table context', () => {
@@ -147,8 +147,8 @@ describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', (
         })
       );
 
-      expect(html).toContain('Phiên truy cập hết hạn');
-      expect(html).toContain('Phiên truy cập hết hạn. Vui lòng xác minh hoặc nhờ quán hỗ trợ.');
+      expect(html).toContain('Đã hết thời hạn truy cập');
+      expect(html).toContain('Vui lòng xác nhận lại bàn hoặc nhờ nhân viên hỗ trợ.');
     });
 
     it('renders QR_INVALID_OR_ROTATED notice', () => {
@@ -159,7 +159,7 @@ describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', (
       );
 
       expect(html).toContain('Mã QR không còn hiệu lực');
-      expect(html).toContain('Mã QR này không còn hiệu lực hoặc đã được đổi mã mới. Vui lòng quét lại mã QR tại bàn.');
+      expect(html).toContain('Mã QR này đã được thay bằng mã mới. Vui lòng quét lại mã QR trên bàn.');
     });
 
     it('renders SESSION_CLOSED notice', () => {
@@ -169,8 +169,8 @@ describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', (
         })
       );
 
-      expect(html).toContain('Phiên bàn đã kết thúc');
-      expect(html).toContain('Phiên bàn đã kết thúc. Vui lòng quét lại QR khi bàn được phục vụ phiên mới.');
+      expect(html).toContain('Lượt phục vụ đã kết thúc');
+      expect(html).toContain('Vui lòng quét lại mã QR trên bàn hoặc nhờ nhân viên mở bàn mới.');
     });
 
     it('renders CHECKOUT_PENDING notice', () => {
@@ -181,7 +181,7 @@ describe('TẾT QR Quick & Exclusive Table Session UI — Presentation Tests', (
       );
 
       expect(html).toContain('Bàn đang thanh toán');
-      expect(html).toContain('Bàn đang thanh toán. Hiện không thể gọi thêm món.');
+      expect(html).toContain('Tạm thời không thể gọi thêm món lúc này.');
     });
   });
 });

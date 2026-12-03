@@ -131,7 +131,7 @@ export function useOwnerDashboardData({
     onError: err => {
       setQrLoadState('error');
       if (activeTab !== 'tables') return;
-      setTablesErrorMessage(err instanceof MenuApiError ? err.error.message : 'Mất kết nối dịch vụ quản lý bàn.');
+      setTablesErrorMessage(err instanceof MenuApiError ? err.error.message : 'Không thể tải danh sách bàn.');
       setCurrentTablesState('error'); setIsFetchingTables(false); setIsTablesLoading(false);
     },
     onConnectionModeChange: mode => {

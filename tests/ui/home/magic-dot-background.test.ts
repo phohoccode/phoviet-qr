@@ -103,7 +103,7 @@ describe('MagicDotBackground — Interactive SaaS Dot Grid Component Tests', () 
     const html = renderToStaticMarkup(React.createElement(CounterSupportSection));
 
     expect(html).toContain('data-testid="magic-dot-background"');
-    expect(html).toContain('Không có điện thoại? Nhân viên Phở Việt luôn sẵn sàng hỗ trợ.');
+    expect(html).toContain('Không có điện thoại hoặc cần hỗ trợ?');
   });
 
   it('9. Hỗ trợ preset và cho phép prop tường minh ghi đè preset', () => {

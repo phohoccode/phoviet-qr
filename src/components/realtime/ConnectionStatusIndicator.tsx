@@ -50,7 +50,7 @@ export const MODE_CONFIG: Record<
     spin: true,
   },
   fallback: {
-    label: 'Đang tự cập nhật định kỳ',
+    label: 'Đang tự động cập nhật',
     containerClass: 'bg-slate-50 text-slate-600 border-slate-200',
     dotClass: 'bg-slate-400',
     icon: RefreshCw,
@@ -62,7 +62,7 @@ export const MODE_CONFIG: Record<
     icon: WifiOff,
   },
   unauthorized: {
-    label: 'Phiên truy cập không còn hiệu lực',
+    label: 'Đã hết thời hạn truy cập',
     containerClass: 'bg-rose-50 text-rose-700 border-rose-200',
     dotClass: 'bg-rose-600',
     icon: ShieldAlert,

@@ -40,9 +40,8 @@ export const DailyRevenueReconciliationBanner: React.FC<
             Lưu ý đối soát số liệu doanh thu
           </h4>
           <p className="text-xs text-[#8A4D00]/90 mt-0.5 leading-relaxed">
-            Hệ thống phát hiện khoản chênh lệch hoặc khoản điều chỉnh chưa phân
-            bổ vào danh mục món. Số liệu báo cáo phản ánh thực tế dòng tiền,
-            không tự ý làm tròn hay bù trừ.
+            Có khoản chênh lệch hoặc điều chỉnh chưa gắn vào danh mục món. Số
+            liệu báo cáo vẫn phản ánh đúng tổng thực thu.
           </p>
         </div>
       </div>

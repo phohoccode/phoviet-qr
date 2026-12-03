@@ -185,11 +185,10 @@ export function TableBillOpenOrders({
         </div>
         <div>
           <h4 className="text-sm font-bold text-[#1D2522]">
-            Bàn chưa có đơn hàng
+            Chưa có món nào
           </h4>
           <p className="text-xs text-[#727B77] mt-1 max-w-xs mx-auto leading-relaxed">
-            Quý khách có thể xem thực đơn và chọn món bất cứ lúc nào
-            trong bữa ăn.
+            Bạn có thể xem thực đơn và gọi món bất cứ lúc nào trong bữa ăn.
           </p>
         </div>
       </div>

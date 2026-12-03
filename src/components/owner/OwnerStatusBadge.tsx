@@ -62,17 +62,17 @@ const STATUS_BADGE_MAP: Record<
   },
   payment_exception: {
     variant: 'warning',
-    label: 'Cần đối soát',
+    label: 'Cần kiểm tra',
     icon: <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />,
   },
   exception: {
     variant: 'warning',
-    label: 'Cần đối soát',
+    label: 'Cần kiểm tra',
     icon: <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />,
   },
   paid: {
     variant: 'brand',
-    label: 'Đã trả tiền',
+    label: 'Đã thanh toán',
     icon: <Check className="w-3.5 h-3.5" aria-hidden="true" />,
   },
   unpaid: {

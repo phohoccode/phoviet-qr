@@ -50,7 +50,7 @@ export const AdminLoginSection: React.FC<AdminLoginSectionProps> = ({
           Đăng nhập Super Admin
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Cổng quản trị toàn hệ thống dành riêng cho chủ nền tảng.
+          Cổng quản trị dành cho quản trị viên nền tảng.
         </p>
       </div>
 
@@ -82,7 +82,7 @@ export const AdminLoginSection: React.FC<AdminLoginSectionProps> = ({
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="superadmin@gmail.com"
+            placeholder="admin@tenmien.vn"
             leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
             aria-invalid={Boolean(emailError)}
           />

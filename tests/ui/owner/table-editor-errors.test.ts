@@ -33,7 +33,7 @@ describe('resolveTableEditorError', () => {
       message: 'Mã yêu cầu đã được dùng cho nội dung khác.',
     });
     expect(resolveTableEditorError(dupErr).fieldError).toBeNull();
-    expect(resolveTableEditorError(dupErr).formError).toContain('trùng lặp');
+    expect(resolveTableEditorError(dupErr).formError).toContain('Yêu cầu vừa được xử lý');
 
     const missingErr = new MenuApiError(404, {
       code: 'RESOURCE_NOT_FOUND',

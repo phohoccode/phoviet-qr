@@ -4,7 +4,7 @@ import { requirePlatformAdminCached } from "@/server/auth/require-platform-admin
 
 export const metadata: Metadata = {
   title: "Super Admin | Quản lý đa quán",
-  description: "Cổng quản trị toàn hệ thống dành riêng cho chủ nền tảng.",
+  description: "Trang quản trị hệ thống dành cho chủ nền tảng.",
 };
 
 export default async function AdminConsoleLayout({

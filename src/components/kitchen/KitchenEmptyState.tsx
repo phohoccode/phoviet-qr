@@ -28,7 +28,8 @@ export const KitchenEmptyState: React.FC<KitchenEmptyStateProps> = ({
       </h2>
 
       <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-sm leading-relaxed">
-        Chưa có đơn đang chế biến. Đang chờ nhân viên điều phối nhận đơn. Hệ thống tự động cập nhật khi có đơn mới từ quầy POS.
+        Chưa có đơn cần chế biến. Đơn mới từ khách hoặc thu ngân sẽ tự động hiện
+        tại đây.
       </p>
 
       <div className="mt-4 inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 text-center">

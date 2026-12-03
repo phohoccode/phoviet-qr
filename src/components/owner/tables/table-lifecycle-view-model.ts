@@ -213,7 +213,7 @@ export function getTableStatusBadgeConfig(
         requiresSettlement: true,
         canReleaseTable: false,
         explanation:
-          "Phiên bàn đã hết hạn nhưng vẫn còn món chưa thanh toán. Không thể force close. Cần xử lý thanh toán trước.",
+          "Bàn đã hết thời hạn phục vụ nhưng vẫn còn món chưa thanh toán. Vui lòng xử lý thanh toán trước khi đóng bàn.",
       };
 
     case "active_empty":
@@ -352,17 +352,17 @@ export function getLifecycleErrorMessage(err: unknown): string {
     const code = err.error.code;
     switch (code) {
       case "SESSION_HAS_ORDERS":
-        return "Bàn đã phát sinh đơn hàng. Không thể kết thúc phiên trống. Vui lòng kiểm tra hóa đơn và chốt tiền.";
+        return "Bàn đã có đơn hàng. Vui lòng kiểm tra hóa đơn và thanh toán trước khi đóng bàn.";
       case "PAYMENT_PENDING":
-        return "Giao dịch thanh toán của bàn đang được xử lý. Vui lòng đối soát thanh toán trước khi kết thúc phiên.";
+        return "Thanh toán của bàn đang được xử lý. Vui lòng kiểm tra trước khi đóng bàn.";
       case "PAYMENT_REVIEW_REQUIRED":
-        return "Đơn hàng đang chờ duyệt thanh toán. Không thể giải phóng bàn cho đến khi hoàn tất xem xét.";
+        return "Đơn hàng đang chờ kiểm tra thanh toán. Không thể trả bàn lúc này.";
       case "SESSION_CHECKOUT_PENDING":
         return "Bàn đang trong quá trình chốt hóa đơn. Vui lòng hoàn tất hoặc hủy chốt hóa đơn.";
       case "INVALID_STATE_TRANSITION":
-        return "Trạng thái phiên không hợp lệ để thực hiện thao tác này. Vui lòng làm mới danh sách bàn.";
+        return "Không thể thực hiện thao tác này lúc này. Vui lòng tải lại danh sách bàn.";
       case "SESSION_ALREADY_CLOSED":
-        return "Phiên bàn đã được đóng từ thiết bị khác. Danh sách bàn đang được cập nhật.";
+        return "Bàn đã được đóng từ thiết bị khác. Đang cập nhật danh sách bàn.";
       case "SESSION_STATE_CHANGED":
         return "Trạng thái bàn đã thay đổi ở thiết bị khác. Vui lòng làm mới và thử lại.";
       default:

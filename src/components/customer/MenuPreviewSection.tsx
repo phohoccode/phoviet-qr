@@ -116,7 +116,7 @@ export const MenuPreviewSkeleton: React.FC = () => {
       className="space-y-3 animate-pulse"
       role="status"
       aria-busy="true"
-      aria-label="Đang nạp danh sách món..."
+      aria-label="Đang tải thực đơn..."
     >
       {/* 1. Search Bar Skeleton */}
       <div className="px-4">
@@ -183,7 +183,7 @@ export const EmptyMenuState: React.FC<{
           onClick={onResetFilter}
           className="mt-3 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#1D725E] bg-[#E8F4F0] hover:bg-[#1D725E] hover:text-white transition-colors"
         >
-          Xóa bộ lọc tìm kiếm
+          Xóa tìm kiếm
         </button>
       )}
     </div>
@@ -207,7 +207,7 @@ export const MenuErrorState: React.FC<{
         Không thể tải thực đơn
       </p>
       <p className="text-xs text-[#727B77] mt-1 max-w-xs mx-auto">
-        {message || "Đã có lỗi khi kết nối tới hệ thống của quán."}
+        {message || "Không thể kết nối đến quán. Vui lòng thử lại."}
       </p>
       {onRetry && (
         <button
@@ -387,10 +387,10 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
             <p className="text-[11px] text-[#8A4D00] mt-0.5 leading-relaxed">
               {admission?.message ||
                 (admission?.reason === "capacity"
-                  ? "Quán đang quá tải đơn, tạm ngưng nhận thêm để đảm bảo chất lượng phục vụ."
+                  ? "Quán đang quá tải đơn, tạm dừng nhận thêm."
                   : admission?.reason === "outside_hours"
-                    ? "Hiện đã ngoài khung giờ nhận đơn của quán."
-                    : "Quý khách vẫn có thể xem trước thực đơn trong lúc chờ quán mở nhận đơn lại.")}
+                    ? "Hiện đã ngoài giờ nhận đơn của quán."
+                    : "Bạn vẫn có thể xem trước thực đơn trong lúc chờ quán nhận đơn lại.")}
             </p>
           </div>
         </div>
@@ -410,7 +410,7 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
                 ? "Bàn đang thanh toán"
                 : isPausedForMode
                   ? "Tạm dừng nhận đơn"
-                  : "Chế độ xem trước"}
+                  : "Chỉ xem thực đơn"}
             </Badge>
           )}
         </div>

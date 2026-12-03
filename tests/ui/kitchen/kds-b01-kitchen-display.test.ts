@@ -324,8 +324,8 @@ describe('KDS B01: Passive Multi-Order Kitchen Display — UI & Integration Test
       );
 
       expect(html).toContain('data-testid="kds-empty-state"');
-      expect(html).toContain('Chưa có đơn đang chế biến');
-      expect(html).toContain('Đang chờ nhân viên điều phối nhận đơn');
+      expect(html).toContain('Tất cả phiếu đã hoàn thành');
+      expect(html).toContain('Chưa có đơn cần chế biến. Đơn mới từ khách hoặc thu ngân sẽ tự động hiện tại đây.');
     });
 
     it('khi thiết bị chưa xác thực (unauthorized): hiển thị màn hình đăng nhập thiết bị KDS kèm nút toggle ẩn/hiện mật khẩu', () => {

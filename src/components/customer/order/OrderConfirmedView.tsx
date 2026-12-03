@@ -128,7 +128,7 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
           <div className="flex items-center justify-between border-b border-[#E9ECEA] pb-3">
             <div>
               <span className="text-[11px] font-bold text-[#727B77] uppercase tracking-wider block">
-                Số thứ tự đơn
+                Số phiếu
               </span>
               <span className="text-3xl font-extrabold text-[#1D725E] tracking-tight">
                 {formattedTicketNo}
@@ -176,7 +176,7 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
                       className="w-3.5 h-3.5 text-[#026AA2]"
                       aria-hidden="true"
                     />
-                    <span className="text-[#026AA2]">Mua mang đi</span>
+                    <span className="text-[#026AA2]">Mang đi</span>
                   </>
                 ) : (
                   <>
@@ -184,7 +184,7 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
                       className="w-3.5 h-3.5"
                       aria-hidden="true"
                     />
-                    <span>Ăn tại bàn</span>
+                    <span>Tại bàn</span>
                   </>
                 )}
               </span>
@@ -240,7 +240,7 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
           {/* Tổng tiền chốt từ máy chủ */}
           <div className="pt-3 border-t border-[#E9ECEA] flex items-center justify-between">
             <span className="text-xs font-bold text-[#1D2522]">
-              Tổng tiền chốt:
+              Tổng cộng:
             </span>
             <span className="text-base font-extrabold text-[#1D725E]">
               {formattedTotal}
@@ -255,10 +255,10 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
             />
             <span>
               {order.payment.kind === "owner_cash"
-                ? "Tiền mặt đã được chủ quán chứng thực. Đơn đã vào hàng đợi. Giao món qua quản lý đơn khi sẵn sàng; không cần điện thoại khách."
+                ? "Đã xác nhận thu tiền mặt tại quầy. Bếp đang chuẩn bị món cho bạn."
                 : order.type === "takeaway"
-                  ? "Đơn mang đi đã được xác nhận thanh toán qua VietQR và chuyển vào hàng đợi chế biến. Quý khách vui lòng chú ý số thứ tự để nhận món tại quầy."
-                  : "Quý khách thanh toán tại bàn hoặc quầy thu ngân khi dùng xong bữa. Đơn này không cần thanh toán trước."}
+                  ? "Đơn mang đi đã thanh toán xong và chuyển đến bếp. Vui lòng theo dõi số phiếu để nhận món tại quầy."
+                  : "Bạn thanh toán tại bàn hoặc quầy thu ngân khi dùng xong bữa."}
             </span>
           </div>
         </div>

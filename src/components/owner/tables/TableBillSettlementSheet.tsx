@@ -497,7 +497,7 @@ export const TableBillSettlementSheet: React.FC<
                   )} */}
                 </div>
                 <p className="text-xs font-normal text-slate-500 mt-0.5">
-                  Mở lúc {formattedOpenedAt} · Mã bàn: {table.id.slice(0, 8)}
+                  Mở lúc {formattedOpenedAt}
                 </p>
               </div>
             </div>
@@ -701,15 +701,15 @@ export const TableBillSettlementSheet: React.FC<
                         }}
                         className="text-[11px] font-bold text-[#35977D] hover:underline flex items-center gap-1"
                       >
-                        <span>Xem tab Đơn</span>
+                        <span>Xem Đơn hàng</span>
                         <ArrowRight className="w-3 h-3" />
                       </button>
                     )}
                   </div>
                   <p className="text-[11px] text-amber-800 leading-relaxed pl-6">
                     {isCheckoutPending
-                      ? 'Khi xác nhận thu tiền, hệ thống sẽ hiện cảnh báo kiểm tra và tự chuyển các món còn lại sang "Đã lên món".'
-                      : "Vẫn có thể chốt hóa đơn để khóa gọi thêm. Hệ thống sẽ nhắc kiểm tra lại khi xác nhận thu tiền."}
+                      ? 'Khi xác nhận thu tiền, các món chưa xong sẽ tự động chuyển sang "Đã lên món".'
+                      : "Bạn vẫn có thể chốt hóa đơn để khóa gọi thêm trước khi thu tiền."}
                   </p>
                 </div>
               )}
@@ -733,9 +733,6 @@ export const TableBillSettlementSheet: React.FC<
                     <div>
                       <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
                         Tổng hóa đơn phải thu
-                      </span>
-                      <span className="text-xs font-normal text-slate-400 mt-0.5 block">
-                        Dựa trên hóa đơn từ hệ thống
                       </span>
                     </div>
                     <span className="text-2xl md:text-3xl font-bold tracking-tight text-[#35977D] leading-tight tabular-nums">
@@ -897,7 +894,7 @@ export const TableBillSettlementSheet: React.FC<
                         <span>
                           {selectedMethod === "cash"
                             ? "Xác nhận đã thu tiền mặt & Giải phóng bàn"
-                            : "Xác nhận đã nhận CK & Giải phóng bàn"}
+                            : "Xác nhận đã chuyển khoản & Giải phóng bàn"}
                         </span>
                       </>
                     )}
@@ -963,8 +960,8 @@ export const TableBillSettlementSheet: React.FC<
                       </span>
                     </button>
                     <p className="text-[11px] text-center text-slate-500 italic">
-                      Bàn chưa phát sinh đơn. Kết thúc phiên để thu hồi PIN và
-                      mở phiên mới mà không cần thanh toán giả.
+                      Bàn chưa có đơn nào. Đóng bàn để thu hồi mã PIN và đón
+                      khách mới.
                     </p>
                   </div>
                 ) : (

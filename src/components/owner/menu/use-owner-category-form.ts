@@ -124,7 +124,7 @@ export function useOwnerCategoryForm({
           const fresh = freshList.find((c) => c.id === categoryToEdit.id);
           if (!fresh?.updatedAt) {
             setIsSubmitting(false);
-            setServerError('Không tìm thấy phiên bản mới nhất của danh mục để cập nhật.');
+            setServerError('Không tìm thấy thông tin danh mục để cập nhật.');
             return;
           }
           expectedUpdatedAt = fresh.updatedAt;
@@ -171,7 +171,7 @@ export function useOwnerCategoryForm({
       if (err instanceof MenuApiError) {
         if (err.status === 409 || err.error.code === 'INVALID_STATE_TRANSITION') {
           pendingRequestIdRef.current = null;
-          setServerError('Danh mục vừa thay đổi ở nơi khác. Vui lòng đóng và mở lại để đồng bộ.');
+          setServerError('Danh mục vừa thay đổi ở nơi khác. Vui lòng đóng và mở lại để cập nhật.');
         } else if (err.status === 422) {
           setServerError(
             err.error.message || 'Tên danh mục đã tồn tại trong quán hoặc không hợp lệ.'

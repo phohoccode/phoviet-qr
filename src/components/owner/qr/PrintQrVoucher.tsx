@@ -71,7 +71,7 @@ export const PrintQrVoucher: React.FC<PrintQrVoucherProps> = ({
               Quét mã để xem thực đơn và gọi món
             </p>
             <p className="text-[11px] text-gray-500 print:text-black/70">
-              Chủ quán sẽ mở phiên bàn và cung cấp mã phiên cho quý khách.
+              Quét mã trên bàn hoặc hỏi nhân viên nếu cần hỗ trợ.
             </p>
           </div>
         ) : (

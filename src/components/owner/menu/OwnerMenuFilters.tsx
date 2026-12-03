@@ -293,8 +293,8 @@ export function OwnerMenuFilters({
                     ? "bg-white text-[#35977D] shadow-none font-semibold"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
-                title="Chế độ Bảng (Data Table)"
-                aria-label="Chế độ Bảng"
+                title="Xem dạng bảng"
+                aria-label="Xem dạng bảng"
               >
                 <List className="w-4 h-4" />
               </button>
@@ -306,8 +306,8 @@ export function OwnerMenuFilters({
                     ? "bg-white text-[#35977D] shadow-none font-semibold"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
-                title="Chế độ Lưới (Grid View)"
-                aria-label="Chế độ Lưới"
+                title="Xem dạng lưới"
+                aria-label="Xem dạng lưới"
               >
                 <LayoutGrid className="w-4 h-4" />
               </button>

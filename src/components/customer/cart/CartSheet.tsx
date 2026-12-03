@@ -320,7 +320,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   const { items, totalQuantity, subtotalVnd, isStorageAvailable } = cartState;
   const formattedSubtotal =
     subtotalVnd === null
-      ? "Không tính được tổng cộng"
+      ? "Không thể tính tổng"
       : formatVndPrice(subtotalVnd);
 
   const canSubmitDineIn =
@@ -453,8 +453,8 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                   aria-hidden="true"
                 />
                 <span>
-                  Trình duyệt đang ở chế độ riêng tư. Giỏ hàng chỉ được lưu tạm
-                  trong lần mở này.
+                  Bạn đang duyệt riêng tư nên giỏ hàng chỉ được lưu tạm trong lần
+                  mở này.
                 </span>
               </div>
             )}
@@ -468,7 +468,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     aria-hidden="true"
                   />
                   <span>
-                    Phiên bàn đã thay đổi. Vui lòng xác nhận giỏ hàng.
+                    Thông tin bàn đã thay đổi. Vui lòng cập nhật giỏ hàng.
                   </span>
                 </div>
                 {cartActions.confirmContextChange && (
@@ -494,7 +494,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     className="w-4 h-4 shrink-0 text-[#8A4D00]"
                     aria-hidden="true"
                   />
-                  <span>Cần xác thực mã phiên bàn để gọi món.</span>
+                  <span>Cần nhập mã PIN bàn để gọi món.</span>
                 </div>
                 {onGoToVerifyTable && (
                   <button
@@ -505,7 +505,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     }}
                     className="min-h-9 px-2.5 rounded-lg text-xs font-bold text-[#8A4D00] underline hover:bg-[#F9DBAF]/40 whitespace-nowrap shrink-0 inline-flex items-center"
                   >
-                    Xác thực ngay
+                    Nhập mã PIN
                   </button>
                 )}
               </div>
@@ -547,11 +547,10 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                       />
                     </div>
                     <h4 className="text-base font-bold text-[#1D2522]">
-                      Phiên bàn đã kết thúc
+                      Lượt phục vụ đã kết thúc
                     </h4>
                     <p className="text-xs text-[#55605C] max-w-xs leading-relaxed">
-                      Hóa đơn bàn đã được thanh toán và phiên bàn đã đóng. Cảm
-                      ơn quý khách đã sử dụng dịch vụ!
+                      Hóa đơn bàn đã được thanh toán. Cảm ơn bạn đã dùng bữa!
                     </p>
 
                     {onOpenBill && (
@@ -702,15 +701,14 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                   !isSessionClosed &&
                   !isTableInUse && (
                     <div className="p-3 rounded-xl bg-[#E8F4F0] border border-[#C6E7DC] text-xs text-[#1D725E] leading-relaxed">
-                      Bếp sẽ chuẩn bị món ngay sau khi xác nhận. Quý khách thanh
-                      toán tại bàn hoặc quầy thu ngân khi kết thúc bữa ăn.
+                      Bếp sẽ làm món ngay sau khi xác nhận. Bạn thanh toán khi
+                      kết thúc bữa ăn.
                     </div>
                   )}
 
                 {isTakeaway && !isPaused && (
                   <div className="p-3 rounded-xl bg-[#F0F9FF] border border-[#B9E6FE] text-xs text-[#026AA2] leading-relaxed">
-                    Đơn mang đi sẽ thanh toán qua VietQR trước khi quán bắt đầu
-                    chế biến món.
+                    Đơn mang đi sẽ thanh toán trước khi bếp bắt đầu làm món.
                   </div>
                 )}
 
@@ -721,7 +719,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#1D725E]/70 text-white flex items-center justify-center gap-2 cursor-wait"
                     aria-label={
                       isTakeaway
-                        ? "Đang tạo mã thanh toán VietQR"
+                        ? "Đang tạo đơn mang đi"
                         : "Đang gửi đơn đặt món"
                     }
                   >
@@ -731,7 +729,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     />
                     <span>
                       {isTakeaway
-                        ? "Đang tạo mã thanh toán VietQR..."
+                        ? "Đang tạo đơn..."
                         : "Đang gửi đơn..."}
                     </span>
                   </button>
@@ -749,12 +747,11 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                   <div className="space-y-2">
                     <div className="p-3 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-[11px] text-[#D92D20] space-y-1">
                       <p className="font-bold">
-                        Bàn đang được thanh toán. Bạn không thể gọi thêm món lúc
-                        này.
+                        Bàn đang thanh toán.
                       </p>
                       <p className="text-[#55605C]">
-                        Quán đang chốt tiền cho bàn của bạn. Nếu cần gọi thêm,
-                        vui lòng báo nhân viên phục vụ.
+                        Tạm thời không thể gọi thêm món lúc này. Nếu cần hỗ trợ,
+                        vui lòng báo nhân viên.
                       </p>
                     </div>
                     {onOpenBill && (
@@ -775,7 +772,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                       disabled={true}
                       className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#F1F3F2] text-[#A0A8A5] cursor-not-allowed flex items-center justify-center"
                     >
-                      Bàn đang thanh toán — Đã khóa gọi thêm
+                      Bàn đang thanh toán
                     </button>
                   </div>
                 ) : isSessionClosed ? (
@@ -785,8 +782,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                         Hóa đơn bàn đã được thanh toán.
                       </p>
                       <p className="text-[#55605C] mt-0.5">
-                        Vui lòng liên hệ nhân viên để mở bàn nếu muốn gọi thêm
-                        bữa mới.
+                        Vui lòng liên hệ nhân viên nếu bạn muốn gọi thêm món mới.
                       </p>
                     </div>
                     {onOpenBill && (
@@ -807,16 +803,16 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                       disabled={true}
                       className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#F1F3F2] text-[#A0A8A5] cursor-not-allowed flex items-center justify-center"
                     >
-                      Phiên bàn đã kết thúc
+                      Lượt phục vụ đã kết thúc
                     </button>
                   </div>
                 ) : isTableInUse ? (
                   <div className="space-y-2">
                     <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-[11px] text-[#8A4D00]">
-                      <p className="font-bold">Bàn đang được sử dụng</p>
+                      <p className="font-bold">Bàn đang có khách dùng</p>
                       <p className="mt-0.5 leading-relaxed">
-                        Bàn này đã có khách đặt món. Vui lòng dùng điện thoại
-                        đại diện của bàn hoặc liên hệ quán để được hỗ trợ.
+                        Bàn này đã có người đặt món. Hãy dùng điện thoại đã đặt
+                        trước đó hoặc liên hệ nhân viên.
                       </p>
                     </div>
                     <button
@@ -865,9 +861,9 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                       onGoToVerifyTable?.();
                     }}
                     className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#FEF6EE] hover:bg-[#FDE8D3] text-[#B54708] border border-[#F9DBAF] flex items-center justify-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B54708]"
-                    aria-label="Vui lòng nhập mã bàn để đặt món"
+                    aria-label="Nhập mã PIN bàn để đặt món"
                   >
-                    <span>Vui lòng nhập mã bàn để đặt món</span>
+                    <span>Nhập mã PIN bàn để đặt món</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 ) : isTakeaway ? (
@@ -880,9 +876,9 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                         ? "bg-[#F1F3F2] text-[#A0A8A5] cursor-not-allowed"
                         : "bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white"
                     }`}
-                    aria-label="Tiếp tục thanh toán VietQR cho đơn mang đi"
+                    aria-label="Tiếp tục thanh toán đơn mang đi"
                   >
-                    <span>Tiếp tục thanh toán VietQR</span>
+                    <span>Tiếp tục thanh toán</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 ) : (
@@ -909,8 +905,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                   </p>
                 ) : subtotalVnd === null ? (
                   <p className="text-[11px] text-[#B42318] text-center font-medium">
-                    Không thể tiếp tục do tổng tiền vượt quá giới hạn tính toán
-                    của quán.
+                    Tổng tiền vượt quá giới hạn cho phép. Vui lòng giảm bớt món.
                   </p>
                 ) : readiness.hasUnavailableItems ? (
                   <p className="text-[11px] text-[#B42318] text-center font-medium">

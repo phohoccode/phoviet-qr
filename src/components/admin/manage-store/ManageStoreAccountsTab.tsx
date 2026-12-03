@@ -73,10 +73,12 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
       setKdsEmail("");
       setKdsPassword("");
       onUpdated(updated);
-      onNotice("Đã cấp tài khoản thiết bị KDS cho quán.");
+      onNotice("Đã cấp tài khoản màn hình bếp cho quán.");
     } catch (err) {
       onError(
-        err instanceof Error ? err.message : "Không thể cấp tài khoản KDS.",
+        err instanceof Error
+          ? err.message
+          : "Không thể cấp tài khoản màn hình bếp.",
       );
     } finally {
       onBusyChange(false);
@@ -99,12 +101,14 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
       onUpdated(updated);
       onNotice(
         action === "revoke"
-          ? "Đã thu hồi quyền thiết bị KDS."
-          : "Đã gia hạn thiết bị KDS thêm 30 ngày.",
+          ? "Đã thu hồi quyền màn hình bếp."
+          : "Đã gia hạn màn hình bếp thêm 30 ngày.",
       );
     } catch (err) {
       onError(
-        err instanceof Error ? err.message : "Không thể cập nhật KDS.",
+        err instanceof Error
+          ? err.message
+          : "Không thể cập nhật tài khoản màn hình bếp.",
       );
     } finally {
       onBusyChange(false);
@@ -119,7 +123,7 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
           <div className="flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-[#1D725E]" />
             <h3 className="text-xs font-bold text-slate-900">
-              Chủ quán hiện tại (1 quán = 1 chủ)
+              Chủ quán hiện tại
             </h3>
           </div>
           <span className="text-xs text-slate-500">
@@ -173,7 +177,7 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
         <div className="flex items-center gap-2">
           <Tv className="w-4 h-4 text-[#1D725E]" />
           <h3 className="text-xs font-bold text-slate-900">
-            Thiết bị màn hình Kitchen ({store.kdsDevices.length})
+            Thiết bị Màn hình bếp ({store.kdsDevices.length})
           </h3>
         </div>
 
@@ -186,7 +190,7 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
               >
                 <div>
                   <div className="text-xs font-semibold text-slate-800">
-                    {dev.email ?? dev.authUserId}
+                    {dev.email ?? "Tài khoản màn hình bếp"}
                   </div>
                   <div className="text-[11px] text-slate-500">
                     Hết hạn:{" "}
@@ -231,7 +235,7 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
 
         <form onSubmit={handleProvisionKds} className="space-y-3 pt-1">
           <div className="text-xs font-semibold text-slate-700">
-            Cấp thêm tài khoản KDS cho quán
+            Cấp thêm tài khoản màn hình bếp
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <Input
@@ -240,7 +244,7 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
               disabled={isBusy}
               value={kdsEmail}
               onChange={(e) => setKdsEmail(e.target.value)}
-              placeholder="kds-bep@quan.vn"
+              placeholder="Email màn hình bếp"
               leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
             />
             <Input
@@ -249,7 +253,7 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
               disabled={isBusy}
               value={kdsPassword}
               onChange={(e) => setKdsPassword(e.target.value)}
-              placeholder="Mật khẩu (>= 12 ký tự)"
+              placeholder="Mật khẩu (tối thiểu 12 ký tự)"
               leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
               rightIconClassName="right-1"
               rightIcon={
@@ -274,11 +278,11 @@ export const ManageStoreAccountsTab: React.FC<ManageStoreAccountsTabProps> = ({
               disabled={isBusy}
               value={kdsTtlDays}
               onChange={(e) => setKdsTtlDays(Number(e.target.value))}
-              placeholder="Số ngày (30)"
+              placeholder="Số ngày hiệu lực (30)"
             />
           </div>
           <Button type="submit" variant="primary" size="sm" disabled={isBusy}>
-            Cấp tài khoản KDS
+            Cấp tài khoản bếp
           </Button>
         </form>
       </div>

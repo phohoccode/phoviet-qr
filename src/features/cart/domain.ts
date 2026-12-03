@@ -28,29 +28,29 @@ import type {
 const messages: Record<CartIssueCode, string> = {
   ITEM_NOT_FOUND: "Không tìm thấy món này. Vui lòng chọn lại từ thực đơn.",
   ITEM_UNAVAILABLE: "Món này hiện chưa phục vụ. Vui lòng chọn món khác.",
-  INVALID_OPTION: "Vui lòng kiểm tra và chọn lại phần thêm cho món.",
+  INVALID_OPTION: "Vui lòng kiểm tra và chọn lại tùy chọn cho món.",
   QUANTITY_INVALID: `Vui lòng chọn số phần từ 1 đến ${CART_LIMITS.maxQuantity}.`,
   NOTE_TOO_LONG: `Ghi chú tối đa ${CART_LIMITS.maxNoteLength} ký tự.`,
   INVALID_INPUT: "Không thể cập nhật giỏ hàng. Vui lòng kiểm tra món đã chọn rồi thử lại.",
   CART_LIMIT_EXCEEDED:
     "Giỏ hàng đã đạt giới hạn. Vui lòng giảm số lượng hoặc bớt món.",
   CART_TOTAL_OVERFLOW:
-    "Không thể tính tổng tiền giỏ hàng. Vui lòng bớt món hoặc nhờ nhân viên hỗ trợ.",
+    "Tổng tiền vượt quá giới hạn. Vui lòng bớt món hoặc nhờ nhân viên hỗ trợ.",
   MENU_CHANGED: "Thực đơn vừa được cập nhật. Vui lòng kiểm tra lại giỏ hàng.",
-  PRICE_CHANGED: "Giá món hoặc phần thêm đã thay đổi. Vui lòng kiểm tra lại giỏ hàng.",
+  PRICE_CHANGED: "Giá món hoặc tùy chọn đã thay đổi. Vui lòng kiểm tra lại giỏ hàng.",
   MENU_REFRESH_NEEDED:
-    "Vui lòng tải lại thực đơn để kiểm tra giỏ hàng với thông tin mới nhất.",
-  MENU_INVALID: "Không thể mở trang gọi món. Vui lòng thử lại.",
+    "Vui lòng tải lại thực đơn để cập nhật giá và món mới nhất.",
+  MENU_INVALID: "Thực đơn cần được tải lại. Vui lòng thử lại.",
   CART_CONTEXT_CHANGED:
     "Thông tin đặt món đã thay đổi. Vui lòng kiểm tra lại giỏ hàng.",
   STORAGE_UNAVAILABLE:
-    "Không thể lưu giỏ hàng trên thiết bị này. Bạn có thể mất giỏ hàng khi tải lại trang.",
+    "Không thể lưu giỏ hàng trên trình duyệt này. Món có thể mất khi tải lại trang.",
   STORAGE_CORRUPT:
     "Không thể mở lại giỏ hàng đã lưu. Vui lòng chọn lại món.",
   STORAGE_SCOPE_MISMATCH:
     "Giỏ hàng đã lưu thuộc mã QR khác. Vui lòng chọn món cho đơn này.",
   NOTE_REVIEW_REQUIRED:
-    "Ghi chú món bị mất khi tải lại trang. Bạn có thể nhập lại hoặc chọn bỏ qua.",
+    "Ghi chú món bị mất khi tải lại trang. Vui lòng kiểm tra và nhập lại nếu cần.",
   SESSION_NOT_VERIFIED: "Vui lòng xác nhận bàn trước khi gọi món.",
   SESSION_CHECKOUT_PENDING: "Bàn đang thanh toán nên chưa thể gọi thêm món.",
   STORE_NOT_ACCEPTING_ORDERS: "Quán đang tạm ngừng nhận đơn mới.",

@@ -45,11 +45,10 @@ export const TableLocationAuthCard: React.FC<TableLocationAuthCardProps> = ({
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-bold text-[#1D2522]">
-            {tableLabel} · Xác thực vị trí tại quán
+            {tableLabel} · Xác nhận vị trí tại quán
           </h3>
           <p className="text-xs text-[#727B77] mt-0.5 leading-relaxed">
-            Quán đang áp dụng đặt món nhanh kèm kiểm tra vị trí. Vui lòng cho
-            phép trình duyệt truy cập định vị để bắt đầu gọi món.
+            Vui lòng cho phép xác định vị trí tại quán để bắt đầu gọi món.
           </p>
         </div>
       </div>
@@ -75,19 +74,19 @@ export const TableLocationAuthCard: React.FC<TableLocationAuthCardProps> = ({
           {isLocating ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              <span>Đang kiểm tra vị trí GPS...</span>
+              <span>Đang kiểm tra vị trí...</span>
             </>
           ) : (
             <>
               {errorMessage ? (
                 <>
                   <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                  <span>Thử lại định vị vị trí</span>
+                  <span>Thử lại vị trí</span>
                 </>
               ) : (
                 <>
                   <MapPin className="w-4 h-4" aria-hidden="true" />
-                  <span>Xác thực vị trí của tôi</span>
+                  <span>Xác nhận vị trí</span>
                 </>
               )}
             </>
@@ -101,13 +100,13 @@ export const TableLocationAuthCard: React.FC<TableLocationAuthCardProps> = ({
           className="w-full h-10 rounded-xl text-xs font-semibold text-[#1D725E] bg-[#E8F4F0]/60 hover:bg-[#E8F4F0] border border-[#C6E7DC] flex items-center justify-center gap-1.5 transition-colors"
         >
           <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Nhập mã PIN bàn thay thế</span>
+          <span>Hoặc nhập mã PIN bàn</span>
         </button>
       </div>
 
       <p className="text-[11px] text-[#A0A8A5] text-center leading-relaxed">
-        * Vị trí chỉ được sử dụng một lần để mở quyền đặt món cho phiên bàn này.
-        Không lưu trữ tọa độ cá nhân.
+        * Vị trí chỉ dùng một lần để xác nhận bạn đang ở quán và không được lưu
+        lại.
       </p>
     </div>
   );

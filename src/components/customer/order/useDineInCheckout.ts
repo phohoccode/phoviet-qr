@@ -70,7 +70,7 @@ export function useDineInCheckout({
     initialPendingIntent
       ? {
           message:
-            'Có yêu cầu đặt món trước đó chưa xác nhận được kết quả. Hãy bấm "Kiểm tra lại / Thử lại" để kiểm tra với đúng mã yêu cầu ban đầu.',
+            'Đơn trước đó chưa rõ kết quả gửi. Bấm "Kiểm tra lại trạng thái đơn" để xác nhận mà không lo gửi trùng.',
           canRetrySameKey: true,
         }
       : null
@@ -198,7 +198,7 @@ export function useDineInCheckout({
     if (!isTakeaway && !isTableVerified) {
       setStatus('error');
       setError({
-        message: 'Cần xác thực mã phiên bàn trước khi đặt món.',
+        message: 'Vui lòng nhập mã PIN bàn trước khi gửi đơn.',
         isSessionError: true,
         canRetrySameKey: false,
       });
@@ -208,7 +208,7 @@ export function useDineInCheckout({
     if (!prepareOrderDraft) {
       setStatus('error');
       setError({
-        message: 'Hệ thống giỏ hàng chưa sẵn sàng để lập phiếu đặt món.',
+        message: 'Giỏ hàng chưa sẵn sàng. Vui lòng thử lại.',
         canRetrySameKey: false,
       });
       return;

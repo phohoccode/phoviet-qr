@@ -223,7 +223,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
           role="alert"
           className="w-full bg-rose-50 border-b border-rose-200 px-4 py-2 text-xs text-rose-800 text-center font-medium shrink-0"
         >
-          Quán hiện đang ở trạng thái tạm khóa bởi quản trị nền tảng. Khách hàng tạm thời không thể gửi đơn mới.
+          Quán hiện đang tạm khóa. Khách hàng tạm thời không thể gửi đơn mới.
         </div>
       )}
 

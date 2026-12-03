@@ -167,7 +167,7 @@ export const StoreProfileSettingsCard: React.FC<
       onSaved?.(updated);
       iosToast.success(
         "Đã cập nhật thông tin & trạm bếp",
-        "Tên quán, nhận diện và cấu hình khu vực chế biến KDS đã được áp dụng.",
+        "Tên quán, nhận diện và cấu hình khu vực chế biến đã được áp dụng.",
       );
     } catch (err: unknown) {
       const message =
@@ -199,16 +199,16 @@ export const StoreProfileSettingsCard: React.FC<
           </Badge>
         </div>
       }
-      description="Cấu hình tên hiển thị cho thực đơn khách hàng, màn hình bếp KDS, hóa đơn in và báo cáo CSV."
+      description="Cấu hình tên hiển thị cho thực đơn, màn hình bếp, hóa đơn in và báo cáo."
       className={className}
     >
       <div className="mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-slate-600">
-          Khu vực chế biến KDS:
+          Khu vực chế biến:
         </span>
         {stations.map((st) => (
           <Badge key={st.key} variant="neutral" size="sm">
-            {st.label} ({st.key})
+            {st.label}
           </Badge>
         ))}
       </div>
@@ -241,7 +241,7 @@ export const StoreProfileSettingsCard: React.FC<
               htmlFor="owner-store-tagline"
               className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
-              Khẩu hiệu ngắn (Tagline)
+              Khẩu hiệu ngắn
             </label>
             <Input
               id="owner-store-tagline"
@@ -400,11 +400,10 @@ export const StoreProfileSettingsCard: React.FC<
               />
               <div>
                 <p className="text-xs font-semibold text-slate-900">
-                  Tùy chỉnh khu vực chế biến (KDS)
+                  Tùy chỉnh khu vực chế biến
                 </p>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Đổi tên hiển thị của các trạm bếp trên KDS và phiếu đơn. Mã
-                  trạm (key) được giữ cố định để không làm gián đoạn danh mục.
+                  Đổi tên hiển thị của các trạm bếp trên màn hình bếp và phiếu đơn.
                 </p>
               </div>
             </div>
@@ -412,13 +411,13 @@ export const StoreProfileSettingsCard: React.FC<
             {stationEdits.length > 1 && (
               <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
                 <span className="text-xs font-medium text-slate-700">
-                  Chia quầy KDS
+                  Chia quầy chế biến
                 </span>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={enableStationSplit}
-                  aria-label="Bật hoặc tắt chia khu vực chế biến KDS"
+                  aria-label="Bật hoặc tắt chia khu vực chế biến"
                   disabled={isSaving}
                   onClick={() => setEnableStationSplit((prev) => !prev)}
                   className="min-w-11 min-h-9 inline-flex items-center justify-center shrink-0 cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D] disabled:opacity-50"
@@ -449,11 +448,8 @@ export const StoreProfileSettingsCard: React.FC<
                       htmlFor={inputId}
                       className="text-xs font-semibold text-slate-700"
                     >
-                      Nhãn hiển thị trạm
+                      Tên khu vực
                     </label>
-                    <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-                      {st.key}
-                    </span>
                   </div>
                   <Input
                     id={inputId}

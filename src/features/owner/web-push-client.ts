@@ -232,7 +232,7 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
       if (!subscription.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) {
         return {
           success: false,
-          message: 'Dữ liệu PushSubscription từ trình duyệt không hợp lệ.',
+          message: 'Thông tin đăng ký thông báo từ trình duyệt không hợp lệ.',
         };
       }
 

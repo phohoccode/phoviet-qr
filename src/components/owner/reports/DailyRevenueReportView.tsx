@@ -195,11 +195,11 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
             onClick={handleExportCsv}
             disabled={isLoading || !reportData || isEmptyData}
             className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-slate-200 bg-white hover:border-[#35977D] hover:text-[#35977D] active:scale-95 text-slate-700 text-xs font-semibold transition-all shrink-0 shadow-none disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Xuất file CSV"
-            aria-label="Xuất CSV báo cáo"
+            title="Xuất file báo cáo"
+            aria-label="Xuất file báo cáo"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>CSV</span>
+            <span>Xuất file</span>
           </button>
         </div>
 
@@ -344,11 +344,11 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
               onClick={handleExportCsv}
               disabled={isLoading || !reportData || isEmptyData}
               className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-[#35977D] hover:bg-[#2B836B] text-white flex items-center gap-2 transition-colors shadow-none disabled:opacity-40 disabled:cursor-not-allowed"
-              title="Xuất file CSV báo cáo cho Excel"
-              aria-label="Xuất CSV báo cáo doanh thu"
+              title="Xuất file báo cáo"
+              aria-label="Xuất file báo cáo doanh thu"
             >
               <Download className="w-4 h-4" />
-              <span>Xuất CSV</span>
+              <span>Xuất file</span>
             </button>
           </div>
         </div>
@@ -442,12 +442,11 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
         <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 text-center shadow-2xs space-y-3">
           <Calendar className="w-10 h-10 text-slate-400 mx-auto opacity-70" />
           <h3 className="text-base font-bold text-slate-900">
-            Ngày {formatVietnamDateDisplay(selectedDate)} ở tương lai
+            Chưa có dữ liệu cho ngày {formatVietnamDateDisplay(selectedDate)}
           </h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-            Hệ thống chỉ thống kê doanh thu cho các ngày kinh doanh đã diễn ra.
-            Vui lòng chọn ngày hôm nay ({formatVietnamDateDisplay(todayInVn)})
-            hoặc các ngày trước đó để xem báo cáo.
+            Báo cáo chỉ thống kê từ hôm nay ({formatVietnamDateDisplay(todayInVn)})
+            trở về trước.
           </p>
           <button
             type="button"
@@ -522,9 +521,8 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
               {formatVietnamDateDisplay(selectedDate)}
             </h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-              Không có giao dịch nào được ghi nhận hoàn tất cho ngày kinh doanh
-              này. Các đơn hàng chưa thanh toán hoặc đã hủy không được tính vào
-              thực thu.
+              Không có đơn đã thanh toán trong ngày này (các đơn chưa thanh toán
+              hoặc đã hủy không tính vào thực thu).
             </p>
           </div>
         )}
@@ -593,7 +591,7 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                         ? `-${formatVnd(Math.abs(discountAmount))}`
                         : discountAmount > 0
                           ? `+${formatVnd(discountAmount)}`
-                          : "0 đ"}
+                          : "0 ₫"}
                     </p>
                   </div>
                 </div>
@@ -708,9 +706,6 @@ export const DailyRevenueReportView: React.FC<DailyRevenueReportViewProps> = ({
                       <Flame className="w-4 h-4 text-amber-500" />
                       <span>Doanh thu theo danh mục</span>
                     </h3>
-                    <span className="text-[11px] font-medium text-slate-400">
-                      Theo doanh thu
-                    </span>
                   </div>
 
                   <div className="space-y-3">

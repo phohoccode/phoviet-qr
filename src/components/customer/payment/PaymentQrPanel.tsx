@@ -137,7 +137,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             <div className="flex flex-col items-center justify-center p-4 text-center space-y-2">
               <QrCodeIcon className="w-8 h-8 text-[#1D725E]" />
               <p className="text-xs font-semibold text-[#1D2522]">
-                Quét mã VietQR trên App Ngân hàng
+                Quét mã VietQR trên ứng dụng ngân hàng
               </p>
             </div>
           ) : checkoutUrl ? (
@@ -149,10 +149,10 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
               />
               <div>
                 <p className="text-xs font-bold text-[#026AA2]">
-                  Cổng thanh toán payOS
+                  Thanh toán trực tuyến
                 </p>
                 <p className="text-[11px] text-[#026AA2]/80 mt-0.5">
-                  Mở liên kết bảo mật để thanh toán
+                  Mở trang thanh toán để hoàn tất đơn
                 </p>
               </div>
             </div>
@@ -178,15 +178,15 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
               rel="noopener noreferrer"
               className="w-full h-11 rounded-xl bg-[#1D725E] hover:bg-[#165B4B] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-98 shadow-xs"
             >
-              <span>Mở trang thanh toán payOS</span>
+              <span>Mở trang thanh toán</span>
               <ExternalLink className="w-4 h-4" />
             </a>
           </div>
         ) : (
           <p className="text-xs text-[#55605C] mt-3.5 leading-relaxed">
             {checkoutUrl && !qrPayload
-              ? "Quét mã để mở cổng thanh toán payOS hoặc dùng nút mở liên kết bên dưới"
-              : "Mở ứng dụng Ngân hàng hoặc Ví điện tử (ZaloPay, Momo, ShopeePay...) để quét mã"}
+              ? "Mã thanh toán đã hết hạn. Vui lòng tạo đơn mới nếu cần thanh toán lại."
+              : "Mở ứng dụng ngân hàng hoặc ví điện tử (MoMo, ZaloPay, ShopeePay...) để quét mã"}
           </p>
         )}
 
@@ -197,7 +197,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             rel="noopener noreferrer"
             className="mt-2 min-h-9 px-3 rounded-xl text-xs font-bold text-[#1D725E] hover:bg-[#E8F4F0] hover:underline inline-flex items-center gap-1.5 transition-colors"
           >
-            <span>Hoặc thanh toán qua cổng payOS</span>
+            <span>Hoặc mở trang thanh toán</span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0" />
           </a>
         )}
@@ -245,7 +245,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
           <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <span className="text-[11px] text-[#727B77] block">
-                Nội dung chuyển khoản (Tham chiếu):
+                Nội dung chuyển khoản:
               </span>
               <span className="text-sm sm:text-base font-bold font-mono text-[#1D2522] mt-0.5 block truncate">
                 {reference}

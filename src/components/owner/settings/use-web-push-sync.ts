@@ -198,7 +198,7 @@ export function useWebPushSync({
           workRef.current.activeSubscription = null;
           setStatus("default");
           setErrorMessage(
-            "Đăng ký hoặc khóa thông báo đã thay đổi. Vui lòng bật lại trên thiết bị này.",
+            "Cài đặt thông báo đã thay đổi. Vui lòng bật lại trên thiết bị này.",
           );
           return;
         }
@@ -248,7 +248,7 @@ export function useWebPushSync({
             );
           if (config.keyId && saved.deviceState.keyId !== config.keyId)
             throw Error(
-              "Khóa thông báo vừa thay đổi. Vui lòng bật lại trên thiết bị này.",
+              "Cài đặt thông báo vừa thay đổi. Vui lòng bật lại trên thiết bị này.",
             );
           verified = saved.deviceState;
         }

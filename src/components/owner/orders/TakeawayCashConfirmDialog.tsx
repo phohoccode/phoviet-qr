@@ -160,7 +160,7 @@ const TakeawayCashConfirmModalContent: React.FC<ModalContentProps> = ({
           </div>
 
           <p className="text-xs text-slate-500 leading-relaxed">
-            Chỉ xác nhận khi đã nhận đủ tiền mặt thực tế từ khách hàng. Sau khi xác nhận, đơn hàng sẽ được chuyển vào hàng đợi chế biến của bếp và hệ thống của khách sẽ tự động cập nhật.
+            Chỉ xác nhận khi đã nhận đủ tiền mặt từ khách. Sau khi xác nhận, đơn sẽ được chuyển ngay vào bếp.
           </p>
 
           {/* Lỗi nếu có */}

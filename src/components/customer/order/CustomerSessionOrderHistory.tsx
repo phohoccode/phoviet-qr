@@ -13,7 +13,7 @@ const statusLabels: Record<SessionHistory['orders'][number]['status'], string> =
   ready: 'Sẵn sàng',
   completed: 'Đã giao',
   cancelled: 'Đã hủy',
-  payment_exception: 'Cần đối soát thanh toán',
+  payment_exception: 'Cần kiểm tra thanh toán',
 };
 const statusVariants: Record<SessionHistory['orders'][number]['status'], BadgeVariant> = {
   pending_payment: 'warning',
@@ -65,7 +65,7 @@ export function CustomerSessionOrderHistory({
       if (!isLoading && !errorMessage) return null;
       return (
         <div className="rounded-2xl border border-[#E9ECEA] bg-white p-3 text-xs text-[#727B77]">
-          {isLoading ? 'Đang tải các lượt gọi món trong phiên…' : errorMessage}
+          {isLoading ? 'Đang tải các lượt gọi món…' : errorMessage}
           {!isLoading && onRetry && (
             <button
               type="button"
@@ -82,7 +82,7 @@ export function CustomerSessionOrderHistory({
     if (history.orders.length === 0) {
       return (
         <div className="rounded-2xl border border-[#E9ECEA] bg-white p-6 text-center text-xs text-[#727B77]">
-          Chưa có lượt gọi món nào trong phiên hiện tại.
+          Chưa có lượt gọi món nào.
         </div>
       );
     }
@@ -91,7 +91,7 @@ export function CustomerSessionOrderHistory({
       <div className="space-y-2">
         {(isStale || errorMessage) && (
           <div className="flex items-center justify-between gap-2 rounded-xl border border-[#F9DBAF] bg-[#FEF6EE] px-3 py-2 text-[11px] text-[#8A4D00]">
-            <span>{errorMessage ?? 'Đang hiển thị danh sách đã tải trước đó.'}</span>
+            <span>{errorMessage ?? 'Đang hiển thị danh sách gần nhất.'}</span>
             {onRetry && (
               <button type="button" onClick={onRetry} className="shrink-0 font-bold underline">
                 Thử lại
@@ -206,7 +206,7 @@ export function CustomerSessionOrderHistory({
                     id="customer-session-history-title"
                     className="text-base font-bold text-[#1D2522] leading-tight"
                   >
-                    Các lượt gọi món trong phiên
+                    Các lượt gọi món
                   </h2>
                   {history?.sessionStatus === 'closed' && (
                     <Badge variant="success" size="xs" className="shrink-0">
@@ -216,7 +216,7 @@ export function CustomerSessionOrderHistory({
                 </div>
                 <p className="text-[11px] text-[#727B77] mt-0.5 truncate">
                   {tableLabel ? `${tableLabel} · ` : ''}
-                  {history?.orders.length ?? 0} lượt gọi trong phiên
+                  {history?.orders.length ?? 0} lượt gọi món
                 </p>
               </div>
             </div>
@@ -259,7 +259,7 @@ export function CustomerSessionOrderHistory({
     return (
       <section className="px-4 pt-3" aria-live="polite">
         <div className="rounded-2xl border border-[#E9ECEA] bg-white p-3 text-xs text-[#727B77]">
-          {isLoading ? 'Đang tải các lượt gọi món trong phiên…' : errorMessage}
+          {isLoading ? 'Đang tải các lượt gọi món…' : errorMessage}
           {!isLoading && onRetry && (
             <button
               type="button"
@@ -285,10 +285,10 @@ export function CustomerSessionOrderHistory({
             </div>
             <div className="min-w-0">
               <h2 id="customer-session-history-title" className="text-sm font-bold text-[#1D2522]">
-                Các lượt gọi món trong phiên
+                Các lượt gọi món
               </h2>
               <p className="mt-0.5 text-[11px] text-[#727B77]">
-                {history.orders.length} lượt gọi · cập nhật tự động
+                {history.orders.length} lượt gọi món
               </p>
             </div>
           </div>

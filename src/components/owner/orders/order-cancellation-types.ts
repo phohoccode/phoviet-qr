@@ -189,7 +189,7 @@ export function formatCancellationErrorMessage(error: unknown): string {
       case 'SESSION_NOT_ACTIVE':
         return 'Phiên bàn đã kết thúc hoặc không còn hoạt động.';
       case 'PAYMENT_REVIEW_REQUIRED':
-        return 'Đơn hàng có phát sinh thanh toán cần đối soát. Vui lòng kiểm tra tài chính trước khi hủy.';
+        return 'Đơn hàng có giao dịch cần kiểm tra trước khi hủy.';
       case 'RATE_LIMITED':
         return 'Thao tác quá nhanh. Vui lòng đợi trong giây lát rồi thử lại.';
       case 'VALIDATION_ERROR':

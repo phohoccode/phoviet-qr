@@ -103,7 +103,7 @@ describe('Table QR Rotation Sync Audit & Verification', () => {
     );
 
     // Table card renders active QR badge
-    expect(html).toContain('QR active');
+    expect(html).toContain('Có mã QR');
     expect(html).not.toContain('Chưa có QR');
   });
 
@@ -122,7 +122,7 @@ describe('Table QR Rotation Sync Audit & Verification', () => {
     );
 
     // It must still recognize the table as having an active QR (from table.qr)
-    expect(html).toContain('QR active');
+    expect(html).toContain('Có mã QR');
     expect(html).not.toContain('Chưa có QR');
   });
 

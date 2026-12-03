@@ -107,7 +107,7 @@ export const HowItWorksSection: React.FC = () => {
             Chỉ 3 bước đơn giản trên điện thoại
           </h2>
           <p className="mt-2 text-sm sm:text-base text-[#55605C]">
-            Không cần tải app · Không cần tạo tài khoản · Thao tác thẳng trên trình duyệt
+            Đặt món trực tiếp trên điện thoại, không cần tạo tài khoản.
           </p>
         </div>
 

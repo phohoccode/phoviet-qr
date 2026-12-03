@@ -195,8 +195,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
         />
         <p className="text-sm font-bold text-slate-800">Chưa chọn đơn hàng</p>
         <p className="text-xs text-slate-500 mt-1 max-w-xs">
-          Chọn một đơn từ danh sách bên trái để xem chi tiết các món và thao tác
-          chuyển trạng thái.
+          Chọn một đơn từ danh sách để xem chi tiết.
         </p>
       </div>
     );
@@ -222,7 +221,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   const paymentText = isDineIn
     ? "Thanh toán tại bàn"
     : isHeld
-      ? "Đang đối soát thanh toán"
+      ? "Đang kiểm tra thanh toán"
       : order.paymentStatus === "paid"
         ? order.paymentMethod === "cash" || order.payment?.kind === "owner_cash"
           ? "Đã thanh toán Tiền mặt"
@@ -295,7 +294,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                     />
                   }
                 >
-                  Cần đối soát
+                  Cần kiểm tra
                 </Badge>
               )}
             <OwnerStatusBadge status={order.status} orderType={order.type} />
@@ -417,7 +416,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
           })
         ) : (
           <p className="text-xs text-slate-400 py-3 text-center">
-            Không có chi tiết dòng món
+            Không có chi tiết món
           </p>
         )}
 
@@ -449,12 +448,11 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
           <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1.5 text-xs text-rose-700">
             <div className="flex items-center gap-2 font-bold">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-              <span>Đơn hàng đang bị tạm giữ để đối soát thanh toán</span>
+              <span>Đơn đang tạm giữ để kiểm tra thanh toán</span>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Giao dịch của đơn này chưa khớp với thông tin ngân hàng. Vui lòng
-              kiểm tra sao kê của quán trước khi tiếp tục chế biến hoặc giao món
-              (Mã lỗi: PAYMENT_REVIEW_REQUIRED).
+              Giao dịch chưa khớp với ngân hàng. Vui lòng kiểm tra sao kê của
+              quán trước khi làm món hoặc giao đơn.
             </p>
           </div>
         ) : (
@@ -510,7 +508,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                 <strong className="text-slate-800">
                   &ldquo;Nhận đơn tiếp theo&rdquo;
                 </strong>{" "}
-                ở danh sách để chuyển vào Bếp theo thứ tự FIFO.
+                để chuyển vào bếp.
               </div>
             )}
 
@@ -537,7 +535,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                 ) : (
                   <>
                     <Bell className="w-4 h-4" aria-hidden="true" />
-                    <span>Đã làm xong (Chuyển sang Sẵn sàng)</span>
+                    <span>Đánh dấu sẵn sàng</span>
                   </>
                 )}
               </button>
@@ -623,13 +621,11 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1.5 text-xs text-rose-700">
                 <div className="flex items-center gap-2 font-bold">
                   <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                  <span>Giao dịch cần đối soát thanh toán</span>
+                  <span>Giao dịch cần kiểm tra lại</span>
                 </div>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Thanh toán của đơn này chưa khớp với thông tin ngân hàng. Vui
-                  lòng kiểm tra tài khoản của quán trước khi tiếp tục. Hãy xử lý
-                  theo kết quả thực tế, không xác nhận hoàn tất khi chưa nhận đủ
-                  tiền.
+                  Thanh toán chưa khớp với thông tin ngân hàng. Vui lòng kiểm
+                  tra tài khoản quán trước khi xác nhận đơn.
                 </p>
               </div>
             )}
@@ -647,8 +643,8 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
                   {order.cashPaymentRequested
-                    ? "Khách hàng đã chọn thanh toán tiền mặt tại quầy. Hãy thu đủ tiền thực tế trước khi bấm xác nhận."
-                    : "Đơn hàng này chưa được xác nhận thanh toán. Hệ thống sẽ tự động đưa đơn vào hàng đợi chế biến ngay khi nhận được thanh toán hợp lệ."}
+                    ? "Khách hàng đã chọn thanh toán tiền mặt tại quầy. Hãy thu đủ tiền trước khi xác nhận."
+                    : "Đơn sẽ tự động chuyển vào bếp ngay khi khách thanh toán thành công."}
                 </p>
 
                 {order.type === "takeaway" &&

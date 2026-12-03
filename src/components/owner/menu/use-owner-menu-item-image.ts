@@ -61,7 +61,7 @@ export function useOwnerMenuItemImage(
     const maxSize = 5 * 1024 * 1024;
     if (file.size > maxSize) {
       setUploadStatus("failed");
-      setUploadError("Dung lượng ảnh vượt quá 5 MB (5 MiB). Vui lòng chọn ảnh nhỏ hơn.");
+      setUploadError("Dung lượng ảnh vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn.");
       return;
     }
     cleanupPreview();

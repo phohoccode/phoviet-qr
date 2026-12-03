@@ -44,7 +44,7 @@ export const QrCodeView: React.FC<QrCodeViewProps> = ({
         role="img"
         aria-label={alt}
       >
-        <span>Không thể tạo mã QR (Dữ liệu vượt quá dung lượng)</span>
+        <span>Không thể tạo mã QR</span>
       </div>
     );
   }

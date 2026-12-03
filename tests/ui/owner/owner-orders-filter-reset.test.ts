@@ -60,7 +60,7 @@ describe('Owner Orders Filter Selection Reset (Fix all tab/filter empty states)'
     );
 
     expect(html).toContain('Chưa chọn đơn hàng');
-    expect(html).toContain('Chọn một đơn từ danh sách bên trái để xem chi tiết các món và thao tác chuyển trạng thái.');
+    expect(html).toContain('Chọn một đơn từ danh sách để xem chi tiết.');
     // Tuyệt đối không hiển thị thông tin đơn cũ hoặc nút hành động
     expect(html).not.toContain('Xác nhận đã giao đơn');
     expect(html).not.toContain('Xác minh nhận món');

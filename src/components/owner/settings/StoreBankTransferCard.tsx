@@ -130,7 +130,7 @@ export const StoreBankTransferCard: React.FC<StoreBankTransferCardProps> = ({
           </Badge>
         </div>
       }
-      description="Nhập 1 lần số tài khoản nhận tiền của quán. Khi thu tiền chuyển khoản tại bàn, hệ thống tự sinh mã VietQR điền sẵn đúng số tiền và nội dung bàn/phiên."
+      description="Nhập tài khoản ngân hàng của quán để tự động tạo mã VietQR khi thu tiền tại bàn."
     >
       <form onSubmit={handleSave} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

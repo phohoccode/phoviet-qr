@@ -53,7 +53,7 @@ export const CustomerOrderModeHeader: React.FC<
   const isDineIn = mode === "dine_in";
   let subtitle = isDineIn
     ? "Đặt món trực tiếp tại bàn"
-    : "Đặt và thanh toán trước — nhận món tại quầy";
+    : "Đặt món và nhận tại quầy";
 
   if (isDineIn) {
     if (
@@ -68,31 +68,22 @@ export const CustomerOrderModeHeader: React.FC<
         ? `Bạn đang gọi món tại ${tableLabel}`
         : "Bạn đang gọi món tại bàn";
     } else if (orderingAccess === "table_in_use") {
-      subtitle = "Bàn đang được sử dụng";
+      subtitle = "Bàn đang có khách dùng";
     } else if (orderingAccess === "checkout_pending") {
       subtitle = "Bàn đang thanh toán";
     } else if (orderingAccess === "session_closed") {
-      subtitle = "Phiên bàn đã kết thúc";
+      subtitle = "Lượt phục vụ đã kết thúc";
     } else if (orderingAccess === "grant_expired") {
-      subtitle = "Phiên truy cập hết hạn";
+      subtitle = "Đã hết thời hạn truy cập";
     } else if (orderingAccess === "admission_disabled") {
-      subtitle = "Quán đang tạm ngừng nhận đơn tại bàn";
+      subtitle = "Quán đang tạm dừng nhận đơn tại bàn";
     }
   }
 
-  const isCartOrderable =
-    !isDineIn ||
-    (orderingAccess !== "table_in_use" &&
-      orderingAccess !== "checkout_pending" &&
-      orderingAccess !== "session_closed" &&
-      orderingAccess !== "grant_expired" &&
-      orderingAccess !== "admission_disabled");
   const cartAriaLabel =
     orderingAccess === "checkout_pending"
       ? `Mở giỏ hàng (bàn đang thanh toán), hiện có ${cartItemCount} món`
-      : isCartOrderable
-        ? `Mở giỏ hàng, hiện có ${cartItemCount} món`
-        : `Mở giỏ hàng xem trước, hiện có ${cartItemCount} món`;
+      : `Mở giỏ hàng, hiện có ${cartItemCount} món`;
 
   return (
     <header
@@ -137,7 +128,7 @@ export const CustomerOrderModeHeader: React.FC<
             type="button"
             onClick={onOpenBill}
             className="h-11 px-2.5 sm:px-3 min-w-11 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:border-[#35977D]/40 text-[#1D725E] text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-all shadow-2xs active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
-            aria-label="Xem hóa đơn phiên bàn hiện tại"
+            aria-label="Xem hóa đơn bàn"
           >
             <Receipt className="w-5 h-5 text-[#1D725E] shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Hóa đơn</span>

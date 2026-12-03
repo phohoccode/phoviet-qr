@@ -163,8 +163,8 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
   const menuErrorMessage =
     loadError?.stage === "menu"
       ? loadError.status === 429
-        ? "Thao tác quá thường xuyên. Vui lòng chờ trước khi tải lại thực đơn."
-        : "Không thể tải thực đơn từ hệ thống của quán."
+        ? "Bạn thao tác hơi nhanh. Vui lòng chờ một chút rồi tải lại thực đơn."
+        : "Không thể tải thực đơn. Vui lòng thử lại."
       : null;
 
   const isDineIn = resolution?.type === "table";
@@ -402,7 +402,6 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           {/* Header trung tính tối giản */}
           <header className="px-4 py-3 border-b border-[#E9ECEA] bg-white flex items-center justify-between">
             <h1 className="text-sm font-bold text-[#1D2522]">Đặt món QR</h1>
-            <span className="text-xs text-[#727B77]">Đặt món bằng mã QR</span>
           </header>
 
           <QRResolutionStateView
@@ -513,7 +512,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <CheckCircle2 className="w-4 h-4 text-[#027A48] shrink-0" />
                 <p className="text-[11px] text-[#05603A] truncate font-medium">
-                  Hóa đơn lượt trước đã thanh toán
+                  Hóa đơn trước đã thanh toán
                 </p>
               </div>
               <button
@@ -592,8 +591,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
                       {tableLabel || "Bàn"} · Sẵn sàng đặt món
                     </h3>
                     <p className="text-[11px] text-[#1D725E]/90 mt-0.5">
-                      Quý khách chọn món trực tiếp từ thực đơn bên dưới và nhấn
-                      đặt món.
+                      Chọn món bên dưới để gửi đơn cho bàn của bạn.
                     </p>
                   </div>
                 </div>
@@ -618,8 +616,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
                     Bạn đang gọi món tại {tableLabel || "bàn"}
                   </h3>
                   <p className="text-[11px] text-[#1D725E]/90 mt-0.5">
-                    Thiết bị của bạn là đại diện của bàn. Bạn có thể tiếp tục
-                    chọn và gọi thêm món.
+                    Bạn có thể tiếp tục chọn và gọi thêm món bất cứ lúc nào.
                   </p>
                 </div>
               </div>
@@ -634,10 +631,10 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
               <AlertCircle className="w-5 h-5 text-[#B54708] shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-[#B54708]">
-                  Bàn đang được thanh toán
+                  Bàn đang thanh toán
                 </p>
                 <p className="text-xs text-[#8A4D00] mt-0.5 leading-relaxed">
-                  Bàn đang được thanh toán. Bạn không thể gọi thêm món lúc này.
+                  Tạm thời không thể gọi thêm món lúc này.
                 </p>
                 <button
                   type="button"
@@ -659,11 +656,11 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
               <AlertCircle className="w-5 h-5 text-[#B54708] shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-[#B54708]">
-                  Bàn đang được sử dụng
+                  Bàn đang có khách dùng
                 </p>
                 <p className="text-xs text-[#8A4D00] mt-0.5 leading-relaxed">
-                  Bàn này đang có khách đặt món. Vui lòng liên hệ quán nếu bạn
-                  đang ngồi tại bàn.
+                  Bàn này đã có người đặt món. Hãy liên hệ nhân viên nếu bạn đang
+                  ngồi tại bàn.
                 </p>
               </div>
             </div>

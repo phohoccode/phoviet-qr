@@ -44,7 +44,7 @@ export function useTableQr({ table, qrCode: initialQrCode, onQrRotated }: TableQ
 
   const handleRotateQr = async () => {
     if (!currentQr?.id) {
-      const message = "Bàn chưa có mã QR active để thực hiện đổi mã.";
+      const message = "Bàn chưa có mã QR để đổi mã.";
       setRotateError(message);
       iosToast.error(message);
       return;
@@ -52,7 +52,7 @@ export function useTableQr({ table, qrCode: initialQrCode, onQrRotated }: TableQ
 
     if (hasActiveSession) {
       const message =
-        "Không thể đổi mã QR khi bàn đang có phiên hoạt động hoặc chờ thanh toán. Vui lòng đóng hoặc kết thúc phiên bàn trước.";
+        "Không thể đổi mã QR khi bàn đang có khách hoặc đang thanh toán. Vui lòng đóng bàn trước.";
       setRotateError(message);
       setShowRotateConfirm(false);
       iosToast.warning(message);

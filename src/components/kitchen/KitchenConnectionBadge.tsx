@@ -45,7 +45,7 @@ export const KitchenConnectionBadge: React.FC<KitchenConnectionBadgeProps> = ({
     return (
       <span
         className={`inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 select-none ${className}`}
-        title="Chế độ tự động làm mới định kỳ"
+        title="Đang tự động cập nhật định kỳ"
         data-testid="kds-connection-fallback"
       >
         <RefreshCw className="w-3 h-3 text-sky-600 shrink-0" aria-hidden="true" />
@@ -58,7 +58,7 @@ export const KitchenConnectionBadge: React.FC<KitchenConnectionBadgeProps> = ({
     return (
       <span
         className={`inline-flex items-center gap-1.5 text-xs font-medium text-red-700 select-none ${className}`}
-        title="Thiết bị chưa được xác thực"
+        title="Cần đăng nhập lại thiết bị"
         data-testid="kds-connection-unauthorized"
       >
         <ShieldAlert className="w-3 h-3 text-red-600 shrink-0" aria-hidden="true" />

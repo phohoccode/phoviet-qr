@@ -51,12 +51,12 @@ export const ReceiptPrintSettingsCard: React.FC<{ className?: string }> = ({
           </Badge>
         </div>
       }
-      description="Tùy chỉnh khổ giấy máy in nhiệt và thao tác in hóa đơn tự động ngay khi xác nhận thu tiền bàn."
+      description="Chọn khổ giấy máy in nhiệt và cài đặt in tự động sau khi thu tiền."
     >
       <div className="divide-y divide-slate-100">
         <SettingsRow
           label="Khổ giấy máy in nhiệt"
-          description="Chọn 80mm (K80) hoặc 58mm (K58) khớp với máy in hóa đơn tại quầy."
+          description="Chọn 80mm hoặc 58mm theo máy in hóa đơn tại quầy."
           control={
             <div
               className="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/70 gap-1"
@@ -89,10 +89,10 @@ export const ReceiptPrintSettingsCard: React.FC<{ className?: string }> = ({
           label={
             <span className="inline-flex items-center gap-1.5">
               <Printer className="w-4 h-4 text-slate-500" aria-hidden="true" />
-              <span>Tự động mở in hóa đơn sau khi xác nhận thu tiền</span>
+              <span>Tự động in hóa đơn sau khi thu tiền</span>
             </span>
           }
-          description="Khi tắt, hệ thống chỉ in khi bạn bấm nút In tạm tính hoặc In lại hóa đơn."
+          description="Khi tắt, bạn vẫn có thể bấm In tạm tính hoặc In lại hóa đơn."
           control={
             <button
               type="button"

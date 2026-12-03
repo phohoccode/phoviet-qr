@@ -92,8 +92,8 @@ describe("Owner Assisted Dine-In Order UI", () => {
     );
 
     expect(html).toContain("Thêm món · Bàn 05");
-    expect(html).toContain("Gửi bếp KDS");
-    expect(html).toContain("Đã mang ra (Ghi bill)");
+    expect(html).toContain("Gửi bếp");
+    expect(html).toContain("Đã phục vụ (Ghi hóa đơn)");
     expect(html).toContain("Trà đá");
     expect(html).toContain("Cà phê sữa đá");
     expect(html).toContain("Có tùy chọn");

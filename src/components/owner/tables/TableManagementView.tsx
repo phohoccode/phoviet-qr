@@ -319,7 +319,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     const modeLabel =
       result.order.status === "completed"
         ? "đã cộng vào hóa đơn bàn"
-        : "đã gửi xuống bếp KDS";
+        : "đã gửi xuống bếp";
     showToast(
       "success",
       `Đã thêm ${result.order.itemCount} món vào ${result.bill.table.label}`,
@@ -370,8 +370,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             </Badge>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Quản lý nhãn bàn, xem và tải mã QR công khai, mở phiên phục vụ
-            khách.
+            Quản lý tên bàn, xem mã QR và mở bàn phục vụ khách.
           </p>
         </div>
 
@@ -534,7 +533,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
                 }}
                 className="mt-2 h-8 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                Đặt lại bộ lọc
+                Xóa bộ lọc
               </button>
             </div>
           )}

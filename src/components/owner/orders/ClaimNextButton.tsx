@@ -38,10 +38,6 @@ export const ClaimNextButton: React.FC<ClaimNextButtonProps> = ({
             <strong className="font-semibold tabular-nums">
               Có {waitingCount > 0 ? waitingCount : 1} đơn đang chờ
             </strong>
-            <span className="text-slate-500 hidden sm:inline">
-              {" "}
-              — Tự động ưu tiên đơn đặt trước để đảm bảo công bằng
-            </span>
           </p>
         </div>
 

@@ -113,7 +113,7 @@ describe('MENU VARIANTS I01 — Owner Menu & Variants UI Tests', () => {
 
       expect(html).toContain('Cách tính giá');
       expect(html).toContain('Một giá cố định');
-      expect(html).toContain('Nhiều size / biến thể');
+      expect(html).toContain('Nhiều size');
       // Món mới mặc định chọn "Một giá cố định"
       expect(html).toContain('Giá bán (VND)');
     });
@@ -128,7 +128,7 @@ describe('MENU VARIANTS I01 — Owner Menu & Variants UI Tests', () => {
         })
       );
 
-      expect(html).toContain('Mỗi size có giá bán riêng. Khách sẽ chọn một size khi gọi món.');
+      expect(html).toContain('Khách sẽ chọn một size khi gọi món.');
       expect(html).toContain('Thường');
       expect(html).toContain('20.000');
       expect(html).toContain('Vừa');
@@ -141,7 +141,7 @@ describe('MENU VARIANTS I01 — Owner Menu & Variants UI Tests', () => {
       expect(html).not.toContain('id="item-price"');
     });
 
-    it('bảo toàn tính năng upload hình ảnh, trạng thái còn hàng và tùy chọn kèm theo', () => {
+    it('bảo toàn tính năng upload hình ảnh, trạng thái còn hàng và tùy chọn thêm', () => {
       const html = renderToStaticMarkup(
         React.createElement(OwnerMenuItemForm, {
           item: singlePriceItem,
@@ -153,8 +153,8 @@ describe('MENU VARIANTS I01 — Owner Menu & Variants UI Tests', () => {
 
       // Upload ảnh Supabase Storage
       expect(html).toContain('Hình ảnh món ăn');
-      // Tùy chọn kèm theo (Toppings)
-      expect(html).toContain('Tùy chọn kèm theo');
+      // Tùy chọn thêm (Toppings)
+      expect(html).toContain('Tùy chọn thêm');
       expect(html).toContain('Thêm trứng chần');
       // Công tắc còn hàng
       expect(html).toContain('Tình trạng món');

@@ -25,14 +25,13 @@ export function CustomerSettledTableCard({
 
       <div className="space-y-1">
         <Badge variant="success" size="sm">
-          Đã hoàn tất thanh toán
+          Đã thanh toán
         </Badge>
         <h3 className="text-lg font-bold text-[#1D2522]">
-          Thanh toán thành công
+          Cảm ơn bạn đã dùng bữa!
         </h3>
         <p className="text-xs text-[#55605C] leading-relaxed">
-          Hóa đơn đã được thanh toán và phiên bàn đã đóng. Cảm ơn quý
-          khách và hẹn gặp lại!
+          Hóa đơn bàn đã hoàn tất. Hẹn gặp lại bạn lần sau.
         </p>
       </div>
 
@@ -48,14 +47,13 @@ export function CustomerSettledTableCard({
           </div>
         )}
         <div className="flex items-center justify-between text-[#55605C]">
-          <span className="text-[#727B77]">Thời gian lưu hóa đơn:</span>
+          <span className="text-[#727B77]">Lưu hóa đơn:</span>
           <span className="font-semibold text-[#1D725E]">
-            48 giờ sau khi thanh toán
+            48 giờ
           </span>
         </div>
         <p className="text-[11px] text-[#727B77] border-t border-[#E9ECEA] pt-2">
-          Quý khách có thể xem lại chi tiết hóa đơn hoặc quét lại mã QR
-          bất cứ lúc nào trong 48 giờ.
+          Bạn có thể xem lại hóa đơn hoặc quét lại mã QR trong vòng 48 giờ.
         </p>
       </div>
 
@@ -89,7 +87,7 @@ export function CustomerSettledTableCard({
             className={`w-3.5 h-3.5 ${isReloading ? "animate-spin text-[#1D725E]" : ""}`}
           />
           <span>
-            {isReloading ? "Đang làm mới..." : "Làm mới trang"}
+            {isReloading ? "Đang tải lại..." : "Tải lại"}
           </span>
         </button>
       </div>

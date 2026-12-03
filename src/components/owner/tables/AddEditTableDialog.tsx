@@ -82,11 +82,11 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                 id="table-dialog-title"
                 className="text-base font-semibold text-slate-900"
               >
-                {mode === 'create' ? 'Thêm bàn mới' : 'Chỉnh sửa nhãn bàn'}
+                {mode === 'create' ? 'Thêm bàn mới' : 'Đổi tên bàn'}
               </h3>
               <p className="text-xs font-normal text-slate-500 mt-0.5">
                 {mode === 'create'
-                  ? 'Tạo bàn phục vụ mới và tự động kích hoạt mã QR tương ứng'
+                  ? 'Tạo bàn mới kèm mã QR riêng'
                   : `Đổi tên cho ${tableToEdit?.label || 'bàn'}`}
               </p>
             </div>
@@ -112,7 +112,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                 Đã tạo thành công {successResult.table.label}
               </h4>
               <p className="text-xs text-slate-500 mt-1">
-                Bàn mới đã được thêm vào hệ thống và sẵn sàng nhận khách.
+                Bàn mới đã sẵn sàng đón khách.
               </p>
             </div>
 
@@ -162,7 +162,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                 htmlFor="table-label-input"
                 className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
-                Tên / Nhãn bàn <span className="text-rose-600">*</span>
+                Tên bàn <span className="text-rose-600">*</span>
               </label>
               <Input
                 id="table-label-input"
@@ -181,7 +181,7 @@ export const AddEditTableDialog: React.FC<AddEditTableDialogProps> = ({
                 </p>
               ) : (
                 <p className="text-xs font-normal text-slate-500 mt-1">
-                  Tên hiển thị để phục vụ và phân biệt vị trí bàn (1–80 ký tự).
+                  Tên hiển thị để phân biệt vị trí bàn (tối đa 80 ký tự).
                 </p>
               )}
             </div>

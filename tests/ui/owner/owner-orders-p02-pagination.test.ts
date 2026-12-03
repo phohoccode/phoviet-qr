@@ -278,7 +278,7 @@ describe("PHỞ VIỆT — OWNER ORDERS PAGINATION P02 UI & LIFECYCLE TESTS", ()
       );
 
       expect(html).toContain('data-testid="orders-end-of-list"');
-      expect(html).toContain("Đã hiển thị toàn bộ 128 đơn hàng");
+      expect(html).toContain("Đã hiển thị tất cả 128 đơn hàng");
       expect(html).not.toContain('data-testid="orders-infinite-sentinel"');
     });
   });

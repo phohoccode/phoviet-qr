@@ -45,7 +45,7 @@ export const menuImageUrl = z
     } catch {
       return false;
     }
-  }, "Ảnh phải là HTTPS trên host ảnh được hỗ trợ.")
+  }, "Đường dẫn ảnh không hợp lệ.")
   .transform((value) => new URL(value).toString())
   .nullable();
 export const menuName = z.string().trim().min(1).max(120);
@@ -95,7 +95,7 @@ export const patchMenuItemInput = z
   })
   .refine(
     (input) => Object.keys(fields).some((key) => key in input),
-    "Cần ít nhất một trường thay đổi.",
+    "Vui lòng chọn ít nhất một thông tin cần cập nhật.",
   );
 export const publicMenuQuery = z.strictObject({ qrCode: publicQrCode });
 export const ownerMenuQuery = z.strictObject({
@@ -125,7 +125,7 @@ export const patchCategoryInput = z
   })
   .refine(
     (input) => ["name", "sortOrder", "active", "station"].some((key) => key in input),
-    "Cần ít nhất một trường thay đổi.",
+    "Vui lòng chọn ít nhất một thông tin cần cập nhật.",
   );
 
 const optionView = z.strictObject({

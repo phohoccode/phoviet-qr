@@ -21,8 +21,8 @@ const STEP_ORDER: OrderTrackingStep[] = [
   },
   {
     status: "preparing",
-    label: "Đang chế biến",
-    desc: "Bếp đang làm món",
+    label: "Đang làm",
+    desc: "Bếp đang chuẩn bị món",
     icon: ChefHat,
   },
   {
@@ -67,11 +67,11 @@ export const OrderTrackingStatusPanel: React.FC<Props> = ({
         <div className="p-4 rounded-2xl bg-[#FEF3F2] border border-[#FECDCA] text-[#D92D20] space-y-2 animate-dialog-card-in">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 shrink-0 text-[#D92D20]" />
-            <span className="text-sm font-bold">Đơn hàng đang chờ đối soát thanh toán</span>
+            <span className="text-sm font-bold">Giao dịch đang cần kiểm tra</span>
           </div>
           <p className="text-xs text-[#55605C] leading-relaxed">
-            Giao dịch thanh toán đang cần được kiểm tra lại với ngân hàng. Quán
-            sẽ chuẩn bị món ngay sau khi xác nhận giao dịch.
+            Quán đang kiểm tra lại giao dịch thanh toán và sẽ làm món ngay sau
+            khi xác nhận.
           </p>
         </div>
       )}

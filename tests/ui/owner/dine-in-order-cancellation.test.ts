@@ -329,7 +329,7 @@ describe('PHỞ VIỆT — C01 Dine-in Unpaid Order Cancellation UI Tests', () =
         })
       );
       expect(html).toContain('Cảnh báo: Đơn đang trong quá trình chế biến!');
-      expect(html).toContain('Việc hủy đơn lúc này có thể gây hao hụt nguyên liệu');
+      expect(html).toContain('Hủy đơn lúc này có thể gây hao hụt.');
       expect(html).toContain('data-testid="cancel-order-acknowledge-checkbox"');
       expect(html).toContain('class="qr-checkbox mt-0.5"');
     });
@@ -344,7 +344,7 @@ describe('PHỞ VIỆT — C01 Dine-in Unpaid Order Cancellation UI Tests', () =
         })
       );
       expect(html).toContain('Cảnh báo: Món đã sẵn sàng phục vụ!');
-      expect(html).toContain('thu hồi phần ăn trước khi xác nhận hủy');
+      expect(html).toContain('kiểm tra lại với bếp trước khi hủy');
       expect(html).toContain('data-testid="cancel-order-acknowledge-checkbox"');
       expect(html).toContain('class="qr-checkbox mt-0.5"');
     });
@@ -377,7 +377,7 @@ describe('PHỞ VIỆT — C01 Dine-in Unpaid Order Cancellation UI Tests', () =
       expect(formatCancellationErrorMessage({ error: { code: 'ORDER_VERSION_CONFLICT' } } as unknown)).toContain('Đơn hàng đã được cập nhật bởi thao tác khác');
       expect(formatCancellationErrorMessage({ error: { code: 'ORDER_ALREADY_CANCELLED' } } as unknown)).toContain('Đơn hàng này đã bị hủy trước đó');
       expect(formatCancellationErrorMessage({ error: { code: 'SESSION_CHECKOUT_PENDING' } } as unknown)).toContain('Bàn đang thực hiện thanh toán');
-      expect(formatCancellationErrorMessage({ error: { code: 'PAYMENT_REVIEW_REQUIRED' } } as unknown)).toContain('Đơn hàng có phát sinh thanh toán cần đối soát');
+      expect(formatCancellationErrorMessage({ error: { code: 'PAYMENT_REVIEW_REQUIRED' } } as unknown)).toContain('Đơn hàng có giao dịch cần kiểm tra trước khi hủy');
       expect(formatCancellationErrorMessage({ error: { code: 'RATE_LIMITED' } } as unknown)).toContain('Thao tác quá nhanh');
       expect(formatCancellationErrorMessage(new Error('Lỗi timeout kết nối'))).toContain('Lỗi timeout kết nối');
     });

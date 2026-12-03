@@ -76,7 +76,7 @@ export function useStoreLogoUpload(
     if (file.size > MAX_LOGO_BYTES) {
       setUploadStatus("failed");
       setUploadError(
-        "Dung lượng ảnh vượt quá 5 MB (5 MiB). Vui lòng chọn ảnh nhỏ hơn.",
+        "Dung lượng ảnh vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn.",
       );
       return;
     }

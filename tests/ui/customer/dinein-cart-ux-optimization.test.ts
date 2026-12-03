@@ -87,7 +87,7 @@ describe('Dine-in QR Ordering UX Optimization', () => {
     expect(html).toContain('Xác nhận đặt món ăn tại bàn');
     expect(html).toContain('Xác nhận đặt món');
     expect(html).toContain(
-      'Bếp sẽ chuẩn bị món ngay sau khi xác nhận. Quý khách thanh toán tại bàn hoặc quầy thu ngân khi kết thúc bữa ăn.',
+      'Bếp sẽ làm món ngay sau khi xác nhận. Bạn thanh toán khi kết thúc bữa ăn.',
     );
     expect(html).not.toContain('Tiếp tục xem lại đơn');
     expect(html).not.toContain('Xem lại trước khi gọi món');

@@ -54,8 +54,8 @@ export async function fetchDailyRevenueReport(
       const isCash = rawMethod.includes("CASH");
       return {
         method: rawMethod.toLowerCase(),
-        methodLabel: isCash ? "Tiền mặt" : "Chuyển khoản (payOS)",
-        methodName: isCash ? "Tiền mặt" : "Chuyển khoản (payOS)",
+        methodLabel: isCash ? "Tiền mặt" : "Chuyển khoản QR",
+        methodName: isCash ? "Tiền mặt" : "Chuyển khoản QR",
         orderCount: method.paidOrderCount ?? 0,
         paidOrderCount: method.paidOrderCount ?? 0,
         netCollected: method.netCollected ?? 0,

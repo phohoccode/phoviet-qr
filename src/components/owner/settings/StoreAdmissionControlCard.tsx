@@ -140,7 +140,7 @@ export const StoreAdmissionControlCard: React.FC<
             </span>
             <span>
               Cả hai hình thức Tại bàn và Mang đi đều đang tạm dừng. Bật lại một
-              trong hai hình thức để tiếp tục nhận đơn.
+              hình thức để tiếp tục nhận đơn.
             </span>
           </div>
         </div>
@@ -211,13 +211,13 @@ export const StoreAdmissionControlCard: React.FC<
                 ? "Khách tại bàn có thể đặt món"
                 : !masterGate && rawDineIn
                   ? "Tạm dừng (do công tắc tổng đang tắt)"
-                  : "Khách chỉ có thể xem menu"}
+                  : "Khách chỉ xem được thực đơn"}
             </span>
           }
           control={
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-slate-500 min-w-[50px] text-right">
-                {isDineInOpen ? "Đang bật" : "Mở lại"}
+              <span className="text-xs font-semibold text-slate-500 min-w-[56px] text-right">
+                {isDineInOpen ? "Đang bật" : "Đang tắt"}
               </span>
               <SettingsSwitch
                 checked={isDineInOpen}
@@ -239,18 +239,18 @@ export const StoreAdmissionControlCard: React.FC<
           label="Mua mang đi"
           description={
             <span>
-              QR quầy thanh toán VietQR ·{" "}
+              QR đặt món tại quầy ·{" "}
               {isTakeawayOpen
-                ? "Khách có thể tạo mã VietQR"
+                ? "Khách có thể đặt và thanh toán đơn mang đi"
                 : !masterGate && rawTakeaway
                   ? "Tạm dừng (do công tắc tổng đang tắt)"
-                  : "Khách chỉ có thể xem menu"}
+                  : "Khách chỉ xem được thực đơn"}
             </span>
           }
           control={
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-slate-500 min-w-[50px] text-right">
-                {isTakeawayOpen ? "Đang bật" : "Mở lại"}
+              <span className="text-xs font-semibold text-slate-500 min-w-[56px] text-right">
+                {isTakeawayOpen ? "Đang bật" : "Đang tắt"}
               </span>
               <SettingsSwitch
                 checked={isTakeawayOpen}

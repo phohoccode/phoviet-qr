@@ -8,8 +8,8 @@ interface OrderTrackingPageProps {
 }
 
 export const metadata: Metadata = {
-  title: 'Theo dõi tiến độ đơn hàng | Đặt món QR',
-  description: 'Trang theo dõi tiến độ chuẩn bị món ăn tại bàn theo thời gian thực.',
+  title: 'Theo dõi đơn hàng | Đặt món QR',
+  description: 'Theo dõi trạng thái chuẩn bị món và tiến độ đơn hàng của bạn.',
 };
 
 /**

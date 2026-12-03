@@ -54,9 +54,8 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
 
             {/* Mô tả ngắn về hai hình thức Ăn tại bàn và Mang đi - delay 80ms */}
             <p className="animate-hero-fade-up animation-delay-80 mt-4 sm:mt-5 text-base sm:text-lg text-[#375249] leading-relaxed max-w-xl font-normal">
-              Thực khách tự xem thực đơn, chọn món và gửi đơn trực tiếp trên
-              điện thoại mà không cần tải ứng dụng. Phục vụ nhanh chóng và chuẩn
-              xác cho cả khách ngồi tại bàn và khách mua mang đi.
+              Xem thực đơn, chọn món và đặt ngay trên điện thoại. Nhanh gọn cho
+              cả khách ăn tại bàn và mua mang đi.
             </p>
 
             {/* Nhóm nút CTA: CTA chính "Mở thực đơn Mang đi" & CTA phụ "Hướng dẫn ăn tại bàn" - delay 160ms */}
@@ -85,10 +84,10 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
             <div className="animate-hero-fade-up animation-delay-250 mt-10 sm:mt-12 pt-7 w-full grid grid-cols-1 min-[440px]:grid-cols-3 gap-4 sm:gap-6">
               <div>
                 <div className="text-lg sm:text-2xl lg:text-3xl font-black text-[#0F2D24] tracking-tight leading-snug">
-                  Không cần tải ứng dụng
+                  Không cần cài ứng dụng
                 </div>
                 <div className="text-xs sm:text-sm text-[#416358] font-medium mt-0.5">
-                  Không cần cài đặt
+                  Đặt ngay trên điện thoại
                 </div>
               </div>
               <div>

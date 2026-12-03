@@ -13,7 +13,7 @@ export type AdminLoginActionState = {
 };
 
 const LOGIN_ERROR =
-  "Không thể đăng nhập cổng quản trị nền tảng. Vui lòng kiểm tra thông tin hoặc quyền Super Admin.";
+  "Tài khoản, mật khẩu không đúng hoặc không có quyền quản trị hệ thống.";
 
 export async function signInPlatformAdminAction(
   _previousState: AdminLoginActionState,

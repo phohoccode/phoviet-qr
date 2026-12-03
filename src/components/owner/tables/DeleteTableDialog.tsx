@@ -52,9 +52,6 @@ export function DeleteTableDialog({
             >
               Bạn muốn xóa {table.label}?
             </h3>
-            <p className="text-xs text-slate-500">
-              Hành động này sẽ xóa bàn khỏi hệ thống
-            </p>
           </div>
         </div>
 
@@ -63,13 +60,11 @@ export function DeleteTableDialog({
           className="space-y-2 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200"
         >
           <p>
-            Mã QR của <strong>{table.label}</strong> sẽ ngừng hoạt
-            động. Khách hàng sẽ không thể quét mã để xem thực đơn hoặc đặt món
-            nữa.
+            Mã QR của <strong>{table.label}</strong> sẽ ngừng hoạt động. Khách
+            hàng sẽ không thể quét mã để xem thực đơn hoặc đặt món.
           </p>
           <p className="text-[11px] text-slate-500">
-            Lịch sử các đơn hàng cũ và hóa đơn liên quan đến bàn này vẫn
-            được lưu trữ nguyên vẹn để đối soát.
+            Lịch sử đơn hàng và hóa đơn cũ của bàn vẫn được giữ nguyên.
           </p>
         </div>
 

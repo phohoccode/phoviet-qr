@@ -362,7 +362,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
                   {view === "queue"
                     ? "Không có đơn nào cần xử lý trong bộ lọc hiện tại."
                     : view === "exceptions"
-                      ? "Không có đơn hàng nào cần đối soát hoặc đang chờ thanh toán."
+                      ? "Không có đơn hàng nào cần kiểm tra hoặc đang chờ thanh toán."
                       : "Chưa có lịch sử đơn hàng hoàn tất hoặc hủy."}
                 </p>
               </div>
@@ -471,12 +471,12 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           onClose={handleCloseMobileSheet}
           backdropClassName="lg:hidden"
           maxWidthClass="sm:max-w-[490px]"
-          aria-label="Chi tiết phiếu đơn"
+          aria-label="Chi tiết đơn hàng"
         >
           {/* Header Sheet mobile */}
           <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 bg-white shrink-0">
             <span className="text-base font-semibold text-slate-900">
-              Chi tiết phiếu đơn
+              Chi tiết đơn hàng
             </span>
             <button
               type="button"

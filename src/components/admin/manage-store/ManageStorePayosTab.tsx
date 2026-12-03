@@ -74,7 +74,7 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
       setPayosAccountNumber("");
       setPayosReturnOrigin(updated.payosConfig?.returnOrigin ?? "");
       setPayosEnabled(updated.payosConfig?.enabled ?? true);
-      onNotice("Đã mã hóa AES-256-GCM và lưu cấu hình PayOS cho quán.");
+      onNotice("Đã lưu an toàn cấu hình PayOS cho quán.");
     } catch (err) {
       onError(
         err instanceof Error
@@ -101,7 +101,7 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
       setPayosEnabled(updated.payosConfig?.enabled ?? true);
       onNotice(
         updated.payosConfig?.source === "env"
-          ? "Đã xóa cấu hình PayOS trong DB (hiện đang dùng fallback .env)."
+          ? "Đã xóa cấu hình PayOS riêng của quán (đang dùng cấu hình mặc định)."
           : "Đã xóa cấu hình PayOS riêng của quán.",
       );
     } catch (err) {
@@ -136,10 +136,10 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
           >
             {store.payosConfig?.source === "database"
               ? store.payosConfig.enabled
-                ? "Đang hoạt động (DB)"
-                : "Đang tạm tắt (DB)"
+                ? "Đang hoạt động"
+                : "Đang tạm tắt"
               : store.payosConfig?.source === "env"
-                ? "Đang dùng .env"
+                ? "Cấu hình mặc định"
                 : "Chưa cấu hình"}
           </Badge>
         </div>
@@ -164,7 +164,7 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
             </div>
             <div>
               <span className="text-slate-400 block text-[11px]">
-                Return Origin
+                Tên miền chuyển hướng
               </span>
               <span className="font-mono text-slate-800 truncate block">
                 {store.payosConfig.returnOrigin ?? "—"}
@@ -173,9 +173,8 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
           </div>
         ) : (
           <p className="text-xs text-slate-500 leading-relaxed">
-            Quán chưa có thông tin PayOS. Điền thông tin bên dưới để kích hoạt
-            thanh toán chuyển khoản VietQR cho đơn Mang đi mà không cần sửa file
-            cấu hình server.
+            Quán chưa có thông tin PayOS. Điền thông tin bên dưới để bật thanh
+            toán chuyển khoản VietQR cho đơn Mang đi.
           </p>
         )}
       </div>
@@ -213,7 +212,7 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
               placeholder={
                 store.payosConfig?.hasDbRecord
                   ? "Để trống để giữ nguyên số tài khoản"
-                  : "vd: 190368686868"
+                  : "Nhập số tài khoản"
               }
               className="font-mono text-xs"
             />
@@ -231,7 +230,7 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
               onChange={(e) => setPayosApiKey(e.target.value)}
               placeholder={
                 store.payosConfig?.hasDbRecord
-                  ? "Để trống để giữ nguyên API Key đã mã hóa"
+                  ? "Để trống để giữ nguyên API Key hiện tại"
                   : "Nhập API Key từ PayOS"
               }
               leftIcon={<KeyRound className="w-4 h-4" aria-hidden="true" />}
@@ -265,7 +264,7 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
               onChange={(e) => setPayosChecksumKey(e.target.value)}
               placeholder={
                 store.payosConfig?.hasDbRecord
-                  ? "Để trống để giữ nguyên Checksum Key đã mã hóa"
+                  ? "Để trống để giữ nguyên Checksum Key hiện tại"
                   : "Nhập Checksum Key từ PayOS"
               }
               leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
@@ -294,13 +293,13 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
 
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700">
-            Return Origin (tùy chọn — mặc định lấy theo tên miền hệ thống)
+            Tên miền chuyển hướng sau thanh toán (tùy chọn)
           </label>
           <Input
             value={payosReturnOrigin}
             disabled={isBusy}
             onChange={(e) => setPayosReturnOrigin(e.target.value)}
-            placeholder="https://ten-mien-cua-ban.vn (để trống dùng mặc định)"
+            placeholder="Để trống để dùng mặc định"
             className="font-mono text-xs"
           />
         </div>
@@ -316,9 +315,8 @@ export const ManageStorePayosTab: React.FC<ManageStorePayosTabProps> = ({
         <p className="text-[11px] text-slate-500 flex items-start gap-1.5 leading-relaxed">
           <Lock className="w-3.5 h-3.5 text-[#1D725E] shrink-0 mt-0.5" />
           <span>
-            API Key và Checksum Key được mã hóa AES-256-GCM trên server theo
-            đúng ID quán trước khi lưu vào bảng riêng và không bao giờ trả lại
-            trình duyệt.
+            API Key và Checksum Key được mã hóa an toàn và không hiển thị lại
+            sau khi lưu.
           </span>
         </p>
 

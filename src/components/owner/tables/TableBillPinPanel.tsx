@@ -61,7 +61,7 @@ export function TableBillPinPanel({
             {revealedPin === null ? (
               <div className="text-center py-3 space-y-3">
                 <p className="text-xs text-slate-500">
-                  Chỉ hiển thị khi chủ quán chủ động bấm xem lại.
+                  Bấm &ldquo;Hiện PIN&rdquo; để xem lại mã số của bàn.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
@@ -95,8 +95,7 @@ export function TableBillPinPanel({
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-500 italic pt-1 leading-tight">
-                  * Lưu ý: Đổi PIN chỉ cấp mã số mới cho khách, không
-                  gia hạn thời hạn của phiên bàn.
+                  * Lưu ý: Đổi PIN không gia hạn thời gian mở bàn.
                 </p>
               </div>
             ) : (
@@ -121,7 +120,7 @@ export function TableBillPinPanel({
                       <>
                         <Check className="w-3.5 h-3.5 text-[#35977D]" />
                         <span className="text-[#35977D] font-bold">
-                          Đã chép!
+                          Đã chép
                         </span>
                       </>
                     ) : (
@@ -153,8 +152,7 @@ export function TableBillPinPanel({
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-500 italic pt-1 leading-tight">
-                  * Lưu ý: Đổi PIN chỉ cấp mã số mới cho khách, không
-                  gia hạn thời hạn của phiên bàn.
+                  * Lưu ý: Đổi PIN không gia hạn thời gian mở bàn.
                 </p>
               </div>
             )}
@@ -162,7 +160,7 @@ export function TableBillPinPanel({
         </>
       ) : (
         <div className="p-8 text-center text-xs text-slate-500 bg-white rounded-2xl border border-slate-200">
-          Bàn hiện đang trống. Hãy mở phiên bàn để nhận mã PIN.
+          Bàn đang trống. Hãy mở bàn để nhận mã PIN.
         </div>
       )}
 

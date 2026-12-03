@@ -41,7 +41,7 @@ describe('C02 customer session order history', () => {
       nextCursor: null,
     };
     const html = renderToStaticMarkup(React.createElement(CustomerSessionOrderHistory, { history }));
-    expect(html).toContain('Các lượt gọi món trong phiên');
+    expect(html).toContain('Các lượt gọi món');
     expect(html).toContain('Lượt #015');
     expect(html).toContain('Đã hủy');
     expect(html.indexOf('Lượt #015')).toBeLessThan(html.indexOf('Lượt #014'));
@@ -78,8 +78,8 @@ describe('C02 customer session order history', () => {
       })
     );
     expect(openHtml).toContain('role="dialog"');
-    expect(openHtml).toContain('Các lượt gọi món trong phiên');
-    expect(openHtml).toContain('Bàn 01 · 2 lượt gọi trong phiên');
+    expect(openHtml).toContain('Các lượt gọi món');
+    expect(openHtml).toContain('Bàn 01 · 2 lượt gọi món');
     expect(openHtml).toContain('Lượt #015');
 
     const closedHtml = renderToStaticMarkup(
@@ -117,9 +117,9 @@ describe('C02 customer session order history', () => {
       })
     );
     expect(html).toContain('4 lượt gọi món');
-    expect(html).toContain('Bàn 01 · 4 lượt trong phiên hiện tại');
+    expect(html).toContain('Bàn 01 · 4 lượt gọi món');
     expect(html).toContain('Đang làm');
-    expect(html).toContain('Xem các lượt gọi');
+    expect(html).toContain('Xem chi tiết');
     expect(html).not.toContain('Xem đơn</span>');
   });
 });

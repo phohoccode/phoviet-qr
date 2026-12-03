@@ -234,8 +234,8 @@ const DineInCancelOrderModalContent: React.FC<ModalContentProps> = ({
                   <p className="text-xs leading-relaxed opacity-90">
                     {order.status === "ready" ||
                     eligibility.warning === "READY_TO_SERVE"
-                      ? "Món ăn đã làm xong. Hãy kiểm tra với khu vực bếp và thu hồi phần ăn trước khi xác nhận hủy."
-                      : "Bếp đã tiếp nhận nấu món. Việc hủy đơn lúc này có thể gây hao hụt nguyên liệu."}
+                      ? "Món đã làm xong. Vui lòng kiểm tra lại với bếp trước khi hủy."
+                      : "Bếp đã bắt đầu làm món. Hủy đơn lúc này có thể gây hao hụt."}
                   </p>
                 </div>
               </div>

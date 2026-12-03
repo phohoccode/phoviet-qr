@@ -26,10 +26,10 @@ const ADMIN_AUDIT_ACTION_LABELS: Record<string, string> = {
   "store.created": "Tạo quán mới",
   "store.updated": "Cập nhật cấu hình quán",
   "store.owner_assigned": "Gán / đổi chủ quán",
-  "store.kds_provisioned": "Cấp thiết bị KDS",
-  "store.kds_revoked": "Thu hồi thiết bị KDS",
-  "store.kds_renewed": "Gia hạn thiết bị KDS",
-  "store.preset_seeded": "Seed dữ liệu mẫu",
+  "store.kds_provisioned": "Cấp màn hình bếp",
+  "store.kds_revoked": "Thu hồi màn hình bếp",
+  "store.kds_renewed": "Gia hạn màn hình bếp",
+  "store.preset_seeded": "Tạo dữ liệu mẫu",
   "store.payos_updated": "Cập nhật cổng PayOS",
   "store.payos_deleted": "Xóa cấu hình PayOS",
 };
@@ -154,7 +154,7 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                   /
                 </span>
                 <span className="hidden sm:inline-block text-xs font-medium text-slate-500 truncate">
-                  {adminLabel || "Platform Owner"}
+                  {adminLabel || "Quản trị viên"}
                 </span>
               </div>
               <span className="text-[10px] font-semibold tracking-wider uppercase text-[#35977D] block">
@@ -243,7 +243,7 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                   {totals.totalStores}
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Tất cả điểm bán trong hệ thống
+                  Tất cả cửa hàng
                 </p>
               </div>
 
@@ -255,31 +255,31 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                   {totals.activeStores}
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Quán đang mở nhận đơn QR
+                  Đang mở nhận đơn
                 </p>
               </div>
 
               <div className="py-5 pr-4 lg:px-6">
                 <span className="text-xs font-medium text-slate-500">
-                  Thiết bị KDS active
+                  Màn hình bếp hoạt động
                 </span>
                 <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
                   {totals.totalKds}
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Màn hình bếp đang còn hạn
+                  Thiết bị còn hạn
                 </p>
               </div>
 
               <div className="py-5 pl-4 lg:pl-6">
                 <span className="text-xs font-medium text-slate-500">
-                  Tổng đơn toàn hệ thống
+                  Tổng đơn hàng
                 </span>
                 <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
                   {totals.totalOrders}
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Lũy kế đơn qua các quán
+                  Trên tất cả quán
                 </p>
               </div>
             </section>
@@ -335,8 +335,7 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                   Chưa có quán nào khớp bộ lọc.
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Bấm &ldquo;Tạo quán mới&rdquo; để khởi tạo một quán theo mô
-                  hình bạn muốn.
+                  Bấm &ldquo;Tạo quán mới&rdquo; để thêm cửa hàng mới.
                 </p>
               </div>
             ) : (
@@ -426,7 +425,7 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                           <strong className="text-slate-900 font-semibold">
                             {store.stats.activeKdsCount}
                           </strong>{" "}
-                          KDS
+                          Màn hình bếp
                         </span>
                       </div>
 
@@ -472,9 +471,6 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                         <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5">
                           <span className="font-semibold text-[#1D725E]">
                             {ADMIN_AUDIT_ACTION_LABELS[log.action] ?? log.action}
-                          </span>
-                          <span className="font-mono text-[10px] text-slate-400">
-                            ({log.action})
                           </span>
                           {log.targetStoreName && (
                             <span className="text-slate-700 font-semibold">

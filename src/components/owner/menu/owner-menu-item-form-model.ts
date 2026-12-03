@@ -130,10 +130,10 @@ export function validateOwnerMenuItemDraft(
       parsedPrice < 0 ||
       !Number.isSafeInteger(parsedPrice)
     ) {
-      errors.price = "Giá món phải là số nguyên VND lớn hơn hoặc bằng 0.";
+      errors.price = "Giá món phải lớn hơn hoặc bằng 0.";
     }
   } else if (draft.variants.length === 0) {
-    errors.variants = "Vui lòng thêm ít nhất một size / biến thể cho món ăn.";
+    errors.variants = "Vui lòng thêm ít nhất một size cho món ăn.";
   } else {
     const names = new Set<string>();
     let duplicate = false;
@@ -158,7 +158,7 @@ export function validateOwnerMenuItemDraft(
 
       const price = Number(variant.priceVnd);
       if (price < 0 || !Number.isSafeInteger(price)) {
-        errors[`variant_price_${index}`] = "Giá bán phải là số nguyên VND >= 0.";
+        errors[`variant_price_${index}`] = "Giá bán không hợp lệ (tối thiểu 0 đ).";
       }
       if (variant.isDefault) hasDefault = true;
       if (variant.isActive) hasActive = true;

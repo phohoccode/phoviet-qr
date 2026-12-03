@@ -3,11 +3,11 @@ import { createECDH } from "node:crypto";
 import { PushFault } from "./errors";
 
 const configurationMessages = {
-  DISABLED: "Dịch vụ thông báo đẩy đang tắt trên máy chủ (WEB_PUSH_ENABLED).",
-  VAPID_KEY_INVALID: "Cấu hình VAPID_PUBLIC_KEY hoặc VAPID_PRIVATE_KEY thiếu hoặc sai định dạng.",
-  VAPID_KEY_MISMATCH: "VAPID_PUBLIC_KEY và VAPID_PRIVATE_KEY không thuộc cùng một cặp khóa.",
-  VAPID_KEY_ID_INVALID: "VAPID_KEY_ID không hợp lệ. Dùng 1–40 ký tự chữ, số, dấu gạch ngang hoặc gạch dưới.",
-  VAPID_SUBJECT_INVALID: "VAPID_SUBJECT phải là URI mailto:email hoặc https://domain. Email trần cần thêm tiền tố mailto:.",
+  DISABLED: "Tính năng thông báo hiện đang tạm tắt trên hệ thống.",
+  VAPID_KEY_INVALID: "Cấu hình khóa thông báo bị thiếu hoặc sai định dạng.",
+  VAPID_KEY_MISMATCH: "Cặp khóa thông báo không khớp nhau.",
+  VAPID_KEY_ID_INVALID: "Mã định danh khóa thông báo chỉ gồm 1–40 ký tự chữ, số, gạch ngang hoặc gạch dưới.",
+  VAPID_SUBJECT_INVALID: "Địa chỉ liên hệ thông báo phải có dạng mailto:email hoặc https://domain.",
 } as const;
 
 export class PushConfigurationFault extends PushFault {

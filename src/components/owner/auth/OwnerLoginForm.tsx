@@ -187,7 +187,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
             htmlFor={emailInputId}
             className="block text-xs sm:text-sm font-semibold text-slate-900 mb-1.5"
           >
-            Email quản trị viên
+            Email đăng nhập
           </label>
           <Input
             id={emailInputId}
@@ -302,7 +302,7 @@ export const OwnerLoginForm: React.FC<OwnerLoginFormProps> = ({
       {/* 4. Footer ghi chú bảo mật (Tuyệt đối không có link đăng ký) */}
       <footer className="mt-6 pt-4 border-t border-slate-200/80 text-center">
         <p className="text-[11px] text-slate-500">
-          Hệ thống xác thực nội bộ dành riêng cho chủ quán.
+          Dành riêng cho chủ quán và quản lý cửa hàng.
         </p>
       </footer>
     </div>

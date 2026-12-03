@@ -117,7 +117,7 @@ export const TableQrShowcase: React.FC = () => {
                 type="button"
                 onClick={() => setSelectedTable(table.id)}
                 aria-pressed={isSelected}
-                aria-label={`Chọn mô hình ${table.name} (${table.capacityLabel})`}
+                aria-label={`Chọn ${table.name} (${table.capacityLabel})`}
                 style={{
                   transitionDelay: isVisible ? `${index * 80}ms` : '0ms',
                 }}
@@ -224,7 +224,7 @@ export const TableQrShowcase: React.FC = () => {
         <div className="mt-3 text-center">
           <span className="text-[10px] text-[#8A938F] font-medium inline-flex items-center gap-1">
             <Info className="w-3 h-3 text-[#A0AAA5]" />
-            <span>Mô phỏng vị trí mã QR tại bàn · Không chứa liên kết đặt món</span>
+            <span>Hình minh họa vị trí mã QR tại bàn</span>
           </span>
         </div>
       </div>

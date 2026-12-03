@@ -87,15 +87,15 @@ export function OrderTrackingDetails({
           <div>
             <p className="font-semibold text-[#1D2522]">
               {isHold
-                ? "Đang đối soát thanh toán VietQR"
+                ? "Đang kiểm tra giao dịch"
                 : order.paymentMethod === "cash"
-                  ? "Đã thanh toán Tiền mặt"
-                  : "Đã thanh toán VietQR"}
+                  ? "Đã thanh toán tiền mặt"
+                  : "Đã thanh toán chuyển khoản"}
             </p>
             <p className="text-[11px] text-[#727B77] mt-0.5 leading-relaxed">
               {isHold
-                ? "Giao dịch đang được đối soát với ngân hàng. Quý khách vui lòng liên hệ nhân viên nếu cần hỗ trợ."
-                : `Đơn mang đi đã được thanh toán trước. Quý khách vui lòng đến quầy xuất trình số phiếu ${ticketDisplay} khi nhận món.`}
+                ? "Giao dịch đang được kiểm tra lại. Vui lòng liên hệ nhân viên nếu cần hỗ trợ."
+                : `Đơn mang đi đã thanh toán. Vui lòng xuất trình số phiếu ${ticketDisplay} khi nhận món tại quầy.`}
             </p>
           </div>
         </div>

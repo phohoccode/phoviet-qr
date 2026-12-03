@@ -140,7 +140,7 @@ export function useOwnerOrderActions({
           if (err.status === 409) {
             pendingTransitionRef.current = null;
             if (err.error.code === 'PAYMENT_REVIEW_REQUIRED') {
-              showToast('warning', 'Đơn cần đối soát');
+              showToast('warning', 'Đơn cần kiểm tra');
             } else {
               showToast('info', 'Đơn vừa cập nhật');
             }

@@ -179,7 +179,7 @@ const OrderQueueCardComponent: React.FC<OrderQueueCardProps> = ({
                   />
                 }
               >
-                Cần đối soát
+                Cần kiểm tra
               </Badge>
             )}
           <OwnerStatusBadge status={order.status} orderType={order.type} />

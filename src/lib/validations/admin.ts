@@ -57,7 +57,7 @@ export const updateStoreAdminInput = z
         "profileConfig",
         "resetProfileToPreset",
       ].some((key) => key in input),
-    "Cần ít nhất một trường cần cập nhật.",
+    "Vui lòng chọn ít nhất một thông tin cần cập nhật.",
   );
 
 export type UpdateStoreAdminInput = z.infer<typeof updateStoreAdminInput>;
@@ -85,7 +85,7 @@ export const manageStoreKdsInput = z
   })
   .refine(
     (input) => input.action !== "renew" || input.ttlDays !== undefined,
-    "Cần chỉ định số ngày gia hạn (1–365).",
+    "Vui lòng nhập số ngày gia hạn (1–365).",
   );
 
 export type ManageStoreKdsInput = z.infer<typeof manageStoreKdsInput>;
@@ -130,7 +130,7 @@ export const upsertStorePayosInput = z.strictObject({
           return false;
         }
       },
-      "URL trả về phải là origin hợp lệ (vd: https://ten-mien.vn).",
+      "Tên miền chuyển hướng không hợp lệ (ví dụ: https://ten-mien.vn).",
     ),
   enabled: z.boolean().default(true),
 });

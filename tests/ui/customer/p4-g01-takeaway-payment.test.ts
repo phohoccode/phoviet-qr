@@ -241,12 +241,12 @@ describe("P4-G01 Acceptance: Payment Status Presentations (7 Distinct States)", 
     expect(config.badgeClass).toContain("bg-[#E8F4F0]");
   });
 
-  it("8. review_required / payment_exception: Thanh toán cần đối soát, cảnh báo không chuyển tiền lần hai", () => {
+  it("8. review_required / payment_exception: Thanh toán cần kiểm tra, cảnh báo không chuyển tiền lần hai", () => {
     const label = ORDER_STATUS_LABELS["payment_exception"];
-    expect(label).toBe("Cần đối soát thanh toán");
+    expect(label).toBe("Cần kiểm tra thanh toán");
 
     const config = getOrderStatusBadgeConfig("payment_exception");
-    expect(config.label).toBe("Cần đối soát thanh toán");
+    expect(config.label).toBe("Cần kiểm tra thanh toán");
     expect(config.badgeClass).toContain("bg-[#FFFAEB]");
 
     const subtitle = getOrderStatusSubtitle({
@@ -256,7 +256,7 @@ describe("P4-G01 Acceptance: Payment Status Presentations (7 Distinct States)", 
       itemCount: 2,
       totalVnd: 75000,
     });
-    expect(subtitle).toContain("Cần đối soát thanh toán tại quầy");
+    expect(subtitle).toContain("Cần kiểm tra thanh toán tại quầy");
   });
 
   it("9. Trạng thái chờ pending_payment KHÔNG hiển thị số FIFO giả", () => {

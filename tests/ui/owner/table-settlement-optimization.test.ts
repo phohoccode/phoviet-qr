@@ -253,7 +253,7 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     expect(htmlRelease).toContain('Lưu ý cần kiểm tra trước khi xác nhận:');
     expect(htmlRelease).toContain('Còn 2 lượt gọi chưa giao xong');
     expect(htmlRelease).toContain('Hóa đơn giá trị cao (650.000 đ)');
-    expect(htmlRelease).toContain('Xác nhận đã nhận CK &amp; Giải phóng bàn');
+    expect(htmlRelease).toContain('Xác nhận đã chuyển khoản &amp; Giải phóng bàn');
 
     const htmlHold = renderToStaticMarkup(
       React.createElement(TableSettlementDialog, {
@@ -299,7 +299,7 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     expect(htmlWithBank).toContain('190368889999');
     expect(htmlWithBank).toContain('NGUYEN VAN A');
     expect(htmlWithBank).toContain('BAN 02 8BDEDE11');
-    expect(htmlWithBank).toContain('Đối chiếu biến động số dư đúng 35.000 đ');
+    expect(htmlWithBank).toContain('Kiểm tra kỹ giao dịch đúng 35.000 đ');
 
     const htmlWithoutBank = renderToStaticMarkup(
       React.createElement(TablePaymentMethodPanel, {
@@ -315,7 +315,7 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     );
 
     expect(htmlWithoutBank).toContain('Chưa cấu hình tài khoản ngân hàng nhận VietQR');
-    expect(htmlWithoutBank).toContain('Nhập STK ngân hàng trong Cài đặt');
+    expect(htmlWithoutBank).toContain('Nhập số tài khoản trong Cài đặt để tạo mã QR tự động');
   });
 
   it('8. Thẻ Cài đặt tài khoản ngân hàng hiển thị form cấu hình 1 lần', () => {

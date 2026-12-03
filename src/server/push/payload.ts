@@ -1,6 +1,6 @@
 import type { PushEventType, PushPayload } from "@/types/contracts/push";
 
-const DEFAULT_PUSH_STORE_NAME = "Phở Việt";
+const DEFAULT_PUSH_STORE_NAME = "Quán của bạn";
 
 const PUSH_EVENT_SUFFIX: Record<PushEventType, string> = {
   dine_in_order: "Đơn Tại bàn mới",
@@ -12,11 +12,11 @@ const PUSH_EVENT_SUFFIX: Record<PushEventType, string> = {
 };
 
 const PUSH_EVENT_BODY: Record<PushEventType, (storeLabel: string) => string> = {
-  dine_in_order: () => "Có lượt gọi món mới cần xử lý trong bảng điều khiển.",
-  takeaway_paid: () => "Có đơn Mang đi đã xác nhận thanh toán cần xử lý.",
+  dine_in_order: () => "Có đơn gọi món mới cần xử lý.",
+  takeaway_paid: () => "Có đơn Mang đi đã thanh toán cần làm.",
   cash_requested: () => "Có đơn Mang đi chờ thu tiền mặt tại quầy.",
-  payment_review: () => "Có thanh toán cần kiểm tra trong bảng điều khiển.",
-  kitchen_ready: () => "Có cập nhật đơn sẵn sàng trong bảng điều khiển.",
+  payment_review: () => "Có thanh toán cần kiểm tra lại.",
+  kitchen_ready: () => "Có đơn đã sẵn sàng giao cho khách.",
   test: (storeLabel) => `Thiết bị đã nhận được thông báo thử từ ${storeLabel}.`,
 };
 

@@ -52,7 +52,7 @@ export function getAdmissionMessage(admission: OrderAdmissionView): string {
   switch (admission.reason) {
     case 'capacity':
       return isTakeaway
-        ? 'Quán đang quá tải đơn mang đi, tạm dừng nhận thêm để đảm bảo chất lượng.'
+        ? 'Quán đang quá tải đơn mang đi, tạm dừng nhận thêm.'
         : 'Quán đang quá tải tại bàn, tạm dừng nhận đơn mới.';
     case 'outside_hours':
       return isTakeaway

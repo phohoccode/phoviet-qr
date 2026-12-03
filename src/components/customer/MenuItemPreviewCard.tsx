@@ -65,7 +65,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
           ? "hover:border-[#35977D] hover:shadow-sm active:scale-[0.99]"
           : "opacity-70 bg-[#FAFAFA] cursor-default"
       } ${className}`}
-      aria-label={`${item.name}, giá ${priceInfo.displayPrice}, ${isAvailable ? "còn hàng" : "hết hàng"}`}
+      aria-label={`${item.name}, giá ${priceInfo.displayPrice}, ${isAvailable ? "đang bán" : "tạm hết"}`}
     >
       {/* Khung ảnh 1:1 tỉ lệ vuông cố định bo góc 12px chống CLS */}
       <div className="relative shrink-0 w-20 h-20 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] overflow-hidden flex items-center justify-center">
@@ -84,7 +84,6 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
         ) : (
           <div className="flex flex-col items-center justify-center text-[#727B77]">
             <Coffee className="w-6 h-6 text-[#35977D]" aria-hidden="true" />
-            <span className="text-[10px] mt-1 text-[#727B77]">Món ngon</span>
           </div>
         )}
 
@@ -94,7 +93,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
             <Badge variant="error" size="xs" className="uppercase tracking-wider">
               {priceInfo.isVariants && !priceInfo.hasActiveVariants
                 ? "Hết size"
-                : "Hết hàng"}
+                : "Tạm hết"}
             </Badge>
           </div>
         )}
@@ -188,7 +187,7 @@ const MenuItemPreviewCardComponent: React.FC<MenuItemPreviewCardProps> = ({
           <div
             className="min-w-[44px] h-11 px-2.5 rounded-xl flex items-center justify-center bg-[#F1F3F2] text-[#A0A8A5] text-xs font-medium cursor-not-allowed"
             aria-disabled="true"
-            aria-label={`${item.name} đã hết hàng`}
+            aria-label={`${item.name} tạm hết`}
           >
             <span>Hết</span>
           </div>

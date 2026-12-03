@@ -138,7 +138,7 @@ export function useWebPushCommands({
           navigator.serviceWorker.ready,
           new Promise<never>((_, reject) => {
             readyTimer = setTimeout(
-              () => reject(Error("Quá thời gian chờ Service Worker sẵn sàng.")),
+              () => reject(Error("Trình duyệt mất quá nhiều thời gian để sẵn sàng. Vui lòng thử lại.")),
               8000,
             );
           }),
@@ -158,7 +158,7 @@ export function useWebPushCommands({
       ) {
         await subscription.unsubscribe();
         if (await registration.pushManager.getSubscription())
-          throw Error("Chưa thể hủy đăng ký dùng khóa cũ. Vui lòng thử lại.");
+          throw Error("Không thể làm mới cài đặt thông báo. Vui lòng thử lại.");
         subscription = null;
       }
       if (!current()) return;
@@ -182,7 +182,7 @@ export function useWebPushCommands({
         );
       if (config.keyId && saved.deviceState.keyId !== config.keyId)
         throw Error(
-          "Khóa thông báo vừa thay đổi. Vui lòng bật lại trên thiết bị này.",
+          "Cài đặt thông báo vừa thay đổi. Vui lòng bật lại trên thiết bị này.",
         );
       // Only successful explicit enable may clear a durable disable intent.
       if (!writeDisableIntent(null)) {

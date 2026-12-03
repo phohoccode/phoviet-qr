@@ -38,7 +38,7 @@ export function useTableSessionCloseActions({
     try {
       const version = localBill?.session.version ?? session.version;
       if (!onCloseSession) {
-        throw new Error('Chưa cấu hình hàm giải phóng bàn.');
+        throw new Error('Thao tác chưa khả dụng lúc này. Vui lòng thử lại.');
       }
       const res = await onCloseSession(session.id, version, requestId);
       if (res) {

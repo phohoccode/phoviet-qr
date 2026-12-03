@@ -35,7 +35,7 @@ export const CssPhoneMockup: React.FC<CssPhoneMockupProps> = ({
           <span className="w-2 h-2 rounded-full bg-[#1D725E] animate-pulse" />
           <span className="flex items-center gap-1.5">
             <UtensilsCrossed className="w-3.5 h-3.5 text-[#1D725E]" />
-            <span>Bàn 04 · Đang dùng bữa</span>
+            <span>Bàn 04 · Đang phục vụ</span>
           </span>
         </div>
       </div>
@@ -48,10 +48,10 @@ export const CssPhoneMockup: React.FC<CssPhoneMockupProps> = ({
           </div>
           <div className="flex flex-col text-left">
             <span className="font-bold text-[#0F2D24] leading-tight">
-              Đã nhận đơn #028
+              Đơn #028
             </span>
             <span className="text-[10px] text-[#55756C] leading-tight mt-0.5">
-              Bếp đang chế biến
+              Bếp đang làm
             </span>
           </div>
         </div>
@@ -62,20 +62,20 @@ export const CssPhoneMockup: React.FC<CssPhoneMockupProps> = ({
         <div className="p-3 rounded-2xl bg-white/95 backdrop-blur-md border border-white/80 shadow-[0_8px_20px_-4px_rgba(15,45,35,0.12)] text-xs min-w-[165px]">
           <div className="flex items-center justify-between font-bold text-[#0F2D24] mb-1.5 pb-1 border-b border-[#EDF4F1]">
             <div className="flex items-center gap-1.5">
-              <span>Món đã gọi</span>
+              <span>Món đã chọn</span>
             </div>
           </div>
           <div className="space-y-1.5 text-[11px] text-[#3A534B]">
             <div className="flex justify-between items-center">
-              <span className="truncate max-w-[95px]">Cà phê sữa</span>
+              <span className="truncate max-w-[95px]">Phở bò tái chín</span>
               <strong className="text-[#0F2D24] shrink-0 font-semibold">
-                29.000đ
+                55.000đ
               </strong>
             </div>
             <div className="flex justify-between items-center">
-              <span className="truncate max-w-[95px]">Trà đào</span>
+              <span className="truncate max-w-[95px]">Quẩy giòn</span>
               <strong className="text-[#0F2D24] shrink-0 font-semibold">
-                32.000đ
+                10.000đ
               </strong>
             </div>
           </div>
@@ -134,7 +134,7 @@ export const CssPhoneMockup: React.FC<CssPhoneMockupProps> = ({
                 className="w-[110px] h-[110px] sm:w-[130px] sm:h-[130px] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
                 dangerouslySetInnerHTML={{ __html: qrSvgMarkup }}
                 role="img"
-                aria-label="Mã QR đặt món mang đi chính thức"
+                aria-label="Mã QR đặt món mang đi"
               />
             </div>
 

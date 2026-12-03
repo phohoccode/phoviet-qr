@@ -42,16 +42,16 @@ export const OrderCardPreview: React.FC<OrderCardPreviewProps> = ({
           onSelect();
         }
       }}
-      aria-label={`Đơn hàng ticket ${order.ticketNo || 'chưa cấp'}, loại ${
+      aria-label={`Đơn ${order.ticketNo || 'chờ cấp số'}, ${
         isDineIn ? order.table?.label || 'Tại bàn' : 'Mang đi'
       }, trạng thái ${order.statusLabel}`}
       aria-pressed={isSelected}
     >
-      {/* Hàng 1: Số Ticket & Trạng thái */}
+      {/* Hàng 1: Số đơn & Trạng thái */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-base font-bold text-slate-900 tabular-nums">
-            {order.ticketNo ? `#${String(order.ticketNo).padStart(3, '0')}` : 'Chưa có ticket'}
+            {order.ticketNo ? `#${String(order.ticketNo).padStart(3, '0')}` : 'Chờ cấp số'}
           </span>
 
           {/* Huy hiệu loại đơn */}

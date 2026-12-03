@@ -124,7 +124,7 @@ export function generateDailyRevenueCsv(
         pm.methodLabel ||
         (pm.paymentMethod?.toLowerCase().includes("cash") || pm.method === "cash"
           ? "Tiền mặt"
-          : "Chuyển khoản (payOS)");
+          : "Chuyển khoản QR");
       lines.push([
         escapeCsvCell(methodLabel),
         escapeCsvCell(pm.paidOrderCount ?? pm.transactionCount ?? pm.orderCount ?? 0),

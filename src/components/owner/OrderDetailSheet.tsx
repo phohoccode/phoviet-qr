@@ -194,11 +194,6 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
             </span>
           </div>
 
-          {/* Badge cảnh báo bản xem trước */}
-          <div className="p-2.5 rounded-xl bg-slate-100 border-0 text-[11px] text-slate-600 text-center font-medium">
-            Đơn đang được xử lý theo đúng thứ tự tiếp nhận
-          </div>
-
           {/* Nút hành động theo trạng thái */}
           {order.status === "preparing" && (
             <button
@@ -225,9 +220,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
             >
               <PackageCheck className="w-4 h-4" aria-hidden="true" />
               <span>
-                {isDineIn
-                  ? "Xác nhận đã phục vụ ra bàn"
-                  : "Xác minh & Đã giao món"}
+                {isDineIn ? "Đã lên món" : "Xác nhận đã giao đơn"}
               </span>
             </button>
           )}

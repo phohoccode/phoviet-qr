@@ -30,11 +30,11 @@ export function MenuItemOptionsFields({ form }: { form: Props }) {
       <div className="flex items-center justify-between gap-2">
         <div>
           <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-            Tùy chọn kèm theo ({options.length})
+            Tùy chọn thêm ({options.length})
           </h4>
           <p className="text-[10px] text-slate-500">
             Món thêm và phụ phí (ví dụ: Thêm trứng chần, Ít đá, Trân châu...).
-            Tách biệt với chọn cỡ.
+            Tách biệt với chọn size.
           </p>
         </div>
         <button

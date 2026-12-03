@@ -6,7 +6,7 @@ import { NotFoundBackButton } from "@/components/home/NotFoundBackButton";
 export const metadata: Metadata = {
   title: "Không tìm thấy trang | Phở Việt",
   description:
-    "Đường dẫn bạn truy cập không tồn tại hoặc đã thay đổi. Vui lòng quay lại trang chủ Phở Việt hoặc quét lại mã QR đặt món.",
+    "Trang bạn tìm không tồn tại hoặc đã thay đổi. Vui lòng quay lại trang chủ Phở Việt hoặc quét lại mã QR.",
   robots: {
     index: false,
     follow: true,
@@ -40,8 +40,7 @@ export default function NotFound() {
           </h1>
 
           <p className="mt-2 text-sm text-[#55605C] leading-relaxed">
-            Đường dẫn này có thể đã bị nhập sai, hết hạn hoặc không còn khả
-            dụng.
+            Đường dẫn có thể đã sai, hết hạn hoặc không còn tồn tại.
           </p>
 
           <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">

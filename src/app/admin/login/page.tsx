@@ -21,10 +21,10 @@ export default async function AdminLoginPage({
 
   if (params?.reason === "access_denied") {
     systemMessage =
-      "Tài khoản này không có quyền Super Admin. Chủ quán vui lòng đăng nhập tại /login.";
+      "Tài khoản này không có quyền quản trị hệ thống. Nếu bạn là chủ quán, hãy đăng nhập tại trang dành cho chủ quán.";
   } else if (params?.reason === "service_unavailable") {
     systemMessage =
-      "Dịch vụ xác thực tạm thời không khả dụng. Vui lòng thử lại sau.";
+      "Không thể kết nối đăng nhập lúc này. Vui lòng thử lại sau.";
   }
 
   let destination: string | undefined;
@@ -43,8 +43,8 @@ export default async function AdminLoginPage({
       systemMessage =
         error instanceof PlatformAdminAccessError &&
         error.code === "forbidden"
-          ? "Tài khoản này không có quyền Super Admin."
-          : "Dịch vụ xác thực tạm thời không khả dụng. Vui lòng thử lại sau.";
+          ? "Tài khoản này không có quyền quản trị hệ thống."
+          : "Không thể kết nối đăng nhập lúc này. Vui lòng thử lại sau.";
     }
   }
 

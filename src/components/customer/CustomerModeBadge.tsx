@@ -32,7 +32,7 @@ export const CustomerModeBadge: React.FC<CustomerModeBadgeProps> = ({
           icon={<Lock className="w-3.5 h-3.5" aria-hidden="true" />}
           className={`gap-1.5 ${className}`}
           role="status"
-          aria-label={`Ngữ cảnh gọi món: ${rawLabel} đang có khách sử dụng`}
+          aria-label={`${rawLabel} đang có khách dùng`}
         >
           {rawLabel}
         </Badge>
@@ -47,7 +47,7 @@ export const CustomerModeBadge: React.FC<CustomerModeBadgeProps> = ({
           icon={<CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
           className={`gap-1.5 ${className}`}
           role="status"
-          aria-label={`Ngữ cảnh gọi món: Bạn đang gọi món tại ${rawLabel}`}
+          aria-label={`Đang gọi món tại ${rawLabel}`}
         >
           {rawLabel}
         </Badge>
@@ -61,7 +61,7 @@ export const CustomerModeBadge: React.FC<CustomerModeBadgeProps> = ({
         icon={<MapPin className="w-3.5 h-3.5" aria-hidden="true" />}
         className={`gap-1.5 ${className}`}
         role="status"
-        aria-label={`Ngữ cảnh gọi món: ${rawLabel}`}
+        aria-label={rawLabel}
       >
         {rawLabel}
       </Badge>
@@ -75,7 +75,7 @@ export const CustomerModeBadge: React.FC<CustomerModeBadgeProps> = ({
       icon={<ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />}
       className={`gap-1.5 ${className}`}
       role="status"
-      aria-label="Ngữ cảnh gọi món: Mua mang đi"
+      aria-label="Mua mang đi"
     >
       Mang đi
     </Badge>

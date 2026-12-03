@@ -49,7 +49,7 @@ describe('P6-G02 Overload Performance & Admission UX Test Suite', () => {
         reason: 'capacity',
       };
       expect(getAdmissionMessage(takeawayPausedCapacity)).toBe(
-        'Quán đang quá tải đơn mang đi, tạm dừng nhận thêm để đảm bảo chất lượng.'
+        'Quán đang quá tải đơn mang đi, tạm dừng nhận thêm.'
       );
 
       const takeawayPausedHours: OrderAdmissionView = {

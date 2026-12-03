@@ -51,8 +51,8 @@ export const CustomerShell: React.FC<CustomerShellProps> = ({
   tableLabel,
   categories,
   items,
-  cartItemCount = 2,
-  cartTotalVnd = 67000,
+  cartItemCount = 0,
+  cartTotalVnd = 0,
   uiState = "preview",
   errorMessage,
   onRetry,
@@ -139,7 +139,7 @@ export const CustomerShell: React.FC<CustomerShellProps> = ({
             type="button"
             onClick={onOpenCart}
             className="relative w-10 h-10 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] hover:bg-[#E8F4F0] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
-            aria-label={`Mở giỏ hàng xem trước, hiện có ${cartItemCount} món`}
+            aria-label={`Mở giỏ hàng, hiện có ${cartItemCount} món`}
           >
             <ShoppingBag
               className="w-5 h-5 text-[#1D2522]"
@@ -231,7 +231,7 @@ export const CustomerShell: React.FC<CustomerShellProps> = ({
                         onClick={() => setSearchQuery("")}
                         className="mt-2 text-xs font-semibold text-[#1D725E] hover:underline"
                       >
-                        Xóa bộ lọc tìm kiếm
+                        Xóa tìm kiếm
                       </button>
                     )}
                   </div>

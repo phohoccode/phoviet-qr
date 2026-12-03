@@ -223,7 +223,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                   Tình trạng món
                 </span>
                 <Badge variant={isAvailable ? "brand" : "warning"} size="xs">
-                  {isAvailable ? "Còn phục vụ" : "Tạm hết món"}
+                  {isAvailable ? "Còn hàng" : "Tạm hết"}
                 </Badge>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -260,7 +260,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                   Hiển thị trong thực đơn
                 </span>
                 <Badge variant={isActive ? "brand" : "neutral"} size="xs">
-                  {isActive ? "Đang hiển thị" : "Đã ẩn"}
+                  {isActive ? "Đang hiện" : "Đã ẩn"}
                 </Badge>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -367,9 +367,9 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               </h4>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Bạn đang chuyển từ <strong>Nhiều cỡ</strong> sang{" "}
-              <strong>Một giá cố định</strong>. Các thông tin cỡ đã nhập sẽ
-              không xuất hiện trên thực đơn. Thay đổi chỉ được lưu khi bạn bấm
+              Bạn đang chuyển từ <strong>Nhiều size</strong> sang{" "}
+              <strong>Một giá cố định</strong>. Các size đã nhập sẽ không xuất
+              hiện trên thực đơn. Thay đổi chỉ được lưu khi bạn bấm
               &quot;Lưu&quot;.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -378,7 +378,7 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
                 onClick={handleCloseModeSwitchConfirm}
                 className="h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                Giữ nhiều cỡ
+                Giữ nhiều size
               </button>
               <button
                 type="button"

@@ -275,7 +275,7 @@ export const TablePaymentMethodPanel: React.FC<TablePaymentMethodPanelProps> = (
 
                 {bankTransferSettings.accountName && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Chủ TK</span>
+                    <span className="text-slate-500">Chủ tài khoản</span>
                     <span className="font-semibold text-slate-900 text-right truncate">
                       {bankTransferSettings.accountName}
                     </span>
@@ -290,7 +290,7 @@ export const TablePaymentMethodPanel: React.FC<TablePaymentMethodPanelProps> = (
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
-                  <span className="text-slate-500 shrink-0">Nội dung CK</span>
+                  <span className="text-slate-500 shrink-0">Nội dung chuyển khoản</span>
                   <button
                     type="button"
                     onClick={() => handleCopy('note', transferReference)}
@@ -335,14 +335,14 @@ export const TablePaymentMethodPanel: React.FC<TablePaymentMethodPanelProps> = (
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#35977D] hover:underline"
                 >
                   <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Nhập STK ngân hàng trong Cài đặt để tự sinh mã QR</span>
+                  <span>Nhập số tài khoản trong Cài đặt để tạo mã QR tự động</span>
                 </button>
               )}
             </div>
           )}
 
           <p className="text-[11px] text-slate-500 leading-snug">
-            * Đối chiếu biến động số dư đúng {formattedTotal} trên app ngân hàng trước khi bấm xác nhận.
+            * Kiểm tra kỹ giao dịch đúng {formattedTotal} trên ứng dụng ngân hàng trước khi xác nhận.
           </p>
         </div>
       )}

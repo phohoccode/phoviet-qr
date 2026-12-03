@@ -30,12 +30,11 @@ export const CounterSupportSection: React.FC = () => {
 
             <div>
               <h2 className="text-base sm:text-lg font-bold text-[#1D2522]">
-                Không có điện thoại? Nhân viên Phở Việt luôn sẵn sàng hỗ trợ.
+                Không có điện thoại hoặc cần hỗ trợ?
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-[#55605C] leading-relaxed max-w-2xl">
-                Nếu bạn không mang theo điện thoại, điện thoại hết pin hoặc chưa
-                quen thao tác, đừng ngần ngại đến quầy thu ngân. Nhân viên quán
-                luôn sẵn sàng hỗ trợ bạn chọn món và nhận tiền mặt trực tiếp.
+                Bạn có thể đến thẳng quầy thu ngân để nhân viên giúp chọn món và
+                thanh toán tiền mặt trực tiếp.
               </p>
             </div>
           </div>

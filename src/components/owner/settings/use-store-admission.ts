@@ -235,7 +235,7 @@ export function useStoreAdmission({
         setUncertainCommand(cmd);
         setStatusFeedback({
           type: "warning",
-          text: 'Lỗi mạng khi cập nhật trạng thái nhận đơn. Bấm "Thử lại" để tiếp tục yêu cầu với đúng mã ban đầu.',
+          text: 'Lỗi mạng khi cập nhật trạng thái nhận đơn. Vui lòng bấm "Thử lại".',
           canRetry: true,
         });
       }
@@ -315,7 +315,7 @@ export function useStoreAdmission({
         } catch {
           // ignore
         }
-        const text = "Phiên bản cài đặt đã thay đổi. Đã tải lại dữ liệu mới nhất.";
+        const text = "Cài đặt vừa được cập nhật ở nơi khác. Đã tải lại trạng thái mới nhất.";
         setStatusFeedback({ type: "error", text });
         iosToast.error(text);
       } else {

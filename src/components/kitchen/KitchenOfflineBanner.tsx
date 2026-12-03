@@ -41,11 +41,11 @@ export const KitchenOfflineBanner: React.FC<KitchenOfflineBannerProps> = ({
           Mất kết nối — dữ liệu có thể chưa cập nhật.{' '}
           {formattedTime ? (
             <span className="font-normal text-[#912018]/90">
-              Đang hiển thị bản chụp lúc {formattedTime}. Hệ thống đang tự động kết nối lại.
+              Đang hiển thị dữ liệu lúc {formattedTime} và tự động kết nối lại.
             </span>
           ) : (
             <span className="font-normal text-[#912018]/90">
-              Đang thử kết nối lại với hệ thống...
+              Đang kết nối lại...
             </span>
           )}
         </span>

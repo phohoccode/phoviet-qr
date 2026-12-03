@@ -300,9 +300,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                   <Coffee className="w-8 h-8" aria-hidden="true" />
                 </div>
                 <span className="text-xs font-medium text-[#727B77] mt-2">
-                  {storeName?.trim()
-                    ? `${storeName.trim()} · Món ngon`
-                    : "Thực đơn · Món ngon"}
+                  {storeName?.trim() || "Chưa có hình ảnh"}
                 </span>
               </div>
             )}
@@ -312,8 +310,8 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
               <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center">
                 <Badge variant="error" size="md" className="uppercase tracking-wider">
                   {isVariantsMode && activeVariants.length === 0
-                    ? "Tạm hết các cỡ hôm nay"
-                    : "Tạm hết món hôm nay"}
+                    ? "Tạm hết các size"
+                    : "Tạm hết món"}
                 </Badge>
               </div>
             )}
@@ -431,7 +429,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                           </span>
                           {!isVarActive && (
                             <Badge variant="error" size="xs">
-                              Hết cỡ
+                              Hết size
                             </Badge>
                           )}
                         </div>
@@ -450,7 +448,6 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                 <h3 className="text-xs font-bold text-[#1D2522] uppercase tracking-wider">
                   Tùy chọn thêm
                 </h3>
-                <span className="text-[11px] text-[#727B77]">Tùy chọn</span>
               </div>
 
               <div
@@ -538,7 +535,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                 Số lượng
               </span>
               <span className="text-[11px] text-[#727B77]">
-                Tối đa 99 phần mỗi lượt
+                Tối đa 99 phần
               </span>
             </div>
 
@@ -577,8 +574,8 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                 aria-hidden="true"
               />
               <span>
-                Món sẽ được thêm vào giỏ hàng. Bạn cần xác thực mã phiên bàn
-                trước khi gửi đơn đặt món.
+                Món sẽ được thêm vào giỏ. Bạn cần nhập mã PIN bàn trước khi gửi
+                đơn.
               </span>
             </div>
           )}
@@ -632,18 +629,18 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
             ) : !isAvailableOverall ? (
               <span>
                 {isVariantsMode && activeVariants.length === 0
-                  ? "Món chưa có cỡ đang bán"
-                  : "Món ăn hiện đã hết hàng"}
+                  ? "Món chưa có size bán"
+                  : "Món hiện đã hết"}
               </span>
             ) : !isVariantSelectionValid ? (
-              <span>Vui lòng chọn cỡ trước khi thêm</span>
+              <span>Vui lòng chọn size trước khi thêm</span>
             ) : !canAddToCart ? (
               <span>
                 {isCheckoutPending
-                  ? "Bàn đang được thanh toán"
+                  ? "Bàn đang thanh toán"
                   : isTableVerified || isTakeaway
                     ? "Quán đang tạm dừng nhận đơn"
-                    : "Cần xác nhận bàn để chọn món"}
+                    : "Cần xác nhận bàn để đặt món"}
               </span>
             ) : (
               <>

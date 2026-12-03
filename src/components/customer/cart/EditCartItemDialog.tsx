@@ -227,7 +227,7 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label htmlFor="edit-item-note" className="text-xs font-bold text-[#1D2522]">
-                Ghi chú cho bếp:
+                Ghi chú cho món ăn
               </label>
               <span className="text-[10px] text-[#727B77]">{note.length}/500</span>
             </div>
@@ -235,7 +235,7 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
               id="edit-item-note"
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 500))}
-              placeholder="VD: Không hành, ít đá, nhiều tương..."
+              placeholder="Ví dụ: ít đường, ít đá, không hành..."
               rows={2}
               className="w-full p-2.5 rounded-xl border border-[#E9ECEA] bg-[#F7F8F7] text-xs text-[#1D2522] focus:bg-white focus:outline-none focus:border-[#1D725E]"
             />

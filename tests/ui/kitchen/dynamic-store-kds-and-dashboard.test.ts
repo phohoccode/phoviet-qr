@@ -293,7 +293,7 @@ describe('Phase 3: Multi-store dynamic Dashboard, Printing, KDS, and Customer QR
         onClose: () => {},
       }),
     );
-    expect(detailHtml).toContain('Tiệm Trà Sữa May · Món ngon');
+    expect(detailHtml).toContain('Tiệm Trà Sữa May');
     expect(detailHtml).not.toContain('Phở Việt QR');
 
     const settingsHtml = renderToStaticMarkup(
@@ -304,12 +304,12 @@ describe('Phase 3: Multi-store dynamic Dashboard, Printing, KDS, and Customer QR
       }),
     );
     expect(settingsHtml).toContain('Quán Lẩu / Nướng / Quán ăn');
-    expect(settingsHtml).toContain('Bếp nóng &amp; Lẩu (kitchen)');
-    expect(settingsHtml).toContain('Bếp nướng (grill)');
-    expect(settingsHtml).toContain('Quầy bia &amp; nước (bar)');
+    expect(settingsHtml).toContain('Bếp nóng &amp; Lẩu');
+    expect(settingsHtml).toContain('Bếp nướng');
+    expect(settingsHtml).toContain('Quầy bia &amp; nước');
     expect(settingsHtml).toContain('Lẩu Nướng Phố');
     expect(settingsHtml).toContain('owner-station-label-kitchen');
-    expect(settingsHtml).toContain('Chia quầy KDS');
+    expect(settingsHtml).toContain('Chia quầy chế biến');
     expect(settingsHtml).toContain('role="switch"');
 
     const editCatHtml = renderToStaticMarkup(
@@ -331,8 +331,8 @@ describe('Phase 3: Multi-store dynamic Dashboard, Printing, KDS, and Customer QR
     expect(editCatHtml).toContain('Chỉnh sửa danh mục');
     expect(editCatHtml).toContain('Lưu thay đổi');
     expect(editCatHtml).toContain('Trà Sữa Signature');
-    expect(editCatHtml).toContain('Quầy pha chế (bar)');
-    expect(editCatHtml).toContain('Quầy bánh (pastry)');
+    expect(editCatHtml).toContain('Quầy pha chế');
+    expect(editCatHtml).toContain('Quầy bánh');
 
     const splitDisabledKdsHtml = renderToStaticMarkup(
       React.createElement(KitchenDisplayView, {

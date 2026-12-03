@@ -238,7 +238,7 @@ export const getOrderStatusBadgeConfig = (
       };
     case 'payment_exception':
       return {
-        label: canonicalLabel, // 'Cần đối soát thanh toán'
+        label: canonicalLabel, // 'Cần kiểm tra thanh toán'
         variant: 'warning',
         badgeClass: `${BADGE_SURFACE_CLASS} ${BADGE_VARIANT_STYLES.warning}`,
         isCompleted: false,
@@ -276,7 +276,7 @@ export const getOrderStatusSubtitle = (
     case 'pending_payment':
       return `${prefix}${count} phần món · Chờ thanh toán VietQR`;
     case 'payment_exception':
-      return `${prefix}Cần đối soát thanh toán tại quầy`;
+      return `${prefix}Cần kiểm tra thanh toán tại quầy`;
     case 'cancelled':
       return `${prefix}Đơn hàng đã được quán hủy`;
     case 'accepted':

@@ -135,20 +135,20 @@ export const CloseEmptySessionDialog: React.FC<
           className="space-y-2.5 text-xs text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200"
         >
           <div className="flex items-center gap-1.5 font-semibold text-slate-900">
-            <span>Xác nhận thông tin phiên bàn:</span>
+            <span>Xác nhận đóng bàn trống:</span>
           </div>
           <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-relaxed">
-            <li>Phiên bàn hiện tại chưa phát sinh đơn hàng nào (0 món).</li>
+            <li>Bàn hiện chưa có món nào.</li>
             <li>
-              Mã PIN và quyền truy cập QR Quick của khách tại phiên này sẽ{" "}
+              Mã PIN và quyền đặt món của khách tại bàn sẽ{" "}
               <strong className="text-rose-600">
                 hết hiệu lực ngay lập tức
               </strong>
               .
             </li>
             <li>
-              Bàn sẽ trở lại trạng thái <strong>Bàn trống</strong> để mở phiên
-              mới và cấp mã PIN mới.
+              Bàn sẽ chuyển về trạng thái <strong>Bàn trống</strong> để đón
+              khách mới.
             </li>
           </ul>
         </div>

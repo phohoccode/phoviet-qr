@@ -56,7 +56,7 @@ it("payload copies contain no dynamic customer/order data and cash request never
  expect(customTest.title).toBe("Tiệm Trà Sữa May · Thông báo thử");
  expect(customTest.body).toContain("Tiệm Trà Sữa May");
  const fallback=pushPayload(randomUUID(),"dine_in_order",new Date().toISOString(),"   ");
- expect(fallback.title).toBe("Phở Việt · Đơn Tại bàn mới");
+ expect(fallback.title).toBe("Quán của bạn · Đơn Tại bàn mới");
 });
 function swHarness() {
  const handlers: Record<string,(e:unknown)=>void>={}, show=vi.fn().mockResolvedValue(undefined), focus=vi.fn(), navigate=vi.fn(), open=vi.fn(), message=vi.fn();

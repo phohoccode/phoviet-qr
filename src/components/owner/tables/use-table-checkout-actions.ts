@@ -117,7 +117,7 @@ export function useTableCheckoutActions({
       const version = localBill?.session.version ?? session.version;
       const billVersion = String(localBill?.billVersion ?? '');
       if (!onBeginCheckout) {
-        throw new Error('Chưa cấu hình hàm bắt đầu chốt hóa đơn.');
+        throw new Error('Thao tác chưa khả dụng lúc này. Vui lòng thử lại.');
       }
       const res = await onBeginCheckout(session.id, version, billVersion, requestId);
       if (res) {
@@ -161,7 +161,7 @@ export function useTableCheckoutActions({
     try {
       const version = localBill?.session.version ?? session.version;
       if (!onCancelCheckout) {
-        throw new Error('Chưa cấu hình hàm hủy chốt hóa đơn.');
+        throw new Error('Thao tác chưa khả dụng lúc này. Vui lòng thử lại.');
       }
       const res = await onCancelCheckout(session.id, version, requestId);
       if (res) {
@@ -222,7 +222,7 @@ export function useTableCheckoutActions({
     let settledBill: TableBillView | null = null;
     try {
       if (!onConfirmSettlement) {
-        throw new Error('Chưa cấu hình hàm xác nhận thanh toán.');
+        throw new Error('Thao tác chưa khả dụng lúc này. Vui lòng thử lại.');
       }
       const res = await onConfirmSettlement(
         session.id,

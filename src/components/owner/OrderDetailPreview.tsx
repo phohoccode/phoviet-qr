@@ -45,7 +45,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
           Chưa chọn đơn hàng
         </p>
         <p className="text-xs text-slate-500 mt-1">
-          Chọn một đơn từ danh sách bên trái để xem chi tiết và xử lý món.
+          Chọn một đơn từ danh sách để xem chi tiết.
         </p>
       </div>
     );
@@ -146,7 +146,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
           <div className="mt-4 p-3 bg-[#FEF6EE] border border-[#F9DBAF] rounded-xl text-xs text-[#8A4D00]">
             <p className="font-semibold flex items-center gap-1 mb-0.5">
               <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Ghi chú từ khách hàng:</span>
+              <span>Ghi chú từ khách:</span>
             </p>
             <p>{order.note}</p>
           </div>
@@ -162,11 +162,6 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
           </span>
         </div>
 
-        {/* Thông báo bản xem trước */}
-        <div className="p-2.5 rounded-xl bg-slate-100 border-0 text-[11px] text-slate-600 text-center font-medium">
-          Đơn đang được xử lý theo đúng thứ tự tiếp nhận
-        </div>
-
         {/* Nút hành động hợp lệ theo từng trạng thái */}
         {order.status === "preparing" && (
           <button
@@ -175,7 +170,7 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
             className="w-full h-11 bg-[#35977D] hover:bg-[#2B836B] text-white rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
           >
             <Bell className="w-4 h-4" aria-hidden="true" />
-            <span>Đánh dấu món đã sẵn sàng</span>
+            <span>Đánh dấu sẵn sàng</span>
           </button>
         )}
 
@@ -187,18 +182,15 @@ export const OrderDetailPreview: React.FC<OrderDetailPreviewProps> = ({
           >
             <PackageCheck className="w-4 h-4" aria-hidden="true" />
             <span>
-              {isDineIn
-                ? "Xác nhận đã phục vụ ra bàn"
-                : "Xác minh & Đã giao món"}
+              {isDineIn ? "Đã lên món" : "Xác nhận đã giao đơn"}
             </span>
           </button>
         )}
 
         {order.status === "accepted" && (
           <div className="p-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs text-center">
-            Đơn đang ở hàng đợi chờ làm. Bấm{" "}
-            <strong className="text-slate-900">&ldquo;Nhận đơn tiếp theo&rdquo;</strong> để tiếp nhận chế
-            biến.
+            Đơn đang chờ làm. Bấm{" "}
+            <strong className="text-slate-900">&ldquo;Nhận đơn tiếp theo&rdquo;</strong> để bắt đầu.
           </div>
         )}
 

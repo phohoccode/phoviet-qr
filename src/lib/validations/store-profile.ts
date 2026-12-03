@@ -56,7 +56,7 @@ export const storeKitchenProfileSchema = z
         keys.includes(kitchen.defaultStationKey)
       );
     },
-    "Mã trạm mặc định và danh sách trạm bếp phải duy nhất và khớp nhau.",
+    "Mã khu vực mặc định phải nằm trong danh sách và không trùng lặp.",
   );
 
 export const storeFeaturesProfileSchema = z.strictObject({
@@ -139,7 +139,7 @@ export const storeLogoUrlSchema = z
     } catch {
       return false;
     }
-  }, "Logo phải là đường dẫn nội bộ hợp lệ hoặc URL HTTPS.");
+  }, "Đường dẫn logo không hợp lệ.");
 
 export const ownerKitchenStationPatchSchema = z
   .object({
@@ -192,7 +192,7 @@ export const ownerStoreProfilePatchSchema = z
       value.branding !== undefined ||
       value.kitchen?.stations !== undefined ||
       value.features?.enableStationSplit !== undefined,
-    "Cần ít nhất một thông tin quán, nhận diện hoặc cấu hình bếp để cập nhật.",
+    "Vui lòng chọn ít nhất một thông tin quán cần cập nhật.",
   );
 
 export type OwnerStoreProfilePatch = z.infer<typeof ownerStoreProfilePatchSchema>;

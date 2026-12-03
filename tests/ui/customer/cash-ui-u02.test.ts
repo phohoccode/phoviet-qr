@@ -92,7 +92,7 @@ describe('CASH UI U02: Acceptance & Regression Suite', () => {
       expect(html).toContain('Thanh toán VietQR');
       expect(html).toContain('Thanh toán tiền mặt tại quầy');
       expect(html).toContain('Chọn tiền mặt');
-      expect(html).toContain('Tôi đã chuyển khoản / Kiểm tra trạng thái');
+      expect(html).toContain('Tôi đã chuyển khoản');
     });
 
     it('ẩn tùy chọn "Thanh toán tiền mặt tại quầy" khi quán tắt enableCashTakeaway', () => {
@@ -116,9 +116,9 @@ describe('CASH UI U02: Acceptance & Regression Suite', () => {
         })
       );
       expect(html).toContain('Thanh toán tiền mặt');
-      expect(html).toContain('Vui lòng thanh toán trực tiếp cho chủ quán. Đơn sẽ được xác nhận sau khi chủ quán nhận đủ tiền mặt.');
-      expect(html).toContain('Chờ chủ quán xác nhận đã nhận tiền mặt');
-      expect(html).toContain('Tôi đã gửi tiền mặt / Kiểm tra trạng thái');
+      expect(html).toContain('Vui lòng gửi tiền mặt cho nhân viên thu ngân');
+      expect(html).toContain('Đang chờ thu ngân xác nhận tiền mặt');
+      expect(html).toContain('Tôi đã trả tiền mặt');
       expect(html).toContain('29.000 đ');
     });
 

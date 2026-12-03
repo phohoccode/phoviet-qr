@@ -374,8 +374,8 @@ export const KitchenDisplayView: React.FC<KitchenDisplayViewProps> = ({
             {filteredOrders.length >= 5 && (
               <div className="w-full flex items-center justify-between text-xs font-semibold text-slate-500 pb-2.5 px-1 select-none">
                 <span>
-                  Hiển thị {filteredOrders.length} phiếu chế biến (Thứ tự tiếp
-                  nhận FIFO)
+                  Hiển thị {filteredOrders.length} phiếu chế biến (theo thứ tự
+                  vào bếp)
                 </span>
                 <span className="hidden sm:inline">
                   Thứ tự ưu tiên từ trái sang phải

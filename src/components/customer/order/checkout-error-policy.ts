@@ -20,8 +20,8 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
   if (!(error instanceof OrderApiError)) {
     return { intent: 'keep', error: {
       message: isOffline
-        ? 'Không có kết nối Internet. Vui lòng kiểm tra lại kết nối mạng rồi bấm "Kiểm tra lại / Thử lại".'
-        : 'Kết nối với quán bị gián đoạn khi tiếp nhận đơn. Chưa rõ quán đã nhận đơn hay chưa. Bạn có thể bấm "Kiểm tra lại / Thử lại" để xác nhận lại đơn.',
+        ? 'Mất kết nối mạng. Vui lòng kiểm tra mạng rồi bấm "Kiểm tra lại trạng thái đơn".'
+        : 'Kết nối bị gián đoạn khi gửi đơn. Bấm "Kiểm tra lại trạng thái đơn" để kiểm tra lại mà không lo gửi trùng.',
       canRetrySameKey: true,
     } };
   }
@@ -31,7 +31,7 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
   if (code === 'PAYMENT_PROVIDER_UNAVAILABLE' || statusHttp === 503) {
     return { intent: 'clear-storage', error: {
       code,
-      message: 'Cổng thanh toán mang đi của quán đang bảo trì hoặc chưa sẵn sàng. Quý khách vui lòng gọi món trực tiếp tại quầy thu ngân.',
+      message: 'Thanh toán trực tuyến tạm thời chưa sẵn sàng. Bạn vui lòng đặt món trực tiếp tại quầy.',
       canRetrySameKey: false,
     } };
   }
@@ -39,7 +39,7 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
     return { intent: 'keep', error: {
       code,
       message:
-        'Kết nối với quán bị gián đoạn khi tiếp nhận đơn. Chưa rõ quán đã nhận đơn hay chưa. Bạn có thể bấm "Kiểm tra lại / Thử lại" để xác nhận lại đơn.',
+        'Kết nối bị gián đoạn khi gửi đơn. Bấm "Kiểm tra lại trạng thái đơn" để kiểm tra lại mà không lo gửi trùng.',
       canRetrySameKey: true,
     } };
   }
@@ -47,7 +47,7 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
   if (code === 'TABLE_IN_USE') {
     return { intent: 'clear-storage', error: {
       code,
-      message: 'Bàn này đã có khách đặt món. Vui lòng liên hệ quán để được hỗ trợ.',
+      message: 'Bàn này đã có người đặt món. Vui lòng liên hệ nhân viên để được hỗ trợ.',
       isTableInUse: true,
       canRetrySameKey: false,
     } };
@@ -66,7 +66,7 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
   if (code === 'SESSION_CLOSED') {
     return { intent: 'clear-storage', error: {
       code,
-      message: 'Phiên bàn đã kết thúc, hãy quét lại mã khi quán mở phiên mới.',
+      message: 'Lượt phục vụ tại bàn đã kết thúc. Vui lòng quét lại mã QR trên bàn.',
       isSessionError: true,
       canRetrySameKey: false,
     } };
@@ -74,7 +74,7 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
   if (code === 'GUEST_GRANT_EXPIRED') {
     return { intent: 'clear-storage', error: {
       code,
-      message: 'Phiên xác minh đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ khôi phục quyền gọi món.',
+      message: 'Lượt xác nhận đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ.',
       isGrantExpired: true,
       canRetrySameKey: false,
     } };
@@ -87,7 +87,7 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
   ) {
     return { intent: 'clear-storage', error: {
       code,
-      message: 'Phiên bàn đã hết hạn hoặc chưa được xác thực. Vui lòng xác thực lại mã bàn.',
+      message: 'Vui lòng nhập lại mã PIN bàn để tiếp tục.',
       isSessionError: true,
       canRetrySameKey: false,
     } };
@@ -95,14 +95,14 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
   if (code === 'STORE_NOT_ACCEPTING_ORDERS') {
     return { intent: 'clear-storage', error: {
       code,
-      message: 'Quán đang tạm ngưng nhận đơn đặt món mới. Quý khách vui lòng liên hệ nhân viên.',
+      message: 'Quán đang tạm dừng nhận đơn mới. Vui lòng liên hệ nhân viên.',
       canRetrySameKey: false,
     } };
   }
   if (code === 'INVALID_STATE_TRANSITION') {
     return { intent: 'clear-storage', error: {
       code,
-      message: 'Trạng thái đơn không hợp lệ để xử lý tiếp. Quý khách vui lòng kiểm tra lại giỏ hàng hoặc liên hệ thu ngân.',
+      message: 'Không thể xử lý đơn lúc này. Vui lòng kiểm tra lại giỏ hàng hoặc báo nhân viên.',
       canRetrySameKey: false,
     } };
   }
@@ -116,10 +116,10 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
       code,
       message:
         code === 'PRICE_CHANGED'
-          ? 'Giá món ăn đã được cập nhật trên thực đơn của quán. Vui lòng kiểm tra lại giỏ hàng.'
+          ? 'Giá món ăn vừa được cập nhật. Vui lòng kiểm tra lại giỏ hàng.'
           : code === 'OUT_OF_STOCK'
-            ? 'Một số món hoặc tùy chọn đã hết hàng. Vui lòng kiểm tra lại giỏ hàng.'
-            : 'Dữ liệu đơn hàng không hợp lệ hoặc thực đơn đã cập nhật. Vui lòng kiểm tra lại giỏ hàng.',
+            ? 'Một số món hoặc tùy chọn đã hết. Vui lòng kiểm tra lại giỏ hàng.'
+            : 'Thực đơn vừa thay đổi. Vui lòng kiểm tra lại giỏ hàng.',
       isMenuError: true,
       canRetrySameKey: false,
     } };
@@ -128,7 +128,7 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
     return { intent: 'clear-storage', error: {
       code,
       message:
-        'Yêu cầu bị xung đột dữ liệu với lần gửi trước đó. Vui lòng kiểm tra lại đơn món.',
+        'Đơn hàng vừa có thay đổi. Vui lòng kiểm tra lại giỏ hàng.',
       canRetrySameKey: false,
     } };
   }

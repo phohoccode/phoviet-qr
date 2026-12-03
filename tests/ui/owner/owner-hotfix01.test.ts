@@ -227,7 +227,7 @@ describe('OWNER HOTFIX 01 — UI Unit & Acceptance Tests', () => {
       // Khung upload
       expect(html).toContain('Hình ảnh món ăn');
       expect(html).toContain('Chọn ảnh từ thiết bị');
-      expect(html).toContain('Kéo thả hoặc bấm để duyệt file');
+      expect(html).toContain('Kéo thả hoặc bấm để chọn ảnh');
       expect(html).toContain('JPG, PNG, WebP · Tối đa 5 MB');
 
       // Hidden file input
@@ -247,7 +247,7 @@ describe('OWNER HOTFIX 01 — UI Unit & Acceptance Tests', () => {
 
       // Hiển thị thông tin ảnh hiện tại
       expect(html).toContain('Ảnh món hiện tại');
-      expect(html).toContain('Đã lưu trên hệ thống');
+      expect(html).toContain('Ảnh đã lưu');
       expect(html).toContain('Thay ảnh');
       expect(html).toContain('Bỏ ảnh');
     });

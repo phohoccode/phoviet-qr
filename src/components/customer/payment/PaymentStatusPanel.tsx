@@ -90,7 +90,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
                   Đang chờ thanh toán
                 </span>
                 <span className="text-[11px] text-[#026AA2]/80">
-                  Hệ thống đang đợi xác nhận từ ngân hàng
+                  Đang chờ xác nhận từ ngân hàng
                 </span>
               </div>
             </div>
@@ -143,8 +143,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               Đã nhận thanh toán thành công!
             </h3>
             <p className="text-xs text-[#027A48] mt-1 leading-relaxed">
-              Đơn hàng mang đi của bạn đã được chuyển vào hàng đợi chế biến của
-              quán.
+              Đơn mang đi của bạn đã được chuyển đến bếp.
             </p>
           </div>
 
@@ -152,7 +151,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
           {ticketNo !== null && ticketNo !== undefined && ticketNo > 0 ? (
             <div className="p-3 bg-white rounded-2xl border border-[#ABEFC6] max-w-xs mx-auto">
               <span className="text-[11px] font-bold text-[#727B77] uppercase tracking-wider block">
-                Số thứ tự nhận món
+                Số phiếu
               </span>
               <span className="text-3xl font-extrabold text-[#1D725E] tracking-tight block mt-0.5">
                 #{String(ticketNo).padStart(3, "0")}
@@ -161,7 +160,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
           ) : (
             <div className="p-2.5 bg-white/80 rounded-xl border border-[#ABEFC6] text-xs text-[#027A48] inline-flex items-center gap-1.5">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Đang kết nối để nhận số thứ tự từ quán...</span>
+              <span>Đang lấy số phiếu...</span>
             </div>
           )}
         </div>
@@ -182,11 +181,8 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
               </span>
               <p className="text-xs text-[#B42318] mt-1 leading-relaxed">
                 Đơn hàng{" "}
-                <span className="font-bold">
-                  chưa được ghi nhận vào hàng đợi
-                </span>{" "}
-                của quán. Quý khách vui lòng không chuyển khoản vào mã cũ và hãy
-                tạo yêu cầu thanh toán mới.
+                <span className="font-bold">chưa được gửi đến bếp</span>. Vui
+                lòng không chuyển khoản vào mã cũ và tạo yêu cầu thanh toán mới.
               </p>
             </div>
           </div>
@@ -267,19 +263,18 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
             </div>
             <div className="flex-1">
               <span className="text-xs font-bold text-[#B54708] uppercase tracking-wide block">
-                Thanh toán cần đối soát
+                Giao dịch cần kiểm tra
               </span>
               <p className="text-xs text-[#8A4D00] mt-1 leading-relaxed">
-                Giao dịch của quý khách có thông tin cần được kiểm tra lại. Quý
-                khách vui lòng{" "}
+                Giao dịch của bạn cần được kiểm tra lại. Vui lòng{" "}
                 <span className="font-bold underline text-[#B54708]">
                   KHÔNG chuyển khoản lần hai
                 </span>
                 .
               </p>
               <p className="text-xs text-[#8A4D00] mt-1.5 leading-relaxed">
-                Xin vui lòng đến quầy thu ngân của quán hoặc liên hệ nhân viên
-                để được kiểm tra và tiếp nhận đơn ngay.
+                Vui lòng đến quầy thu ngân hoặc báo nhân viên để kiểm tra và
+                xác nhận đơn ngay.
               </p>
             </div>
           </div>
@@ -292,7 +287,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
                 className="w-full sm:w-auto sm:flex-1 h-11 shrink-0 px-4 rounded-xl bg-[#B54708] hover:bg-[#93370D] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-98 shadow-xs"
               >
                 <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                <span>Đến quầy thu ngân đối soát</span>
+                <span>Đến quầy thu ngân kiểm tra</span>
               </button>
             )}
 

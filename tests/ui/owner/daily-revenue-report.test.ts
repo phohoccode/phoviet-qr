@@ -307,7 +307,7 @@ describe('Daily Revenue — Category Table Component', () => {
       })
     );
 
-    expect(html).toContain('Tỷ trọng (%) được tính trên tổng thực thu đã phân bổ cho các danh mục');
+    expect(html).toContain('Tỷ trọng (%) được tính trên tổng doanh thu các danh mục');
     expect(html).toContain('1.210.000 ₫');
     expect(html).toContain('chênh lệch');
   });
@@ -399,8 +399,8 @@ describe('Daily Revenue — Report View Initial & Future Date States', () => {
       })
     );
 
-    expect(html).toContain('ở tương lai');
-    expect(html).toContain('Hệ thống chỉ thống kê doanh thu cho các ngày kinh doanh đã diễn ra');
+    expect(html).toContain('Chưa có dữ liệu cho ngày');
+    expect(html).toContain('Báo cáo chỉ thống kê từ hôm nay');
     expect(html).toContain('Xem hôm nay');
   });
 
@@ -418,6 +418,6 @@ describe('Daily Revenue — Report View Initial & Future Date States', () => {
     expect(html).toContain('Tại bàn');
     expect(html).toContain('Mang đi');
     expect(html).toContain('Làm mới');
-    expect(html).toContain('Xuất CSV');
+    expect(html).toContain('Xuất file');
   });
 });

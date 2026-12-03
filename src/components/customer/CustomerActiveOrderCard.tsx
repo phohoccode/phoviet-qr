@@ -81,7 +81,7 @@ export function CustomerActiveOrderCard({
             </div>
             <p className="text-[11px] text-[#55605C] truncate mt-0.5">
               {isMultiOrder
-                ? `${displayTable} · ${ordersCount} lượt trong phiên hiện tại`
+                ? `${displayTable} · ${ordersCount} lượt gọi món`
                 : getOrderStatusSubtitle(activeOrder, true)}
             </p>
           </div>
@@ -98,7 +98,7 @@ export function CustomerActiveOrderCard({
                 : "bg-[#1D725E] hover:bg-[#165B4B]"
           }`}
         >
-          <span>{isMultiOrder ? "Xem các lượt gọi" : "Xem đơn"}</span>
+          <span>{isMultiOrder ? "Xem chi tiết" : "Xem đơn"}</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>

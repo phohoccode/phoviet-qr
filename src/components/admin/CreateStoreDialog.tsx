@@ -179,7 +179,8 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                 Tạo quán mới theo mô hình
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Chọn loại quán để tự động nạp cấu hình bếp, tính năng và dữ liệu mẫu.
+                Chọn loại quán để thiết lập sẵn khu vực bếp, tính năng và dữ liệu
+                mẫu.
               </p>
             </div>
           </div>
@@ -219,7 +220,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                   value={name}
                   disabled={isSubmitting}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="VD: Cà phê Mộc Sài Gòn"
+                  placeholder="Nhập tên quán"
                   required
                 />
               </div>
@@ -232,7 +233,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                   value={slug}
                   disabled={isSubmitting}
                   onChange={(e) => setSlug(e.target.value)}
-                  placeholder="vd: cafe-moc-saigon"
+                  placeholder="duong-dan-quan"
                 />
               </div>
             </div>
@@ -241,14 +242,14 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
             <div className="py-4 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Loại quán (Preset)
+                  Mô hình quán
                 </label>
                 {selectedPreset && (
                   <span className="text-[11px] text-slate-500">
-                    Trạm mặc định:{" "}
+                    Khu vực mặc định:{" "}
                     <strong className="font-semibold text-slate-700">
                       {selectedPreset.defaultProfile.kitchen.stations
-                        .map((st) => `${st.label} (${st.key})`)
+                        .map((st) => st.label)
                         .join(" · ")}
                     </strong>
                   </span>
@@ -301,7 +302,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                 checked={seedSampleMenu}
                 disabled={isSubmitting}
                 onCheckedChange={setSeedSampleMenu}
-                label="Seed thực đơn mẫu theo loại quán"
+                label="Tạo sẵn thực đơn mẫu theo mô hình quán"
               />
             </div>
 
@@ -313,7 +314,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                 onCheckedChange={setCreateOwner}
                 label={
                   <span className="block text-xs font-bold leading-4 text-slate-900">
-                    Cấp tài khoản Chủ quán (1 quán = 1 chủ)
+                    Cấp tài khoản Chủ quán
                   </span>
                 }
               />
@@ -324,7 +325,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                     disabled={isSubmitting}
                     value={ownerEmail}
                     onChange={(e) => setOwnerEmail(e.target.value)}
-                    placeholder="owner@quancafe.vn"
+                    placeholder="Email chủ quán"
                     leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
                   />
                   <Input
@@ -332,7 +333,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                     disabled={isSubmitting}
                     value={ownerPassword}
                     onChange={(e) => setOwnerPassword(e.target.value)}
-                    placeholder="Mật khẩu (>= 8 ký tự)"
+                    placeholder="Mật khẩu (tối thiểu 8 ký tự)"
                     leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
                     rightIconClassName="right-1"
                     rightIcon={
@@ -364,7 +365,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                 onCheckedChange={setCreateKds}
                 label={
                   <span className="block text-xs font-bold leading-4 text-slate-900">
-                    Cấp sẵn tài khoản màn hình Kitchen (tùy chọn)
+                    Cấp sẵn tài khoản Màn hình bếp (tùy chọn)
                   </span>
                 }
               />
@@ -375,7 +376,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                     disabled={isSubmitting}
                     value={kdsEmail}
                     onChange={(e) => setKdsEmail(e.target.value)}
-                    placeholder="kds@quancafe.vn"
+                    placeholder="Email màn hình bếp"
                     leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
                   />
                   <Input
@@ -383,7 +384,7 @@ export const CreateStoreDialog: React.FC<CreateStoreDialogProps> = ({
                     disabled={isSubmitting}
                     value={kdsPassword}
                     onChange={(e) => setKdsPassword(e.target.value)}
-                    placeholder="Mật khẩu KDS (>= 12 ký tự)"
+                    placeholder="Mật khẩu (tối thiểu 12 ký tự)"
                     leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
                     rightIconClassName="right-1"
                     rightIcon={

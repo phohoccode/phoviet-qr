@@ -110,7 +110,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
           </h3>
         </div>
       }
-      description="Khách quét mã này tại quầy để mở thực đơn và đặt món mang về không cần mã phiên bàn."
+      description="Khách quét mã này tại quầy để mở thực đơn và đặt món mang về."
       className={`${className} ${semanticBorderClass}`.trim()}
       headerAction={
         currentQr && (
@@ -140,7 +140,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
             role="alert"
             className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex flex-wrap items-center justify-between gap-2"
           >
-            <span>Không thể tải thông tin mã QR mang đi từ hệ thống.</span>
+            <span>Không thể tải thông tin mã QR mang đi.</span>
             <button
               type="button"
               onClick={() => void onReloadQr()}
@@ -235,8 +235,7 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
                 </div>
 
                 <p className="text-xs font-normal text-slate-500">
-                  Mã này dẫn trực tiếp vào chế độ Mang đi. Khách không cần mã phiên
-                  bàn.
+                  Mã này mở thẳng thực đơn đặt món mang đi tại quầy.
                 </p>
               </div>
             </div>

@@ -38,8 +38,7 @@ export const DineInGuideSection: React.FC = () => {
             Ăn tại quán? Quét QR ngay trên bàn
           </h2>
           <p className="mt-2 text-sm sm:text-base text-[#55605C] leading-relaxed">
-            Mỗi bàn ăn đều có một mã QR dán cố định để nhân viên bưng món chính
-            xác đến đúng vị trí của bạn.
+            Mỗi bàn đều có mã QR riêng để nhân viên mang đúng món ra bàn cho bạn.
           </p>
         </div>
 
@@ -63,10 +62,9 @@ export const DineInGuideSection: React.FC = () => {
                     Ngồi tại bàn nào, quét đúng QR bàn đó
                   </h3>
                   <p className="mt-1 text-xs sm:text-sm text-[#55605C] leading-relaxed">
-                    <strong className="text-[#8A4D00]">Lưu ý:</strong> Vui lòng
-                    không dùng mã QR Mang đi cho khách ngồi ăn tại bàn. Hệ thống
-                    cần nhận diện số bàn để nhân viên mang đúng tô phở nóng hổi
-                    ra bàn của bạn.
+                    <strong className="text-[#8A4D00]">Lưu ý:</strong> Khi ngồi
+                    tại quán, vui lòng quét đúng mã QR trên bàn bạn (không dùng mã
+                    Mang đi) để nhân viên phục vụ đúng bàn.
                   </p>
                 </div>
               </div>
@@ -85,12 +83,11 @@ export const DineInGuideSection: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#1D2522]">
-                    Mã PIN bảo vệ bàn (nếu có)
+                    Mã PIN xác nhận bàn (nếu có)
                   </h3>
                   <p className="mt-1 text-xs sm:text-sm text-[#55605C] leading-relaxed">
-                    Nếu quán đang bật chế độ bảo vệ bàn, bạn chỉ cần nhập mã PIN
-                    6 số do nhân viên cung cấp để bắt đầu gọi món, tránh khách
-                    ngoài bấm nhầm.
+                    Nếu quán bật xác nhận bàn, bạn chỉ cần nhập mã PIN 6 số do
+                    nhân viên cung cấp trước khi gửi đơn.
                   </p>
                 </div>
               </div>
@@ -112,9 +109,8 @@ export const DineInGuideSection: React.FC = () => {
                     Gọi thêm món &amp; thanh toán khi kết thúc
                   </h3>
                   <p className="mt-1 text-xs sm:text-sm text-[#55605C] leading-relaxed">
-                    Thoải mái gọi thêm trà đá, quẩy giòn trong suốt bữa ăn mà
-                    không cần lập bàn mới. Sau khi dùng bữa xong, bạn thanh toán
-                    một lần với quán.
+                    Bạn có thể gọi thêm món bất cứ lúc nào trong bữa ăn và thanh
+                    toán một lần khi dùng bữa xong.
                   </p>
                 </div>
               </div>

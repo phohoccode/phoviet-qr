@@ -50,8 +50,7 @@ describe('KDS B04: Admin Dashboard Design Language × Professional Kitchen Displ
       );
 
       // Logo và tiêu đề BẾP
-      expect(html).toContain('BẾP');
-      expect(html).toContain('Phở Việt');
+      expect(html).toContain('MÀN HÌNH BẾP');
       expect(html).toContain('Màn hình chế biến');
 
       // Trực tuyến và nút toàn màn hình
@@ -76,7 +75,7 @@ describe('KDS B04: Admin Dashboard Design Language × Professional Kitchen Displ
       );
 
       expect(html).toContain('data-testid="kds-empty-state"');
-      expect(html).toContain('Chưa có đơn đang chế biến');
+      expect(html).toContain('Tất cả phiếu đã hoàn thành');
       expect(html).toContain('bg-[#F5F6F5]');
       expect(html).toContain('bg-white');
       expect(html).toContain('border-[#E9ECEA]');
@@ -160,7 +159,7 @@ describe('KDS B04: Admin Dashboard Design Language × Professional Kitchen Displ
         })
       );
 
-      expect(html).toContain('Hiển thị 8 phiếu chế biến (Thứ tự tiếp nhận FIFO)');
+      expect(html).toContain('Hiển thị 8 phiếu chế biến (theo thứ tự vào bếp)');
       expect(html).toContain('#001');
       expect(html).toContain('#008');
     });

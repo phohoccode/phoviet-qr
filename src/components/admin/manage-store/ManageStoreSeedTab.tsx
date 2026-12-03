@@ -38,11 +38,11 @@ export const ManageStoreSeedTab: React.FC<ManageStoreSeedTabProps> = ({
       });
       onUpdated(result.store);
       onNotice(
-        `Đã seed mẫu: +${result.summary.tablesCreated} bàn, +${result.summary.categoriesCreated} danh mục, +${result.summary.itemsCreated} món.`,
+        `Đã tạo dữ liệu mẫu: +${result.summary.tablesCreated} bàn, +${result.summary.categoriesCreated} danh mục, +${result.summary.itemsCreated} món.`,
       );
     } catch (err) {
       onError(
-        err instanceof Error ? err.message : "Không thể seed dữ liệu mẫu.",
+        err instanceof Error ? err.message : "Không thể tạo dữ liệu mẫu.",
       );
     } finally {
       onBusyChange(false);
@@ -55,11 +55,11 @@ export const ManageStoreSeedTab: React.FC<ManageStoreSeedTabProps> = ({
         <Sparkles className="w-4 h-4 text-[#1D725E] shrink-0 mt-0.5" />
         <div>
           <h3 className="text-xs font-bold text-slate-900">
-            Khởi tạo dữ liệu mẫu theo loại quán ({store.storeType})
+            Khởi tạo dữ liệu mẫu cho quán
           </h3>
           <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-            Thao tác này chỉ bổ sung bàn, mã QR hoặc danh mục/món chưa tồn tại
-            (an toàn, không ghi đè dữ liệu chủ quán đã sửa).
+            Chỉ bổ sung bàn, mã QR, danh mục hoặc món chưa có; không ghi đè dữ
+            liệu hiện tại.
           </p>
         </div>
       </div>
@@ -70,22 +70,21 @@ export const ManageStoreSeedTab: React.FC<ManageStoreSeedTabProps> = ({
           checked={seedSampleTables}
           disabled={isBusy}
           onCheckedChange={setSeedSampleTables}
-          label="Seed bàn & QR mẫu"
+          label="Tạo bàn & QR mẫu"
         />
         <Checkbox
           size="sm"
           checked={seedSampleMenu}
           disabled={isBusy}
           onCheckedChange={setSeedSampleMenu}
-          label="Seed danh mục & món mẫu"
+          label="Tạo danh mục & món mẫu"
         />
       </div>
 
       <div className="py-2 px-3 border-l-2 border-amber-500 bg-amber-50/50 text-[11px] text-amber-900 flex items-start gap-2">
         <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
         <span>
-          Nếu quán đang có danh mục trùng tên với preset, hệ thống sẽ giữ nguyên
-          danh mục hiện có.
+          Các danh mục trùng tên đã có sẽ được giữ nguyên.
         </span>
       </div>
 
@@ -99,7 +98,7 @@ export const ManageStoreSeedTab: React.FC<ManageStoreSeedTabProps> = ({
           onClick={handleSeedPreset}
           leftIcon={<Sparkles className="w-4 h-4" />}
         >
-          Chạy Seed dữ liệu mẫu
+          Tạo dữ liệu mẫu
         </Button>
       </div>
     </div>

@@ -116,7 +116,7 @@ export const OrdersPaginationFooter: React.FC<OrdersPaginationFooterProps> = ({
           <CheckCircle2 className="w-3.5 h-3.5 text-[#35977D]" />
           <span className="tabular-nums">
             {totalCount !== null
-              ? `Đã hiển thị toàn bộ ${totalCount} đơn hàng`
+              ? `Đã hiển thị tất cả ${totalCount} đơn hàng`
               : `Đã hiển thị tất cả ${loadedCount} đơn hàng`}
           </span>
         </div>

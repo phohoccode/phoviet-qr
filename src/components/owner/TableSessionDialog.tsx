@@ -155,7 +155,7 @@ export const TableSessionOpenedDialog: React.FC<
               {copiedCode ? (
                 <>
                   <Check className="w-4 h-4 text-white" aria-hidden="true" />
-                  <span>Đã sao chép PIN!</span>
+                  <span>Đã chép</span>
                 </>
               ) : (
                 <>
@@ -419,8 +419,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                       aria-hidden="true"
                     />
                     <p className="leading-relaxed">
-                      Bàn đang ở trạng thái chờ thanh toán. Phiên gọi món đã
-                      khóa và không yêu cầu cấp lại mã PIN.
+                      Bàn đang chờ thanh toán nên không thể cấp lại mã PIN.
                     </p>
                   </div>
                 ) : isLegacySession ? (
@@ -433,12 +432,11 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                       />
                       <div>
                         <h4 className="text-xs font-bold text-amber-800">
-                          Phiên bàn đang dùng mã phiên cũ
+                          Bàn đang dùng mã cũ
                         </h4>
                         <p className="text-[11px] text-amber-800/90 mt-0.5 leading-relaxed">
-                          Chuyển sang mã PIN 6 số để khách dễ dàng nhập khi quét
-                          QR. Hệ thống không khôi phục mã cũ nhưng vẫn giữ
-                          nguyên toàn bộ đơn gọi và phiên hiện tại.
+                          Chuyển sang mã PIN 6 số để khách dễ nhập. Toàn bộ đơn
+                          hàng hiện tại vẫn được giữ nguyên.
                         </p>
                       </div>
                     </div>
@@ -506,7 +504,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                       /* Khi chưa bấm Hiện PIN */
                       <div className="text-center py-2 space-y-2">
                         <p className="text-xs text-slate-500">
-                          Chỉ hiển thị khi chủ quán chủ động bấm xem lại.
+                          Bấm &ldquo;Hiện PIN&rdquo; để xem lại mã số của bàn.
                         </p>
                         <button
                           type="button"
@@ -557,7 +555,7 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                                   aria-hidden="true"
                                 />
                                 <span className="text-[#35977D] font-bold">
-                                  Đã chép!
+                                  Đã chép
                                 </span>
                               </>
                             ) : (
@@ -685,9 +683,8 @@ export const TableDetailDialog: React.FC<TableDetailDialogProps> = ({
                 id="rotate-dialog-desc"
                 className="text-xs text-slate-500 mt-1.5 leading-relaxed"
               >
-                PIN cũ sẽ ngừng hiệu lực ngay lập tức. Những thiết bị của khách
-                đã xác minh trước đó vẫn có thể tiếp tục gọi món. Thiết bị mới
-                quét QR sẽ cần nhập PIN mới.
+                PIN cũ sẽ hết hiệu lực ngay. Khách đã vào bàn vẫn gọi món bình
+                thường; khách mới quét QR sẽ cần PIN mới.
               </p>
             </div>
 
