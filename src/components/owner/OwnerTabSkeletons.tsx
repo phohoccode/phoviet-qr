@@ -444,7 +444,7 @@ export const SettingsTabSkeleton: React.FC<{ className?: string }> = ({
     "xl:p-6 xl:first:pt-6 xl:last:pb-6 xl:rounded-2xl xl:border xl:border-slate-200/80 xl:bg-white";
   return (
     <div
-      className={`divide-y divide-slate-200/80 xl:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-5 ${className}`}
+      className={`divide-y divide-slate-200/80 xl:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-5 xl:items-start ${className}`}
       role="status"
       aria-busy="true"
       aria-label="Đang tải thiết lập cài đặt quán..."

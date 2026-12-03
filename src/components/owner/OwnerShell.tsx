@@ -83,7 +83,7 @@ const StoreProfileSettingsCard = dynamic(() =>
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
 
 const SETTINGS_GRID_TILE_CLASS =
-  "xl:p-6 xl:first:pt-6 xl:last:pb-6 xl:rounded-2xl xl:border xl:border-slate-200/80 xl:bg-white xl:h-full";
+  "xl:p-6 xl:first:pt-6 xl:last:pb-6 xl:rounded-2xl xl:border xl:border-slate-200/80 xl:bg-white";
 
 export interface OwnerShellProps {
   storeName: string;
@@ -297,87 +297,98 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
             ) : (
               <div
                 data-testid="owner-settings-grid"
-                className="divide-y divide-slate-200/80 xl:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-5 xl:items-stretch"
+                className="divide-y divide-slate-200/80 xl:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-5 xl:items-start"
               >
-                <StoreProfileSettingsCard
-                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-1`}
-                  storeName={liveStoreName}
-                  storeType={storeType}
-                  storeProfile={liveStoreProfile}
-                  onSaved={(updated) => {
-                    setLiveStoreName(updated.name);
-                    setLiveStoreProfile(updated.profileConfig);
-                  }}
-                />
-                <StoreAdmissionControlCard
-                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-3`}
-                  ordering={orderingSettings}
-                  onSettingsUpdated={setOrderingSettings}
-                  masterAccepting={
-                    orderingSettings
-                      ? orderingSettings.acceptingOrders
-                      : acceptingOrders !== false
-                  }
-                  dineInAccepting={
-                    orderingSettings
-                      ? orderingSettings.acceptDineIn
-                      : acceptingOrders !== false
-                  }
-                  takeawayAccepting={
-                    orderingSettings
-                      ? orderingSettings.acceptTakeaway
-                      : acceptingOrders !== false
-                  }
-                  initialVersion={orderingSettings?.version ?? 1}
-                />
-
-                {webPushEnabled && (
-                  <OwnerWebPushCard
-                    className={`${SETTINGS_GRID_TILE_CLASS} xl:order-4`}
+                <div className="divide-y divide-slate-200/80 xl:divide-y-0 xl:flex xl:flex-col xl:gap-5 min-w-0 max-xl:[&>*:last-child]:!pb-7 max-xl:[&>*:last-child]:sm:!pb-8">
+                  <StoreProfileSettingsCard
+                    className={SETTINGS_GRID_TILE_CLASS}
+                    storeName={liveStoreName}
+                    storeType={storeType}
+                    storeProfile={liveStoreProfile}
+                    onSaved={(updated) => {
+                      setLiveStoreName(updated.name);
+                      setLiveStoreProfile(updated.profileConfig);
+                    }}
                   />
-                )}
-
-                {isDineInEnabled && (
-                  <TableOrderingModeCard
-                    className={`${SETTINGS_GRID_TILE_CLASS} xl:order-2`}
+                  <StoreAdmissionControlCard
+                    className={SETTINGS_GRID_TILE_CLASS}
                     ordering={orderingSettings}
-                    initialMode={
-                      orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"
+                    onSettingsUpdated={setOrderingSettings}
+                    masterAccepting={
+                      orderingSettings
+                        ? orderingSettings.acceptingOrders
+                        : acceptingOrders !== false
                     }
-                    initialVersion={orderingSettings?.version ?? 1}
-                    locationPolicy={orderingSettings?.locationPolicy ?? null}
-                    isDineInAccepting={
+                    dineInAccepting={
                       orderingSettings
                         ? orderingSettings.acceptDineIn
                         : acceptingOrders !== false
                     }
-                    onModeUpdated={setOrderingSettings}
+                    takeawayAccepting={
+                      orderingSettings
+                        ? orderingSettings.acceptTakeaway
+                        : acceptingOrders !== false
+                    }
+                    initialVersion={orderingSettings?.version ?? 1}
                   />
-                )}
+                  {isTakeawayEnabled && isDineInEnabled && (
+                    <TakeawayQrCard
+                      className={SETTINGS_GRID_TILE_CLASS}
+                      storeName={liveStoreName}
+                      qrCode={takeawayQr}
+                      loadState={qrLoadState}
+                      payosStatus={payosStatus}
+                      onReloadQr={reloadTakeawayQr}
+                      onQrUpdated={handleQrUpdated}
+                    />
+                  )}
+                </div>
 
-                {isTakeawayEnabled && (
-                  <TakeawayQrCard
-                    className={`${SETTINGS_GRID_TILE_CLASS} xl:order-5`}
-                    storeName={liveStoreName}
-                    qrCode={takeawayQr}
-                    loadState={qrLoadState}
-                    payosStatus={payosStatus}
-                    onReloadQr={reloadTakeawayQr}
-                    onQrUpdated={handleQrUpdated}
-                  />
-                )}
+                <div className="divide-y divide-slate-200/80 xl:divide-y-0 xl:flex xl:flex-col xl:gap-5 min-w-0 max-xl:[&>*:first-child]:!pt-7 max-xl:[&>*:first-child]:sm:!pt-8">
+                  {isDineInEnabled && (
+                    <TableOrderingModeCard
+                      className={SETTINGS_GRID_TILE_CLASS}
+                      ordering={orderingSettings}
+                      initialMode={
+                        orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"
+                      }
+                      initialVersion={orderingSettings?.version ?? 1}
+                      locationPolicy={orderingSettings?.locationPolicy ?? null}
+                      isDineInAccepting={
+                        orderingSettings
+                          ? orderingSettings.acceptDineIn
+                          : acceptingOrders !== false
+                      }
+                      onModeUpdated={setOrderingSettings}
+                    />
+                  )}
 
-                {isDineInEnabled && (
-                  <StoreBankTransferCard
-                    className={`${SETTINGS_GRID_TILE_CLASS} xl:order-6`}
-                    settings={bankTransferSettings}
-                    onSaved={setBankTransferSettings}
-                  />
-                )}
+                  {webPushEnabled && (
+                    <OwnerWebPushCard className={SETTINGS_GRID_TILE_CLASS} />
+                  )}
 
-                <ReceiptPrintSettingsCard
-                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-7`}
-                />
+                  {isTakeawayEnabled && !isDineInEnabled && (
+                    <TakeawayQrCard
+                      className={SETTINGS_GRID_TILE_CLASS}
+                      storeName={liveStoreName}
+                      qrCode={takeawayQr}
+                      loadState={qrLoadState}
+                      payosStatus={payosStatus}
+                      onReloadQr={reloadTakeawayQr}
+                      onQrUpdated={handleQrUpdated}
+                    />
+                  )}
+
+                  {isDineInEnabled && (
+                    <StoreBankTransferCard
+                      className={SETTINGS_GRID_TILE_CLASS}
+                      settings={bankTransferSettings}
+                      onSaved={setBankTransferSettings}
+                    />
+                  )}
+
+                  <ReceiptPrintSettingsCard className={SETTINGS_GRID_TILE_CLASS} />
+                </div>
               </div>
             )}
           </div>

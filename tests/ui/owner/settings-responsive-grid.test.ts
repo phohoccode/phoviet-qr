@@ -26,7 +26,10 @@ describe("Owner Settings Tab — Responsive Desktop Grid, Semantic Borders & Log
     expect(html).toContain("xl:divide-y-0");
     expect(html).toContain("xl:grid");
     expect(html).toContain("xl:grid-cols-2");
+    expect(html).toContain("xl:items-start");
     expect(html).toContain("xl:max-w-none");
+    expect(html).not.toContain("xl:items-stretch");
+    expect(html).not.toContain("xl:h-full");
   });
 
   it("matches responsive 2-column desktop grid in SettingsTabSkeleton", () => {
