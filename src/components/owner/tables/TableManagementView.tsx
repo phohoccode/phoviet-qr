@@ -430,7 +430,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         />
 
         {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
+        <div className="flex overflow-x-auto items-center gap-1.5 min-w-0 max-w-full">
           <button
             type="button"
             onClick={() => setFilterMode("all")}

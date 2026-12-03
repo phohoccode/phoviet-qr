@@ -161,7 +161,7 @@ export function OwnerMenuFilters({
 
         {/* Hàng 4: Lọc Danh mục tự xuống dòng gọn gàng + Nút "Danh mục" */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+          <div className="flex overflow-x-auto items-center gap-1.5 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setSelectedCategoryId("all")}

@@ -84,7 +84,7 @@ export const KitchenSummaryBar: React.FC<KitchenSummaryBarProps> = ({
     <section
       data-testid="kds-summary-bar"
       aria-label="Tổng hợp món đang chờ"
-      className="w-full min-w-0 max-w-full overflow-x-hidden bg-white border-b-2 border-[#C6E7DC] px-3 py-2.5 sm:px-6 sm:py-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 shrink-0 z-20 select-none"
+      className="w-full min-w-0 max-w-full overflow-x-hidden bg-white border-b border-[#E9ECEA] px-3 py-2.5 sm:px-6 sm:py-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 shrink-0 z-20 select-none"
     >
       {/* 1. Nhãn quán / "Đang chờ:" */}
       {storeName && (

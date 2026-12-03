@@ -53,7 +53,7 @@ export function getKitchenSlaStyle(
   if (isExplicitNew) {
     return {
       cardClass:
-        'bg-white dark:bg-[#0F1623] border border-sky-300 dark:border-sky-500/50 animate-new-ring',
+        'bg-white dark:bg-[#0F1623] border border-sky-500 dark:border-sky-500 animate-new-ring',
       topBarClass: 'bg-sky-500',
       timerBadgeClass:
         'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30',
@@ -65,10 +65,10 @@ export function getKitchenSlaStyle(
   if (waitMins >= 10) {
     return {
       cardClass:
-        'bg-white border-2 border-red-300 shadow-[0_2px_8px_rgba(220,38,38,0.08)]',
+        'bg-white border border-red-600 shadow-[0_2px_8px_rgba(220,38,38,0.08)]',
       topBarClass: 'bg-red-600',
       timerBadgeClass:
-        'bg-red-100 text-red-700 border border-red-300 animate-pulse',
+        'bg-red-50 text-red-700 border border-red-200 animate-pulse',
       isNew: false,
     };
   }
@@ -77,10 +77,10 @@ export function getKitchenSlaStyle(
   if (waitMins >= 5) {
     return {
       cardClass:
-        'bg-white border-2 border-amber-300 shadow-[0_1px_4px_rgba(245,158,11,0.08)]',
+        'bg-white border border-amber-500 shadow-[0_1px_4px_rgba(245,158,11,0.08)]',
       topBarClass: 'bg-amber-500',
       timerBadgeClass:
-        'bg-amber-100 text-amber-900 border border-amber-300',
+        'bg-amber-50 text-amber-900 border border-amber-200',
       isNew: false,
     };
   }
@@ -88,7 +88,7 @@ export function getKitchenSlaStyle(
   // Bình thường (0 - 5 phút: màu xanh lá Phở Việt)
   return {
     cardClass:
-      'bg-white border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.03)]',
+      'bg-white border border-[#35977D] shadow-[0_1px_3px_rgba(53,151,125,0.06)]',
     topBarClass: 'bg-[#35977D]',
     timerBadgeClass:
       'bg-[#E8F4F0] text-[#1D725E] border border-[#C6E7DC]',
