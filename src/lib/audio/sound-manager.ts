@@ -40,6 +40,10 @@ export const DEFAULT_ROLE_VOLUMES = {
 
 const STORAGE_KEY_ENABLED = 'pho_viet_sound_enabled';
 const STORAGE_KEY_VOLUME = 'pho_viet_sound_volume';
+// Minimal silent 1-sample PCM WAV data URI used exclusively to probe/unlock browser autoplay
+// without ever muting, pausing, or altering preload state on real notification audio elements.
+const SILENT_UNLOCK_WAV =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 interface AudioStep {
   cacheKey: string;
@@ -99,20 +103,27 @@ export class SoundManager {
     }
   }
 
-  /** Lắng nghe thao tác người dùng đầu tiên để unlock quyền autoplay */
+  /** Lắng nghe thao tác người dùng cho đến khi unlock thành công quyền autoplay */
   private registerAutoplayUnlockListeners(): void {
     if (typeof window === 'undefined') return;
 
-    const unlockHandler = () => {
-      void this.unlock();
+    const removeListeners = () => {
       window.removeEventListener('click', unlockHandler, true);
-      window.removeEventListener('touchstart', unlockHandler, true);
+      window.removeEventListener('touchend', unlockHandler, true);
       window.removeEventListener('keydown', unlockHandler, true);
     };
 
-    window.addEventListener('click', unlockHandler, { capture: true, once: true });
-    window.addEventListener('touchstart', unlockHandler, { capture: true, once: true });
-    window.addEventListener('keydown', unlockHandler, { capture: true, once: true });
+    const unlockHandler = () => {
+      void this.unlock().then((ok) => {
+        if (ok) {
+          removeListeners();
+        }
+      });
+    };
+
+    window.addEventListener('click', unlockHandler, { capture: true, passive: true });
+    window.addEventListener('touchend', unlockHandler, { capture: true, passive: true });
+    window.addEventListener('keydown', unlockHandler, { capture: true });
   }
 
   /**
@@ -149,33 +160,33 @@ export class SoundManager {
     return audio;
   }
 
-  /** Unlock quyền phát âm thanh của trình duyệt một cách im lặng khi có thao tác người dùng */
+  /** Unlock quyền phát âm thanh của trình duyệt một cách im lặng bằng silent WAV riêng biệt */
   async unlock(): Promise<boolean> {
     if (this.unlocked) return true;
     if (typeof window === 'undefined') return false;
 
+    const probeAudio = this.getOrCreateAudioBySrc(
+      '__unlock_probe__',
+      SILENT_UNLOCK_WAV,
+      'auto',
+    );
+    if (!probeAudio) return false;
+
+    const previousMuted = probeAudio.muted;
+    const previousVolume = probeAudio.volume;
     try {
-      const testAudio = this.getOrCreateAudioBySrc(
-        'new-order',
-        SOUND_PATHS['new-order'],
-        'metadata',
-      );
-      if (testAudio) {
-        // Giữ nguyên silent probe để click tab/nút không bao giờ phát tiếng ngoài ý muốn.
-        const previousMuted = testAudio.muted;
-        const previousVolume = testAudio.volume;
-        testAudio.muted = true;
-        testAudio.volume = 0;
-        await testAudio.play();
-        testAudio.pause();
-        testAudio.currentTime = 0;
-        testAudio.muted = previousMuted;
-        testAudio.volume = previousVolume;
-      }
+      probeAudio.muted = true;
+      probeAudio.volume = 0;
+      await probeAudio.play();
+      probeAudio.pause();
+      probeAudio.currentTime = 0;
       this.unlocked = true;
       return true;
     } catch {
       return false;
+    } finally {
+      probeAudio.muted = previousMuted;
+      probeAudio.volume = previousVolume;
     }
   }
 
@@ -414,6 +425,8 @@ export class SoundManager {
     }
 
     this.currentAudio = audio;
+    audio.preload = 'auto';
+    audio.muted = false;
     audio.volume = step.volume;
     audio.currentTime = 0;
 
@@ -443,11 +456,11 @@ export class SoundManager {
       typeof audio.duration === 'number' &&
       Number.isFinite(audio.duration) &&
       audio.duration > 0
-        ? Math.ceil(audio.duration * 1000) + 1500
-        : 6000;
+        ? Math.ceil(audio.duration * 1000) + 2500
+        : 8000;
     timerHolder.id = setTimeout(() => {
       cleanup(true);
-    }, Math.max(4500, durationMs));
+    }, Math.max(6000, durationMs));
 
     const playPromise = audio.play();
     if (playPromise !== undefined) {

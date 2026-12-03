@@ -66,7 +66,12 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
   let soundManager: SoundManager;
   let mockPlay: ReturnType<typeof vi.fn>;
   let mockPause: ReturnType<typeof vi.fn>;
-  let playbackEvents: Array<{ src: string; event: 'start' | 'end' }>;
+  let playbackEvents: Array<{
+    src: string;
+    event: 'start' | 'end';
+    muted?: boolean;
+    volume?: number;
+  }>;
 
   beforeEach(() => {
     playbackEvents = [];
@@ -84,6 +89,7 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
     class MockAudio {
       src: string;
       volume = 1;
+      muted = false;
       currentTime = 0;
       loop = false;
       preload = 'auto';
@@ -128,11 +134,18 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
         const result = mockPlay.call(this);
         if (result && typeof (result as Promise<unknown>).then === 'function') {
           return (result as Promise<unknown>).then(() => {
-            playbackEvents.push({ src: this.src, event: 'start' });
-            setTimeout(() => {
-              playbackEvents.push({ src: this.src, event: 'end' });
-              this.emitEnded();
-            }, 10);
+            if (!this.src.startsWith('data:')) {
+              playbackEvents.push({
+                src: this.src,
+                event: 'start',
+                muted: this.muted,
+                volume: this.volume,
+              });
+              setTimeout(() => {
+                playbackEvents.push({ src: this.src, event: 'end' });
+                this.emitEnded();
+              }, 10);
+            }
           });
         }
         return Promise.resolve();
@@ -208,9 +221,9 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
     expect(played).toBe(true);
 
     expect(playbackEvents).toEqual([
-      { src: '/sounds/new-order-ring.wav', event: 'start' },
+      { src: '/sounds/new-order-ring.wav', event: 'start', muted: false, volume: 1 },
       { src: '/sounds/new-order-ring.wav', event: 'end' },
-      { src: '/sounds/new-order-speak-03.mp3', event: 'start' },
+      { src: '/sounds/new-order-speak-03.mp3', event: 'start', muted: false, volume: 1 },
       { src: '/sounds/new-order-speak-03.mp3', event: 'end' },
     ]);
   });
@@ -246,7 +259,31 @@ describe('Phở Việt — Centralized Sound Manager Unit Tests', () => {
     expect(startEvents).toHaveLength(20);
     for (let i = 0; i < 10; i += 1) {
       expect(startEvents[i * 2].src).toBe('/sounds/new-order-ring.wav');
+      expect(startEvents[i * 2].muted).toBe(false);
       expect(startEvents[i * 2 + 1].src).toMatch(/^\/sounds\/new-order-speak-0[1-5]\.mp3$/);
+      expect(startEvents[i * 2 + 1].muted).toBe(false);
     }
+  });
+
+  it('9. unlock thất bại rồi thành công không bao giờ làm kẹt muted=true trên new-order-ring.wav', async () => {
+    soundManager.preload();
+    const abortErr = new Error('Interrupted');
+    abortErr.name = 'AbortError';
+    mockPlay.mockRejectedValueOnce(abortErr);
+
+    const firstUnlock = await soundManager.unlock();
+    expect(firstUnlock).toBe(false);
+
+    const secondUnlock = await soundManager.unlock();
+    expect(secondUnlock).toBe(true);
+
+    const ok = await soundManager.playNewOrderWithSpeak('kitchen', () => 0.2);
+    expect(ok).toBe(true);
+    expect(playbackEvents).toEqual([
+      { src: '/sounds/new-order-ring.wav', event: 'start', muted: false, volume: 1 },
+      { src: '/sounds/new-order-ring.wav', event: 'end' },
+      { src: '/sounds/new-order-speak-02.mp3', event: 'start', muted: false, volume: 1 },
+      { src: '/sounds/new-order-speak-02.mp3', event: 'end' },
+    ]);
   });
 });
