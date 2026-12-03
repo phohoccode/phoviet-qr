@@ -25,7 +25,6 @@ import {
 import { useTableManagementLifecycle } from "./use-table-management-lifecycle";
 import { useOwnerTableBill } from "./use-owner-table-bill";
 import { useOwnerTableCommands } from "./use-owner-table-commands";
-import { useOwnerTableRecovery } from "./use-owner-table-recovery";
 import { Badge, Input, Toast, useToastState } from "@/components/ui";
 
 import { TableQrModal } from "./TableQrModal";
@@ -36,7 +35,6 @@ import type { PrintableReceiptData } from "./receipt-view-model";
 import { AddEditTableDialog } from "./AddEditTableDialog";
 import { TableSessionOpenedDialog } from "../TableSessionDialog";
 import { DeleteTableDialog } from "./DeleteTableDialog";
-import { TransferTableDeviceDialog } from "./TransferTableDeviceDialog";
 import { CloseEmptySessionDialog } from "./CloseEmptySessionDialog";
 import { OwnerAddTableOrderDrawer } from "./OwnerAddTableOrderDrawer";
 import type { OwnerAddTableOrderResult } from "@/lib/validations/owner-table-orders";
@@ -92,17 +90,6 @@ export interface TableManagementViewProps {
   onNavigateToOrders?: () => void;
   bankTransferSettings?: StoreBankTransferSettingsView | null;
   onNavigateToSettings?: () => void;
-  // Exclusive Session Owner Recovery props
-  onTransferDevice?: (
-    tableId: string,
-    sessionId: string,
-    input: {
-      challenge: string;
-      expectedVersion: number;
-      reason: string;
-      confirm: true;
-    },
-  ) => Promise<void>;
   // Lifecycle Fix01: Kết thúc phiên trống / hết hạn an toàn
   onEndEmptySession?: (
     tableId: string,
@@ -142,7 +129,6 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   onNavigateToOrders,
   bankTransferSettings,
   onNavigateToSettings,
-  onTransferDevice,
   onEndEmptySession,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -257,22 +243,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
   // Lọc bàn
   const filteredTables = filterOwnerTables(tables, searchQuery, filterMode);
 
-  const { toast, showToast, setToast, dismissToast } = useToastState();
-
-  const {
-    tableToTransfer,
-    setTableToTransfer,
-    transferChallenge,
-    setTransferChallenge,
-    transferReason,
-    setTransferReason,
-    transferConfirmed,
-    setTransferConfirmed,
-    isTransferringDevice,
-    transferDeviceError,
-    setTransferDeviceError,
-    handleConfirmTransferDevice,
-  } = useOwnerTableRecovery({ onTransferDevice, onRefresh, setToast });
+  const { toast, showToast, dismissToast } = useToastState();
 
   const {
     openingTableId,
@@ -381,14 +352,6 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     empty: emptyCount,
     inactive: inactiveCount,
   } = getOwnerTableCounts(tables);
-
-  const handleOpenTransferDialog = (table: OwnerTable) => {
-    setTransferDeviceError(null);
-    setTransferChallenge("");
-    setTransferReason("Khách đổi thiết bị / hết pin");
-    setTransferConfirmed(false);
-    setTableToTransfer(table);
-  };
 
   const showInitialSkeleton = isLoading && tables.length === 0;
   const isRefreshPending = isLoading || isRefreshing;
@@ -590,7 +553,6 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             onEdit={setTableToEdit}
             onViewQr={setSelectedTableForQr}
             onToggleActive={handleToggleTableActive}
-            onTransfer={onTransferDevice ? handleOpenTransferDialog : undefined}
             onEndEmptySession={(table) => {
               setEndEmptySessionError(null);
               setTableToEndEmptySession(table);
@@ -728,23 +690,6 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           deleteTableError={deleteTableError}
           onClose={() => setTableToDelete(null)}
           handleConfirmDeleteTable={handleConfirmDeleteTable}
-        />
-      )}
-
-      {/* Modal Hỗ trợ chuyển thiết bị (Exclusive Session Recovery) */}
-      {tableToTransfer && (
-        <TransferTableDeviceDialog
-          table={tableToTransfer}
-          isTransferringDevice={isTransferringDevice}
-          transferChallenge={transferChallenge}
-          setTransferChallenge={setTransferChallenge}
-          transferReason={transferReason}
-          setTransferReason={setTransferReason}
-          transferConfirmed={transferConfirmed}
-          setTransferConfirmed={setTransferConfirmed}
-          transferDeviceError={transferDeviceError}
-          onClose={() => setTableToTransfer(null)}
-          handleConfirmTransferDevice={handleConfirmTransferDevice}
         />
       )}
 

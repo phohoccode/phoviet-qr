@@ -9,8 +9,6 @@
  * - Takeaway orders remain multi-client shared QR (no single-device lock).
  */
 
-import type { Id, IsoTimestamp } from '@contracts';
-
 /** Trạng thái phân quyền gọi món trực quan của khách tại bàn (Presentation State) */
 export type TableSessionOrderingAccess =
   | 'eligible_unclaimed'        // Phiên mở, chưa thiết bị nào chiếm. Khách được xem menu, chọn món, nhập PIN.
@@ -70,42 +68,6 @@ export const EXCLUSIVE_SESSION_ERROR_MESSAGES: Record<ExclusiveSessionErrorCode,
 
 /** Gợi ý chính sách sản phẩm hiển thị khi khách quét QR / xác minh PIN bàn chưa chiếm */
 export const UNCLAIMED_TABLE_POLICY_HINT = 'Bàn sẽ được giữ cho bạn sau khi đơn đầu tiên được xác nhận.';
-
-/** Payload xin mã ghép đôi phục hồi thiết bị (khách hàng / thiết bị nhận) */
-export interface PublicRecoveryChallengeRequest {
-  qrCode: string;
-}
-
-/** Kết quả sinh challenge phục hồi cho thiết bị nhận (hiển thị cho nhân viên) */
-export interface PublicRecoveryChallengeResponse {
-  challenge: string;
-  expiresAt: IsoTimestamp;
-}
-
-/** Payload yêu cầu chuyển quyền thiết bị (Owner Recovery Request - dành cho Owner UI) */
-export interface OwnerDeviceRecoverRequest {
-  challenge: string;
-  requestId: string;
-  expectedVersion: number;
-  reason: string;
-  confirm: true;
-}
-
-/** Kết quả chuyển quyền thiết bị thành công từ server */
-export interface OwnerDeviceRecoverResponse {
-  sessionId: Id;
-  sessionVersion: number;
-  revokedOldDevice: boolean;
-  transferredAt: IsoTimestamp;
-}
-
-/** Payload rút gọn dùng cho UI component adapter */
-export interface OwnerDeviceTransferInput {
-  sessionId: Id;
-  expectedVersion: number;
-  challenge?: string;
-  reason?: string;
-}
 
 /**
  * Kiểm tra xem mã lỗi có phải là lỗi xung đột do bàn đã có người khác chiếm hay không

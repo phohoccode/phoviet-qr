@@ -17,7 +17,6 @@ interface CheckoutStatusBannersProps {
   onConfirmPriceChanges?: () => void;
   canConfirmPriceChanges?: boolean;
   onGoToVerifyTable?: () => void;
-  onShowAssistance: () => void;
 }
 
 export function CheckoutStatusBanners({
@@ -35,7 +34,6 @@ export function CheckoutStatusBanners({
   onConfirmPriceChanges,
   canConfirmPriceChanges = false,
   onGoToVerifyTable,
-  onShowAssistance,
 }: CheckoutStatusBannersProps) {
   return (
     <>
@@ -175,8 +173,8 @@ export function CheckoutStatusBanners({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#F9DBAF]/60 flex items-center gap-2">
-            {onBackToCart && (
+          {onBackToCart && (
+            <div className="pt-2 border-t border-[#F9DBAF]/60 flex items-center gap-2">
               <button
                 type="button"
                 onClick={onBackToCart}
@@ -184,15 +182,8 @@ export function CheckoutStatusBanners({
               >
                 Xem lại giỏ hàng (chỉ xem)
               </button>
-            )}
-            <button
-              type="button"
-              onClick={onShowAssistance}
-              className="flex-1 h-9 rounded-xl bg-[#B54708] hover:bg-[#93370D] text-xs font-bold text-white transition-colors shadow-xs"
-            >
-              Nhờ quán hỗ trợ
-            </button>
-          </div>
+            </div>
+          )}
         </div>
       )}
 

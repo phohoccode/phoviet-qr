@@ -38,8 +38,6 @@ import { formatVndPrice } from "@/lib/format/currency";
 import { CartLineItem } from "./CartLineItem";
 import { EditCartItemDialog } from "./EditCartItemDialog";
 import { CheckoutStatusBanners } from "./CheckoutStatusBanners";
-import { CheckoutRecoveryDialog } from "./CheckoutRecoveryDialog";
-import { useTableRecoveryAssistance } from "./use-table-recovery-assistance";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 import { useDineInCheckout } from "../order/useDineInCheckout";
 import { OrderConfirmedView } from "../order/OrderConfirmedView";
@@ -217,17 +215,6 @@ export const CartSheet: React.FC<CartSheetProps> = ({
     checkout.error?.code === "TABLE_IN_USE" ||
     checkout.error?.isTableInUse,
   );
-
-  const {
-    showAssistanceModal,
-    setShowAssistanceModal,
-    isRequestingChallenge,
-    recoveryChallengeData,
-    recoveryChallengeError,
-    copiedChallenge,
-    handleRequestChallenge,
-    handleCopyChallenge,
-  } = useTableRecoveryAssistance(qrCode);
 
   const handleAnimatedClose = useCallback(() => {
     setIsClosing((prev) => {
@@ -545,7 +532,6 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     handleAnimatedClose();
                     onGoToVerifyTable?.();
                   }}
-                  onShowAssistance={() => setShowAssistanceModal(true)}
                 />
               )}
 
@@ -948,19 +934,6 @@ export const CartSheet: React.FC<CartSheetProps> = ({
           clearCheckoutErrorIfNeeded();
           return cartActions.editLine(lineId, updates);
         }}
-      />
-
-      {/* Modal Hướng dẫn Hỗ trợ khi bàn đang được sử dụng */}
-      <CheckoutRecoveryDialog
-        showAssistanceModal={showAssistanceModal}
-        setShowAssistanceModal={setShowAssistanceModal}
-        tableLabel={tableLabel}
-        recoveryChallengeData={recoveryChallengeData}
-        handleCopyChallenge={handleCopyChallenge}
-        copiedChallenge={copiedChallenge}
-        recoveryChallengeError={recoveryChallengeError}
-        isRequestingChallenge={isRequestingChallenge}
-        handleRequestChallenge={handleRequestChallenge}
       />
     </>
   );

@@ -1,6 +1,6 @@
 import {
   AlertCircle, AlertTriangle, CheckCircle2, Clock, Edit2, KeyRound, Loader2,
-  MoreVertical, Plus, Power, QrCode, RefreshCw, Trash2, UtensilsCrossed,
+  MoreVertical, Plus, Power, QrCode, Trash2, UtensilsCrossed,
 } from "lucide-react";
 import type { OwnerTable } from "@/types/contracts/table-qr";
 import { canDeleteOwnerTable } from "./table-management-view-model";
@@ -22,7 +22,6 @@ interface OwnerTableGridProps {
   onEdit: (table: OwnerTable) => void;
   onViewQr: (table: OwnerTable) => void;
   onToggleActive: (table: OwnerTable) => void;
-  onTransfer?: (table: OwnerTable) => void;
   onEndEmptySession: (table: OwnerTable) => void;
   onDelete: (table: OwnerTable) => void;
   onOpenDetail: (table: OwnerTable) => void;
@@ -40,7 +39,6 @@ export function OwnerTableGrid({
   onEdit,
   onViewQr,
   onToggleActive,
-  onTransfer,
   onEndEmptySession,
   onDelete,
   onOpenDetail,
@@ -148,7 +146,7 @@ export function OwnerTableGrid({
                               : "Bật dùng lại"}
                         </DropdownMenuItem>
 
-                        {/* Hỗ trợ chuyển thiết bị (Exclusive Session Recovery) */}
+                        {/* Thêm món vào bàn đang mở hoặc mở bàn & gọi món hộ */}
                         {onAddOrder &&
                           !isInactive &&
                           (!isOccupied || t.session?.status === "open") && (
@@ -168,21 +166,6 @@ export function OwnerTableGrid({
                                 : "Mở bàn & Gọi món hộ"}
                             </DropdownMenuItem>
                           )}
-
-                        {onTransfer && isOccupied && (
-                          <DropdownMenuItem
-                            tone="brand"
-                            onClick={() => onTransfer(t)}
-                            icon={
-                              <RefreshCw
-                                className="w-3.5 h-3.5"
-                                aria-hidden="true"
-                              />
-                            }
-                          >
-                            Hỗ trợ chuyển thiết bị
-                          </DropdownMenuItem>
-                        )}
 
                         {/* Kết thúc phiên trống / hết hạn (Lifecycle Fix01) */}
                         {badgeConfig.canEndEmptySession && (

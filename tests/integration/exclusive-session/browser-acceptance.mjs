@@ -355,20 +355,6 @@ async function runSuite() {
       evidence.cases.case08_owner_begin_checkout_locks_orders = `BLOCKED (checkout API returned ${beginCheckoutRes.status})`;
     }
 
-    // SCENARIO 11: Owner recovery endpoint probe
-    console.log('\n--- Scenario 11: Owner recovery API probe ---');
-    const recoveryProbe = await api(pageB, '/api/public/table-sessions/recovery', {
-      qrCode: qrCodeDineIn,
-    });
-    console.log(`Recovery challenge probe status: ${recoveryProbe.status}`);
-    evidence.networkEvidence.recoveryProbe = recoveryProbe;
-    if (recoveryProbe.status === 200 || recoveryProbe.status === 201) {
-      evidence.cases.case11_owner_recovery_flow = 'PASS';
-    } else {
-      evidence.cases.case11_owner_recovery_flow =
-        'BLOCKED (pending Codex recovery challenge endpoint /api/public/table-sessions/recovery)';
-    }
-
     // SCENARIO 12: Takeaway QR shared across multiple independent guests
     console.log('\n--- Scenario 12: Takeaway QR multi-guest independence ---');
     const contextT1 = await browser.newContext();

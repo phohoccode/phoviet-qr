@@ -238,19 +238,6 @@ try {
     sql(`update public.guest_browser_contexts set expires_at=clock_timestamp()-interval '1 second' where token_hash='${f.people[0].browserHash}'`);
     assert.equal(f.create(f.people[0]).error, 'UNAUTHORIZED');
   });
-  await test('owner recovery consumes scoped challenge, revokes old holder and audits; wrong-store/replay rejected', () => {
-    const f = fixture(); f.people.forEach(f.grant); assert.ok(f.create(f.people[0]).data);
-    const challengeHash = sha(randomUUID()); assert.ok(rpc('i01_recovery_execute', 'challenge', { ...f.people[1], qrCode: f.qr, challengeHash }).data);
-    const input = { ...f.scope, challengeHash, requestId: randomUUID(), expectedVersion: f.current().version, reason: 'Verified synthetic receiver at table', confirm: true };
-    assert.equal(rpc('i01_recovery_execute', 'recover', { ...input, ownerId: randomUUID() }).error, 'FORBIDDEN');
-    const foreign = fixture();
-    assert.equal(rpc('i01_recovery_execute', 'recover', { ...input, ownerId: foreign.owner }).error, 'FORBIDDEN');
-    const result = rpc('i01_recovery_execute', 'recover', input); assert.ok(result.data); assert.deepEqual(rpc('i01_recovery_execute', 'recover', input), result);
-    assert.equal(f.create(f.people[0]).error, 'GUEST_GRANT_EXPIRED'); assert.ok(f.create(f.people[1]).data);
-    assert.ok(f.verify(f.people[0]).error); assert.equal(f.create(f.people[0]).error, 'GUEST_GRANT_EXPIRED');
-    assert.equal(rpc('i01_recovery_execute', 'recover', { ...input, requestId: randomUUID(), expectedVersion: f.current().version }).error, 'INVALID_STATE_TRANSITION');
-    assert.equal(sql(`select count(*) from public.table_session_recovery_audit where session_id='${f.session}'`), '1');
-  });
   await test('Takeaway QR admits two independent buyers while dine-in claim stays empty', () => {
     const f = fixture(), takeawayQr = randomUUID();
     sql(`insert into public.qr_codes(store_id,type,public_code) values('${f.store}','takeaway','${takeawayQr}')`);
@@ -298,8 +285,8 @@ try {
     assert.equal(f.create(other.people[0]).error, 'SESSION_REQUIRED');
     assert.throws(() => sql(`update public.table_sessions set claimed_by_guest_access_id=(select id from public.guest_access where scope_id='${other.session}' limit 1),claimed_at=clock_timestamp(),claim_version=1 where id='${f.session}'`));
     assert.throws(() => sql(`insert into public.table_sessions(store_id,table_id,code_hash,code_expires_at) values('${f.store}','${f.table}','${sha(randomUUID())}',clock_timestamp()+interval '24 hours')`));
-    for (const table of ['table_session_recovery_challenges', 'table_session_recovery_audit']) assert.equal(sql(`select relrowsecurity,has_table_privilege('anon','public.${table}','select'),has_table_privilege('authenticated','public.${table}','insert') from pg_class where oid='public.${table}'::regclass`), 't|f|f');
-    for (const fn of ['p3_order_execute(text,jsonb)', 'p5_session_execute(text,jsonb)', 'i01_recovery_execute(text,jsonb)']) assert.equal(sql(`select has_function_privilege('anon','public.${fn}','execute'),has_function_privilege('authenticated','public.${fn}','execute')`), 'f|f');
+    for (const table of ['table_session_recovery_audit']) assert.equal(sql(`select relrowsecurity,has_table_privilege('anon','public.${table}','select'),has_table_privilege('authenticated','public.${table}','insert') from pg_class where oid='public.${table}'::regclass`), 't|f|f');
+    for (const fn of ['p3_order_execute(text,jsonb)', 'p5_session_execute(text,jsonb)']) assert.equal(sql(`select has_function_privilege('anon','public.${fn}','execute'),has_function_privilege('authenticated','public.${fn}','execute')`), 'f|f');
     // CHECK initialization needs this pure helper even for name-only updates.
     assert.equal(sql(`set role authenticated;select public.i02_valid_location_policy('{"latitude":10,"longitude":106,"radiusMeters":100,"maxAccuracyMeters":50}'::jsonb)`), 't');
     for (const fn of ['p2_execute(text,jsonb)', 'p6_ordering_execute(text,jsonb)', 'i02_entry_resolve(text,jsonb)', 'i02_close_session(jsonb)']) assert.equal(sql(`select has_function_privilege('anon','public.${fn}','execute'),has_function_privilege('authenticated','public.${fn}','execute')`), 'f|f');

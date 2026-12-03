@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { OwnerTable, OwnerQrCode } from '@/types/contracts/table-qr';
-import { recoverOwnerTableSession, closeEmptyOwnerSession } from '@/features/owner/api-client';
+import { closeEmptyOwnerSession } from '@/features/owner/api-client';
 import type { TableManagementViewProps } from './tables/TableManagementView';
 
 type Input = {
@@ -45,14 +45,6 @@ export function useOwnerDashboardCommands({
     void fetchTablesAndQRs();
   };
 
-  const handleTransferDevice: NonNullable<TableManagementViewProps['onTransferDevice']> = async (_tableId, sessionId, input) => {
-    await recoverOwnerTableSession(sessionId, {
-      challenge: input.challenge, requestId: crypto.randomUUID(),
-      expectedVersion: input.expectedVersion, reason: input.reason, confirm: true,
-    });
-    await fetchTablesAndQRs();
-  };
-
   const handleEndEmptySession: NonNullable<TableManagementViewProps['onEndEmptySession']> = async (tableId, sessionId, version) => {
     const target = tablesList.find(table => table.id === tableId);
     await closeEmptyOwnerSession(sessionId, {
@@ -63,5 +55,5 @@ export function useOwnerDashboardCommands({
     await fetchTablesAndQRs();
   };
 
-  return { handleTableCreated, handleTableUpdated, handleTransferDevice, handleEndEmptySession };
+  return { handleTableCreated, handleTableUpdated, handleEndEmptySession };
 }

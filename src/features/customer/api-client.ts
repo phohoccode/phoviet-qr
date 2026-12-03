@@ -103,6 +103,4 @@ export const fetchPublicSessionOrderHistory = (
 };
 export const fetchPublicSessionReceipt = (sessionId: string, signal?: AbortSignal): Promise<GuestPaidReceipt> =>
   menuRequest(`/api/public/table-sessions/${encodeURIComponent(sessionId)}/receipt`, 'GET', undefined, signal);
-export const requestRecoveryChallenge = (qrCode: string): Promise<{ challenge: string; expiresAt: string }> =>
-  menuRequest("/api/public/table-sessions/recovery", "POST", { qrCode });
 

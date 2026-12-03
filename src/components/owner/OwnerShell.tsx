@@ -184,7 +184,6 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
   const {
     handleTableCreated,
     handleTableUpdated,
-    handleTransferDevice,
     handleEndEmptySession,
   } = useOwnerDashboardCommands({
     tablesList,
@@ -267,7 +266,6 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
             onRefresh={fetchTablesAndQRs}
             onTableCreated={handleTableCreated}
             onTableUpdated={handleTableUpdated}
-            onTransferDevice={handleTransferDevice}
             onEndEmptySession={handleEndEmptySession}
             onNavigateToOrders={() => handleTabChange("orders")}
             bankTransferSettings={bankTransferSettings}
