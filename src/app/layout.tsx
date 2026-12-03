@@ -66,12 +66,17 @@ export const metadata: Metadata = {
   },
 };
 
+const GLOBAL_HORIZONTAL_SCROLLBAR_HIDE_CLASS =
+  "[&::-webkit-scrollbar:horizontal]:hidden [&_*::-webkit-scrollbar:horizontal]:hidden";
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="vi">
-      <body className={beVietnamPro.variable}>
+    <html lang="vi" className={GLOBAL_HORIZONTAL_SCROLLBAR_HIDE_CLASS}>
+      <body
+        className={`${beVietnamPro.variable} ${GLOBAL_HORIZONTAL_SCROLLBAR_HIDE_CLASS}`}
+      >
         {children}
         <Toaster />
       </body>
