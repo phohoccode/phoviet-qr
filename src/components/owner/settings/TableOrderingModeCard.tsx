@@ -81,12 +81,12 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
             className="w-4 h-4 text-[#1D725E] shrink-0"
             aria-hidden="true"
           />
-          <span className="text-sm sm:text-base font-bold text-slate-900">
+          <h3 className="text-base font-semibold text-slate-900 tracking-tight">
             Quy trình đặt món tại bàn
-          </span>
+          </h3>
           <Badge
             variant={currentMode === "PIN_REQUIRED" ? "neutral" : "brand"}
-            size="md"
+            size="sm"
           >
             {currentMode === "PIN_REQUIRED" ? "Mã PIN 6 số" : "QR Đặt nhanh"}
           </Badge>

@@ -187,9 +187,14 @@ export const StoreProfileSettingsCard: React.FC<
       data-testid="store-profile-settings-card"
       title={
         <div className="flex items-center gap-2 flex-wrap">
-          <Store className="w-4 h-4 text-[#1D725E]" aria-hidden="true" />
-          <span>Thông tin &amp; Nhận diện quán</span>
-          <Badge variant="success" size="sm">
+          <Store
+            className="w-4 h-4 text-[#1D725E] shrink-0"
+            aria-hidden="true"
+          />
+          <h3 className="text-base font-semibold text-slate-900 tracking-tight">
+            Thông tin &amp; Nhận diện quán
+          </h3>
+          <Badge variant="brand" size="sm">
             {preset.label}
           </Badge>
         </div>

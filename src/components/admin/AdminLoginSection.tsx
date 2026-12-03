@@ -46,9 +46,6 @@ export const AdminLoginSection: React.FC<AdminLoginSectionProps> = ({
         <div className="w-12 h-12 rounded-2xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center mb-3">
           <ShieldCheck className="w-6 h-6" aria-hidden="true" />
         </div>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#35977D]">
-          Platform Administration
-        </span>
         <h1 className="text-xl font-extrabold text-slate-900 mt-1">
           Đăng nhập Super Admin
         </h1>
@@ -60,9 +57,9 @@ export const AdminLoginSection: React.FC<AdminLoginSectionProps> = ({
       {displayError && (
         <div
           role="alert"
-          className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2"
+          className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2"
         >
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span>{displayError}</span>
         </div>
       )}

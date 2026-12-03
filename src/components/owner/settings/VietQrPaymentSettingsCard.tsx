@@ -115,10 +115,10 @@ export const VietQrPaymentSettingsCard: React.FC<
             className="w-4 h-4 text-[#1D725E] shrink-0"
             aria-hidden="true"
           />
-          <span className="text-base font-semibold text-slate-900">
+          <h3 className="text-base font-semibold text-slate-900 tracking-tight">
             3. Cổng thanh toán VietQR (Tự động chuyển khoản)
-          </span>
-          <Badge variant={badgeVariant} size="md">
+          </h3>
+          <Badge variant={badgeVariant} size="sm">
             {badgeLabel}
           </Badge>
         </div>

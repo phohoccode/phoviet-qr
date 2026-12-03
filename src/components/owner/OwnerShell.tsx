@@ -79,11 +79,6 @@ const StoreProfileSettingsCard = dynamic(() =>
     (m) => m.StoreProfileSettingsCard,
   ),
 );
-const VietQrPaymentSettingsCard = dynamic(() =>
-  import("./settings/VietQrPaymentSettingsCard").then(
-    (m) => m.VietQrPaymentSettingsCard,
-  ),
-);
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
 
@@ -96,6 +91,7 @@ export interface OwnerShellProps {
   storeStatus?: StoreStatus;
   storeProfile?: StoreProfileConfig;
   payosStatus?: AdminStorePayosConfigSummary | null;
+  webPushEnabled?: boolean;
   acceptingOrders?: boolean;
   orders: OrderDetail[];
   tables?: (OwnerTable | TableSummary)[];
@@ -134,6 +130,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
   storeStatus,
   storeProfile,
   payosStatus,
+  webPushEnabled = true,
   acceptingOrders = true,
   orders,
   tables = [],
@@ -196,7 +193,9 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
     fetchTablesAndQRs,
   });
 
-  const isTablesHidden = liveStoreProfile?.features.enableDineIn === false;
+  const isDineInEnabled = liveStoreProfile?.features.enableDineIn !== false;
+  const isTakeawayEnabled = liveStoreProfile?.features.enableTakeaway !== false;
+  const isTablesHidden = !isDineInEnabled;
   const hiddenTabs: OwnerTabType[] = isTablesHidden ? ["tables"] : [];
 
   return (
@@ -334,51 +333,52 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                   initialVersion={orderingSettings?.version ?? 1}
                 />
 
-                <OwnerWebPushCard
-                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-4`}
-                />
+                {webPushEnabled && (
+                  <OwnerWebPushCard
+                    className={`${SETTINGS_GRID_TILE_CLASS} xl:order-4`}
+                  />
+                )}
 
-                <TableOrderingModeCard
-                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-2`}
-                  ordering={orderingSettings}
-                  initialMode={
-                    orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"
-                  }
-                  initialVersion={orderingSettings?.version ?? 1}
-                  locationPolicy={orderingSettings?.locationPolicy ?? null}
-                  isDineInAccepting={
-                    orderingSettings
-                      ? orderingSettings.acceptDineIn
-                      : acceptingOrders !== false
-                  }
-                  onModeUpdated={setOrderingSettings}
-                />
+                {isDineInEnabled && (
+                  <TableOrderingModeCard
+                    className={`${SETTINGS_GRID_TILE_CLASS} xl:order-2`}
+                    ordering={orderingSettings}
+                    initialMode={
+                      orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"
+                    }
+                    initialVersion={orderingSettings?.version ?? 1}
+                    locationPolicy={orderingSettings?.locationPolicy ?? null}
+                    isDineInAccepting={
+                      orderingSettings
+                        ? orderingSettings.acceptDineIn
+                        : acceptingOrders !== false
+                    }
+                    onModeUpdated={setOrderingSettings}
+                  />
+                )}
 
-                <TakeawayQrCard
-                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-5`}
-                  storeName={liveStoreName}
-                  qrCode={takeawayQr}
-                  loadState={qrLoadState}
-                  onReloadQr={reloadTakeawayQr}
-                  onQrUpdated={handleQrUpdated}
-                />
+                {isTakeawayEnabled && (
+                  <TakeawayQrCard
+                    className={`${SETTINGS_GRID_TILE_CLASS} xl:order-5`}
+                    storeName={liveStoreName}
+                    qrCode={takeawayQr}
+                    loadState={qrLoadState}
+                    payosStatus={payosStatus}
+                    onReloadQr={reloadTakeawayQr}
+                    onQrUpdated={handleQrUpdated}
+                  />
+                )}
 
-                <StoreBankTransferCard
-                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-7`}
-                  settings={bankTransferSettings}
-                  onSaved={setBankTransferSettings}
-                />
-
-                {liveStoreProfile?.features.enableTakeaway !== false && (
-                  <VietQrPaymentSettingsCard
+                {isDineInEnabled && (
+                  <StoreBankTransferCard
                     className={`${SETTINGS_GRID_TILE_CLASS} xl:order-6`}
-                    initialStatus={payosStatus}
-                    onNavigateToOrders={() => handleTabChange("orders")}
+                    settings={bankTransferSettings}
+                    onSaved={setBankTransferSettings}
                   />
                 )}
 
                 <ReceiptPrintSettingsCard
-                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-8`}
+                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-7`}
                 />
               </div>
             )}

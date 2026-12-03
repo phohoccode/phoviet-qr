@@ -71,6 +71,8 @@ export default async function OwnerDashboardPage({ searchParams }: OwnerDashboar
       ? 'orders'
       : initialTab;
 
+  const webPushEnabled = process.env.WEB_PUSH_ENABLED === 'true';
+
   return (
     <OwnerShell
       storeName={storeName}
@@ -78,6 +80,7 @@ export default async function OwnerDashboardPage({ searchParams }: OwnerDashboar
       storeStatus={storeStatus}
       storeProfile={storeProfile}
       payosStatus={payosStatus}
+      webPushEnabled={webPushEnabled}
       acceptingOrders={acceptingOrders}
       orders={[]}
       tables={[]}

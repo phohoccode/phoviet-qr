@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useTakeawayQr } from "./use-takeaway-qr";
 import { useQrOutput } from "../qr/use-qr-output";
 import {
@@ -8,13 +8,16 @@ import {
   Printer,
   Copy,
   Check,
+  CreditCard,
   RefreshCw,
   Plus,
   Loader2,
   ChevronDown,
   QrCode,
 } from "lucide-react";
+import type { AdminStorePayosConfigSummary } from "@/types/contracts/admin";
 import type { OwnerQrCode } from "@/types/contracts/table-qr";
+import { fetchOwnerPayosStatus } from "@/features/owner/api-client";
 import { QrCodeView } from "../qr/QrCodeView";
 import { PrintQrVoucher } from "../qr/PrintQrVoucher";
 import { TakeawayQrSkeleton } from "../OwnerTabSkeletons";
@@ -26,6 +29,7 @@ export interface TakeawayQrCardProps {
   storeName?: string;
   qrCode: OwnerQrCode | null;
   loadState: "loading" | "ready" | "error";
+  payosStatus?: AdminStorePayosConfigSummary | null;
   onReloadQr: () => Promise<void>;
   onQrUpdated: (qr: OwnerQrCode) => void;
   className?: string;
@@ -41,11 +45,16 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
   storeName = "ĐẶT MÓN QR",
   qrCode: currentQr,
   loadState,
+  payosStatus: initialPayosStatus,
   onReloadQr,
   onQrUpdated,
   className = "",
 }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [livePayosStatus, setLivePayosStatus] = useState<
+    AdminStorePayosConfigSummary | null | undefined
+  >(initialPayosStatus);
+  const [isCheckingPayos, setIsCheckingPayos] = useState(false);
   const {
     isCreating,
     isRotating,
@@ -64,9 +73,26 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
     handlePrint,
   } = useQrOutput(fullPublicUrl, "QR_Mang_Di_Tai_Quay");
 
+  const handleRefreshPayos = useCallback(async () => {
+    if (isCheckingPayos) return;
+    setIsCheckingPayos(true);
+    try {
+      const latest = await fetchOwnerPayosStatus();
+      setLivePayosStatus(latest);
+    } catch {
+      // keep existing status silently
+    } finally {
+      setIsCheckingPayos(false);
+    }
+  }, [isCheckingPayos]);
+
+  const payosNeedsAttention =
+    livePayosStatus !== undefined && !livePayosStatus?.configured;
+
   const semanticBorderClass =
     loadState === "error" ||
-    (loadState === "ready" && (!currentQr || !currentQr.active))
+    (loadState === "ready" && (!currentQr || !currentQr.active)) ||
+    payosNeedsAttention
       ? "xl:!border-amber-300"
       : "";
 
@@ -310,6 +336,55 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {/* TRẠNG THÁI CỔNG VIETQR MANG ĐI (PAYOS) GỌN NHẸ */}
+        {livePayosStatus !== undefined && (
+          <div
+            data-testid="takeaway-payos-status"
+            className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2.5 flex-wrap"
+          >
+            <div className="flex items-center gap-2 min-w-0 flex-wrap">
+              <CreditCard
+                className="w-4 h-4 text-[#1D725E] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-xs font-semibold text-slate-800">
+                Cổng VietQR Mang đi (PayOS)
+              </span>
+              <Badge
+                variant={livePayosStatus?.configured ? "brand" : "neutral"}
+                size="sm"
+              >
+                {livePayosStatus?.configured
+                  ? "Đang hoạt động"
+                  : livePayosStatus?.hasDbRecord && !livePayosStatus.enabled
+                    ? "Đang tạm tắt"
+                    : "Chưa cấu hình"}
+              </Badge>
+              <span className="text-[11px] text-slate-500">
+                {livePayosStatus?.accountNumberMasked
+                  ? `TK ${livePayosStatus.accountNumberMasked}`
+                  : "Liên hệ quản trị viên để cấu hình"}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRefreshPayos}
+              disabled={isCheckingPayos}
+              aria-label="Kiểm tra trạng thái cổng PayOS"
+              className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+            >
+              <RefreshCw
+                className={`w-3 h-3 text-[#35977D] ${
+                  isCheckingPayos ? "animate-spin" : ""
+                }`}
+                aria-hidden="true"
+              />
+              <span>{isCheckingPayos ? "Đang kiểm tra..." : "Kiểm tra"}</span>
+            </button>
           </div>
         )}
       </SettingsSection>

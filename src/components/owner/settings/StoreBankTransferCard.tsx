@@ -122,10 +122,10 @@ export const StoreBankTransferCard: React.FC<StoreBankTransferCardProps> = ({
             className="w-4 h-4 text-[#1D725E] shrink-0"
             aria-hidden="true"
           />
-          <span className="text-base font-semibold text-slate-900">
+          <h3 className="text-base font-semibold text-slate-900 tracking-tight">
             Tài khoản ngân hàng (VietQR tại bàn)
-          </span>
-          <Badge variant={isConfigured ? 'brand' : 'neutral'} size="md">
+          </h3>
+          <Badge variant={isConfigured ? 'brand' : 'neutral'} size="sm">
             {isConfigured ? 'Đã cấu hình' : 'Chưa cấu hình'}
           </Badge>
         </div>
