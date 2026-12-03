@@ -440,16 +440,18 @@ export const VietQrPaymentSkeleton: React.FC<{ className?: string }> = ({
 export const SettingsTabSkeleton: React.FC<{ className?: string }> = ({
   className = "",
 }) => {
+  const desktopTile =
+    "xl:p-6 xl:first:pt-6 xl:last:pb-6 xl:rounded-2xl xl:border xl:border-slate-200/80 xl:bg-white";
   return (
     <div
-      className={`divide-y divide-slate-200/80 ${className}`}
+      className={`divide-y divide-slate-200/80 xl:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-5 ${className}`}
       role="status"
       aria-busy="true"
       aria-label="Đang tải thiết lập cài đặt quán..."
     >
-      <StoreAdmissionSkeleton />
+      <StoreAdmissionSkeleton className={desktopTile} />
       <div
-        className="py-7 sm:py-8 space-y-4 animate-pulse"
+        className={`py-7 sm:py-8 space-y-4 animate-pulse ${desktopTile}`}
         role="status"
         aria-busy="true"
         aria-label="Đang kiểm tra mã QR mang đi..."
@@ -460,7 +462,8 @@ export const SettingsTabSkeleton: React.FC<{ className?: string }> = ({
         </div>
         <div className="w-48 h-9 rounded-lg bg-slate-200" />
       </div>
-      <VietQrPaymentSkeleton />
+      <VietQrPaymentSkeleton className={desktopTile} />
+      <StoreAdmissionSkeleton className={`hidden xl:block ${desktopTile}`} />
     </div>
   );
 };

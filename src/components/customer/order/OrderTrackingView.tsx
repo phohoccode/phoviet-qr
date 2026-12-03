@@ -52,6 +52,7 @@ const TakeawayPaymentView = dynamic(
 export interface OrderTrackingViewProps {
   orderId: string;
   qrCode?: string;
+  enableCashTakeaway?: boolean;
   initialOrder?: OrderDetail | null;
   isDemo?: boolean;
   demoStatus?: OrderStatus;
@@ -160,6 +161,7 @@ export const OrderTrackingSkeleton: React.FC<{
 export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   orderId,
   qrCode,
+  enableCashTakeaway = true,
   initialOrder = null,
   onRetryConnection,
   className = "",
@@ -269,6 +271,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
       <TakeawayPaymentView
         order={order}
         qrCode={qrCode}
+        enableCashTakeaway={enableCashTakeaway}
         connectionState={tracking.connectionState}
         onRetryConnection={onRetryConnection}
         onCheckStatus={() => loadOrder(true)}
@@ -291,6 +294,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
       <TakeawayPaymentView
         order={order}
         qrCode={qrCode}
+        enableCashTakeaway={enableCashTakeaway}
         uiStatus="review_required"
         connectionState={tracking.connectionState}
         onRetryConnection={onRetryConnection}

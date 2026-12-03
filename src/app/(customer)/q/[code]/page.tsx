@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CustomerQRContainer } from '@/components/customer/CustomerQRContainer';
+import { isCashTakeawayEnabledForQrCode } from '@/server/stores/profile';
 
 interface CustomerQREntryPageProps {
   params: Promise<{ code: string }>;
@@ -30,6 +31,7 @@ export default async function CustomerQREntryPage({
   params,
 }: CustomerQREntryPageProps) {
   const { code } = await params;
+  const enableCashTakeaway = await isCashTakeawayEnabledForQrCode(code);
 
   return (
     <main className="min-h-screen bg-slate-50">
@@ -37,6 +39,7 @@ export default async function CustomerQREntryPage({
         qrCode={code}
         categories={[]}
         items={[]}
+        enableCashTakeaway={enableCashTakeaway}
       />
     </main>
   );

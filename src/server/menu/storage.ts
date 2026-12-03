@@ -13,7 +13,11 @@ function publicUrl(path: string) {
   if (!base) throw new ApiFault("UPLOAD_FAILED");
   return `${base.replace(/\/$/, "")}/storage/v1/object/public/${bucket}/${path}`;
 }
-async function inspect(file: File): Promise<{ bytes: Buffer; format: Format }> {
+async function inspect(
+  file: File,
+  maxDimension = 1600,
+  webpQuality = 82,
+): Promise<{ bytes: Buffer; format: Format }> {
   if (/[\\/\x00-\x1f]/.test(file.name)) throw new ApiFault("UNSUPPORTED_MEDIA_TYPE");
   if (file.size > MAX_BYTES) throw new ApiFault("FILE_TOO_LARGE");
   if (!(["image/jpeg", "image/png", "image/webp"] as string[]).includes(file.type.toLowerCase())) throw new ApiFault("UNSUPPORTED_MEDIA_TYPE");
@@ -30,7 +34,7 @@ async function inspect(file: File): Promise<{ bytes: Buffer; format: Format }> {
   try {
     // Full decode, remove metadata and bound image size for mobile/CDN delivery.
     const normalized = await sharp(bytes, { failOn: "error", limitInputPixels: 40_000_000 })
-      .rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+      .rotate().resize({ width: maxDimension, height: maxDimension, fit: "inside", withoutEnlargement: true }).webp({ quality: webpQuality }).toBuffer();
     if (normalized.length > MAX_BYTES) throw new Error("oversized output");
     return { bytes: normalized, format: "webp" };
   } catch { throw new ApiFault("UNSUPPORTED_MEDIA_TYPE"); }
@@ -56,6 +60,31 @@ export async function uploadMenuImage(owner: OwnerContext, file: File) {
     throw new ApiFault("UPLOAD_FAILED");
   }
   return { url, imageUrl: url, storagePath: path, expiresAt: reserved.expiresAt };
+}
+
+/**
+ * Uploads a store branding logo using the same strict image inspection pipeline
+ * as menu items, stored under `stores/<storeId>/branding/` so menu image cleanup
+ * never evicts an active store logo.
+ */
+export async function uploadStoreLogo(owner: OwnerContext, file: File) {
+  const { bytes, format } = await inspect(file, 512, 86);
+  const path = `stores/${owner.storeId}/branding/${randomUUID()}.${format === "jpeg" ? "jpg" : format}`;
+  const url = publicUrl(path);
+  const client = menuStorageClient();
+  const uploaded = await client.storage
+    .from(bucket)
+    .upload(path, bytes, {
+      contentType: `image/${format}`,
+      upsert: false,
+      cacheControl: "31536000",
+    })
+    .catch(() => ({ error: true }));
+  if (uploaded.error) {
+    await client.storage.from(bucket).remove([path]).catch(() => undefined);
+    throw new ApiFault("UPLOAD_FAILED");
+  }
+  return { url, logoUrl: url, storagePath: path };
 }
 
 /** Scheduled daily and after owner menu reads. Failure leaves a

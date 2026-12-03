@@ -39,6 +39,10 @@ export const ReceiptPrintSettingsCard: React.FC<{ className?: string }> = ({
       className={`hidden md:block ${className}`.trim()}
       title={
         <div className="flex items-center gap-2 flex-wrap">
+          <Printer
+            className="w-4 h-4 text-[#1D725E] shrink-0"
+            aria-hidden="true"
+          />
           <span className="text-base font-semibold text-slate-900">
             In hóa đơn nhiệt (K80 / K58)
           </span>

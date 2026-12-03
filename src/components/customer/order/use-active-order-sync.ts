@@ -69,7 +69,10 @@ export function useActiveOrderSync({
     latestOrderRef.current = activeOrder;
   }, [activeOrder]);
 
-  useEffect(() => subscribeActiveOrder(setActiveOrder), [setActiveOrder]);
+  useEffect(
+    () => subscribeActiveOrder(setActiveOrder, qrCode),
+    [setActiveOrder, qrCode],
+  );
 
   const activeOrderId = activeOrder?.id ?? null;
   const activeOrderStatus = activeOrder?.status ?? null;

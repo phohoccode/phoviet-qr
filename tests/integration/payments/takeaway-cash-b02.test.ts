@@ -309,3 +309,18 @@ it("DB commit invariant rejects a second bank settlement on an already cash-paid
   expect(() => sql(`insert into public.payments(store_id,intent_id,provider,transaction_id,amount_vnd,currency,inbox_id,paid_at) values('${store}','${intentId}','payos','${parsed.transactionId}',50000,'VND','${data.data.id}',clock_timestamp())`)).toThrow();
   await paymentRpc("p4_process", { event_uuid: data.data.id });
 });
+
+it("blocks new cash takeaway requests when store profile disables enableCashTakeaway", async () => {
+  const { order, g } = await pending();
+  sql(`update public.stores set profile_config = coalesce(profile_config, '{}'::jsonb) || jsonb_build_object('features', coalesce(profile_config->'features', '{}'::jsonb) || '{"enableCashTakeaway": false}'::jsonb) where id='${store}'`);
+  try {
+    await expect(
+      requestTakeawayCash(order.id, { requestId: randomUUID() }, g),
+    ).rejects.toMatchObject({ code: "INVALID_STATE_TRANSITION" });
+  } finally {
+    sql(`update public.stores set profile_config = coalesce(profile_config, '{}'::jsonb) || jsonb_build_object('features', coalesce(profile_config->'features', '{}'::jsonb) || '{"enableCashTakeaway": true}'::jsonb) where id='${store}'`);
+  }
+  expect(
+    await requestTakeawayCash(order.id, { requestId: randomUUID() }, g),
+  ).toMatchObject({ id: order.id, cashPaymentRequested: true });
+});

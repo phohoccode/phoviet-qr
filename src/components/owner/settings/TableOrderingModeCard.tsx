@@ -77,6 +77,10 @@ export const TableOrderingModeCard: React.FC<TableOrderingModeCardProps> = ({
       id="table-ordering-mode-heading"
       title={
         <div className="flex items-center gap-2 flex-wrap">
+          <ShieldCheck
+            className="w-4 h-4 text-[#1D725E] shrink-0"
+            aria-hidden="true"
+          />
           <span className="text-sm sm:text-base font-bold text-slate-900">
             Quy trình đặt món tại bàn
           </span>

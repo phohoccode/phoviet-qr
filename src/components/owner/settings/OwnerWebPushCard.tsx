@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import {
+  Bell,
   ChevronDown,
   ChevronUp,
   Loader2,
@@ -132,12 +133,29 @@ export const OwnerWebPushCard: React.FC<OwnerWebPushCardProps> = ({
     }
   };
 
+  const semanticBorderClass =
+    status === "denied" || status === "error"
+      ? "xl:!border-rose-300"
+      : status === "ios_not_standalone"
+        ? "xl:!border-amber-300"
+        : "";
+
   return (
     <SettingsSection
       id="owner-web-push-section"
       data-testid="owner-web-push-card"
-      className={className}
-      title="Thông báo khi không mở ứng dụng"
+      className={`${className} ${semanticBorderClass}`.trim()}
+      title={
+        <div className="flex items-center gap-2 flex-wrap">
+          <Bell
+            className="w-4 h-4 text-[#1D725E] shrink-0"
+            aria-hidden="true"
+          />
+          <h3 className="text-base font-semibold text-slate-900 tracking-tight">
+            Thông báo khi không mở ứng dụng
+          </h3>
+        </div>
+      }
       description={`Nhận thông báo về đơn mới và yêu cầu thu tiền ngay cả khi không mở trang quản lý (tùy thiết bị${deviceInfo.isIos ? " · iOS" : ""}).`}
       headerAction={renderStatusBadge()}
     >

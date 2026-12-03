@@ -50,6 +50,13 @@ it("internal dispatcher requires exact Bearer secret and never accepts URL crede
 it("payload copies contain no dynamic customer/order data and cash request never claims paid/FIFO",()=>{
  for(const type of PUSH_EVENT_TYPES) {const p=pushPayload(randomUUID(),type,new Date().toISOString());expect(p.url).toBe("/dashboard?tab=orders");expect(p.tag).toBe(`phoviet:${p.eventId}`);expect(Buffer.byteLength(JSON.stringify(p))).toBeLessThan(2048);}
  const p=pushPayload(randomUUID(),"cash_requested",new Date().toISOString());expect(p.title+p.body).toContain("Chờ thu tiền");expect(p.title+p.body).not.toMatch(/đã thanh toán|FIFO/i);
+ const custom=pushPayload(randomUUID(),"cash_requested",new Date().toISOString(),"Tiệm Trà Sữa May");
+ expect(custom.title).toBe("Tiệm Trà Sữa May · Chờ thu tiền");
+ const customTest=pushPayload(randomUUID(),"test",new Date().toISOString(),"Tiệm Trà Sữa May");
+ expect(customTest.title).toBe("Tiệm Trà Sữa May · Thông báo thử");
+ expect(customTest.body).toContain("Tiệm Trà Sữa May");
+ const fallback=pushPayload(randomUUID(),"dine_in_order",new Date().toISOString(),"   ");
+ expect(fallback.title).toBe("Phở Việt · Đơn Tại bàn mới");
 });
 function swHarness() {
  const handlers: Record<string,(e:unknown)=>void>={}, show=vi.fn().mockResolvedValue(undefined), focus=vi.fn(), navigate=vi.fn(), open=vi.fn(), message=vi.fn();

@@ -12,6 +12,7 @@ import {
   Plus,
   Loader2,
   ChevronDown,
+  QrCode,
 } from "lucide-react";
 import type { OwnerQrCode } from "@/types/contracts/table-qr";
 import { QrCodeView } from "../qr/QrCodeView";
@@ -63,12 +64,28 @@ export const TakeawayQrCard: React.FC<TakeawayQrCardProps> = ({
     handlePrint,
   } = useQrOutput(fullPublicUrl, "QR_Mang_Di_Tai_Quay");
 
+  const semanticBorderClass =
+    loadState === "error" ||
+    (loadState === "ready" && (!currentQr || !currentQr.active))
+      ? "xl:!border-amber-300"
+      : "";
+
   return (
     <SettingsSection
       id="takeaway-qr-section"
-      title="Mã QR mua mang đi tại quầy"
+      title={
+        <div className="flex items-center gap-2 flex-wrap">
+          <QrCode
+            className="w-4 h-4 text-[#1D725E] shrink-0"
+            aria-hidden="true"
+          />
+          <h3 className="text-base font-semibold text-slate-900 tracking-tight">
+            Mã QR mua mang đi tại quầy
+          </h3>
+        </div>
+      }
       description="Khách quét mã này tại quầy để mở thực đơn và đặt món mang về không cần mã phiên bàn."
-      className={className}
+      className={`${className} ${semanticBorderClass}`.trim()}
       headerAction={
         currentQr && (
           <Badge

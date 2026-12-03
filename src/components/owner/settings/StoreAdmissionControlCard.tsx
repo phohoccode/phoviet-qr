@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   RefreshCw,
   Loader2,
+  SlidersHorizontal,
 } from "lucide-react";
 import type { OrderAdmissionType } from "../../shared/admission-types";
 import type { OrderingSettingsView } from "@contracts";
@@ -79,12 +80,28 @@ export const StoreAdmissionControlCard: React.FC<
     return <StoreAdmissionSkeleton className={className} />;
   }
 
+  const semanticBorderClass = !masterGate
+    ? "xl:!border-rose-300"
+    : !isDineInOpen || !isTakeawayOpen
+      ? "xl:!border-amber-300"
+      : "";
+
   return (
     <SettingsSection
       id="store-admission-section"
-      title="Tiếp nhận đơn hàng quán"
+      title={
+        <div className="flex items-center gap-2 flex-wrap">
+          <SlidersHorizontal
+            className="w-4 h-4 text-[#1D725E] shrink-0"
+            aria-hidden="true"
+          />
+          <h3 className="text-base font-semibold text-slate-900 tracking-tight">
+            Tiếp nhận đơn hàng quán
+          </h3>
+        </div>
+      }
       description="Tạm dừng hoặc mở nhận đơn độc lập giữa khách dùng tại bàn và mua mang đi khi quán đông."
-      className={className}
+      className={`${className} ${semanticBorderClass}`.trim()}
       headerAction={
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-500">Trạng thái quán:</span>

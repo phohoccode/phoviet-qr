@@ -4,15 +4,19 @@ import React, { useState, useCallback } from "react";
 import {
   Copy,
   Check,
+  CreditCard,
   RefreshCw,
   ArrowRight,
   Info,
 } from "lucide-react";
+import type { AdminStorePayosConfigSummary } from "@/types/contracts/admin";
+import { fetchOwnerPayosStatus } from "@/features/owner/api-client";
 import { VietQrPaymentSkeleton } from "../OwnerTabSkeletons";
 import { SettingsSection, SettingsRow } from "./SettingsFlatLayout";
 import { Badge } from "@/components/ui";
 
 export interface VietQrPaymentSettingsCardProps {
+  initialStatus?: AdminStorePayosConfigSummary | null;
   isLoading?: boolean;
   onNavigateToOrders?: () => void;
   className?: string;
@@ -22,15 +26,39 @@ export interface VietQrPaymentSettingsCardProps {
  * VietQrPaymentSettingsCard — Hiển thị trạng thái tích hợp Cổng thanh toán VietQR (Modern Flat UI).
  * - Flat layout: loại bỏ card bao quanh, card lồng card, viền hộp thừa.
  * - Metadata View-Only: Tuyệt đối không để lộ Secret Key/API Key trên giao diện.
- * - Trạng thái kết nối Webhook thời gian thực kèm nút "Kiểm tra kết nối".
+ * - Trạng thái PayOS thật theo từng quán kèm nút "Kiểm tra kết nối" gọi API server.
  * - Sao chép Webhook URL để cấu hình tại PayOS Dashboard.
  */
 export const VietQrPaymentSettingsCard: React.FC<
   VietQrPaymentSettingsCardProps
-> = ({ isLoading = false, onNavigateToOrders, className = "" }) => {
+> = ({ initialStatus, isLoading = false, onNavigateToOrders, className = "" }) => {
+  const [status, setStatus] = useState<AdminStorePayosConfigSummary | null | undefined>(
+    initialStatus,
+  );
   const [isCopiedWebhook, setIsCopiedWebhook] = useState(false);
   const [isCheckingConnection, setIsCheckingConnection] = useState(false);
-  const [lastCheckTime, setLastCheckTime] = useState<string>("Vừa xong");
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const [lastCheckTime, setLastCheckTime] = useState<string>("Chưa kiểm tra");
+
+  // Giữ tương thích ngược nếu component được render mà không truyền initialStatus
+  const isConfigured = status === undefined ? true : Boolean(status?.configured);
+  const isDisabled = Boolean(status && status.hasDbRecord && !status.enabled);
+
+  const badgeLabel = isConfigured
+    ? "Đang hoạt động"
+    : isDisabled
+      ? "Đang tạm tắt"
+      : "Chưa cấu hình";
+  const badgeVariant = isConfigured ? "brand" : "neutral";
+
+  const sourceLabel =
+    status?.source === "database"
+      ? "Cấu hình riêng của quán"
+      : status?.source === "env"
+        ? "Cấu hình mặc định hệ thống"
+        : status !== undefined
+          ? "Chưa cấu hình PayOS cho quán này"
+          : null;
 
   // Xác định Webhook URL hiện tại (ưu tiên origin thực tế từ trình duyệt)
   const webhookPath = "/api/webhooks/payments/payos";
@@ -49,12 +77,14 @@ export const VietQrPaymentSettingsCard: React.FC<
     }
   }, [fullWebhookUrl]);
 
-  const handleCheckConnection = useCallback(() => {
+  const handleCheckConnection = useCallback(async () => {
     if (isCheckingConnection) return;
     setIsCheckingConnection(true);
+    setCheckError(null);
 
-    setTimeout(() => {
-      setIsCheckingConnection(false);
+    try {
+      const latest = await fetchOwnerPayosStatus();
+      setStatus(latest);
       const now = new Date();
       const timeStr = now.toLocaleTimeString("vi-VN", {
         hour: "2-digit",
@@ -62,24 +92,34 @@ export const VietQrPaymentSettingsCard: React.FC<
         second: "2-digit",
       });
       setLastCheckTime(`Lúc ${timeStr}`);
-    }, 700);
+    } catch {
+      setCheckError("Không thể kiểm tra trạng thái cổng thanh toán lúc này.");
+    } finally {
+      setIsCheckingConnection(false);
+    }
   }, [isCheckingConnection]);
 
   if (isLoading) {
     return <VietQrPaymentSkeleton className={className} />;
   }
 
+  const semanticBorderClass = !isConfigured ? "xl:!border-amber-300" : "";
+
   return (
     <SettingsSection
       id="vietqr-payment-section"
-      className={className}
+      className={`${className} ${semanticBorderClass}`.trim()}
       title={
         <div className="flex items-center gap-2 flex-wrap">
+          <CreditCard
+            className="w-4 h-4 text-[#1D725E] shrink-0"
+            aria-hidden="true"
+          />
           <span className="text-base font-semibold text-slate-900">
             3. Cổng thanh toán VietQR (Tự động chuyển khoản)
           </span>
-          <Badge variant="brand" size="md">
-            Đang hoạt động
+          <Badge variant={badgeVariant} size="md">
+            {badgeLabel}
           </Badge>
         </div>
       }
@@ -104,10 +144,19 @@ export const VietQrPaymentSettingsCard: React.FC<
       }
     >
       <div className="divide-y divide-slate-100">
+        {checkError && (
+          <p className="py-2 text-xs font-medium text-rose-600">{checkError}</p>
+        )}
+
         {/* HÀNG 1: THÔNG TIN CỔNG */}
         <SettingsRow
           label="Nhà cung cấp cổng"
-          description="VietQR · PayOS Gateway · Chuẩn NAPAS 247 · Liên kết 50+ ngân hàng Việt Nam và ví điện tử"
+          description={
+            status?.accountNumberMasked
+              ? `Tài khoản nhận: ${status.accountNumberMasked}${sourceLabel ? ` · ${sourceLabel}` : ""}`
+              : sourceLabel ??
+                "VietQR · PayOS Gateway · Chuẩn NAPAS 247 · Liên kết 50+ ngân hàng Việt Nam và ví điện tử"
+          }
           control={
             <Badge variant="neutral" size="md">
               VietQR · PayOS Gateway
@@ -120,8 +169,16 @@ export const VietQrPaymentSettingsCard: React.FC<
           label="Bảo mật thanh toán"
           description={`Xác thực chữ ký HMAC-SHA256 tự động 24/7 (Kiểm tra: ${lastCheckTime})`}
           control={
-            <span className="text-xs font-semibold text-slate-900">
-              Đang bật bảo mật giao dịch
+            <span
+              className={`text-xs font-semibold ${
+                isConfigured ? "text-slate-900" : "text-slate-500"
+              }`}
+            >
+              {isConfigured
+                ? "Đang bật bảo mật giao dịch"
+                : isDisabled
+                  ? "Cổng PayOS đang tạm tắt"
+                  : "Liên hệ quản trị viên để cấu hình PayOS"}
             </span>
           }
         />
@@ -187,6 +244,6 @@ export const VietQrPaymentSettingsCard: React.FC<
           hàng để chủ quán kiểm tra.
         </p>
       </div>
-      </SettingsSection>
+    </SettingsSection>
   );
 };

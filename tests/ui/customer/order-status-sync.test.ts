@@ -68,7 +68,7 @@ describe('Customer Order Status Synchronization (3-Screen Consistency)', () => {
     });
   });
 
-  it('persists and retrieves active order summary across QR sessions with qr-specific key and global key', () => {
+  it('persists and isolates active order summary per QR code without leaking into global key', () => {
     const summary: ActiveOrderSummary = {
       id: 'c0300000-0000-4000-8000-000000000002',
       ticketNo: 2,
@@ -87,7 +87,12 @@ describe('Customer Order Status Synchronization (3-Screen Consistency)', () => {
     expect(retrieved?.ticketNo).toBe(2);
     expect(retrieved?.status).toBe('completed');
 
-    // Retrieve via global fallback if qrCode not specified
+    // Does NOT leak into global fallback or another QR/store
+    expect(getActiveOrderSummary()).toBeNull();
+    expect(getActiveOrderSummary('tbl_09')).toBeNull();
+
+    // Explicit global save (when qrCode is omitted) still works
+    saveActiveOrderSummary(summary);
     const retrievedGlobal = getActiveOrderSummary();
     expect(retrievedGlobal).not.toBeNull();
     expect(retrievedGlobal?.id).toBe(summary.id);

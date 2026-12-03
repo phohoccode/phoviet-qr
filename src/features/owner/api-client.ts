@@ -12,6 +12,7 @@ import type {
 } from '@/lib/validations/bank-transfer-settings';
 import type { OwnerStoreProfilePatch } from '@/lib/validations/store-profile';
 import type { StoreRuntimeRecord } from '@/types/contracts/store-profile';
+import type { AdminStorePayosConfigSummary } from '@/types/contracts/admin';
 export { MenuApiError };
 export const fetchOwnerMenu = (includeInactive = true): Promise<OwnerMenuView> => menuRequest(`/api/owner/menu?includeInactive=${includeInactive}`);
 export const createMenuItem = (input: CreateMenuItemInput): Promise<OwnerMenuItem> => menuRequest("/api/owner/menu", "POST", input);
@@ -66,6 +67,9 @@ export const patchOwnerStoreProfile = (
 ): Promise<StoreRuntimeRecord> =>
   menuRequest("/api/owner/settings/store-profile", "PATCH", input);
 
+export const fetchOwnerPayosStatus = (): Promise<AdminStorePayosConfigSummary> =>
+  menuRequest("/api/owner/settings/payos-status");
+
 // Owner Hotfix 01: Xóa bàn trống, xóa danh mục, xóa món ăn, upload ảnh món
 export const deleteOwnerTable = (id: string): Promise<{ success: boolean } | void> =>
   menuRequest(`/api/owner/tables/${encodeURIComponent(id)}`, "DELETE");
@@ -85,6 +89,22 @@ export const uploadMenuItemImage = async (file: File): Promise<{ url: string }> 
   const payload: ApiResponse<{ url: string }> | null = await res.json().catch(() => null);
   if (!res.ok || !payload || payload.error !== null || !payload.data?.url) {
     throw new MenuApiError(res.status, payload?.error ?? { code: "UPLOAD_FAILED", message: "Không thể tải ảnh lên. Vui lòng thử lại sau." });
+  }
+  return payload.data;
+};
+
+export const uploadStoreLogoImage = async (file: File): Promise<{ url: string }> => {
+  const formData = new FormData();
+  formData.append("file", await prepareMenuImage(file));
+  const res = await fetch("/api/owner/settings/store-profile/logo", {
+    method: "POST",
+    body: formData,
+    credentials: "include",
+    cache: "no-store",
+  });
+  const payload: ApiResponse<{ url: string }> | null = await res.json().catch(() => null);
+  if (!res.ok || !payload || payload.error !== null || !payload.data?.url) {
+    throw new MenuApiError(res.status, payload?.error ?? { code: "UPLOAD_FAILED", message: "Không thể tải logo lên. Vui lòng thử lại sau." });
   }
   return payload.data;
 };

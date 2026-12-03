@@ -86,6 +86,60 @@ export async function getStoreRuntimeRecord(
   return fallback.data ? toStoreRuntimeRecord(fallback.data) : null;
 }
 
+export async function isCashTakeawayEnabledForStore(
+  storeId: string,
+): Promise<boolean> {
+  if (process.env.OWNER_TAKEAWAY_CASH_ENABLED === "false") {
+    return false;
+  }
+  try {
+    const store = await getStoreRuntimeRecord(storeId);
+    return store ? store.profileConfig.features.enableCashTakeaway : true;
+  } catch {
+    return true;
+  }
+}
+
+export async function isCashTakeawayEnabledForQrCode(
+  qrCode: string,
+): Promise<boolean> {
+  if (process.env.OWNER_TAKEAWAY_CASH_ENABLED === "false") {
+    return false;
+  }
+  try {
+    const client = getServiceRoleSupabaseClient(10000);
+    const { data } = await client
+      .from("qr_codes")
+      .select("store_id")
+      .eq("public_code", qrCode)
+      .maybeSingle<{ store_id: string }>();
+    if (!data?.store_id) return true;
+    return isCashTakeawayEnabledForStore(data.store_id);
+  } catch {
+    return true;
+  }
+}
+
+export async function isCashTakeawayEnabledForOrder(
+  orderId: string,
+): Promise<boolean> {
+  if (process.env.OWNER_TAKEAWAY_CASH_ENABLED === "false") {
+    return false;
+  }
+  try {
+    const client = getServiceRoleSupabaseClient(10000);
+    const { data } = await client
+      .from("orders")
+      .select("store_id")
+      .eq("id", orderId)
+      .maybeSingle<{ store_id: string }>();
+    if (!data?.store_id) return true;
+    return isCashTakeawayEnabledForStore(data.store_id);
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Allows a store owner to update display name, branding, station display labels,
  * and station split toggle while preserving platform-managed storeType, status,

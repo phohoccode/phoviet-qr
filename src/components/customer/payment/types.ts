@@ -61,6 +61,7 @@ export interface TakeawayPaymentViewProps {
   onPaymentRenewed?: (order: OrderDetail) => void;
   onBackToMenu?: () => void;
   onTrackOrder?: (orderId: string) => void;
+  enableCashTakeaway?: boolean;
   className?: string;
 }
 

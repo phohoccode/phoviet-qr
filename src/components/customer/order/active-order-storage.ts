@@ -21,6 +21,22 @@ export interface ActiveOrderSummary {
 const GLOBAL_STORAGE_KEY = 'pv_active_order';
 const ACTIVE_ORDER_EVENT = 'pv:active_order_updated';
 
+interface ActiveOrderEventDetail {
+  summary: ActiveOrderSummary | null;
+  qrCode: string | null;
+}
+
+function isActiveOrderEventDetail(
+  value: unknown,
+): value is ActiveOrderEventDetail {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'summary' in value &&
+    'qrCode' in value
+  );
+}
+
 /**
  * Tạo storage key tương ứng với từng QR code để tránh nhầm lẫn giữa các bàn / phiên
  */
@@ -64,14 +80,14 @@ export const saveActiveOrderSummary = (
   if (typeof window === 'undefined') return;
   try {
     const payload = JSON.stringify(summary);
-    if (qrCode) {
-      window.sessionStorage.setItem(`pv_order_${qrCode}`, payload);
-    }
-    window.sessionStorage.setItem(GLOBAL_STORAGE_KEY, payload);
+    const key = getActiveOrderStorageKey(qrCode);
+    window.sessionStorage.setItem(key, payload);
 
-    // Phát custom event cho tất cả component trong cùng trang cập nhật realtime
+    // Phát custom event theo đúng ngữ cảnh QR để tránh đồng bộ nhầm giữa các bàn/quán
     window.dispatchEvent(
-      new CustomEvent<ActiveOrderSummary>(ACTIVE_ORDER_EVENT, { detail: summary })
+      new CustomEvent<ActiveOrderEventDetail>(ACTIVE_ORDER_EVENT, {
+        detail: { summary, qrCode: qrCode ?? null },
+      })
     );
   } catch {
     // ignore storage quota errors
@@ -84,12 +100,12 @@ export const saveActiveOrderSummary = (
 export const clearActiveOrderSummary = (qrCode?: string): void => {
   if (typeof window === 'undefined') return;
   try {
-    if (qrCode) {
-      window.sessionStorage.removeItem(`pv_order_${qrCode}`);
-    }
-    window.sessionStorage.removeItem(GLOBAL_STORAGE_KEY);
+    const key = getActiveOrderStorageKey(qrCode);
+    window.sessionStorage.removeItem(key);
     window.dispatchEvent(
-      new CustomEvent<null>(ACTIVE_ORDER_EVENT, { detail: null })
+      new CustomEvent<ActiveOrderEventDetail>(ACTIVE_ORDER_EVENT, {
+        detail: { summary: null, qrCode: qrCode ?? null },
+      })
     );
   } catch {
     // ignore
@@ -97,22 +113,45 @@ export const clearActiveOrderSummary = (qrCode?: string): void => {
 };
 
 /**
- * Lắng nghe sự kiện cập nhật đơn hàng từ bất kỳ màn hình nào
+ * Lắng nghe sự kiện cập nhật đơn hàng theo đúng QR code (hoặc global nếu không truyền QR)
  */
 export const subscribeActiveOrder = (
-  callback: (summary: ActiveOrderSummary | null) => void
+  callback: (summary: ActiveOrderSummary | null) => void,
+  expectedQrCode?: string
 ): (() => void) => {
   if (typeof window === 'undefined') {
     return () => {};
   }
 
+  const expectedKey = expectedQrCode
+    ? getActiveOrderStorageKey(expectedQrCode)
+    : null;
+
   const handleCustomEvent = (event: Event) => {
-    const customEvent = event as CustomEvent<ActiveOrderSummary | null>;
-    callback(customEvent.detail ?? null);
+    const customEvent = event as CustomEvent<
+      ActiveOrderEventDetail | ActiveOrderSummary | null
+    >;
+    const detail = customEvent.detail;
+    if (isActiveOrderEventDetail(detail)) {
+      if (expectedQrCode && detail.qrCode !== expectedQrCode) {
+        return;
+      }
+      callback(detail.summary ?? null);
+      return;
+    }
+    if (expectedQrCode) {
+      return;
+    }
+    callback(detail ?? null);
   };
 
   const handleStorageEvent = (event: StorageEvent) => {
-    if (event.key === GLOBAL_STORAGE_KEY || (event.key && event.key.startsWith('pv_order_'))) {
+    const matchesKey = expectedKey
+      ? event.key === expectedKey
+      : event.key === GLOBAL_STORAGE_KEY ||
+        (event.key && event.key.startsWith('pv_order_'));
+
+    if (matchesKey) {
       if (event.newValue) {
         try {
           callback(JSON.parse(event.newValue) as ActiveOrderSummary);

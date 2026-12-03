@@ -3,7 +3,9 @@ import { signOutOwnerAction } from '@/features/owner/auth-actions';
 import { OwnerShell } from '@/components/owner/OwnerShell';
 import type { OwnerTabType } from '@/components/owner/OwnerHeaderPills';
 import { requireOwnerCached } from '@/server/auth/require-owner';
+import { getStorePayosSummaryMap } from '@/server/payments/store-configs';
 import { getStoreRuntimeRecord } from '@/server/stores/profile';
+import type { AdminStorePayosConfigSummary } from '@/types/contracts/admin';
 import type {
   StoreProfileConfig,
   StoreStatus,
@@ -45,9 +47,13 @@ export default async function OwnerDashboardPage({ searchParams }: OwnerDashboar
   let storeType: StoreType | undefined;
   let storeStatus: StoreStatus | undefined;
   let storeProfile: StoreProfileConfig | undefined;
+  let payosStatus: AdminStorePayosConfigSummary | null = null;
 
   try {
-    const store = await getStoreRuntimeRecord(owner.storeId);
+    const [store, payosSummaryMap] = await Promise.all([
+      getStoreRuntimeRecord(owner.storeId),
+      getStorePayosSummaryMap([owner.storeId]).catch(() => null),
+    ]);
     if (store) {
       storeName = store.name;
       acceptingOrders = store.acceptingOrders;
@@ -55,6 +61,7 @@ export default async function OwnerDashboardPage({ searchParams }: OwnerDashboar
       storeStatus = store.status;
       storeProfile = store.profileConfig;
     }
+    payosStatus = payosSummaryMap?.get(owner.storeId) ?? null;
   } catch {
     // Giữ default nếu query SSR gặp lỗi mạng tạm thời
   }
@@ -70,6 +77,7 @@ export default async function OwnerDashboardPage({ searchParams }: OwnerDashboar
       storeType={storeType}
       storeStatus={storeStatus}
       storeProfile={storeProfile}
+      payosStatus={payosStatus}
       acceptingOrders={acceptingOrders}
       orders={[]}
       tables={[]}

@@ -118,6 +118,10 @@ export const StoreBankTransferCard: React.FC<StoreBankTransferCardProps> = ({
       className={className}
       title={
         <div className="flex items-center gap-2 flex-wrap">
+          <Building2
+            className="w-4 h-4 text-[#1D725E] shrink-0"
+            aria-hidden="true"
+          />
           <span className="text-base font-semibold text-slate-900">
             Tài khoản ngân hàng (VietQR tại bàn)
           </span>

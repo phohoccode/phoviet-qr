@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { OrderTrackingView } from '@/components/customer/order/OrderTrackingView';
+import { isCashTakeawayEnabledForOrder } from '@/server/stores/profile';
 
 interface OrderTrackingPageProps {
   params: Promise<{ id: string }>;
@@ -28,12 +29,14 @@ export default async function OrderTrackingPage({
   const { id } = await params;
   const query = await searchParams;
   const qrCode = query?.qrCode;
+  const enableCashTakeaway = await isCashTakeawayEnabledForOrder(id);
 
   return (
     <main className="min-h-screen bg-slate-50">
       <OrderTrackingView
         orderId={id}
         qrCode={qrCode}
+        enableCashTakeaway={enableCashTakeaway}
       />
     </main>
   );

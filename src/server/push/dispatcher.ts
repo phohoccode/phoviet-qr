@@ -2,6 +2,7 @@ import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { ApiFault } from "@/server/security/api";
 import { PUSH_EVENT_TYPES, type PushEventType } from "@/types/contracts/push";
+import { paymentDatabase } from "@/server/payments/database";
 import { pushRpc } from "./database";
 import { pushConfig } from "./config";
 import { openSubscription, subscriptionAad } from "./crypto";
@@ -29,6 +30,23 @@ export async function dispatchPushBatch() {
   await pushRpc("push_dispatch_execute", "cleanup", { vapidKeyId: keyId });
   await pushRpc("push_dispatch_execute", "materialize", { vapidKeyId: keyId });
   const jobs = await pushRpc<Job[]>("push_dispatch_execute", "claim", { vapidKeyId: keyId });
+  const storeNameById = new Map<string, string>();
+  if (jobs.length > 0) {
+    try {
+      const storeIds = Array.from(new Set(jobs.map(job => job.storeId)));
+      const { data } = await paymentDatabase()
+        .from("stores")
+        .select("id, name")
+        .in("id", storeIds);
+      for (const row of (data ?? []) as Array<{ id: string; name: string | null }>) {
+        if (row.id && row.name?.trim()) {
+          storeNameById.set(row.id, row.name.trim());
+        }
+      }
+    } catch {
+      /* Fallback safely to default store name in pushPayload */
+    }
+  }
   const completed = await Promise.all(jobs.map(async job => {
     const command = { deliveryId: job.deliveryId, leaseToken: job.leaseToken };
     if (!PUSH_EVENT_TYPES.includes(job.eventType)) throw new ApiFault("INTERNAL_ERROR");
@@ -44,7 +62,7 @@ export async function dispatchPushBatch() {
           update: { ...command, action: "failure", terminal: true, error: "AUTH_REVOKED", providerStatus: null },
         };
       }
-      result = await sendWebPush(subscription, pushPayload(job.eventId, job.eventType, job.createdAt));
+      result = await sendWebPush(subscription, pushPayload(job.eventId, job.eventType, job.createdAt, storeNameById.get(job.storeId)));
     } catch { /* Uncertain transport outcome is retryable; never log capabilities. */ }
     const outcome = deliveryOutcome(result);
     if (outcome.success) {

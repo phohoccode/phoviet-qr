@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   requireOwner: vi.fn(),
   getProfile: vi.fn(),
   updateBranding: vi.fn(),
+  getStorePayosSummaryMap: vi.fn(),
+  uploadStoreLogo: vi.fn(),
   supabaseFrom: vi.fn(),
 }));
 
@@ -19,6 +21,14 @@ vi.mock("@/server/stores/profile", () => ({
   updateOwnerStoreBranding: mocks.updateBranding,
 }));
 
+vi.mock("@/server/payments/store-configs", () => ({
+  getStorePayosSummaryMap: mocks.getStorePayosSummaryMap,
+}));
+
+vi.mock("@/server/menu/storage", () => ({
+  uploadStoreLogo: mocks.uploadStoreLogo,
+}));
+
 vi.mock("@/server/supabase/service-role", () => ({
   getServiceRoleSupabaseClient: () => ({
     from: mocks.supabaseFrom,
@@ -29,7 +39,10 @@ import {
   GET as getStoreProfile,
   PATCH as patchStoreProfile,
 } from "../../src/app/api/owner/settings/store-profile/route";
+import { POST as uploadLogoRoute } from "../../src/app/api/owner/settings/store-profile/logo/route";
+import { GET as getPayosStatus } from "../../src/app/api/owner/settings/payos-status/route";
 import { GET as getPwaManifest } from "../../src/app/api/pwa/q/[code]/route";
+import { storeLogoUrlSchema } from "../../src/lib/validations/store-profile";
 
 const origin = "http://localhost:3000";
 const ownerContext = {
@@ -54,6 +67,8 @@ describe("Phase 4: Owner store profile settings API & dynamic PWA manifest", () 
     mocks.requireOwner.mockReset();
     mocks.getProfile.mockReset();
     mocks.updateBranding.mockReset();
+    mocks.getStorePayosSummaryMap.mockReset();
+    mocks.uploadStoreLogo.mockReset();
     mocks.supabaseFrom.mockReset();
   });
 
@@ -245,5 +260,105 @@ describe("Phase 4: Owner store profile settings API & dynamic PWA manifest", () 
     );
     expect(badCode.status).toBe(400);
     expect(badCode.headers.get("cache-control")).toContain("no-store");
+  });
+
+  it("returns masked per-store PayOS status for authenticated owner and blocks unauth/query", async () => {
+    mocks.requireOwner.mockRejectedValueOnce(new ApiFault("UNAUTHORIZED"));
+    const unauth = await getPayosStatus(
+      makeReq("/api/owner/settings/payos-status", "GET"),
+    );
+    expect(unauth.status).toBe(401);
+
+    mocks.requireOwner.mockResolvedValue(ownerContext);
+    const withQuery = await getPayosStatus(
+      makeReq("/api/owner/settings/payos-status?storeId=other", "GET"),
+    );
+    expect(withQuery.status).toBe(400);
+    expect(mocks.getStorePayosSummaryMap).not.toHaveBeenCalled();
+
+    const summary = {
+      configured: true,
+      source: "database" as const,
+      enabled: true,
+      clientIdMasked: "cid-****-1234",
+      accountNumberMasked: "****5678",
+      returnOrigin: "https://store.example",
+      updatedAt: "2026-12-03T00:00:00.000Z",
+      hasDbRecord: true,
+    };
+    mocks.getStorePayosSummaryMap.mockResolvedValueOnce(
+      new Map([[ownerContext.storeId, summary]]),
+    );
+
+    const ok = await getPayosStatus(
+      makeReq("/api/owner/settings/payos-status", "GET"),
+    );
+    expect(ok.status).toBe(200);
+    expect(mocks.getStorePayosSummaryMap).toHaveBeenCalledWith([
+      ownerContext.storeId,
+    ]);
+    const body = (await ok.json()) as {
+      data: typeof summary;
+      error: null;
+    };
+    expect(body).toEqual({ data: summary, error: null });
+  });
+
+  it("validates and uploads store logo via POST /api/owner/settings/store-profile/logo", async () => {
+    mocks.requireOwner.mockRejectedValueOnce(new ApiFault("UNAUTHORIZED"));
+    const unauth = await uploadLogoRoute(
+      new NextRequest(`${origin}/api/owner/settings/store-profile/logo`, {
+        method: "POST",
+        headers: { origin, host: "localhost:3000" },
+      }),
+    );
+    expect(unauth.status).toBe(401);
+
+    mocks.requireOwner.mockResolvedValue(ownerContext);
+    const crossOrigin = await uploadLogoRoute(
+      new NextRequest(`${origin}/api/owner/settings/store-profile/logo`, {
+        method: "POST",
+        headers: { origin: "https://evil.example", host: "localhost:3000" },
+      }),
+    );
+    expect(crossOrigin.status).toBe(403);
+
+    const nonMultipart = await uploadLogoRoute(
+      makeReq("/api/owner/settings/store-profile/logo", "POST", { url: "x" }),
+    );
+    expect(nonMultipart.status).toBe(400);
+
+    const form = new FormData();
+    form.append(
+      "file",
+      new File([new Uint8Array([137, 80, 78, 71])], "logo.png", {
+        type: "image/png",
+      }),
+    );
+    const uploadedUrl =
+      "http://127.0.0.1:15421/storage/v1/object/public/menu-images/stores/22222222-2222-4000-8000-222222222222/branding/test.webp";
+    mocks.uploadStoreLogo.mockResolvedValueOnce({
+      url: uploadedUrl,
+      logoUrl: uploadedUrl,
+      storagePath:
+        "stores/22222222-2222-4000-8000-222222222222/branding/test.webp",
+    });
+
+    const ok = await uploadLogoRoute(
+      new NextRequest(`${origin}/api/owner/settings/store-profile/logo`, {
+        method: "POST",
+        headers: { origin, host: "localhost:3000" },
+        body: form,
+      }),
+    );
+    expect(ok.status).toBe(201);
+    expect(mocks.uploadStoreLogo).toHaveBeenCalledWith(
+      ownerContext,
+      expect.any(File),
+    );
+    expect(storeLogoUrlSchema.safeParse(uploadedUrl).success).toBe(true);
+    expect(
+      storeLogoUrlSchema.safeParse("http://insecure.example/logo.png").success,
+    ).toBe(false);
   });
 });

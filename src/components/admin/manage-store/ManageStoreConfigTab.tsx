@@ -69,6 +69,9 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
   const [enableTakeaway, setEnableTakeaway] = useState(
     store.profileConfig.features.enableTakeaway,
   );
+  const [enableCashTakeaway, setEnableCashTakeaway] = useState(
+    store.profileConfig.features.enableCashTakeaway,
+  );
   const [enableStationSplit, setEnableStationSplit] = useState(
     store.profileConfig.features.enableStationSplit,
   );
@@ -142,6 +145,7 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
                 features: {
                   enableDineIn,
                   enableTakeaway,
+                  enableCashTakeaway: enableTakeaway ? enableCashTakeaway : false,
                   enableStationSplit,
                 },
               },
@@ -162,6 +166,7 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
       setLayoutMode(updated.profileConfig.kitchen.layoutMode);
       setEnableDineIn(updated.profileConfig.features.enableDineIn);
       setEnableTakeaway(updated.profileConfig.features.enableTakeaway);
+      setEnableCashTakeaway(updated.profileConfig.features.enableCashTakeaway);
       setEnableStationSplit(updated.profileConfig.features.enableStationSplit);
       setReceiptFooter(updated.profileConfig.branding.receiptFooter ?? "");
       onUpdated(updated);
@@ -319,6 +324,13 @@ export const ManageStoreConfigTab: React.FC<ManageStoreConfigTabProps> = ({
             disabled={isBusy}
             onCheckedChange={setEnableTakeaway}
             label="Bật Mang đi"
+          />
+          <Checkbox
+            size="sm"
+            checked={enableTakeaway ? enableCashTakeaway : false}
+            disabled={isBusy || !enableTakeaway}
+            onCheckedChange={setEnableCashTakeaway}
+            label="Cho phép Mang đi trả tiền mặt"
           />
           <Checkbox
             size="sm"

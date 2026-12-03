@@ -30,6 +30,8 @@ export type ApiTraceOperation =
   | "public.menu"
   | "owner.ordering"
   | "owner.store_profile"
+  | "owner.store_logo_upload"
+  | "owner.payos_status"
   | "admin.stores.list"
   | "admin.stores.create"
   | "admin.stores.update"

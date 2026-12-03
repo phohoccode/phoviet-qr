@@ -1,10 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, ChefHat, Loader2, Store } from "lucide-react";
+import {
+  Check,
+  ChefHat,
+  ImageIcon,
+  Loader2,
+  RefreshCw,
+  Store,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { Badge, Input } from "@/components/ui";
 import { iosToast } from "@/components/ui/Toast";
 import { SettingsSection } from "./SettingsFlatLayout";
+import { useStoreLogoUpload } from "./use-store-logo-upload";
 import {
   MenuApiError,
   patchOwnerStoreProfile,
@@ -26,6 +36,7 @@ export interface StoreProfileSettingsCardProps {
   storeType?: StoreType;
   storeProfile?: StoreProfileConfig;
   onSaved?: (record: StoreRuntimeRecord) => void;
+  onUploadLogo?: (file: File) => Promise<{ url: string }>;
   className?: string;
 }
 
@@ -46,6 +57,7 @@ export const StoreProfileSettingsCard: React.FC<
   storeType = "pho_noodle",
   storeProfile,
   onSaved,
+  onUploadLogo,
   className = "",
 }) => {
   const preset = getStoreTypePreset(storeType);
@@ -62,7 +74,6 @@ export const StoreProfileSettingsCard: React.FC<
   const [receiptFooter, setReceiptFooter] = useState(
     storeProfile?.branding.receiptFooter ?? "",
   );
-  const [logoUrl, setLogoUrl] = useState(storeProfile?.branding.logoUrl ?? "");
   const [stationEdits, setStationEdits] = useState<StationLabelDraft[]>(() =>
     buildStationDrafts(resolvedStations),
   );
@@ -71,13 +82,28 @@ export const StoreProfileSettingsCard: React.FC<
   const [isSaving, setIsSaving] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
 
+  const {
+    logoUrl,
+    previewUrl: logoPreviewUrl,
+    uploadStatus: logoUploadStatus,
+    uploadError: logoUploadError,
+    isDragging: isLogoDragging,
+    fileInputRef: logoFileInputRef,
+    openFilePicker: handleOpenLogoPicker,
+    handleFileChange: handleLogoFileChange,
+    handleRemoveLogo,
+    handleRetryUpload: handleRetryLogoUpload,
+    handleDragOver: handleLogoDragOver,
+    handleDragLeave: handleLogoDragLeave,
+    handleDrop: handleLogoDrop,
+  } = useStoreLogoUpload(storeProfile?.branding.logoUrl ?? "", onUploadLogo);
+
   if (storeName !== prevName || storeProfile !== prevProfile) {
     setPrevName(storeName);
     setPrevProfile(storeProfile);
     setName(storeName);
     setTagline(storeProfile?.branding.tagline ?? "");
     setReceiptFooter(storeProfile?.branding.receiptFooter ?? "");
-    setLogoUrl(storeProfile?.branding.logoUrl ?? "");
     setStationEdits(buildStationDrafts(resolvedStations));
     setEnableStationSplit(resolvedStationSplit);
     setFieldError(null);
@@ -110,6 +136,11 @@ export const StoreProfileSettingsCard: React.FC<
     }));
     if (sanitizedStations.some((st) => !st.label || st.label.length > 60)) {
       setFieldError("Nhãn khu vực chế biến KDS phải từ 1 đến 60 ký tự.");
+      return;
+    }
+
+    if (logoUploadStatus === "uploading") {
+      setFieldError("Đang tải logo lên, vui lòng đợi hoàn tất trước khi lưu.");
       return;
     }
 
@@ -218,7 +249,7 @@ export const StoreProfileSettingsCard: React.FC<
             />
           </div>
 
-          <div>
+          <div className="sm:col-span-2">
             <label
               htmlFor="owner-store-receipt-footer"
               className="block text-xs font-semibold text-slate-700 mb-1.5"
@@ -236,25 +267,121 @@ export const StoreProfileSettingsCard: React.FC<
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="owner-store-logo-url"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
-            >
-              URL Logo (tùy chọn)
-            </label>
-            <Input
-              id="owner-store-logo-url"
-              type="text"
-              maxLength={2048}
-              disabled={isSaving}
-              value={logoUrl}
-              onChange={(e) => {
-                setLogoUrl(e.target.value);
-                if (fieldError) setFieldError(null);
-              }}
-              placeholder="/brand/logo.png hoặc https://..."
+          {/* Tải lên Logo quán từ máy (tương tự upload ảnh món ăn) */}
+          <div className="sm:col-span-2">
+            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Logo quán (tùy chọn)
+            </span>
+            <input
+              ref={logoFileInputRef}
+              id="owner-store-logo-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={isSaving || logoUploadStatus === "uploading"}
+              onChange={handleLogoFileChange}
+              className="sr-only"
             />
+            <div
+              onDragOver={handleLogoDragOver}
+              onDragLeave={handleLogoDragLeave}
+              onDrop={handleLogoDrop}
+              className={`p-3 rounded-xl border transition-colors flex flex-col sm:flex-row sm:items-center gap-3 ${
+                isLogoDragging
+                  ? "border-dashed border-[#35977D] bg-emerald-50/50"
+                  : logoUploadStatus === "failed"
+                    ? "border-rose-200 bg-rose-50/40"
+                    : "border-slate-200/80 bg-slate-50/60"
+              }`}
+            >
+              {/* Preview ảnh logo */}
+              <div className="relative w-14 h-14 rounded-xl bg-white border border-slate-200/80 overflow-hidden shrink-0 flex items-center justify-center">
+                {logoPreviewUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={logoPreviewUrl}
+                    alt="Xem trước logo quán"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <ImageIcon
+                    className="w-5 h-5 text-slate-400"
+                    aria-hidden="true"
+                  />
+                )}
+                {logoUploadStatus === "uploading" && (
+                  <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
+                    <Loader2
+                      className="w-4 h-4 animate-spin text-[#35977D]"
+                      aria-hidden="true"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Thông tin & trạng thái upload */}
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="text-xs font-semibold text-slate-800">
+                  {logoUploadStatus === "uploading"
+                    ? "Đang tải logo lên..."
+                    : logoUploadStatus === "uploaded"
+                      ? "Đã tải logo mới lên thành công"
+                      : logoPreviewUrl
+                        ? "Logo hiện tại của quán"
+                        : "Chưa có logo riêng (dùng logo mặc định)"}
+                </p>
+                {logoUploadError ? (
+                  <p className="text-[11px] font-medium text-rose-600">
+                    {logoUploadError}
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-slate-500">
+                    {logoUploadStatus === "uploaded"
+                      ? "Nhấn «Lưu thông tin quán» bên dưới để áp dụng logo mới."
+                      : "Chọn hoặc kéo thả ảnh JPG, PNG, WebP (tối đa 5 MB)."}
+                  </p>
+                )}
+              </div>
+
+              {/* Nút thao tác */}
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                {logoUploadStatus === "failed" ? (
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={handleRetryLogoUpload}
+                    className="h-9 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Thử lại</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isSaving || logoUploadStatus === "uploading"}
+                    onClick={handleOpenLogoPicker}
+                    className="h-9 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-[#35977D]" aria-hidden="true" />
+                    <span>
+                      {logoPreviewUrl ? "Đổi logo" : "Tải ảnh lên"}
+                    </span>
+                  </button>
+                )}
+
+                {logoPreviewUrl && logoUploadStatus !== "uploading" && (
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={handleRemoveLogo}
+                    aria-label="Xóa logo quán"
+                    className="h-9 px-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200/80 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Xóa</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -349,7 +476,7 @@ export const StoreProfileSettingsCard: React.FC<
         <div className="flex justify-end">
           <button
             type="submit"
-            disabled={isSaving}
+            disabled={isSaving || logoUploadStatus === "uploading"}
             className="h-10 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white inline-flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
           >
             {isSaving ? (

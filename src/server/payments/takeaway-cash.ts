@@ -5,15 +5,47 @@ import type { OrderDetail } from "@contracts";
 import type { OwnerContext } from "@/server/auth/verify-owner";
 import type { GuestRequestContext } from "@/server/security/request-context";
 import { ApiFault, validate } from "@/server/security/api";
+import { OrderFault } from "@/server/orders/database";
+import { normalizeStoreType, resolveStoreProfileConfig } from "@/lib/stores/presets";
 import { orderId, orderResponse } from "@/lib/validations/orders";
 import { confirmTakeawayCashInput, requestTakeawayCashInput } from "@/lib/validations/takeaway-cash";
-import { paymentRpc } from "./database";
+import { paymentDatabase, paymentRpc } from "./database";
 import { PayosGateway } from "./payos";
 import { resolvePaymentConfigForStore } from "./store-configs";
 
 export async function requestTakeawayCash(id: string, input: unknown, guest: GuestRequestContext): Promise<OrderDetail> {
+  const validatedOrderId = validate(orderId, id);
+  const validatedInput = validate(requestTakeawayCashInput, input);
+
+  if (process.env.OWNER_TAKEAWAY_CASH_ENABLED === "false") {
+    throw new OrderFault("INVALID_STATE_TRANSITION");
+  }
+
+  const { data: orderRow } = await paymentDatabase()
+    .from("orders")
+    .select("store_id")
+    .eq("id", validatedOrderId)
+    .maybeSingle<{ store_id: string }>();
+
+  if (orderRow?.store_id) {
+    const { data: storeRow } = await paymentDatabase()
+      .from("stores")
+      .select("store_type, profile_config")
+      .eq("id", orderRow.store_id)
+      .maybeSingle<{ store_type: string | null; profile_config: unknown }>();
+    if (storeRow) {
+      const profile = resolveStoreProfileConfig(
+        normalizeStoreType(storeRow.store_type),
+        storeRow.profile_config,
+      );
+      if (!profile.features.enableCashTakeaway) {
+        throw new OrderFault("INVALID_STATE_TRANSITION");
+      }
+    }
+  }
+
   return validate(orderResponse, await paymentRpc("b02_cash_execute", {
-    action: "request", input: { ...validate(requestTakeawayCashInput, input), orderId: validate(orderId, id), browserHash: guest.browserHash, grantProof: guest.grantProof },
+    action: "request", input: { ...validatedInput, orderId: validatedOrderId, browserHash: guest.browserHash, grantProof: guest.grantProof },
   }));
 }
 

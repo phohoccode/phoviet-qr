@@ -43,6 +43,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   onPaymentRenewed,
   onBackToMenu,
   onTrackOrder,
+  enableCashTakeaway = true,
   className = "",
 }) => {
   const {
@@ -315,36 +316,38 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                 />
 
                 {/* Lựa chọn thanh toán tiền mặt tại quầy */}
-                <div className="p-4 rounded-3xl bg-white border border-[#E9ECEA] shadow-xs hover:border-[#35977D]/40 transition-colors">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-9 h-9 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
-                        <Banknote className="w-4 h-4" />
+                {enableCashTakeaway && (
+                  <div className="p-4 rounded-3xl bg-white border border-[#E9ECEA] shadow-xs hover:border-[#35977D]/40 transition-colors">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="w-9 h-9 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
+                          <Banknote className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1D2522]">
+                            Thanh toán tiền mặt tại quầy
+                          </p>
+                          <p className="text-[11px] text-[#727B77]">
+                            Trả tiền mặt trực tiếp cho thu ngân
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#1D2522]">
-                          Thanh toán tiền mặt tại quầy
-                        </p>
-                        <p className="text-[11px] text-[#727B77]">
-                          Trả tiền mặt trực tiếp cho thu ngân
-                        </p>
-                      </div>
+                      <button
+                        type="button"
+                        disabled={isRequestingCash}
+                        onClick={handleRequestCash}
+                        className="h-10 px-3.5 rounded-xl text-xs font-bold bg-[#E8F4F0] hover:bg-[#D1EBE2] text-[#1D725E] transition-colors shrink-0 whitespace-nowrap disabled:opacity-60 flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-[#35977D]"
+                      >
+                        {isRequestingCash && (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        )}
+                        <span>
+                          {isRequestingCash ? "Đang chuyển..." : "Chọn tiền mặt"}
+                        </span>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      disabled={isRequestingCash}
-                      onClick={handleRequestCash}
-                      className="h-10 px-3.5 rounded-xl text-xs font-bold bg-[#E8F4F0] hover:bg-[#D1EBE2] text-[#1D725E] transition-colors shrink-0 whitespace-nowrap disabled:opacity-60 flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-[#35977D]"
-                    >
-                      {isRequestingCash && (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      )}
-                      <span>
-                        {isRequestingCash ? "Đang chuyển..." : "Chọn tiền mặt"}
-                      </span>
-                    </button>
                   </div>
-                </div>
+                )}
               </>
             ))}
 

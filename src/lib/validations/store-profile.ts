@@ -125,7 +125,17 @@ export const storeLogoUrlSchema = z
     }
     try {
       const parsed = new URL(value);
-      return parsed.protocol === "https:" && !parsed.username && !parsed.password;
+      if (parsed.username || parsed.password) return false;
+      if (parsed.protocol === "https:") return true;
+      // Allow local Supabase Storage URLs during local development only.
+      if (
+        parsed.protocol === "http:" &&
+        (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost") &&
+        parsed.pathname.startsWith("/storage/v1/object/public/menu-images/")
+      ) {
+        return true;
+      }
+      return false;
     } catch {
       return false;
     }

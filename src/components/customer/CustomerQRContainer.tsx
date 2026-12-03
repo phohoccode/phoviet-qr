@@ -67,6 +67,7 @@ interface CustomerQRContainerProps {
   initialResolution?: QRResolution | null;
   categories?: MenuCategory[];
   items?: MenuItem[];
+  enableCashTakeaway?: boolean;
   demoState?: string | null;
   className?: string;
 }
@@ -90,6 +91,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
   initialResolution = null,
   categories = [],
   items = [],
+  enableCashTakeaway = true,
   className = "",
 }) => {
   const router = useRouter();
@@ -768,6 +770,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           readiness={readiness}
           admission={admissionView}
           isTakeaway={isTakeaway}
+          enableCashTakeaway={enableCashTakeaway}
           tableLabel={tableLabel || "Bàn"}
           storeName={resolution.store.name}
           qrCode={qrCode}

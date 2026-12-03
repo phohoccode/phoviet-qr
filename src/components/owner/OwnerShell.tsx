@@ -22,6 +22,7 @@ import type {
   StoreStatus,
   StoreType,
 } from "@/types/contracts/store-profile";
+import type { AdminStorePayosConfigSummary } from "@/types/contracts/admin";
 import { type ConnectionViewState } from "@/components/realtime";
 import { OwnerHeader } from "./OwnerHeader";
 import { type OwnerTabType } from "./OwnerHeaderPills";
@@ -78,14 +79,23 @@ const StoreProfileSettingsCard = dynamic(() =>
     (m) => m.StoreProfileSettingsCard,
   ),
 );
+const VietQrPaymentSettingsCard = dynamic(() =>
+  import("./settings/VietQrPaymentSettingsCard").then(
+    (m) => m.VietQrPaymentSettingsCard,
+  ),
+);
 
 export type OwnerTabState = "ready" | "loading" | "empty" | "error";
+
+const SETTINGS_GRID_TILE_CLASS =
+  "xl:p-6 xl:first:pt-6 xl:last:pb-6 xl:rounded-2xl xl:border xl:border-slate-200/80 xl:bg-white xl:h-full";
 
 export interface OwnerShellProps {
   storeName: string;
   storeType?: StoreType;
   storeStatus?: StoreStatus;
   storeProfile?: StoreProfileConfig;
+  payosStatus?: AdminStorePayosConfigSummary | null;
   acceptingOrders?: boolean;
   orders: OrderDetail[];
   tables?: (OwnerTable | TableSummary)[];
@@ -123,6 +133,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
   storeType,
   storeStatus,
   storeProfile,
+  payosStatus,
   acceptingOrders = true,
   orders,
   tables = [],
@@ -190,7 +201,9 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
 
   return (
     <div
-      className={`h-screen h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] text-slate-900 flex flex-col overflow-hidden overscroll-x-none relative ${className}`}
+      className={`h-screen h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] text-slate-900 flex flex-col overflow-hidden overscroll-x-none relative ${
+        activeTab === "settings" ? "xl:bg-slate-50/70" : ""
+      } ${className}`}
     >
       {/* 1. Header chuẩn ảnh tham chiếu */}
       <OwnerHeader
@@ -278,15 +291,19 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
         )}
 
         {/* =================================================================
-              TAB 5: CÀI ĐẶT (Thiết lập quán & QR Mua mang đi tại quầy)
+              TAB 5: CÀI ĐẶT (Lưới 2 cột trên desktop lớn >=1280px, 1 cột phẳng trên màn hình nhỏ)
              ================================================================= */}
         {activeTab === "settings" && (
-          <div className="flex-1 max-w-4xl mx-auto w-full min-w-0 py-4 sm:py-6 sm:px-6 divide-y divide-slate-200/80">
+          <div className="flex-1 max-w-4xl xl:max-w-none mx-auto w-full min-w-0 py-4 sm:py-6 sm:px-6 xl:px-0">
             {isSettingsLoading ? (
               <SettingsTabSkeleton />
             ) : (
-              <>
+              <div
+                data-testid="owner-settings-grid"
+                className="divide-y divide-slate-200/80 xl:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-5 xl:items-stretch"
+              >
                 <StoreProfileSettingsCard
+                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-1`}
                   storeName={liveStoreName}
                   storeType={storeType}
                   storeProfile={liveStoreProfile}
@@ -296,6 +313,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                   }}
                 />
                 <StoreAdmissionControlCard
+                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-3`}
                   ordering={orderingSettings}
                   onSettingsUpdated={setOrderingSettings}
                   masterAccepting={
@@ -316,9 +334,12 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                   initialVersion={orderingSettings?.version ?? 1}
                 />
 
-                <OwnerWebPushCard />
+                <OwnerWebPushCard
+                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-4`}
+                />
 
                 <TableOrderingModeCard
+                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-2`}
                   ordering={orderingSettings}
                   initialMode={
                     orderingSettings?.tableEntryMode ?? "PIN_REQUIRED"
@@ -334,6 +355,7 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                 />
 
                 <TakeawayQrCard
+                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-5`}
                   storeName={liveStoreName}
                   qrCode={takeawayQr}
                   loadState={qrLoadState}
@@ -342,12 +364,23 @@ export const OwnerShell: React.FC<OwnerShellProps> = ({
                 />
 
                 <StoreBankTransferCard
+                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-7`}
                   settings={bankTransferSettings}
                   onSaved={setBankTransferSettings}
                 />
 
-                <ReceiptPrintSettingsCard />
-              </>
+                {liveStoreProfile?.features.enableTakeaway !== false && (
+                  <VietQrPaymentSettingsCard
+                    className={`${SETTINGS_GRID_TILE_CLASS} xl:order-6`}
+                    initialStatus={payosStatus}
+                    onNavigateToOrders={() => handleTabChange("orders")}
+                  />
+                )}
+
+                <ReceiptPrintSettingsCard
+                  className={`${SETTINGS_GRID_TILE_CLASS} xl:order-8`}
+                />
+              </div>
             )}
           </div>
         )}

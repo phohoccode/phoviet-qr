@@ -95,6 +95,19 @@ describe('CASH UI U02: Acceptance & Regression Suite', () => {
       expect(html).toContain('Tôi đã chuyển khoản / Kiểm tra trạng thái');
     });
 
+    it('ẩn tùy chọn "Thanh toán tiền mặt tại quầy" khi quán tắt enableCashTakeaway', () => {
+      const html = renderToStaticMarkup(
+        React.createElement(TakeawayPaymentView, {
+          order: mockPendingOrder,
+          qrCode: 'TAKEAWAY_QR',
+          enableCashTakeaway: false,
+        })
+      );
+      expect(html).toContain('Thanh toán VietQR');
+      expect(html).not.toContain('Thanh toán tiền mặt tại quầy');
+      expect(html).not.toContain('Chọn tiền mặt');
+    });
+
     it('khi đơn đã yêu cầu tiền mặt, hiển thị rõ ràng thông điệp chờ chủ quán xác nhận', () => {
       const html = renderToStaticMarkup(
         React.createElement(TakeawayPaymentView, {

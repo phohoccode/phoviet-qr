@@ -65,6 +65,7 @@ interface CartSheetProps {
   admission?: OrderAdmissionView;
   submitAvailability?: SubmitAvailability;
   isTakeaway?: boolean;
+  enableCashTakeaway?: boolean;
   tableLabel?: string;
   storeName?: string;
   qrCode?: string;
@@ -91,6 +92,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   admission,
   submitAvailability,
   isTakeaway = false,
+  enableCashTakeaway = true,
   tableLabel = "Bàn",
   qrCode = "",
   isTableVerified = false,
@@ -393,6 +395,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
           <TakeawayPaymentView
             order={checkout.confirmedOrder}
             qrCode={qrCode}
+            enableCashTakeaway={enableCashTakeaway}
             className="h-full max-h-full"
             onBackToMenu={() => {
               checkout.resetCheckout();
