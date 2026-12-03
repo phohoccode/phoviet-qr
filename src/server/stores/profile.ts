@@ -10,6 +10,11 @@ import {
   type OwnerStoreProfilePatch,
 } from "@/lib/validations/store-profile";
 import { ApiFault } from "@/server/security/api";
+import {
+  extractAnyStoreStoragePath,
+  extractStoreBrandingStoragePath,
+  removeUnreferencedStoreBrandingLogo,
+} from "@/server/menu/storage";
 import { getServiceRoleSupabaseClient } from "@/server/supabase/service-role";
 import type { StoreRuntimeRecord } from "@/types/contracts/store-profile";
 
@@ -159,6 +164,17 @@ export async function updateOwnerStoreBranding(
     throw new ApiFault("RESOURCE_NOT_FOUND");
   }
 
+  const incomingLogoUrl = parsed.data.branding?.logoUrl;
+  if (typeof incomingLogoUrl === "string" && incomingLogoUrl.length > 0) {
+    const parsedStorage = extractAnyStoreStoragePath(incomingLogoUrl);
+    if (
+      parsedStorage &&
+      (parsedStorage.storeId !== storeId || parsedStorage.folder !== "branding")
+    ) {
+      throw new ApiFault("FORBIDDEN");
+    }
+  }
+
   let nextStations = current.profileConfig.kitchen.stations;
   if (parsed.data.kitchen?.stations !== undefined) {
     const existingKeys = new Set(
@@ -236,6 +252,16 @@ export async function updateOwnerStoreBranding(
     updatePayload.profile_config = nextProfileConfig;
   }
 
+  const previousLogoPath = extractStoreBrandingStoragePath(
+    storeId,
+    current.profileConfig.branding.logoUrl,
+  );
+  const nextLogoUrl = nextProfileConfig?.branding.logoUrl;
+  const nextLogoPath =
+    parsed.data.branding?.logoUrl !== undefined
+      ? extractStoreBrandingStoragePath(storeId, nextLogoUrl ?? null)
+      : previousLogoPath;
+
   const client = getServiceRoleSupabaseClient(15000);
   const { data, error } = await client
     .from("stores")
@@ -246,14 +272,29 @@ export async function updateOwnerStoreBranding(
     )
     .maybeSingle<StoreProfileRow>();
 
-  if (error) {
-    if (error.code === "23514" || error.code === "22023") {
-      throw new ApiFault("VALIDATION_ERROR");
+  if (error || !data) {
+    if (nextLogoPath && nextLogoPath !== previousLogoPath) {
+      await removeUnreferencedStoreBrandingLogo(storeId, nextLogoPath).catch(
+        () => undefined,
+      );
     }
-    throw new ApiFault("INTERNAL_ERROR");
-  }
-  if (!data) {
+    if (error) {
+      if (error.code === "23514" || error.code === "22023") {
+        throw new ApiFault("VALIDATION_ERROR");
+      }
+      throw new ApiFault("INTERNAL_ERROR");
+    }
     throw new ApiFault("RESOURCE_NOT_FOUND");
+  }
+
+  if (
+    parsed.data.branding?.logoUrl !== undefined &&
+    previousLogoPath &&
+    previousLogoPath !== nextLogoPath
+  ) {
+    await removeUnreferencedStoreBrandingLogo(storeId, previousLogoPath).catch(
+      () => undefined,
+    );
   }
 
   return toStoreRuntimeRecord(data);

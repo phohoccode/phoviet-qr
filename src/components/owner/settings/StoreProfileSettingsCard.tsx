@@ -135,12 +135,12 @@ export const StoreProfileSettingsCard: React.FC<
       label: st.label.trim(),
     }));
     if (sanitizedStations.some((st) => !st.label || st.label.length > 60)) {
-      setFieldError("Nhãn khu vực chế biến KDS phải từ 1 đến 60 ký tự.");
+      setFieldError("Nhãn khu vực chế biến phải từ 1 đến 60 ký tự.");
       return;
     }
 
-    if (logoUploadStatus === "uploading") {
-      setFieldError("Đang tải logo lên, vui lòng đợi hoàn tất trước khi lưu.");
+    if (logoUploadStatus === "processing" || logoUploadStatus === "uploading") {
+      setFieldError("Đang xử lý hoặc tải logo lên, vui lòng đợi hoàn tất trước khi lưu.");
       return;
     }
 
@@ -282,7 +282,11 @@ export const StoreProfileSettingsCard: React.FC<
               id="owner-store-logo-file"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              disabled={isSaving || logoUploadStatus === "uploading"}
+              disabled={
+                isSaving ||
+                logoUploadStatus === "processing" ||
+                logoUploadStatus === "uploading"
+              }
               onChange={handleLogoFileChange}
               className="sr-only"
             />
@@ -313,7 +317,8 @@ export const StoreProfileSettingsCard: React.FC<
                     aria-hidden="true"
                   />
                 )}
-                {logoUploadStatus === "uploading" && (
+                {(logoUploadStatus === "processing" ||
+                  logoUploadStatus === "uploading") && (
                   <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
                     <Loader2
                       className="w-4 h-4 animate-spin text-[#35977D]"
@@ -326,13 +331,15 @@ export const StoreProfileSettingsCard: React.FC<
               {/* Thông tin & trạng thái upload */}
               <div className="min-w-0 flex-1 space-y-0.5">
                 <p className="text-xs font-semibold text-slate-800">
-                  {logoUploadStatus === "uploading"
-                    ? "Đang tải logo lên..."
-                    : logoUploadStatus === "uploaded"
-                      ? "Đã tải logo mới lên thành công"
-                      : logoPreviewUrl
-                        ? "Logo hiện tại của quán"
-                        : "Chưa có logo riêng (dùng logo mặc định)"}
+                  {logoUploadStatus === "processing"
+                    ? "Đang xử lý ảnh..."
+                    : logoUploadStatus === "uploading"
+                      ? "Đang tải ảnh lên..."
+                      : logoUploadStatus === "uploaded"
+                        ? "Tải ảnh thành công."
+                        : logoPreviewUrl
+                          ? "Logo hiện tại của quán"
+                          : "Chưa có logo riêng (dùng logo mặc định)"}
                 </p>
                 {logoUploadError ? (
                   <p className="text-[11px] font-medium text-rose-600">
@@ -362,7 +369,11 @@ export const StoreProfileSettingsCard: React.FC<
                 ) : (
                   <button
                     type="button"
-                    disabled={isSaving || logoUploadStatus === "uploading"}
+                    disabled={
+                      isSaving ||
+                      logoUploadStatus === "processing" ||
+                      logoUploadStatus === "uploading"
+                    }
                     onClick={handleOpenLogoPicker}
                     className="h-9 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
                   >
@@ -373,7 +384,9 @@ export const StoreProfileSettingsCard: React.FC<
                   </button>
                 )}
 
-                {logoPreviewUrl && logoUploadStatus !== "uploading" && (
+                {logoPreviewUrl &&
+                  logoUploadStatus !== "processing" &&
+                  logoUploadStatus !== "uploading" && (
                   <button
                     type="button"
                     disabled={isSaving}

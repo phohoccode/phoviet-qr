@@ -112,7 +112,7 @@ export function validateOwnerMenuItemDraft(
     | "imageUrl"
     | "options"
   >,
-  uploadStatus: "idle" | "validating" | "uploading" | "uploaded" | "failed",
+  uploadStatus: "idle" | "processing" | "validating" | "uploading" | "uploaded" | "failed",
 ): OwnerMenuItemFormErrors {
   const errors: OwnerMenuItemFormErrors = {};
   const trimmedName = draft.name.trim();
@@ -179,8 +179,8 @@ export function validateOwnerMenuItemDraft(
   if (draft.imageUrl.trim() && draft.imageUrl.trim().length > 2048) {
     errors.imageUrl = "Đường dẫn ảnh không được vượt quá 2048 ký tự.";
   }
-  if (uploadStatus === "uploading" || uploadStatus === "validating") {
-    errors.upload = "Ảnh đang được tải lên. Vui lòng đợi hoàn tất trước khi lưu.";
+  if (uploadStatus === "processing" || uploadStatus === "uploading" || uploadStatus === "validating") {
+    errors.upload = "Ảnh đang được xử lý hoặc tải lên. Vui lòng đợi hoàn tất trước khi lưu.";
   }
   draft.options.forEach((option, index) => {
     if (!option.name.trim()) {

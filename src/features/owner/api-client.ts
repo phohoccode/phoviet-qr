@@ -1,6 +1,6 @@
-import type { OwnerMenuView, OwnerMenuItem, OwnerMenuCategory, CreateMenuItemInput, PatchMenuItemInput, CreateMenuCategoryInput, PatchMenuCategoryInput, OpenTableSessionInput, OwnerSessionOpenedView, OrderingSettingsView, PatchOrderingSettingsInput, ApiResponse } from "@contracts";
+import type { OwnerMenuView, OwnerMenuItem, OwnerMenuCategory, CreateMenuItemInput, PatchMenuItemInput, CreateMenuCategoryInput, PatchMenuCategoryInput, OpenTableSessionInput, OwnerSessionOpenedView, OrderingSettingsView, PatchOrderingSettingsInput } from "@contracts";
 import { menuRequest, MenuApiError } from "@/features/customer/api-client";
-import { prepareMenuImage } from "./menu-image";
+import { uploadOptimizedImage } from "@/features/images/upload-service";
 import type { OwnerTablePinView, RotateTablePinInput } from "@contracts";
 import type { TableBillView, SettleSessionInput, SessionSettlementResult, CloseEmptySessionInput, SessionLifecycleResult } from "@contracts";
 import type { OwnerOrdersQuery, OwnerOrdersView, OwnerOrdersSyncInput, OwnerOrdersSyncView, RequestCommand, OrderDetail, OrderTransitionInput, CompleteOrderInput, ServeOrderItemsInput } from "@contracts";
@@ -91,35 +91,21 @@ export const deleteCategory = (id: string): Promise<{ success: boolean } | void>
 export const deleteMenuItem = (id: string): Promise<{ success: boolean } | void> =>
   menuRequest(`/api/owner/menu/${encodeURIComponent(id)}`, "DELETE");
 export const uploadMenuItemImage = async (file: File): Promise<{ url: string }> => {
-  const formData = new FormData();
-  formData.append("file", await prepareMenuImage(file));
-  const res = await fetch("/api/owner/menu/upload", {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-    cache: "no-store",
+  const result = await uploadOptimizedImage({
+    file,
+    endpoint: "/api/owner/menu/upload",
+    preset: "product",
   });
-  const payload: ApiResponse<{ url: string }> | null = await res.json().catch(() => null);
-  if (!res.ok || !payload || payload.error !== null || !payload.data?.url) {
-    throw new MenuApiError(res.status, payload?.error ?? { code: "UPLOAD_FAILED", message: "Không thể tải ảnh lên. Vui lòng thử lại sau." });
-  }
-  return payload.data;
+  return { url: result.url };
 };
 
 export const uploadStoreLogoImage = async (file: File): Promise<{ url: string }> => {
-  const formData = new FormData();
-  formData.append("file", await prepareMenuImage(file));
-  const res = await fetch("/api/owner/settings/store-profile/logo", {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-    cache: "no-store",
+  const result = await uploadOptimizedImage({
+    file,
+    endpoint: "/api/owner/settings/store-profile/logo",
+    preset: "avatar",
   });
-  const payload: ApiResponse<{ url: string }> | null = await res.json().catch(() => null);
-  if (!res.ok || !payload || payload.error !== null || !payload.data?.url) {
-    throw new MenuApiError(res.status, payload?.error ?? { code: "UPLOAD_FAILED", message: "Không thể tải logo lên. Vui lòng thử lại sau." });
-  }
-  return payload.data;
+  return { url: result.url };
 };
 
 

@@ -310,8 +310,8 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
           type="submit"
           disabled={
             isSubmitting ||
-            uploadStatus === "uploading" ||
-            uploadStatus === "validating"
+            uploadStatus === "processing" ||
+            uploadStatus === "uploading"
           }
           className="h-11 px-5 rounded-xl bg-[#35977D] hover:bg-[#2B836B] text-white text-sm font-semibold flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-none"
         >
@@ -323,13 +323,21 @@ export const OwnerMenuItemForm: React.FC<OwnerMenuItemFormProps> = ({
               />
               <span>Đang lưu...</span>
             </>
+          ) : uploadStatus === "processing" ? (
+            <>
+              <Loader2
+                className="w-3.5 h-3.5 animate-spin"
+                aria-hidden="true"
+              />
+              <span>Đang xử lý ảnh...</span>
+            </>
           ) : uploadStatus === "uploading" ? (
             <>
               <Loader2
                 className="w-3.5 h-3.5 animate-spin"
                 aria-hidden="true"
               />
-              <span>Đang tải ảnh...</span>
+              <span>Đang tải ảnh lên...</span>
             </>
           ) : (
             <>

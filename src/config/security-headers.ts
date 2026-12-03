@@ -55,7 +55,7 @@ export function securityHeaderRules(env: PolicyEnvironment) {
     "frame-src 'none'",
     "frame-ancestors 'self'",
     "form-action 'self'",
-    "worker-src 'self'",
+    "worker-src 'self' blob:",
     "manifest-src 'self'",
   ].join("; ");
   const headers = [

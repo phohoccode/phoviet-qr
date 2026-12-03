@@ -39,7 +39,7 @@ export function useOwnerMenuItemForm({
 }: UseOwnerMenuItemFormInput) {
   const isEditing = Boolean(item);
   const {
-    imageUrl, fileInputRef, selectedFile, previewUrl, uploadStatus,
+    imageUrl, fileInputRef, selectedFile, optimizedSizeBytes, previewUrl, uploadStatus,
     uploadError, isDragging, cleanupPreview, formatFileSize,
     handleFileChange, handleRemoveImage, handleRetryUpload,
     handleDragOver, handleDragLeave, handleDrop,
@@ -192,6 +192,7 @@ export function useOwnerMenuItemForm({
     setErrors,
     fileInputRef,
     selectedFile,
+    optimizedSizeBytes,
     previewUrl,
     uploadStatus,
     uploadError,
