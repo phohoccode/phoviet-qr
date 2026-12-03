@@ -245,11 +245,11 @@ export function OwnerMenuGrid({
               <table className="w-full text-left border-collapse">
                 <thead className="sticky top-0 z-10 bg-slate-50">
                   <tr className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="py-3 pl-5 pr-3 bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Món ăn</th>
-                    <th className="py-3 px-3 bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Danh mục</th>
-                    <th className="py-3 px-3 text-right bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Giá bán</th>
-                    <th className="py-3 px-4 bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Trạng thái</th>
-                    <th className="py-3 pl-3 pr-5 text-right bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Thao tác</th>
+                    <th className="py-3 pl-3.5 pr-2.5 xl:pl-5 xl:pr-3 bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Món ăn</th>
+                    <th className="py-3 px-2.5 xl:px-3 bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Danh mục</th>
+                    <th className="py-3 px-2.5 xl:px-3 text-right bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Giá bán</th>
+                    <th className="py-3 px-2.5 xl:px-4 bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Trạng thái</th>
+                    <th className="py-3 pl-2.5 pr-3.5 xl:pl-3 xl:pr-5 text-right bg-slate-50 shadow-[inset_0_-1px_0_0_rgba(226,232,240,0.8)]">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -284,8 +284,8 @@ export function OwnerMenuGrid({
                         }`}
                       >
                         {/* 1. Món ăn */}
-                        <td className="py-3 pl-5 pr-3">
-                          <div className="flex items-center gap-3.5 min-w-[220px]">
+                        <td className="py-3 pl-3.5 pr-2.5 xl:pl-5 xl:pr-3">
+                          <div className="flex items-center gap-3 min-w-[160px]">
                             <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 shrink-0 flex items-center justify-center">
                               {item.imageUrl ? (
                                 <Image
@@ -313,7 +313,7 @@ export function OwnerMenuGrid({
                                 {item.name}
                               </p>
                               {hasDesc && (
-                                <p className="text-xs text-slate-400 truncate max-w-[340px] mt-0.5">
+                                <p className="text-xs text-slate-400 truncate max-w-[180px] xl:max-w-[320px] mt-0.5">
                                   {item.description}
                                 </p>
                               )}
@@ -322,22 +322,22 @@ export function OwnerMenuGrid({
                         </td>
 
                         {/* 2. Danh mục */}
-                        <td className="py-3 px-3 whitespace-nowrap">
+                        <td className="py-3 px-2.5 xl:px-3 whitespace-nowrap">
                           <Badge variant="neutral" size="sm">
                             {categoryName}
                           </Badge>
                         </td>
 
                         {/* 3. Giá bán */}
-                        <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <td className="py-3 px-2.5 xl:px-3 text-right whitespace-nowrap">
                           <span className="text-sm font-bold text-slate-900 tabular-nums">
                             {priceInfo.displayPrice}
                           </span>
                         </td>
 
                         {/* 4. Trạng thái (Toggle Switch) */}
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2.5">
+                        <td className="py-3 px-2.5 xl:px-4 whitespace-nowrap">
+                          <div className="flex items-center gap-2">
                             <button
                               type="button"
                               role="switch"
@@ -363,7 +363,7 @@ export function OwnerMenuGrid({
                         </td>
 
                         {/* 5. Thao tác */}
-                        <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
+                        <td className="py-3 pl-2.5 pr-3.5 xl:pl-3 xl:pr-5 text-right whitespace-nowrap">
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               type="button"

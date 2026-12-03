@@ -80,6 +80,20 @@ export const CustomerOrderModeHeader: React.FC<
     }
   }
 
+  const isCartOrderable =
+    !isDineIn ||
+    (orderingAccess !== "table_in_use" &&
+      orderingAccess !== "checkout_pending" &&
+      orderingAccess !== "session_closed" &&
+      orderingAccess !== "grant_expired" &&
+      orderingAccess !== "admission_disabled");
+  const cartAriaLabel =
+    orderingAccess === "checkout_pending"
+      ? `Mở giỏ hàng (bàn đang thanh toán), hiện có ${cartItemCount} món`
+      : isCartOrderable
+        ? `Mở giỏ hàng, hiện có ${cartItemCount} món`
+        : `Mở giỏ hàng xem trước, hiện có ${cartItemCount} món`;
+
   return (
     <header
       className={`sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#E9ECEA] px-4 py-3 flex items-center justify-between gap-2 sm:gap-3 ${className}`}
@@ -156,7 +170,7 @@ export const CustomerOrderModeHeader: React.FC<
           type="button"
           onClick={onOpenCart}
           className="relative w-11 h-11 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] hover:bg-[#E8F4F0] active:scale-95 transition-all shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
-          aria-label={`Mở giỏ hàng xem trước, hiện có ${cartItemCount} món`}
+          aria-label={cartAriaLabel}
         >
           <ShoppingBag className="w-5 h-5 text-[#1D2522]" aria-hidden="true" />
           {cartItemCount > 0 && (

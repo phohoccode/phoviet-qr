@@ -88,7 +88,9 @@ export function OrderTrackingDetails({
             <p className="font-semibold text-[#1D2522]">
               {isHold
                 ? "Đang đối soát thanh toán VietQR"
-                : "Đã thanh toán VietQR"}
+                : order.paymentMethod === "cash"
+                  ? "Đã thanh toán Tiền mặt"
+                  : "Đã thanh toán VietQR"}
             </p>
             <p className="text-[11px] text-[#727B77] mt-0.5 leading-relaxed">
               {isHold

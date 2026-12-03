@@ -285,8 +285,8 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
             </section>
 
             {/* Flat Search & Filter Toolbar */}
-            <section className="py-4 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-              <div className="flex-1 max-w-md">
+            <section className="py-4 border-b border-slate-200 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+              <div className="w-full xl:w-88 shrink-0 min-w-0">
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -295,7 +295,7 @@ export const AdminConsoleShell: React.FC<AdminConsoleShellProps> = ({
                 />
               </div>
 
-              <div className="flex items-center gap-1 overflow-x-auto pb-0.5 md:pb-0 no-scrollbar">
+              <div className="flex items-center flex-wrap gap-1 min-w-0">
                 <button
                   type="button"
                   onClick={() => setTypeFilter("all")}

@@ -423,7 +423,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
               type="button"
               onClick={handleOrderMore}
               className="w-full h-12 min-h-[48px] rounded-xl text-xs sm:text-sm font-bold bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
-              aria-label="Gọi thêm món vào bàn này"
+              aria-label="Gọi thêm món khác"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Gọi thêm món khác</span>

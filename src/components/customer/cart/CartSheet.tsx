@@ -203,7 +203,6 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   const isOverloaded = Boolean(
     checkout.error?.code === "STORE_AT_CAPACITY" ||
     checkout.error?.code === "TEMPORARILY_UNAVAILABLE" ||
-    checkout.error?.code === "PAYMENT_PROVIDER_UNAVAILABLE" ||
     (checkout.error?.code === "INTERNAL_ERROR" &&
       checkout.status === "error") ||
     submitAvailability?.state === "unavailable",

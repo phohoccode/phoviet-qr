@@ -11,10 +11,10 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 }
 
 const sizeClasses: Record<SelectSize, string> = {
-  xs: "h-7 text-xs pl-2.5 pr-7",
-  sm: "h-9 text-base md:text-xs pl-3 pr-8",
-  md: "h-10 text-base md:text-sm pl-3.5 pr-9",
-  lg: "h-11 text-base pl-4 pr-10",
+  xs: "h-7 text-xs py-1 pl-2.5 pr-7",
+  sm: "h-9 text-base md:text-xs py-2 pl-3 pr-8",
+  md: "h-10 text-base md:text-sm py-2 pl-3.5 pr-9",
+  lg: "h-11 text-base py-2.5 pl-4 pr-10",
 };
 
 const chevronSizes: Record<SelectSize, string> = {
@@ -41,6 +41,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       className = "",
       containerClassName = "w-full",
       disabled,
+      style,
       children,
       ...props
     },
@@ -52,7 +53,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           disabled={disabled}
           aria-invalid={props["aria-invalid"] ?? (hasError || undefined)}
-          className={`appearance-none [-webkit-appearance:none] bg-none cursor-pointer ${controlBaseSurface} ${
+          style={{
+            appearance: "none",
+            WebkitAppearance: "none",
+            MozAppearance: "none",
+            ...style,
+          }}
+          className={`qr-select-reset appearance-none [-webkit-appearance:none] bg-none cursor-pointer leading-tight ${controlBaseSurface} ${
             sizeClasses[controlSize]
           } ${getControlStateClasses(hasError)} ${className}`}
           {...props}

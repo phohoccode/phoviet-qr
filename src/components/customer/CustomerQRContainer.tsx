@@ -168,7 +168,13 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       : null;
 
   const isDineIn = resolution?.type === "table";
-  const isTableVerified = Boolean(isDineIn && !resolution?.requiresSessionCode);
+  const initialOrderingAccess =
+    resolution?.type === "table" ? resolution.orderingAccess : undefined;
+  const isTableVerified = Boolean(
+    isDineIn &&
+      !resolution?.requiresSessionCode &&
+      initialOrderingAccess !== "session_closed",
+  );
 
   const initialSessionId = isDineIn
     ? (resolution?.session?.id ?? activeOrder?.sessionId)
@@ -177,7 +183,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
   const customerBillState = useCustomerTableBill({
     qrCode,
     sessionId: initialSessionId,
-    enabled: Boolean(isDineIn),
+    enabled: Boolean(isDineIn && (isTableVerified || activeOrder?.sessionId)),
     refetchIntervalMs: 8000,
   });
 
@@ -438,11 +444,18 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     ((!isQuickMode && !isLocationMode && isTableUnverified) ||
       (isLocationMode && forceShowPin && !tableRes?.entryAuthorized)),
   );
-  const isCheckoutPending =
+  const isCheckoutPending = Boolean(
     isDineIn &&
+    !isSessionClosed &&
     (orderingAccess === "checkout_pending" ||
       tableRes?.session?.status === "checkout_pending" ||
-      customerBillState.bill?.session.status === "checkout_pending");
+      customerBillState.bill?.session.status === "checkout_pending")
+  );
+  const headerOrderingAccess = shouldShowCompletionCard
+    ? ("session_closed" as const)
+    : isCheckoutPending
+      ? ("checkout_pending" as const)
+      : orderingAccess;
 
   const admissionView: OrderAdmissionView = {
     type: isTakeaway ? "takeaway" : "dine_in",
@@ -489,7 +502,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
               ? () => setIsBillSheetOpen(true)
               : undefined
           }
-          orderingAccess={orderingAccess}
+          orderingAccess={headerOrderingAccess}
           effectiveTableEntryMode={tableRes?.effectiveTableEntryMode}
         />
 
@@ -549,7 +562,9 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           !isQuickMode &&
           isTableVerified &&
           !isHolder &&
-          !shouldShowCompletionCard && (
+          !shouldShowCompletionCard &&
+          !isCheckoutPending &&
+          !isTableInUse && (
             <div className="px-4 pt-3 pb-1">
               <TableVerificationCard
                 tableLabel={tableLabel || "Bàn"}
@@ -564,6 +579,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           isQuickMode &&
           (orderingAccess === "eligible_unclaimed" || !orderingAccess) &&
           !shouldShowCompletionCard &&
+          !isCheckoutPending &&
           !isTableInUse && (
             <div className="px-4 pt-3 pb-1">
               <div className="p-3.5 bg-[#E8F4F0] border border-[#C6E7DC] rounded-2xl flex items-center justify-between gap-3 shadow-2xs animate-dialog-card-in">
@@ -586,7 +602,11 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           )}
 
         {/* Thông báo Thiết bị đại diện của bàn (Session Holder) */}
-        {isDineIn && isHolder && !shouldShowCompletionCard && (
+        {isDineIn &&
+          isHolder &&
+          !shouldShowCompletionCard &&
+          !isCheckoutPending &&
+          !isTableInUse && (
           <div className="px-4 pt-3 pb-1">
             <div className="p-3.5 bg-[#E8F4F0] border border-[#C6E7DC] rounded-2xl flex items-center justify-between gap-3 shadow-2xs animate-dialog-card-in">
               <div className="flex items-center gap-2.5">
@@ -714,6 +734,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
               categories={menuCategories}
               items={menuItems}
               isTableVerified={isTableVerified && !isCheckoutPending}
+              isCheckoutPending={isCheckoutPending}
               isTakeaway={isTakeaway}
               admission={admissionView}
               isLoading={isMenuLoading}
@@ -753,6 +774,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
             admissionView.acceptingOrders
           }
           isTableVerified={isTableVerified}
+          isCheckoutPending={isCheckoutPending}
           isTakeaway={isTakeaway}
           onSelectItem={handleSelectItem}
         />

@@ -87,7 +87,7 @@ export function TableBillOpenOrders({
               >
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-lg bg-[#F7F8F7] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center justify-center shrink-0">
-                    {idx + 1}
+                    {sortedOrders.length - idx}
                   </span>
                   <div>
                     <div className="flex items-center gap-2">

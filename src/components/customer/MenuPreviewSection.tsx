@@ -12,6 +12,7 @@ interface MenuPreviewSectionProps {
   categories: MenuCategory[];
   items: MenuItem[];
   isTableVerified?: boolean;
+  isCheckoutPending?: boolean;
   isTakeaway?: boolean;
   isLoading?: boolean;
   isMockPreview?: boolean;
@@ -231,6 +232,7 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
   categories,
   items,
   isTableVerified = false,
+  isCheckoutPending = false,
   isTakeaway = false,
   isLoading = false,
   errorMessage = null,
@@ -404,7 +406,11 @@ export const MenuPreviewSection: React.FC<MenuPreviewSectionProps> = ({
           </h3>
           {!canAddToCart && (
             <Badge variant="warning" size="sm">
-              {isPausedForMode ? "Tạm dừng nhận đơn" : "Chế độ xem trước"}
+              {isCheckoutPending
+                ? "Bàn đang thanh toán"
+                : isPausedForMode
+                  ? "Tạm dừng nhận đơn"
+                  : "Chế độ xem trước"}
             </Badge>
           )}
         </div>

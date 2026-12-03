@@ -28,6 +28,13 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
 
   const code = error.error.code;
   const statusHttp = error.status;
+  if (code === 'PAYMENT_PROVIDER_UNAVAILABLE' || statusHttp === 503) {
+    return { intent: 'clear-storage', error: {
+      code,
+      message: 'Cổng thanh toán mang đi của quán đang bảo trì hoặc chưa sẵn sàng. Quý khách vui lòng gọi món trực tiếp tại quầy thu ngân.',
+      canRetrySameKey: false,
+    } };
+  }
   if (statusHttp >= 500 || code === 'INTERNAL_ERROR') {
     return { intent: 'keep', error: {
       code,
@@ -89,13 +96,6 @@ export function getCheckoutFailure(error: unknown, isOffline: boolean): Checkout
     return { intent: 'clear-storage', error: {
       code,
       message: 'Quán đang tạm ngưng nhận đơn đặt món mới. Quý khách vui lòng liên hệ nhân viên.',
-      canRetrySameKey: false,
-    } };
-  }
-  if (code === 'PAYMENT_PROVIDER_UNAVAILABLE' || statusHttp === 503) {
-    return { intent: 'clear-storage', error: {
-      code,
-      message: 'Cổng thanh toán mang đi của quán đang bảo trì hoặc chưa sẵn sàng. Quý khách vui lòng gọi món trực tiếp tại quầy thu ngân.',
       canRetrySameKey: false,
     } };
   }

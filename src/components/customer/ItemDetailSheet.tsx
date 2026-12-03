@@ -41,6 +41,7 @@ interface ItemDetailSheetProps {
   onClose: () => void;
   canAddToCart?: boolean;
   isTableVerified?: boolean;
+  isCheckoutPending?: boolean;
   isTakeaway?: boolean;
   onSelectItem?: (selection: SelectedItemPayload) => CartResult | void;
   className?: string;
@@ -81,6 +82,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
   onClose,
   canAddToCart = true,
   isTableVerified = false,
+  isCheckoutPending = false,
   isTakeaway = false,
   onSelectItem,
   className = "",
@@ -568,7 +570,7 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
           </div>
 
           {/* Cảnh báo bàn chưa xác nhận nếu có */}
-          {!isTableVerified && !isTakeaway && (
+          {!isTableVerified && !isTakeaway && !isCheckoutPending && (
             <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-start gap-2 text-xs text-[#8A4D00]">
               <AlertCircle
                 className="w-4 h-4 text-[#8A4D00] shrink-0 mt-0.5"
@@ -636,7 +638,13 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
             ) : !isVariantSelectionValid ? (
               <span>Vui lòng chọn cỡ trước khi thêm</span>
             ) : !canAddToCart ? (
-              <span>Cần xác nhận bàn để chọn món</span>
+              <span>
+                {isCheckoutPending
+                  ? "Bàn đang được thanh toán"
+                  : isTableVerified || isTakeaway
+                    ? "Quán đang tạm dừng nhận đơn"
+                    : "Cần xác nhận bàn để chọn món"}
+              </span>
             ) : (
               <>
                 <ShoppingBag className="w-4 h-4" aria-hidden="true" />

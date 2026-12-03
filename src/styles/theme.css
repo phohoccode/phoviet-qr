@@ -345,6 +345,18 @@
   width: 100%;
   cursor: pointer;
 }
+.qr-select-reset {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: none;
+}
+.qr-select-reset::-ms-expand {
+  display: none;
+}
+.qr-select-reset::picker-icon {
+  display: none;
+}
 .qr-select:focus {
   background-color: #ffffff;
   border-color: #35977d;
