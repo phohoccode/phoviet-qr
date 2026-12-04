@@ -187,7 +187,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
   if (!order) {
     return (
       <div
-        className={`h-full min-h-0 flex flex-col items-center justify-center p-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200/80 overflow-hidden ${className}`}
+        className={`h-full min-h-0 flex flex-col items-center justify-center p-8 text-center text-slate-400 bg-white lg:rounded-2xl border-0 lg:border lg:border-slate-200/80 overflow-hidden ${className}`}
       >
         <FileText
           className="w-12 h-12 text-slate-200 mb-3"
@@ -242,7 +242,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
 
   return (
     <div
-      className={`flex flex-col flex-1 min-h-0 h-full bg-white lg:rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden ${className}`}
+      className={`flex flex-col flex-1 min-h-0 h-full bg-white lg:rounded-2xl border-0 lg:border lg:border-slate-200/80 shadow-none lg:shadow-xs overflow-hidden ${className}`}
     >
       {/* 1. Header chi tiết phiếu đơn */}
       <div className="p-4 md:p-5 border-b border-slate-100 shrink-0">
@@ -315,7 +315,7 @@ export const OrderDetailPanel: React.FC<OrderDetailPanelProps> = ({
       </div>
 
       {/* 2. Danh sách món ăn phân tách theo Bếp Phở / Quầy Nước (Dì 2) */}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-3.5 focus:outline-none custom-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 md:p-5 space-y-3.5 focus:outline-none custom-scrollbar">
         <div className="flex items-center justify-between">
           <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Chi tiết món ({order.itemCount} phần)

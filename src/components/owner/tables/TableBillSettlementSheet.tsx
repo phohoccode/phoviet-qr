@@ -389,7 +389,7 @@ export const TableBillSettlementSheet: React.FC<
         isClosing={isClosing}
         onClose={handleAnimatedClose}
         maxWidthClass="sm:max-w-xl"
-        surfaceClass="bg-slate-50"
+        surfaceClass="bg-white"
         aria-labelledby="owner-table-bill-title"
       >
         {/* ===================================================================
@@ -588,15 +588,15 @@ export const TableBillSettlementSheet: React.FC<
         </div>
 
         {/* ===================================================================
-              2. Vùng Cuộn Nội Dung Chính (Scrollable Body)
+              2. Vùng Cuộn Nội Dung Chính (Flat UI Full-Bleed Scrollable Body)
              =================================================================== */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 overscroll-contain">
+        <div className="flex-1 min-h-0 overflow-y-auto bg-white divide-y divide-slate-200/80 overscroll-contain">
           {activeTab === "billing" ? (
             <>
               {/* Lỗi tải hóa đơn bàn nếu có */}
               {billErrorMessage && (
-                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-600 flex items-start gap-2.5 animate-dialog-card-in">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="px-4 py-3 bg-rose-50/90 text-xs text-rose-700 flex items-start gap-2.5 animate-dialog-card-in">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
                   <div className="flex-1">
                     <p className="font-bold">Lỗi tải hóa đơn bàn</p>
                     <p className="text-[11px] mt-0.5 leading-relaxed">
@@ -608,9 +608,9 @@ export const TableBillSettlementSheet: React.FC<
 
               {/* Thông báo lỗi thao tác nếu có */}
               {actionError && (
-                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-600 flex items-start justify-between gap-2.5 animate-dialog-card-in">
+                <div className="px-4 py-3 bg-rose-50/90 text-xs text-rose-700 flex items-start justify-between gap-2.5 animate-dialog-card-in">
                   <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
                     <div>
                       <p className="font-bold">Lưu ý thao tác</p>
                       <p className="text-[11px] mt-0.5 leading-relaxed">
@@ -622,7 +622,7 @@ export const TableBillSettlementSheet: React.FC<
                     <button
                       type="button"
                       onClick={onRefreshBill}
-                      className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold shrink-0 transition-colors shadow-2xs"
+                      className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[11px] font-bold shrink-0 transition-colors"
                     >
                       Tải lại
                     </button>
@@ -632,7 +632,7 @@ export const TableBillSettlementSheet: React.FC<
 
               {/* Banner khi phiên đã thanh toán nhưng chưa giải phóng bàn */}
               {isPaid && !isClosed && (
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 animate-dialog-card-in">
+                <div className="px-4 py-3.5 bg-emerald-50/80 space-y-1 animate-dialog-card-in">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                     <h4 className="text-xs font-bold text-emerald-700">
@@ -648,7 +648,7 @@ export const TableBillSettlementSheet: React.FC<
 
               {/* Banner cảnh báo khi phiên đang ở trạng thái checkout_pending nhưng chưa thanh toán */}
               {isCheckoutPending && !isPaid && (
-                <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5 animate-dialog-card-in">
+                <div className="px-4 py-3.5 bg-rose-50/80 space-y-1 animate-dialog-card-in">
                   <div className="flex items-center gap-2">
                     <h4 className="text-xs font-bold text-rose-600">
                       Bàn đang trong quá trình thanh toán
@@ -663,7 +663,7 @@ export const TableBillSettlementSheet: React.FC<
 
               {/* Banner khi phiên đã thanh toán hoàn tất */}
               {isClosed && (
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 animate-dialog-card-in">
+                <div className="px-4 py-3.5 bg-emerald-50/80 space-y-1 animate-dialog-card-in">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                     <h4 className="text-xs font-bold text-emerald-700">
@@ -684,8 +684,8 @@ export const TableBillSettlementSheet: React.FC<
 
               {/* Thông báo tự động hoàn tất món đang làm trên Kitchen khi thu ngân thanh toán bàn */}
               {outstandingCount > 0 && !isClosed && (
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2 animate-dialog-card-in">
-                  <div className="flex items-center justify-between">
+                <div className="px-4 py-3.5 bg-amber-50/85 space-y-1.5 animate-dialog-card-in">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4 text-amber-700 shrink-0" />
                       <h4 className="text-xs font-bold text-amber-700">
@@ -699,7 +699,7 @@ export const TableBillSettlementSheet: React.FC<
                           handleAnimatedClose();
                           onNavigateToOrders();
                         }}
-                        className="text-[11px] font-bold text-[#35977D] hover:underline flex items-center gap-1"
+                        className="text-[11px] font-bold text-[#35977D] hover:underline flex items-center gap-1 shrink-0"
                       >
                         <span>Xem Đơn hàng</span>
                         <ArrowRight className="w-3 h-3" />
@@ -725,10 +725,10 @@ export const TableBillSettlementSheet: React.FC<
               />
 
               {/* ===================================================================
-                    Thẻ Tổng Tiền Hóa Đơn & Phương Thức Thu Tiền
+                    Khối Tổng Tiền Hóa Đơn & Phương Thức Thu Tiền (Flat UI)
                    =================================================================== */}
               {isOccupied && (
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-4 shadow-none">
+                <div className="bg-white px-4 py-4 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">

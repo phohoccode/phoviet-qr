@@ -299,6 +299,12 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
     expect(htmlWithBank).toContain('190368889999');
     expect(htmlWithBank).toContain('NGUYEN VAN A');
     expect(htmlWithBank).toContain('BAN 02 8BDEDE11');
+    expect(htmlWithBank).toContain('Chép tiền');
+    expect(htmlWithBank).toContain('Lưu QR');
+    expect(htmlWithBank).toContain('Phóng to');
+    expect(htmlWithBank).toContain('aria-label="Phóng to mã QR toàn màn hình"');
+    expect(htmlWithBank).toContain('aria-label="Sao chép số tài khoản"');
+    expect(htmlWithBank).toContain('aria-label="Sao chép nội dung chuyển khoản"');
     expect(htmlWithBank).toContain('Kiểm tra kỹ giao dịch đúng 35.000 đ');
 
     const htmlWithoutBank = renderToStaticMarkup(

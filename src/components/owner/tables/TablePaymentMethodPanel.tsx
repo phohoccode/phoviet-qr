@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Banknote, Building2, Check, Copy, QrCode, Settings } from 'lucide-react';
+import { Banknote, Building2, QrCode, Settings } from 'lucide-react';
 import type { TablePaymentMethod } from '../../customer/bill/types';
 import type { StoreBankTransferSettingsView } from '@/lib/validations/bank-transfer-settings';
-import { QrCodeView } from '../qr/QrCodeView';
 import { Input } from '@/components/ui';
+import { VietQrCheckoutPanel } from '@/components/shared/payment/VietQrCheckoutPanel';
 import {
   buildTableTransferReference,
   buildVietQrPayload,
@@ -45,7 +45,6 @@ export const TablePaymentMethodPanel: React.FC<TablePaymentMethodPanelProps> = (
   onCloseSheet,
 }) => {
   const [cashTenderedInput, setCashTenderedInput] = useState('');
-  const [copiedField, setCopiedField] = useState<'account' | 'note' | null>(null);
 
   const cashSuggestions = useMemo(
     () => getCashDenominationSuggestions(totalVnd),
@@ -84,16 +83,6 @@ export const TablePaymentMethodPanel: React.FC<TablePaymentMethodPanelProps> = (
       return null;
     }
   }, [bankTransferSettings, totalVnd, transferReference]);
-
-  const handleCopy = async (field: 'account' | 'note', value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedField(field);
-      window.setTimeout(() => setCopiedField(null), 1800);
-    } catch {
-      // ignore clipboard errors in unsupported contexts
-    }
-  };
 
   return (
     <div className="pt-3 border-t border-slate-200/70 space-y-3">
@@ -229,117 +218,61 @@ export const TablePaymentMethodPanel: React.FC<TablePaymentMethodPanelProps> = (
             * Không bắt buộc nhập. Kiểm tra đã nhận đủ tiền mặt trước khi bấm xác nhận.
           </p>
         </div>
+      ) : vietQrPayload && bankTransferSettings ? (
+        <div
+          role="tabpanel"
+          aria-label="Thông tin chuyển khoản VietQR"
+          className="-mx-4 -mb-4 border-t border-slate-200/70 bg-white"
+        >
+          <VietQrCheckoutPanel
+            amountVnd={totalVnd}
+            qrPayload={vietQrPayload}
+            bankName={bankTransferSettings.bankName}
+            accountNumber={bankTransferSettings.accountNumber}
+            accountName={bankTransferSettings.accountName}
+            reference={transferReference}
+            noticeContent={
+              `* Kiểm tra kỹ giao dịch đúng ${formattedTotal} trên ứng dụng ngân hàng trước khi xác nhận.`
+            }
+          />
+        </div>
       ) : (
         <div
           role="tabpanel"
           aria-label="Thông tin chuyển khoản VietQR"
           className="space-y-2.5 pt-3 border-t border-slate-200/70"
         >
-          {vietQrPayload && bankTransferSettings ? (
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3">
-              <div className="shrink-0">
-                <QrCodeView
-                  value={vietQrPayload}
-                  size={140}
-                  margin={2}
-                  alt={`Mã VietQR chuyển khoản ${formattedTotal} cho ${tableLabel}`}
-                />
+          <div className="space-y-2">
+            <div className="flex items-start gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
+                <QrCode className="w-4 h-4" aria-hidden="true" />
               </div>
-
-              <div className="flex-1 w-full min-w-0 space-y-1.5 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Ngân hàng</span>
-                  <span className="font-semibold text-slate-900 text-right truncate">
-                    {bankTransferSettings.bankName}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Số tài khoản</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopy('account', bankTransferSettings.accountNumber ?? '')
-                    }
-                    className="inline-flex items-center gap-1 font-mono font-bold text-slate-900 hover:text-[#35977D]"
-                    title="Sao chép số tài khoản"
-                  >
-                    <span>{bankTransferSettings.accountNumber}</span>
-                    {copiedField === 'account' ? (
-                      <Check className="w-3.5 h-3.5 text-[#35977D]" aria-hidden="true" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-
-                {bankTransferSettings.accountName && (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Chủ tài khoản</span>
-                    <span className="font-semibold text-slate-900 text-right truncate">
-                      {bankTransferSettings.accountName}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Số tiền</span>
-                  <span className="font-bold text-[#35977D] tabular-nums">
-                    {formattedTotal}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
-                  <span className="text-slate-500 shrink-0">Nội dung chuyển khoản</span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy('note', transferReference)}
-                    className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-slate-800 hover:text-[#35977D] truncate"
-                    title="Sao chép nội dung chuyển khoản"
-                  >
-                    <span className="truncate">{transferReference}</span>
-                    {copiedField === 'note' ? (
-                      <Check className="w-3.5 h-3.5 text-[#35977D] shrink-0" aria-hidden="true" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
+              <div className="min-w-0 flex-1 text-xs">
+                <p className="font-semibold text-slate-900">
+                  Chưa cấu hình tài khoản ngân hàng nhận VietQR
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                  Số tiền cần chuyển:{' '}
+                  <strong className="text-slate-900 tabular-nums">{formattedTotal}</strong> ·
+                  Nội dung: <span className="font-mono">{transferReference}</span>
+                </p>
               </div>
             </div>
-          ) : (
-            <div className="space-y-2">
-              <div className="flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-[#35977D] flex items-center justify-center shrink-0">
-                  <QrCode className="w-4 h-4" aria-hidden="true" />
-                </div>
-                <div className="min-w-0 flex-1 text-xs">
-                  <p className="font-semibold text-slate-900">
-                    Chưa cấu hình tài khoản ngân hàng nhận VietQR
-                  </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                    Số tiền cần chuyển:{' '}
-                    <strong className="text-slate-900 tabular-nums">{formattedTotal}</strong> ·
-                    Nội dung: <span className="font-mono">{transferReference}</span>
-                  </p>
-                </div>
-              </div>
 
-              {onNavigateToSettings && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCloseSheet?.();
-                    onNavigateToSettings();
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#35977D] hover:underline"
-                >
-                  <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Nhập số tài khoản trong Cài đặt để tạo mã QR tự động</span>
-                </button>
-              )}
-            </div>
-          )}
+            {onNavigateToSettings && (
+              <button
+                type="button"
+                onClick={() => {
+                  onCloseSheet?.();
+                  onNavigateToSettings();
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#35977D] hover:underline"
+              >
+                <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Nhập số tài khoản trong Cài đặt để tạo mã QR tự động</span>
+              </button>
+            )}
+          </div>
 
           <p className="text-[11px] text-slate-500 leading-snug">
             * Kiểm tra kỹ giao dịch đúng {formattedTotal} trên ứng dụng ngân hàng trước khi xác nhận.
