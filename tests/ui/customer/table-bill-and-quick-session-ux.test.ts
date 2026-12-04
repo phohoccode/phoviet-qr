@@ -197,6 +197,30 @@ describe("TableBillSheet empty state & QR_QUICK unopened session UX", () => {
       expect(html).toContain("Nhập mã PIN bàn để đặt món");
     });
 
+    it("CartSheet không nhắc mã PIN khi chế độ là PIN_REQUIRED nhưng phiên bàn chưa mở (session_closed)", () => {
+      const html = renderToStaticMarkup(
+        React.createElement(CartSheet, {
+          isOpen: true,
+          onClose: () => {},
+          cartState,
+          cartActions,
+          readiness,
+          isTakeaway: false,
+          tableLabel: "Bàn 01",
+          isTableVerified: false,
+          orderingAccess: "session_closed",
+          effectiveTableEntryMode: "PIN_REQUIRED",
+          requiresPinEntry: false,
+          onRefreshTableStatus: () => {},
+        }),
+      );
+
+      expect(html).toContain("Bàn chưa mở lượt phục vụ");
+      expect(html).toContain("Kiểm tra lại trạng thái bàn");
+      expect(html).not.toContain("Cần nhập mã PIN bàn để gọi món");
+      expect(html).not.toContain("Nhập mã PIN bàn để đặt món");
+    });
+
     it("ItemDetailSheet không nhắc nhập mã PIN khi bàn chưa mở ở chế độ QR_QUICK", () => {
       const menuItem: MenuItem = {
         id: "item-pho",

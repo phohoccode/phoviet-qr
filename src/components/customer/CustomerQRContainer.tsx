@@ -453,18 +453,26 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     isDineIn && orderingAccess === "grant_expired",
   );
   const isTableUnverified = Boolean(isDineIn && resolution.requiresSessionCode);
-  const isLocationRequired = Boolean(
+  const canShowEntryVerification = Boolean(
     isDineIn &&
-    isLocationMode &&
-    !forceShowPin &&
-    (tableRes?.locationRequired ||
-      (!tableRes?.entryAuthorized &&
-        orderingAccess === "verification_required")),
+      !isTableUnopened &&
+      !isGrantExpired &&
+      orderingAccess !== "admission_disabled" &&
+      !shouldShowCompletionCard &&
+      !isTableInUse,
+  );
+  const isLocationRequired = Boolean(
+    canShowEntryVerification &&
+      isLocationMode &&
+      !forceShowPin &&
+      (tableRes?.locationRequired ||
+        (!tableRes?.entryAuthorized &&
+          orderingAccess === "verification_required")),
   );
   const showPinVerification = Boolean(
-    isDineIn &&
-    ((!isQuickMode && !isLocationMode && isTableUnverified) ||
-      (isLocationMode && forceShowPin && !tableRes?.entryAuthorized)),
+    canShowEntryVerification &&
+      ((!isQuickMode && !isLocationMode && isTableUnverified) ||
+        (isLocationMode && forceShowPin && !tableRes?.entryAuthorized)),
   );
   const isCheckoutPending = Boolean(
     isDineIn &&
