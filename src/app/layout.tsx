@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "@/app/globals.css";
 import { Toaster } from "@/components/ui/Toast";
+import { DisableZoomGuard } from "@/components/shared/DisableZoomGuard";
+import { NO_ZOOM_VIEWPORT_FIELDS } from "@/lib/config/viewport";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
@@ -13,8 +15,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 
 export const viewport: Viewport = {
   themeColor: "#1B6B56",
-  width: "device-width",
-  initialScale: 1,
+  ...NO_ZOOM_VIEWPORT_FIELDS,
 };
 
 export const metadata: Metadata = {
@@ -77,6 +78,7 @@ export default function RootLayout({
       <body
         className={`${beVietnamPro.variable} ${GLOBAL_HORIZONTAL_SCROLLBAR_HIDE_CLASS}`}
       >
+        <DisableZoomGuard />
         {children}
         <Toaster />
       </body>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { NO_ZOOM_VIEWPORT_FIELDS } from "@/lib/config/viewport";
 
 export const metadata: Metadata = {
   manifest: "/super-admin.webmanifest",
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#1D725E",
+  ...NO_ZOOM_VIEWPORT_FIELDS,
 };
 
 export default function AdminRootLayout({

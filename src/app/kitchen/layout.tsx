@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { NO_ZOOM_VIEWPORT_FIELDS } from '@/lib/config/viewport';
 
 export const metadata: Metadata = {
   title: 'Màn hình Bếp | Đặt món QR',
@@ -13,8 +14,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#1D725E',
-  width: 'device-width',
-  initialScale: 1,
+  ...NO_ZOOM_VIEWPORT_FIELDS,
 };
 
 export default function KitchenLayout({ children }: { children: ReactNode }) {
