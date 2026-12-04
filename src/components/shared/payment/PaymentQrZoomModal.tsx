@@ -3,12 +3,15 @@
 import React, { useEffect } from "react";
 import Image from "next/image";
 import { X, Download, Loader2 } from "lucide-react";
+import { findVietQrBank, type VietQrBankOption } from "@/lib/qr/vietqr";
+import { BankLogo } from "./BankLogo";
 
 export interface PaymentQrZoomModalProps {
   isOpen: boolean;
   onClose: () => void;
   qrImageSrc: string;
   formattedAmount: string;
+  bank?: VietQrBankOption | null;
   bankName?: string | null;
   accountNumber?: string | null;
   accountName?: string | null;
@@ -26,6 +29,7 @@ export const PaymentQrZoomModal: React.FC<PaymentQrZoomModalProps> = ({
   onClose,
   qrImageSrc,
   formattedAmount,
+  bank,
   bankName,
   accountNumber,
   accountName,
@@ -43,6 +47,8 @@ export const PaymentQrZoomModal: React.FC<PaymentQrZoomModalProps> = ({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
+
+  const resolvedBank = bank ?? findVietQrBank({ name: bankName });
 
   if (!isOpen) return null;
 
@@ -104,12 +110,21 @@ export const PaymentQrZoomModal: React.FC<PaymentQrZoomModalProps> = ({
           {(bankName || accountNumber || accountName || reference) && (
             <div className="w-full max-w-xs rounded-2xl bg-[#F7F8F7] border border-[#E9ECEA] px-3.5 py-2.5 text-xs space-y-1">
               {bankName && (
-                <p className="text-[#55605C]">
-                  Ngân hàng:{" "}
-                  <strong className="text-[#1D2522] font-semibold">
-                    {bankName}
-                  </strong>
-                </p>
+                <div className="text-[#55605C] flex items-center justify-center gap-1.5 flex-wrap">
+                  <span>Ngân hàng:</span>
+                  {resolvedBank ? (
+                    <BankLogo
+                      bank={resolvedBank}
+                      bankName={bankName}
+                      alt={bankName}
+                      size="sm"
+                    />
+                  ) : (
+                    <strong className="text-[#1D2522] font-semibold">
+                      {bankName}
+                    </strong>
+                  )}
+                </div>
               )}
               {accountNumber && (
                 <p className="text-[#55605C] tabular-nums">

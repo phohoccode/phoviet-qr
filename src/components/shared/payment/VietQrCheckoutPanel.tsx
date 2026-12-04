@@ -27,7 +27,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { formatVndPrice } from "@/lib/format/currency";
-import { parseVietQrPayload } from "@/lib/qr/vietqr";
+import { findVietQrBank, parseVietQrPayload } from "@/lib/qr/vietqr";
+import { BankLogo } from "./BankLogo";
 import { PaymentCountdown } from "./PaymentCountdown";
 import { PaymentQrZoomModal } from "./PaymentQrZoomModal";
 import { paymentQrSvg } from "./payment-qr-view-model";
@@ -36,6 +37,7 @@ import { usePaymentQrActions } from "./use-payment-qr-presentation";
 export interface VietQrCheckoutPanelProps {
   amountVnd: number;
   reference?: string | null;
+  bankBin?: string | null;
   bankName?: string | null;
   accountNumber?: string | null;
   accountName?: string | null;
@@ -53,6 +55,7 @@ export interface VietQrCheckoutPanelProps {
 export const VietQrCheckoutPanel: React.FC<VietQrCheckoutPanelProps> = ({
   amountVnd,
   reference,
+  bankBin,
   bankName,
   accountNumber,
   accountName,
@@ -76,7 +79,16 @@ export const VietQrCheckoutPanel: React.FC<VietQrCheckoutPanelProps> = ({
     [qrPayload],
   );
 
-  const resolvedBankName = bankName || parsedVietQr?.bank?.shortName || null;
+  const resolvedBank = useMemo(
+    () =>
+      findVietQrBank({
+        bin: bankBin || parsedVietQr?.bankBin,
+        name: bankName || parsedVietQr?.bank?.shortName,
+      }),
+    [bankBin, bankName, parsedVietQr],
+  );
+  const resolvedBankName =
+    bankName || resolvedBank?.shortName || parsedVietQr?.bank?.shortName || null;
   const resolvedAccountNumber =
     accountNumber || parsedVietQr?.accountNumber || null;
   const resolvedAccountName = accountName || null;
@@ -415,10 +427,24 @@ export const VietQrCheckoutPanel: React.FC<VietQrCheckoutPanelProps> = ({
             <div className="divide-y divide-[#E9ECEA]">
               {resolvedBankName && (
                 <div className="px-4 py-2.5 flex items-center justify-between gap-3">
-                  <span className="text-xs text-[#55605C]">Ngân hàng</span>
-                  <span className="text-xs sm:text-sm font-bold text-[#1D2522] text-right">
-                    {resolvedBankName}
-                  </span>
+                  <span className="text-xs text-[#55605C] shrink-0">Ngân hàng</span>
+                  {resolvedBank ? (
+                    <BankLogo
+                      bank={resolvedBank}
+                      bankBin={bankBin || parsedVietQr?.bankBin}
+                      bankName={resolvedBankName}
+                      alt={resolvedBankName}
+                      size="md"
+                      framed={false}
+                    />
+                  ) : (
+                    <div className="flex items-center justify-end gap-2 min-w-0">
+                      <BankLogo bankName={resolvedBankName} size="sm" />
+                      <span className="text-xs sm:text-sm font-bold text-[#1D2522] text-right truncate">
+                        {resolvedBankName}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -528,6 +554,7 @@ export const VietQrCheckoutPanel: React.FC<VietQrCheckoutPanelProps> = ({
           onClose={() => setIsZoomOpen(false)}
           qrImageSrc={activeQrImageSrc}
           formattedAmount={formattedAmount}
+          bank={resolvedBank}
           bankName={resolvedBankName}
           accountNumber={resolvedAccountNumber}
           accountName={resolvedAccountName}

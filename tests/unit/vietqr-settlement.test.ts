@@ -1,8 +1,12 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  VIETQR_BANKS,
   buildTableTransferReference,
   buildVietQrPayload,
   crc16CcittFalse,
+  findVietQrBank,
   findVietQrBankByBin,
   sanitizeVietQrText,
 } from '@/lib/qr/vietqr';
@@ -44,6 +48,14 @@ describe('Self-issued VietQR EMVCo & Cash Settlement Helpers', () => {
     expect(buildTableTransferReference('Bàn 02', '8bdede11-0000-4000-8000')).toBe('BAN 02 8BDEDE11');
     expect(buildTableTransferReference('VIP 1', '1234abcd')).toBe('BAN VIP 1 1234ABCD');
     expect(findVietQrBankByBin('970436')?.shortName).toBe('Vietcombank');
+    expect(findVietQrBank({ name: 'MB Bank' })?.bin).toBe('970422');
+    expect(findVietQrBank({ name: 'mbbank' })?.logoPath).toBe('/banks/970422.png');
+    expect(findVietQrBank({ name: 'MoMo' })?.bin).toBe('971025');
+
+    for (const bank of VIETQR_BANKS) {
+      const logoFile = path.join(process.cwd(), 'public', bank.logoPath.replace(/^\//, ''));
+      expect(existsSync(logoFile), `Missing logo file for ${bank.shortName}: ${bank.logoPath}`).toBe(true);
+    }
   });
 
   it('generates cash denomination suggestion chips and calculates change accurately', () => {

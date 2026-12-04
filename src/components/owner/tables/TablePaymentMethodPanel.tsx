@@ -227,6 +227,7 @@ export const TablePaymentMethodPanel: React.FC<TablePaymentMethodPanelProps> = (
           <VietQrCheckoutPanel
             amountVnd={totalVnd}
             qrPayload={vietQrPayload}
+            bankBin={bankTransferSettings.bankBin}
             bankName={bankTransferSettings.bankName}
             accountNumber={bankTransferSettings.accountNumber}
             accountName={bankTransferSettings.accountName}

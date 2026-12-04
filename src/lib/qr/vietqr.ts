@@ -5,37 +5,107 @@
 
 export interface VietQrBankOption {
   bin: string;
+  code: string;
   shortName: string;
   name: string;
+  logoPath: string;
+  brandColor: string;
+  aliases?: readonly string[];
 }
 
 export const VIETQR_BANKS: readonly VietQrBankOption[] = [
-  { bin: '970436', shortName: 'Vietcombank', name: 'Ngân hàng TMCP Ngoại thương Việt Nam' },
-  { bin: '970407', shortName: 'Techcombank', name: 'Ngân hàng TMCP Kỹ thương Việt Nam' },
-  { bin: '970422', shortName: 'MB Bank', name: 'Ngân hàng TMCP Quân đội' },
-  { bin: '970418', shortName: 'BIDV', name: 'Ngân hàng TMCP Đầu tư và Phát triển VN' },
-  { bin: '970415', shortName: 'VietinBank', name: 'Ngân hàng TMCP Công thương Việt Nam' },
-  { bin: '970416', shortName: 'ACB', name: 'Ngân hàng TMCP Á Châu' },
-  { bin: '970432', shortName: 'VPBank', name: 'Ngân hàng TMCP Việt Nam Thịnh Vượng' },
-  { bin: '970423', shortName: 'TPBank', name: 'Ngân hàng TMCP Tiên Phong' },
-  { bin: '970403', shortName: 'Sacombank', name: 'Ngân hàng TMCP Sài Gòn Thương Tín' },
-  { bin: '970405', shortName: 'Agribank', name: 'Ngân hàng Nông nghiệp & PTNT VN' },
-  { bin: '970441', shortName: 'VIB', name: 'Ngân hàng TMCP Quốc tế Việt Nam' },
-  { bin: '970437', shortName: 'HDBank', name: 'Ngân hàng TMCP Phát triển TP.HCM' },
-  { bin: '970448', shortName: 'OCB', name: 'Ngân hàng TMCP Phương Đông' },
-  { bin: '970426', shortName: 'MSB', name: 'Ngân hàng TMCP Hàng Hải Việt Nam' },
-  { bin: '970440', shortName: 'SeABank', name: 'Ngân hàng TMCP Đông Nam Á' },
-  { bin: '970443', shortName: 'SHB', name: 'Ngân hàng TMCP Sài Gòn - Hà Nội' },
-  { bin: '970449', shortName: 'LPBank', name: 'Ngân hàng TMCP Lộc Phát Việt Nam' },
-  { bin: '970431', shortName: 'Eximbank', name: 'Ngân hàng TMCP Xuất Nhập Khẩu VN' },
-  { bin: '970428', shortName: 'Nam A Bank', name: 'Ngân hàng TMCP Nam Á' },
-  { bin: '963388', shortName: 'Timo / BVBank', name: 'Ngân hàng số Timo by BVBank' },
-  { bin: '546034', shortName: 'Cake by VPBank', name: 'Ngân hàng số Cake by VPBank' },
+  { bin: '970436', code: 'VCB', shortName: 'Vietcombank', name: 'Ngân hàng TMCP Ngoại thương Việt Nam', logoPath: '/banks/970436.png', brandColor: '#006E3A', aliases: ['VCB', 'VIETCOMBANK'] },
+  { bin: '970407', code: 'TCB', shortName: 'Techcombank', name: 'Ngân hàng TMCP Kỹ thương Việt Nam', logoPath: '/banks/970407.png', brandColor: '#E51937', aliases: ['TCB', 'TECHCOMBANK'] },
+  { bin: '970422', code: 'MB', shortName: 'MB Bank', name: 'Ngân hàng TMCP Quân đội', logoPath: '/banks/970422.png', brandColor: '#141ED2', aliases: ['MB', 'MBBANK', 'MB BANK'] },
+  { bin: '970418', code: 'BIDV', shortName: 'BIDV', name: 'Ngân hàng TMCP Đầu tư và Phát triển VN', logoPath: '/banks/970418.png', brandColor: '#005A4B', aliases: ['BIDV'] },
+  { bin: '970415', code: 'ICB', shortName: 'VietinBank', name: 'Ngân hàng TMCP Công thương Việt Nam', logoPath: '/banks/970415.png', brandColor: '#00539F', aliases: ['ICB', 'VIETINBANK', 'VIETIN BANK'] },
+  { bin: '970416', code: 'ACB', shortName: 'ACB', name: 'Ngân hàng TMCP Á Châu', logoPath: '/banks/970416.png', brandColor: '#0060AE', aliases: ['ACB'] },
+  { bin: '970432', code: 'VPB', shortName: 'VPBank', name: 'Ngân hàng TMCP Việt Nam Thịnh Vượng', logoPath: '/banks/970432.png', brandColor: '#008C45', aliases: ['VPB', 'VPBANK'] },
+  { bin: '970423', code: 'TPB', shortName: 'TPBank', name: 'Ngân hàng TMCP Tiên Phong', logoPath: '/banks/970423.png', brandColor: '#662D91', aliases: ['TPB', 'TPBANK'] },
+  { bin: '970403', code: 'STB', shortName: 'Sacombank', name: 'Ngân hàng TMCP Sài Gòn Thương Tín', logoPath: '/banks/970403.png', brandColor: '#005DAA', aliases: ['STB', 'SACOMBANK'] },
+  { bin: '970405', code: 'VBA', shortName: 'Agribank', name: 'Ngân hàng Nông nghiệp & PTNT VN', logoPath: '/banks/970405.png', brandColor: '#AE1C3F', aliases: ['VBA', 'AGRIBANK'] },
+  { bin: '970441', code: 'VIB', shortName: 'VIB', name: 'Ngân hàng TMCP Quốc tế Việt Nam', logoPath: '/banks/970441.png', brandColor: '#0066B3', aliases: ['VIB'] },
+  { bin: '970437', code: 'HDB', shortName: 'HDBank', name: 'Ngân hàng TMCP Phát triển TP.HCM', logoPath: '/banks/970437.png', brandColor: '#D71921', aliases: ['HDB', 'HDBANK'] },
+  { bin: '970448', code: 'OCB', shortName: 'OCB', name: 'Ngân hàng TMCP Phương Đông', logoPath: '/banks/970448.png', brandColor: '#008C44', aliases: ['OCB'] },
+  { bin: '970426', code: 'MSB', shortName: 'MSB', name: 'Ngân hàng TMCP Hàng Hải Việt Nam', logoPath: '/banks/970426.png', brandColor: '#F37021', aliases: ['MSB', 'MARITIME BANK'] },
+  { bin: '970440', code: 'SEAB', shortName: 'SeABank', name: 'Ngân hàng TMCP Đông Nam Á', logoPath: '/banks/970440.png', brandColor: '#E31837', aliases: ['SEAB', 'SEABANK'] },
+  { bin: '970443', code: 'SHB', shortName: 'SHB', name: 'Ngân hàng TMCP Sài Gòn - Hà Nội', logoPath: '/banks/970443.png', brandColor: '#F37021', aliases: ['SHB'] },
+  { bin: '970449', code: 'LPB', shortName: 'LPBank', name: 'Ngân hàng TMCP Lộc Phát Việt Nam', logoPath: '/banks/970449.png', brandColor: '#F7941D', aliases: ['LPB', 'LPBANK', 'LIENVIETPOSTBANK'] },
+  { bin: '970431', code: 'EIB', shortName: 'Eximbank', name: 'Ngân hàng TMCP Xuất Nhập Khẩu VN', logoPath: '/banks/970431.png', brandColor: '#0072BC', aliases: ['EIB', 'EXIMBANK'] },
+  { bin: '970428', code: 'NAB', shortName: 'Nam A Bank', name: 'Ngân hàng TMCP Nam Á', logoPath: '/banks/970428.png', brandColor: '#0054A6', aliases: ['NAB', 'NAMABANK', 'NAM A BANK'] },
+  { bin: '963388', code: 'TIMO', shortName: 'Timo / BVBank', name: 'Ngân hàng số Timo by BVBank', logoPath: '/banks/963388.png', brandColor: '#5B2D90', aliases: ['TIMO', 'TIMO BY BVBANK'] },
+  { bin: '546034', code: 'CAKE', shortName: 'Cake by VPBank', name: 'Ngân hàng số Cake by VPBank', logoPath: '/banks/546034.png', brandColor: '#FF2D87', aliases: ['CAKE', 'CAKE BY VPBANK'] },
+  { bin: '970425', code: 'ABB', shortName: 'ABBANK', name: 'Ngân hàng TMCP An Bình', logoPath: '/banks/970425.png', brandColor: '#008C8C', aliases: ['ABB', 'ABBANK', 'AN BINH'] },
+  { bin: '970409', code: 'BAB', shortName: 'Bac A Bank', name: 'Ngân hàng TMCP Bắc Á', logoPath: '/banks/970409.png', brandColor: '#F37021', aliases: ['BAB', 'BACABANK', 'BAC A BANK'] },
+  { bin: '970454', code: 'VCCB', shortName: 'BVBank', name: 'Ngân hàng TMCP Bản Việt', logoPath: '/banks/970454.png', brandColor: '#004A8F', aliases: ['VCCB', 'BVBANK', 'VIETCAPITALBANK', 'BAN VIET'] },
+  { bin: '970412', code: 'PVCB', shortName: 'PVcomBank', name: 'Ngân hàng TMCP Đại Chúng Việt Nam', logoPath: '/banks/970412.png', brandColor: '#F39200', aliases: ['PVCB', 'PVCOMBANK'] },
+  { bin: '970424', code: 'SHBVN', shortName: 'Shinhan Bank', name: 'Ngân hàng TNHH MTV Shinhan Việt Nam', logoPath: '/banks/970424.png', brandColor: '#0046FF', aliases: ['SHBVN', 'SHINHAN', 'SHINHANBANK'] },
+  { bin: '970452', code: 'KLB', shortName: 'KienlongBank', name: 'Ngân hàng TMCP Kiên Long', logoPath: '/banks/970452.png', brandColor: '#005A9C', aliases: ['KLB', 'KIENLONGBANK'] },
+  { bin: '970433', code: 'VIETBANK', shortName: 'VietBank', name: 'Ngân hàng TMCP Việt Nam Thương Tín', logoPath: '/banks/970433.png', brandColor: '#00539B', aliases: ['VIETBANK'] },
+  { bin: '970427', code: 'VAB', shortName: 'VietABank', name: 'Ngân hàng TMCP Việt Á', logoPath: '/banks/970427.png', brandColor: '#004B8D', aliases: ['VAB', 'VIETABANK'] },
+  { bin: '970438', code: 'BVB', shortName: 'BaoViet Bank', name: 'Ngân hàng TMCP Bảo Việt', logoPath: '/banks/970438.png', brandColor: '#0068B3', aliases: ['BVB', 'BAOVIETBANK', 'BAOVIET BANK'] },
+  { bin: '970419', code: 'NCB', shortName: 'NCB', name: 'Ngân hàng TMCP Quốc Dân', logoPath: '/banks/970419.png', brandColor: '#00549E', aliases: ['NCB'] },
+  { bin: '970430', code: 'PGB', shortName: 'PGBank', name: 'Ngân hàng TMCP Thịnh vượng và Phát triển', logoPath: '/banks/970430.png', brandColor: '#006CB7', aliases: ['PGB', 'PGBANK'] },
+  { bin: '970400', code: 'SGICB', shortName: 'SaigonBank', name: 'Ngân hàng TMCP Sài Gòn Công Thương', logoPath: '/banks/970400.png', brandColor: '#005BAA', aliases: ['SGICB', 'SAIGONBANK'] },
+  { bin: '970446', code: 'COOPBANK', shortName: 'Co-opBank', name: 'Ngân hàng Hợp tác xã Việt Nam', logoPath: '/banks/970446.png', brandColor: '#006EB8', aliases: ['COOPBANK', 'CO-OPBANK'] },
+  { bin: '970429', code: 'SCB', shortName: 'SCB', name: 'Ngân hàng TMCP Sài Gòn', logoPath: '/banks/970429.png', brandColor: '#00579E', aliases: ['SCB'] },
+  { bin: '970406', code: 'VIKKI', shortName: 'Vikki', name: 'Ngân hàng số Vikki by HDBank', logoPath: '/banks/970406.png', brandColor: '#5C2D91', aliases: ['VIKKI', 'DONGABANK', 'DOB'] },
+  { bin: '546035', code: 'UBANK', shortName: 'Ubank', name: 'Ngân hàng số Ubank by VPBank', logoPath: '/banks/546035.png', brandColor: '#008C45', aliases: ['UBANK'] },
+  { bin: '963326', code: 'TNEX', shortName: 'TNEX', name: 'Ngân hàng số TNEX by MSB', logoPath: '/banks/963326.png', brandColor: '#00A79D', aliases: ['TNEX'] },
+  { bin: '971025', code: 'MOMO', shortName: 'MoMo', name: 'Ví điện tử MoMo', logoPath: '/banks/971025.png', brandColor: '#A50064', aliases: ['MOMO'] },
+  { bin: '971101', code: 'ZALOPAY', shortName: 'ZaloPay', name: 'Ví điện tử ZaloPay', logoPath: '/banks/971101.png', brandColor: '#0068FF', aliases: ['ZALOPAY'] },
+  { bin: '971005', code: 'VTLMONEY', shortName: 'ViettelMoney', name: 'Viettel Money', logoPath: '/banks/971005.png', brandColor: '#EE0033', aliases: ['VTLMONEY', 'VIETTELMONEY', 'VIETTEL MONEY'] },
+  { bin: '971011', code: 'VNPTMONEY', shortName: 'VNPTMoney', name: 'VNPT Money', logoPath: '/banks/971011.png', brandColor: '#0066B3', aliases: ['VNPTMONEY', 'VNPT MONEY'] },
+  { bin: '458761', code: 'HSBC', shortName: 'HSBC', name: 'Ngân hàng TNHH MTV HSBC Việt Nam', logoPath: '/banks/458761.png', brandColor: '#DB0011', aliases: ['HSBC'] },
+  { bin: '970410', code: 'SCVN', shortName: 'Standard Chartered', name: 'Ngân hàng Standard Chartered Việt Nam', logoPath: '/banks/970410.png', brandColor: '#0072AA', aliases: ['SCVN', 'STANDARDCHARTERED'] },
+  { bin: '970457', code: 'WVN', shortName: 'Woori', name: 'Ngân hàng TNHH MTV Woori Việt Nam', logoPath: '/banks/970457.png', brandColor: '#0067AC', aliases: ['WVN', 'WOORI', 'WOORI BANK'] },
+  { bin: '422589', code: 'CIMB', shortName: 'CIMB', name: 'Ngân hàng TNHH MTV CIMB Việt Nam', logoPath: '/banks/422589.png', brandColor: '#790008', aliases: ['CIMB'] },
+  { bin: '668888', code: 'KBANK', shortName: 'KBank', name: 'Ngân hàng Đại chúng TNHH Kasikornbank', logoPath: '/banks/668888.png', brandColor: '#138F2D', aliases: ['KBANK'] },
+  { bin: '970458', code: 'UOB', shortName: 'UOB', name: 'Ngân hàng United Overseas Bank Việt Nam', logoPath: '/banks/970458.png', brandColor: '#0B3A82', aliases: ['UOB', 'UNITEDOVERSEAS'] },
+  { bin: '970439', code: 'PBVN', shortName: 'Public Bank', name: 'Ngân hàng TNHH MTV Public Việt Nam', logoPath: '/banks/970439.png', brandColor: '#CF142B', aliases: ['PBVN', 'PUBLICBANK', 'PUBLIC BANK'] },
+  { bin: '970442', code: 'HLBVN', shortName: 'Hong Leong', name: 'Ngân hàng TNHH MTV Hong Leong Việt Nam', logoPath: '/banks/970442.png', brandColor: '#002D72', aliases: ['HLBVN', 'HONGLEONG', 'HONG LEONG'] },
+  { bin: '970444', code: 'CBB', shortName: 'VCBNeo', name: 'Ngân hàng TMCP Ngoại thương Công nghệ số', logoPath: '/banks/970444.png', brandColor: '#006E3A', aliases: ['CBB', 'CBBANK', 'VCBNEO'] },
+  { bin: '970408', code: 'GPB', shortName: 'GPBank', name: 'Ngân hàng Dầu khí Toàn cầu', logoPath: '/banks/970408.png', brandColor: '#004C97', aliases: ['GPB', 'GPBANK'] },
+  { bin: '970414', code: 'MBV', shortName: 'MBV', name: 'Ngân hàng Việt Nam Hiện Đại (MBV)', logoPath: '/banks/970414.png', brandColor: '#141ED2', aliases: ['MBV', 'OCEANBANK'] },
 ] as const;
+
+function normalizeBankLookupKey(value: string): string {
+  return value
+    .replace(/[đĐ]/g, 'd')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+}
 
 export function findVietQrBankByBin(bin: string | null | undefined): VietQrBankOption | null {
   if (!bin) return null;
-  return VIETQR_BANKS.find((bank) => bank.bin === bin) ?? null;
+  const cleanBin = bin.replace(/\D/g, '');
+  return VIETQR_BANKS.find((bank) => bank.bin === cleanBin) ?? null;
+}
+
+export function findVietQrBank({
+  bin,
+  name,
+}: {
+  bin?: string | null;
+  name?: string | null;
+}): VietQrBankOption | null {
+  const byBin = findVietQrBankByBin(bin);
+  if (byBin) return byBin;
+  if (!name) return null;
+
+  const key = normalizeBankLookupKey(name);
+  if (!key) return null;
+
+  return (
+    VIETQR_BANKS.find((bank) => {
+      if (normalizeBankLookupKey(bank.code) === key) return true;
+      if (normalizeBankLookupKey(bank.shortName) === key) return true;
+      if (normalizeBankLookupKey(bank.name) === key) return true;
+      return bank.aliases?.some((alias) => normalizeBankLookupKey(alias) === key) ?? false;
+    }) ?? null
+  );
 }
 
 /**

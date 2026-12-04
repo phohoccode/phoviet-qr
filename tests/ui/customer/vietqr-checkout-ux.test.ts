@@ -56,6 +56,7 @@ describe("VietQR Checkout UX Upgrade", () => {
     expect(html).toContain("125.000 đ");
     expect(html).toContain("tabular-nums");
     expect(html).toContain("Vietcombank");
+    expect(html).toContain("/banks/970436.png");
     expect(html).toContain("9988776655");
     expect(html).toContain("PHOVIET 042");
     expect(html).toContain("Lưu QR");

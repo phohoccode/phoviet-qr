@@ -296,6 +296,7 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
 
     expect(htmlWithBank).toContain('<svg');
     expect(htmlWithBank).toContain('Techcombank');
+    expect(htmlWithBank).toContain('/banks/970407.png');
     expect(htmlWithBank).toContain('190368889999');
     expect(htmlWithBank).toContain('NGUYEN VAN A');
     expect(htmlWithBank).toContain('BAN 02 8BDEDE11');
@@ -340,6 +341,7 @@ describe('Table Settlement Optimization (Quick Checkout & Caution Rules)', () =>
 
     expect(html).toContain('Tài khoản ngân hàng (VietQR tại bàn)');
     expect(html).toContain('Đã cấu hình');
+    expect(html).toContain('/banks/970436.png');
     expect(html).toContain('001100123456');
     expect(html).toContain('Lưu tài khoản');
   });

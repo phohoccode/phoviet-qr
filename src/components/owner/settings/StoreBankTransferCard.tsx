@@ -5,7 +5,8 @@ import { Building2, Check, Loader2, Trash2 } from 'lucide-react';
 import { Badge, Input, Select } from '@/components/ui';
 import { iosToast } from '@/components/ui/Toast';
 import { SettingsSection } from './SettingsFlatLayout';
-import { VIETQR_BANKS } from '@/lib/qr/vietqr';
+import { BankLogo } from '@/components/shared/payment/BankLogo';
+import { findVietQrBankByBin, VIETQR_BANKS } from '@/lib/qr/vietqr';
 import {
   MenuApiError,
   patchStoreBankTransferSettings,
@@ -111,6 +112,7 @@ export const StoreBankTransferCard: React.FC<StoreBankTransferCardProps> = ({
   };
 
   const isConfigured = Boolean(settings?.configured);
+  const selectedBank = findVietQrBankByBin(bankBin);
 
   return (
     <SettingsSection
@@ -157,6 +159,14 @@ export const StoreBankTransferCard: React.FC<StoreBankTransferCardProps> = ({
                 </option>
               ))}
             </Select>
+            {selectedBank && (
+              <div className="mt-1.5 flex items-center gap-2 min-w-0">
+                <BankLogo bank={selectedBank} size="sm" />
+                <span className="text-[11px] text-slate-500 truncate">
+                  {selectedBank.name}
+                </span>
+              </div>
+            )}
           </div>
 
           <div>
