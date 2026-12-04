@@ -211,44 +211,47 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
         </header>
 
         {/* ===================================================================
-            2. Vùng Cuộn Nội Dung Chính
+            2. Vùng Cuộn Nội Dung Chính (Flat UI trên nền trắng)
            =================================================================== */}
-        <div className="p-3.5 sm:p-4 space-y-3 flex-1 min-h-0 overflow-y-auto overscroll-contain bg-[#F5F6F5]">
-          {/* Panel trạng thái thanh toán (nhỏ gọn ở pending_payment để đẩy Số tiền + QR lên ngay màn hình đầu) */}
-          <PaymentStatusPanel
-            status={effectiveStatus}
-            isCashWaiting={
-              paymentMode === "cash" &&
-              (effectiveStatus === "pending_payment" ||
-                effectiveStatus === "verifying")
-            }
-            ticketNo={currentOrder.ticketNo}
-            onCheckStatus={handleRetryStatus}
-            onRetry={handleExpiredRefresh}
-            retryLabel={onRetryNewPayment ? undefined : "Làm mới mã thanh toán"}
-            isRetrying={isExpiredRetrying}
-            onContactSupport={() => {
-              const alertBox = document.getElementById("contact-cashier-alert");
-              alertBox?.scrollIntoView({ behavior: "smooth" });
-            }}
-          />
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-white divide-y divide-[#E9ECEA]">
+          {/* Panel trạng thái thanh toán */}
+          <div className="px-4 py-3">
+            <PaymentStatusPanel
+              status={effectiveStatus}
+              isCashWaiting={
+                paymentMode === "cash" &&
+                (effectiveStatus === "pending_payment" ||
+                  effectiveStatus === "verifying")
+              }
+              ticketNo={currentOrder.ticketNo}
+              onCheckStatus={handleRetryStatus}
+              onRetry={handleExpiredRefresh}
+              showRetryButton={effectiveStatus !== "expired"}
+              retryLabel={onRetryNewPayment ? undefined : "Làm mới mã thanh toán"}
+              isRetrying={isExpiredRetrying}
+              onContactSupport={() => {
+                const alertBox = document.getElementById("contact-cashier-alert");
+                alertBox?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
 
-          {renewalError && (
-            <p role="alert" className="text-xs font-medium text-[#B42318]">
-              {renewalError}
-            </p>
-          )}
-          {cashRequestError && (
-            <p role="alert" className="text-xs font-medium text-[#B42318]">
-              {cashRequestError}
-            </p>
-          )}
+            {renewalError && (
+              <p role="alert" className="mt-2 text-xs font-medium text-[#B42318]">
+                {renewalError}
+              </p>
+            )}
+            {cashRequestError && (
+              <p role="alert" className="mt-2 text-xs font-medium text-[#B42318]">
+                {cashRequestError}
+              </p>
+            )}
+          </div>
 
           {/* Panel hiển thị phương thức thanh toán (ẩn khi đã paid) */}
           {effectiveStatus !== "paid" &&
             (paymentMode === "cash" ? (
-              /* Thẻ Hướng Dẫn Thanh Toán Tiền Mặt */
-              <div className="bg-white rounded-2xl border border-[#E9ECEA] p-4 shadow-xs space-y-3.5">
+              /* Hướng Dẫn Thanh Toán Tiền Mặt (Flat UI) */
+              <div className="px-4 py-4 space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
                     <Banknote className="w-5 h-5" aria-hidden="true" />
@@ -263,7 +266,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] space-y-1.5 text-center">
+                <div className="p-4 rounded-xl bg-[#F7F8F7] space-y-1.5 text-center">
                   <span className="text-[11px] font-bold text-[#55605C] uppercase tracking-wider block">
                     Tổng tiền cần thanh toán
                   </span>
@@ -348,9 +351,9 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                   onExpired={handleExpiredTrigger}
                 />
 
-                {/* Lựa chọn thanh toán tiền mặt tại quầy (hành động phụ) */}
+                {/* Lựa chọn thanh toán tiền mặt tại quầy (Flat UI row) */}
                 {enableCashTakeaway && (
-                  <div className="p-3.5 rounded-2xl bg-white border border-[#E9ECEA] shadow-xs hover:border-[#35977D]/40 transition-colors">
+                  <div className="px-4 py-3.5 bg-white">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <div className="w-9 h-9 rounded-xl bg-[#E8F4F0] text-[#1D725E] flex items-center justify-center shrink-0">
@@ -392,7 +395,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
             effectiveStatus === "review_required") && (
             <div
               id="contact-cashier-alert"
-              className="p-3.5 rounded-2xl bg-white border border-[#E9ECEA] shadow-xs flex items-start gap-2.5 text-xs text-[#55605C]"
+              className="px-4 py-3.5 bg-[#FAFBFB] flex items-start gap-2.5 text-xs text-[#55605C]"
             >
               <PhoneCall
                 className="w-4 h-4 text-[#1D725E] shrink-0 mt-0.5"
@@ -415,9 +418,9 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
           )}
 
           {/* ===================================================================
-              3. Thẻ Tóm Tắt Món Đã Đặt (Collapsible Summary — hành động phụ)
+              3. Tóm Tắt Món Đã Đặt (Flat Collapsible Summary)
              =================================================================== */}
-          <div className="bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden shadow-xs">
+          <div className="bg-white">
             <button
               type="button"
               onClick={() => setShowItemDetails(!showItemDetails)}

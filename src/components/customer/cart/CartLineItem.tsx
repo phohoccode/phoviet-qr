@@ -72,17 +72,17 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
 
   return (
     <div
-      className={`p-3.5 bg-white rounded-2xl border transition-all ${
+      className={`px-4 py-3.5 transition-colors ${
         isUnavailable
-          ? "border-[#FECDCA] bg-[#FEF3F2]/40"
+          ? "bg-[#FEF3F2]/40"
           : hasActualPriceChange
-            ? "border-[#FEDF89] bg-[#FFFAEB]/30"
-            : "border-[#E9ECEA] hover:border-[#C6E7DC]"
-      } shadow-2xs ${className}`}
+            ? "bg-[#FFFAEB]/30"
+            : "bg-white"
+      } ${className}`}
     >
       <div className="flex items-start gap-3">
         {/* Ảnh thumbnail món hoặc placeholder */}
-        <div className="relative w-16 h-16 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA] overflow-hidden flex items-center justify-center shrink-0">
+        <div className="relative w-16 h-16 rounded-xl bg-[#F7F8F7] overflow-hidden flex items-center justify-center shrink-0">
           {item.imageUrl ? (
             <Image
               src={item.imageUrl}
@@ -149,7 +149,7 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
 
           {/* Ghi chú món ăn nếu có */}
           {item.note && (
-            <p className="text-xs text-[#55605C] italic mt-1 bg-[#F7F8F7] px-2 py-1 rounded-md border border-[#E9ECEA]/60 line-clamp-2">
+            <p className="text-xs text-[#55605C] italic mt-1.5 pl-2 border-l-2 border-[#35977D] line-clamp-2">
               &ldquo;{item.note}&rdquo;
             </p>
           )}
@@ -192,14 +192,14 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
       </div>
 
       {/* Dải dưới: Bộ điều khiển số lượng, nút sửa tùy chọn và tổng tiền dòng */}
-      <div className="mt-3 pt-2.5 border-t border-[#E9ECEA] flex flex-wrap items-center justify-between gap-1.5">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5">
         {/* Nút sửa tùy chọn / ghi chú */}
         {onEdit && (
           <button
             type="button"
             disabled={disabled}
             onClick={() => onEdit(item)}
-            className="h-10 px-2.5 rounded-xl text-xs font-semibold text-[#1D725E] bg-[#E8F4F0] hover:bg-[#C6E7DC] flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-11 px-3 rounded-xl text-xs font-semibold text-[#1D725E] bg-[#E8F4F0] border border-[#C6E7DC] hover:bg-[#D5ECE4] flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] disabled:opacity-40 disabled:cursor-not-allowed"
             aria-label={`Chỉnh sửa tùy chọn và ghi chú cho ${item.name}`}
           >
             <Edit2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -207,25 +207,29 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
           </button>
         )}
 
-        {/* Bộ điều khiển số lượng đạt touch target >= 36-40px */}
-        <div className="flex items-center gap-0.5 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl p-0.5 shrink-0">
+        {/* Bộ điều khiển số lượng cao bằng nút Sửa (44px) đạt chuẩn touch target */}
+        <div className="h-11 flex items-center gap-0.5 bg-[#F1F4F2] border border-[#DDE3E0] rounded-xl p-0.5 shrink-0">
           <button
             type="button"
             disabled={disabled}
             onClick={() => onUpdateQuantity(item.lineId, -1)}
-            className="w-9 min-[360px]:w-10 h-10 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] hover:bg-[#F7F8F7] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className={`w-9 min-[360px]:w-10 h-full rounded-[9px] bg-white border flex items-center justify-center active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E] ${
+              item.quantity === 1
+                ? "border-[#FECDCA] text-[#B42318] hover:bg-[#FEF3F2]"
+                : "border-[#DDE3E0] text-[#1D2522] hover:bg-[#E8F4F0] hover:border-[#C6E7DC]"
+            }`}
             title={item.quantity === 1 ? "Xóa món khỏi giỏ" : "Giảm 1 phần"}
             aria-label={`Giảm số lượng ${item.name}`}
           >
             {item.quantity === 1 ? (
-              <Trash2 className="w-4 h-4 text-[#B42318]" aria-hidden="true" />
+              <Trash2 className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
             ) : (
-              <Minus className="w-4 h-4" aria-hidden="true" />
+              <Minus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
             )}
           </button>
 
           <span
-            className="w-7 min-[360px]:w-8 text-center text-xs font-bold text-[#1D2522] tabular-nums"
+            className="w-8 text-center text-xs font-extrabold text-[#1D2522] tabular-nums select-none"
             aria-label={`Số lượng hiện tại: ${item.quantity}`}
           >
             {item.quantity}
@@ -235,11 +239,11 @@ export const CartLineItem: React.FC<CartLineItemProps> = ({
             type="button"
             disabled={disabled || item.quantity >= 99 || isUnavailable}
             onClick={() => onUpdateQuantity(item.lineId, 1)}
-            className="w-9 min-[360px]:w-10 h-10 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] hover:bg-[#F7F8F7] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="w-9 min-[360px]:w-10 h-full rounded-[9px] bg-[#E8F4F0] border border-[#C6E7DC] flex items-center justify-center text-[#1D725E] hover:bg-[#D5ECE4] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             title="Tăng 1 phần (tối đa 99 phần)"
             aria-label={`Tăng số lượng ${item.name}`}
           >
-            <Plus className="w-4 h-4" aria-hidden="true" />
+            <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
           </button>
         </div>
 

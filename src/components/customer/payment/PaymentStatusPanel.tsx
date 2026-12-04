@@ -33,6 +33,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
   ticketNo,
   onCheckStatus,
   onRetry,
+  showRetryButton = true,
   retryLabel,
   isRetrying = false,
   onContactSupport,
@@ -200,12 +201,12 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
             </div>
           </div>
 
-          {onRetry && (
+          {onRetry && showRetryButton && (
             <button
               type="button"
               disabled={isRetrying}
               onClick={onRetry}
-              className="w-full min-h-[44px] rounded-xl bg-[#C84A43] hover:bg-[#A63B35] active:scale-[0.98] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C84A43]"
+              className="w-full min-h-[44px] rounded-xl bg-[#C84A43] hover:bg-[#A63B35] active:scale-[0.98] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C84A43]"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isRetrying ? "animate-spin motion-reduce:animate-none" : ""}`}
@@ -295,8 +296,8 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
                 .
               </p>
               <p className="text-xs text-[#8A4D00] mt-1.5 leading-relaxed">
-                Vui lòng đến quầy thu ngân hoặc báo nhân viên để kiểm tra và
-                xác nhận đơn ngay.
+                Vui lòng đến quầy thu ngân hoặc báo nhân viên để kiểm tra và xác
+                nhận đơn ngay.
               </p>
             </div>
           </div>
@@ -308,7 +309,10 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
                 onClick={onContactSupport}
                 className="w-full sm:w-auto sm:flex-1 min-h-[44px] shrink-0 px-4 rounded-xl bg-[#B54708] hover:bg-[#93370D] active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B54708]"
               >
-                <ShoppingBag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <ShoppingBag
+                  className="w-3.5 h-3.5 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>Đến quầy thu ngân kiểm tra</span>
               </button>
             )}
@@ -319,7 +323,10 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
                 onClick={onCheckStatus}
                 className="w-full sm:w-auto min-h-[44px] shrink-0 px-4 rounded-xl bg-white hover:bg-[#FEF6EE] active:scale-[0.98] border border-[#FEDF89] text-[#B54708] text-xs font-bold flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B54708]"
               >
-                <RefreshCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <RefreshCw
+                  className="w-3.5 h-3.5 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>Kiểm tra lại trạng thái</span>
               </button>
             )}

@@ -107,12 +107,6 @@ export const CustomerOrderModeHeader: React.FC<
             <h1 className="text-sm sm:text-base font-bold text-[#1D2522] truncate leading-tight">
               {store.name}
             </h1>
-            <CustomerModeBadge
-              mode={mode}
-              tableLabel={tableLabel}
-              orderingAccess={orderingAccess}
-              effectiveTableEntryMode={effectiveTableEntryMode}
-            />
           </div>
           <p className="text-[11px] text-[#727B77] mt-0.5 line-clamp-2 sm:truncate leading-snug">
             {subtitle}
@@ -130,7 +124,10 @@ export const CustomerOrderModeHeader: React.FC<
             className="h-11 px-2.5 sm:px-3 min-w-11 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] hover:bg-[#E8F4F0] hover:border-[#35977D]/40 text-[#1D725E] text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-all shadow-2xs active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             aria-label="Xem hóa đơn bàn"
           >
-            <Receipt className="w-5 h-5 text-[#1D725E] shrink-0" aria-hidden="true" />
+            <Receipt
+              className="w-5 h-5 text-[#1D725E] shrink-0"
+              aria-hidden="true"
+            />
             <span className="hidden sm:inline">Hóa đơn</span>
           </button>
         )}

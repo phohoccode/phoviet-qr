@@ -160,7 +160,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
         isClosing={isClosing}
         onClose={handleAnimatedClose}
         maxWidthClass="sm:max-w-md"
-        surfaceClass="bg-[#F5F6F5]"
+        surfaceClass="bg-white"
         borderColorClass="border-[#E9ECEA]"
         className={className}
         aria-labelledby="table-bill-title"
@@ -266,27 +266,27 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
         </div>
 
         {/* =====================================================================
-              2. Vùng Cuộn Nội Dung Hóa Đơn
+              2. Vùng Cuộn Nội Dung Hóa Đơn (Flat UI)
              ===================================================================== */}
         <div
-          className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 overscroll-contain"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-white"
           aria-busy={isLoading}
         >
           {/* -----------------------------------------------------------------
                 A. Giao Diện ĐÃ THANH TOÁN (Paid Receipt & Thank-you Section)
                ----------------------------------------------------------------- */}
           {isPaid && bill ? (
-            <div className="space-y-4 animate-dialog-card-in">
-              {/* 1. Hero Thẻ Cảm Ơn */}
-              <div className="p-5 rounded-3xl bg-gradient-to-b from-[#ECFDF3] via-[#F4FBF7] to-white border border-[#C6E7DC] text-center shadow-xs space-y-2">
-                <div className="w-12 h-12 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] flex items-center justify-center mx-auto shadow-xs">
+            <div className="animate-dialog-card-in">
+              {/* 1. Hero Thẻ Cảm Ơn (Flat tint) */}
+              <div className="px-4 py-5 bg-[#ECFDF3]/60 border-b border-[#C6E7DC] text-center space-y-2">
+                <div className="w-11 h-11 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6 text-[#027A48]" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#1D2522]">
                     Cảm ơn bạn đã dùng bữa!
                   </h3>
-                  <p className="text-xs text-[#55605C] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#55605C] mt-0.5 leading-relaxed">
                     Hẹn gặp lại bạn lần sau.
                   </p>
                 </div>
@@ -294,22 +294,24 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
 
               {/* 2. Cảnh báo mất kết nối mạng khi đang xem hóa đơn đã thanh toán */}
               {isStale && (
-                <div className="p-3 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2 shadow-2xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0" />
-                    <span className="font-semibold truncate">
-                      Mất kết nối — Đang hiển thị hóa đơn đã lưu
-                    </span>
+                <div className="px-4 pt-3">
+                  <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0" />
+                      <span className="font-semibold truncate">
+                        Mất kết nối — Đang hiển thị hóa đơn đã lưu
+                      </span>
+                    </div>
+                    {onRefresh && (
+                      <button
+                        type="button"
+                        onClick={onRefresh}
+                        className="px-2 py-0.5 rounded-lg bg-[#B54708] text-white text-[10px] font-bold shrink-0"
+                      >
+                        Thử lại
+                      </button>
+                    )}
                   </div>
-                  {onRefresh && (
-                    <button
-                      type="button"
-                      onClick={onRefresh}
-                      className="px-2 py-0.5 rounded-lg bg-[#B54708] text-white text-[10px] font-bold shrink-0"
-                    >
-                      Thử lại
-                    </button>
-                  )}
                 </div>
               )}
 
@@ -324,7 +326,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
             /* -----------------------------------------------------------------
                   B. Quyền Hóa Đơn Hết Hiệu Lực / Session Closed Không Có Receipt
                  ----------------------------------------------------------------- */
-            <div className="p-6 bg-white rounded-3xl border border-[#E9ECEA] text-center space-y-4 shadow-xs animate-dialog-card-in">
+            <div className="px-6 py-12 bg-white text-center space-y-4 animate-dialog-card-in">
               <div className="w-14 h-14 rounded-2xl bg-[#FEF6EE] text-[#B54708] mx-auto flex items-center justify-center border border-[#F9DBAF]">
                 <ShieldAlert className="w-7 h-7" />
               </div>
@@ -341,7 +343,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                 <button
                   type="button"
                   onClick={onRefresh}
-                  className="px-4 py-2 rounded-xl bg-[#F7F8F7] hover:bg-[#E9ECEA] border border-[#E9ECEA] text-xs font-bold text-[#1D2522] transition-colors"
+                  className="px-4 py-2 rounded-xl bg-[#F7F8F7] hover:bg-[#E9ECEA] text-xs font-bold text-[#1D2522] transition-colors"
                 >
                   Thử tải lại
                 </button>
@@ -349,119 +351,154 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
             </div>
           ) : (
             /* -----------------------------------------------------------------
-                  C. Giao Diện Phiên Bàn Bình Thường / Đang Chốt Thanh Toán
+                  C. Giao Diện Phiên Bàn Bình Thường / Đang Chốt Thanh Toán (Flat UI)
                  ----------------------------------------------------------------- */
             <>
-              {/* Cảnh báo khi phiên đang chốt thanh toán (checkout_pending) */}
-              {isCheckoutPending && (
-                <div className="p-4 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] space-y-1.5 animate-dialog-card-in">
-                  <div className="flex items-center gap-2">
-                    <Clock
-                      className="w-4 h-4 text-[#B54708] shrink-0 animate-spin"
-                      aria-hidden="true"
-                    />
-                    <h3 className="text-xs font-bold text-[#B54708]">
-                      Quán đang chốt hóa đơn. Bạn tạm thời không thể gọi thêm
-                      món.
-                    </h3>
-                  </div>
-                  <p className="text-[11px] text-[#55605C] leading-relaxed pl-6">
-                    Vui lòng chờ quầy xác nhận thanh toán. Danh sách món đã gọi
-                    được giữ nguyên bên dưới.
-                  </p>
-                </div>
-              )}
+              {(isCheckoutPending || (isStale && bill) || (errorMessage && !isStale)) && (
+                <div className="px-4 py-3 space-y-3 border-b border-[#E9ECEA]">
+                  {/* Cảnh báo khi phiên đang chốt thanh toán (checkout_pending) */}
+                  {isCheckoutPending && (
+                    <div className="p-3.5 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] space-y-1.5 animate-dialog-card-in">
+                      <div className="flex items-center gap-2">
+                        <Clock
+                          className="w-4 h-4 text-[#B54708] shrink-0 animate-spin"
+                          aria-hidden="true"
+                        />
+                        <h3 className="text-xs font-bold text-[#B54708]">
+                          Quán đang chốt hóa đơn. Bạn tạm thời không thể gọi thêm
+                          món.
+                        </h3>
+                      </div>
+                      <p className="text-[11px] text-[#55605C] leading-relaxed pl-6">
+                        Vui lòng chờ quầy xác nhận thanh toán. Danh sách món đã gọi
+                        được giữ nguyên bên dưới.
+                      </p>
+                    </div>
+                  )}
 
-              {/* Thông báo dữ liệu cũ chưa cập nhật khi mất kết nối mạng (chỉ cho open/checkout_pending) */}
-              {isStale && bill && (
-                <div className="p-3.5 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2 shadow-2xs animate-dialog-card-in">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0" />
-                    <span className="font-semibold truncate">
-                      Mất kết nối — Đang hiển thị bản lưu gần nhất
-                    </span>
-                  </div>
-                  {onRefresh && (
-                    <button
-                      type="button"
-                      onClick={onRefresh}
-                      className="px-2.5 py-1 rounded-lg bg-[#B54708] hover:bg-[#93370D] text-white text-[11px] font-bold shrink-0 shadow-2xs transition-colors"
+                  {/* Thông báo dữ liệu cũ chưa cập nhật khi mất kết nối mạng (chỉ cho open/checkout_pending) */}
+                  {isStale && bill && (
+                    <div className="p-3 rounded-xl bg-[#FEF6EE] border border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2 animate-dialog-card-in">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <AlertTriangle className="w-4 h-4 text-[#B54708] shrink-0" />
+                        <span className="font-semibold truncate">
+                          Mất kết nối — Đang hiển thị bản lưu gần nhất
+                        </span>
+                      </div>
+                      {onRefresh && (
+                        <button
+                          type="button"
+                          onClick={onRefresh}
+                          className="px-2.5 py-1 rounded-lg bg-[#B54708] hover:bg-[#93370D] text-white text-[11px] font-bold shrink-0 transition-colors"
+                        >
+                          Thử lại
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Lỗi tải hóa đơn hoặc mạng */}
+                  {errorMessage && !isStale && (
+                    <div
+                      className={`p-3.5 rounded-xl border flex items-start gap-2.5 text-xs ${
+                        isBlockedByApi
+                          ? "bg-[#FEF6EE] border-[#F9DBAF] text-[#8A4D00]"
+                          : "bg-[#FEF3F2] border-[#FECDCA] text-[#D92D20]"
+                      }`}
                     >
-                      Thử lại
-                    </button>
+                      <AlertCircle
+                        className={`w-4 h-4 shrink-0 mt-0.5 ${
+                          isBlockedByApi ? "text-[#B54708]" : "text-[#D92D20]"
+                        }`}
+                      />
+                      <div className="flex-1">
+                        <p className="font-bold">
+                          {isBlockedByApi
+                            ? "Đang cập nhật hóa đơn"
+                            : "Không thể tải thông tin hóa đơn"}
+                        </p>
+                        <p className="text-[11px] text-[#55605C] mt-0.5">
+                          {errorMessage}
+                        </p>
+                        {onRefresh && (
+                          <button
+                            type="button"
+                            onClick={onRefresh}
+                            className="mt-2 text-xs font-bold underline hover:opacity-80"
+                          >
+                            Thử tải lại
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   )}
                 </div>
               )}
 
-              {/* Lỗi tải hóa đơn hoặc mạng */}
-              {errorMessage && !isStale && (
-                <div
-                  className={`p-4 rounded-2xl border flex items-start gap-2.5 text-xs ${
-                    isBlockedByApi
-                      ? "bg-[#FEF6EE] border-[#F9DBAF] text-[#8A4D00]"
-                      : "bg-[#FEF3F2] border-[#FECDCA] text-[#D92D20]"
-                  }`}
-                >
-                  <AlertCircle
-                    className={`w-4 h-4 shrink-0 mt-0.5 ${
-                      isBlockedByApi ? "text-[#B54708]" : "text-[#D92D20]"
-                    }`}
-                  />
-                  <div className="flex-1">
-                    <p className="font-bold">
-                      {isBlockedByApi
-                        ? "Đang cập nhật hóa đơn"
-                        : "Không thể tải thông tin hóa đơn"}
-                    </p>
-                    <p className="text-[11px] text-[#55605C] mt-0.5">
-                      {errorMessage}
-                    </p>
-                    {onRefresh && (
-                      <button
-                        type="button"
-                        onClick={onRefresh}
-                        className="mt-2 text-xs font-bold underline hover:opacity-80"
-                      >
-                        Thử tải lại
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Skeleton loading phong phú, không flash 0đ */}
+              {/* Skeleton loading Flat UI đồng bộ cấu trúc TableBillOpenOrders + Total */}
               {isLoading && !bill && (
                 <div
-                  className="space-y-4 animate-pulse"
+                  className="animate-pulse motion-reduce:animate-none"
                   role="status"
+                  aria-busy="true"
                   aria-label="Đang tải hóa đơn..."
                 >
-                  <div className="p-4 bg-white rounded-2xl border border-[#E9ECEA] space-y-2">
-                    <div className="h-4 w-32 bg-[#E9ECEA] rounded" />
-                    <div className="h-3 w-48 bg-[#F7F8F7] rounded" />
+                  <span className="sr-only">Đang tải hóa đơn...</span>
+                  <div className="px-4 py-2.5 border-b border-[#E9ECEA] bg-[#FAFBFB] flex items-center justify-between">
+                    <div className="h-3.5 w-32 bg-[#E9ECEA] rounded" />
+                    <div className="h-4 w-14 bg-[#E9ECEA]/70 rounded-full" />
                   </div>
-                  <div className="space-y-3">
-                    <div className="p-4 bg-white rounded-2xl border border-[#E9ECEA] space-y-3">
-                      <div className="flex justify-between items-center">
-                        <div className="h-3.5 w-28 bg-[#E9ECEA] rounded" />
-                        <div className="h-3.5 w-20 bg-[#F7F8F7] rounded" />
+                  <div className="divide-y divide-[#E9ECEA]">
+                    <div className="px-4 py-3 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-lg bg-[#F7F8F7] shrink-0" />
+                          <div className="space-y-1.5">
+                            <div className="flex items-center gap-1.5">
+                              <div className="h-3.5 w-20 bg-[#E9ECEA] rounded" />
+                              <div className="h-4 w-16 bg-[#E8F4F0]/80 rounded-full" />
+                            </div>
+                            <div className="h-2.5 w-24 bg-[#F7F8F7] rounded" />
+                          </div>
+                        </div>
+                        <div className="h-4 w-20 bg-[#E9ECEA] rounded" />
                       </div>
-                      <div className="h-3 w-44 bg-[#F7F8F7] rounded" />
+                      <div className="pl-8 space-y-2 pt-0.5">
+                        <div className="flex items-center justify-between">
+                          <div className="h-3 w-36 bg-[#F7F8F7] rounded" />
+                          <div className="h-3 w-16 bg-[#F7F8F7] rounded" />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div className="h-3 w-28 bg-[#F7F8F7] rounded" />
+                          <div className="h-3 w-14 bg-[#F7F8F7] rounded" />
+                        </div>
+                      </div>
                     </div>
-                    <div className="p-4 bg-white rounded-2xl border border-[#E9ECEA] space-y-3">
-                      <div className="flex justify-between items-center">
-                        <div className="h-3.5 w-28 bg-[#E9ECEA] rounded" />
-                        <div className="h-3.5 w-20 bg-[#F7F8F7] rounded" />
+                    <div className="px-4 py-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-lg bg-[#F7F8F7] shrink-0" />
+                          <div className="space-y-1.5">
+                            <div className="flex items-center gap-1.5">
+                              <div className="h-3.5 w-20 bg-[#E9ECEA] rounded" />
+                              <div className="h-4 w-16 bg-[#F7F8F7] rounded-full" />
+                            </div>
+                            <div className="h-2.5 w-24 bg-[#F7F8F7] rounded" />
+                          </div>
+                        </div>
+                        <div className="h-4 w-20 bg-[#E9ECEA] rounded" />
                       </div>
-                      <div className="h-3 w-44 bg-[#F7F8F7] rounded" />
                     </div>
                   </div>
-                  <div className="p-4 bg-white rounded-2xl border border-[#E9ECEA] flex justify-between items-center">
-                    <div className="space-y-1.5">
-                      <div className="h-3.5 w-28 bg-[#E9ECEA] rounded" />
-                      <div className="h-2.5 w-40 bg-[#F7F8F7] rounded" />
+                  <div className="bg-white border-t border-[#E9ECEA] px-4 py-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-1.5">
+                        <div className="h-3.5 w-28 bg-[#E9ECEA] rounded" />
+                        <div className="h-2.5 w-40 bg-[#F7F8F7] rounded" />
+                      </div>
+                      <div className="h-6 w-28 bg-[#E8F4F0] rounded-lg" />
                     </div>
-                    <div className="h-7 w-28 bg-[#E8F4F0] rounded-xl" />
+                    <div className="h-11 w-full rounded-xl bg-[#F7F8F7]" />
                   </div>
                 </div>
               )}
@@ -474,12 +511,12 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                 toggleTicketCollapse={toggleTicketCollapse}
               />
 
-              {/* Thẻ Tổng Hóa Đơn Tạm Tính */}
+              {/* Tổng Hóa Đơn Tạm Tính (Flat UI) */}
               {bill && (
-                <div className="bg-white rounded-2xl border border-[#E9ECEA] p-4 space-y-3 shadow-2xs">
+                <div className="bg-white border-t border-[#E9ECEA] px-4 py-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider block">
+                      <span className="text-xs font-bold text-[#55605C] uppercase tracking-wider block">
                         Tổng hóa đơn bàn
                       </span>
                       <span className="text-[11px] text-[#727B77] mt-0.5 block">
@@ -487,19 +524,19 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-lg sm:text-xl font-extrabold text-[#1D725E] block leading-tight">
+                      <span className="text-lg sm:text-xl font-extrabold text-[#1D725E] tabular-nums block leading-tight">
                         {formattedTotal}
                       </span>
                     </div>
                   </div>
 
                   {/* Hướng dẫn thanh toán tại quầy */}
-                  <div className="flex items-start gap-2 text-xs text-[#55605C] pt-3 border-t border-slate-200/70">
+                  <div className="flex items-start gap-2 text-xs text-[#55605C] p-3 rounded-xl bg-[#F7F8F7]">
                     <Info
                       className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
-                    <p className="text-[11px] text-[#727B77] leading-relaxed">
+                    <p className="text-[11px] text-[#55605C] leading-relaxed">
                       Khi dùng xong bữa, bạn vui lòng báo nhân viên hoặc đến
                       quầy thanh toán.
                     </p>

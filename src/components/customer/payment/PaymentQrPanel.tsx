@@ -119,16 +119,16 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
   );
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`divide-y divide-[#E9ECEA] ${className}`}>
       {/* =====================================================================
-          1. KHỐI THANH TOÁN CHÍNH: Số tiền + Countdown + Mã QR + Thao tác nhanh
+          1. KHỐI THANH TOÁN CHÍNH: Số tiền + Countdown + Mã QR + Thao tác nhanh (Flat UI)
          ===================================================================== */}
       <section
         aria-label="Mã thanh toán VietQR"
-        className="bg-white rounded-2xl border border-[#E9ECEA] p-4 shadow-xs space-y-3.5"
+        className="bg-white px-4 py-3.5 space-y-3"
       >
         {/* Hàng 1: Số tiền cần thanh toán (ưu tiên thị giác #1) + sao chép 1 chạm */}
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E9ECEA]">
+        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E9ECEA]">
           <div className="min-w-0">
             <span className="text-[11px] font-semibold text-[#55605C] uppercase tracking-wider block">
               Số tiền thanh toán
@@ -144,7 +144,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             type="button"
             onClick={handleCopyAmount}
             disabled={isTimeOver}
-            className="min-h-[44px] px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] inline-flex items-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+            className="min-h-[44px] px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] text-xs font-bold text-[#1D725E] inline-flex items-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             aria-label="Sao chép số tiền thanh toán"
           >
             {copiedAmount ? (
@@ -161,15 +161,15 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
           </button>
         </div>
 
-        {/* Hàng 2: Thời gian hiệu lực cô lập (không gây re-render khung QR) */}
-        {(expiresAt || isExpired) && (
+        {/* Hàng 2: Thời gian hiệu lực cô lập (không gây re-render khung QR, ẩn khi đã hết hạn) */}
+        {!isTimeOver && expiresAt && (
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <PaymentCountdown
               expiresAt={expiresAt}
               isExpired={isExpired}
               onExpired={handleCountdownExpired}
             />
-            {!isTimeOver && !isGeneratingQr && (
+            {!isGeneratingQr && (
               <span className="text-[11px] font-medium text-[#55605C]">
                 {isOffline ? "Đang ngoại tuyến" : "Quét hoặc lưu mã để trả"}
               </span>
@@ -194,10 +194,11 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
           ) : isGeneratingQr ? (
             <div
               role="status"
+              aria-busy="true"
               aria-label="Đang tạo mã VietQR..."
               className="w-full flex flex-col items-center space-y-3 py-2"
             >
-              <div className="w-48 h-48 min-[360px]:w-56 min-[360px]:h-56 rounded-2xl bg-[#F7F8F7] border border-[#E9ECEA] p-5 flex flex-col items-center justify-center gap-3 animate-pulse motion-reduce:animate-none">
+              <div className="w-48 h-48 min-[360px]:w-56 min-[360px]:h-56 rounded-2xl bg-[#F7F8F7] p-5 flex flex-col items-center justify-center gap-3 animate-pulse motion-reduce:animate-none">
                 <div className="w-12 h-12 rounded-xl bg-[#E9ECEA] flex items-center justify-center text-[#55605C]">
                   <QrCodeIcon className="w-6 h-6" aria-hidden="true" />
                 </div>
@@ -209,6 +210,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
                 <div className="h-11 rounded-xl bg-[#F7F8F7] animate-pulse motion-reduce:animate-none" />
                 <div className="h-11 rounded-xl bg-[#F7F8F7] animate-pulse motion-reduce:animate-none" />
               </div>
+              <div className="h-11 w-full rounded-xl bg-[#E8F4F0]/60 animate-pulse motion-reduce:animate-none" />
             </div>
           ) : activeQrImageSrc ? (
             <>
@@ -259,7 +261,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
                   type="button"
                   onClick={handleDownloadQr}
                   disabled={isDownloadingQr}
-                  className="min-h-[44px] px-2.5 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] border border-[#E9ECEA] text-xs font-semibold text-[#1D2522] hover:text-[#1D725E] flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                  className="min-h-[44px] px-2.5 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] text-xs font-semibold text-[#1D2522] hover:text-[#1D725E] flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                   aria-label="Lưu mã QR về thiết bị"
                 >
                   {isDownloadingQr ? (
@@ -281,7 +283,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsZoomOpen(true)}
-                  className="min-h-[44px] px-2.5 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] border border-[#E9ECEA] text-xs font-semibold text-[#1D2522] hover:text-[#1D725E] flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                  className="min-h-[44px] px-2.5 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] text-xs font-semibold text-[#1D2522] hover:text-[#1D725E] flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                   aria-label="Phóng to mã QR toàn màn hình"
                 >
                   <Maximize2
@@ -296,7 +298,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
                     type="button"
                     onClick={handleShareQr}
                     disabled={isSharingQr}
-                    className="min-h-[44px] px-2.5 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] border border-[#E9ECEA] text-xs font-semibold text-[#1D2522] hover:text-[#1D725E] flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                    className="min-h-[44px] px-2.5 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] text-xs font-semibold text-[#1D2522] hover:text-[#1D725E] flex items-center justify-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                     aria-label="Chia sẻ mã QR"
                   >
                     {isSharingQr ? (
@@ -380,12 +382,12 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
       </section>
 
       {/* =====================================================================
-          2. THÔNG TIN CHUYỂN KHOẢN BỔ SUNG (Ưu tiên thị giác #5 — phẳng, không lồng card)
+          2. THÔNG TIN CHUYỂN KHOẢN BỔ SUNG (Flat UI — không lồng card)
          ===================================================================== */}
       {(hasTransferDetails || (qrPayload && !isTimeOver)) && (
         <section
           aria-label="Thông tin chuyển khoản"
-          className="bg-white rounded-2xl border border-[#E9ECEA] overflow-hidden shadow-xs"
+          className="bg-white"
         >
           {hasTransferDetails && (
             <div className="divide-y divide-[#E9ECEA]">
@@ -399,7 +401,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
               )}
 
               {resolvedAccountNumber && (
-                <div className="px-4 py-2 flex items-center justify-between gap-3">
+                <div className="px-4 py-2.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <span className="text-[11px] text-[#55605C] block">
                       Số tài khoản
@@ -411,7 +413,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyAccount}
-                    className="min-h-[44px] px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                    className="min-h-[44px] px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                     aria-label="Sao chép số tài khoản"
                   >
                     {copiedAccount ? (
@@ -433,7 +435,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
               )}
 
               {resolvedReference && (
-                <div className="px-4 py-2 flex items-center justify-between gap-3">
+                <div className="px-4 py-2.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <span className="text-[11px] text-[#55605C] block">
                       Nội dung chuyển khoản
@@ -445,7 +447,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyReference}
-                    className="min-h-[44px] px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] border border-[#E9ECEA] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                    className="min-h-[44px] px-3 rounded-xl bg-[#F7F8F7] hover:bg-[#E8F4F0] active:scale-[0.97] text-xs font-bold text-[#1D725E] flex items-center gap-1.5 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                     aria-label="Sao chép nội dung chuyển khoản"
                   >
                     {copiedRef ? (
@@ -469,11 +471,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
           )}
 
           {!isTimeOver && (
-            <div
-              className={`px-4 py-2.5 bg-[#FEF6EE] text-[11px] text-[#8A4D00] leading-relaxed ${
-                hasTransferDetails ? "border-t border-[#F9DBAF]" : ""
-              }`}
-            >
+            <div className="px-4 py-2.5 bg-[#FEF6EE] text-[11px] text-[#8A4D00] leading-relaxed">
               <span className="font-bold">Lưu ý: </span>
               Chuyển đúng <span className="font-bold">số tiền</span>
               {resolvedReference ? (

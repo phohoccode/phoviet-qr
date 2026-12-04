@@ -100,19 +100,19 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
 
   return (
     <div
-      className={`flex flex-col flex-1 min-h-0 h-full overflow-hidden bg-[#F5F6F5] ${className}`}
+      className={`flex flex-col flex-1 min-h-0 h-full overflow-hidden bg-white ${className}`}
     >
-      {/* Vùng cuộn nội dung */}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
+      {/* Vùng cuộn nội dung (Flat UI trên nền trắng) */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#E9ECEA]">
         {/* ===================================================================
             1. Header Thành Công
            =================================================================== */}
-        <div className="text-center pt-3 pb-2 space-y-2">
-          <div className="w-16 h-16 rounded-full bg-[#E8F4F0] border-2 border-[#1D725E] text-[#1D725E] mx-auto flex items-center justify-center shadow-xs">
-            <CheckCircle2 className="w-9 h-9" aria-hidden="true" />
+        <div className="text-center px-4 pt-5 pb-4 space-y-2">
+          <div className="w-14 h-14 rounded-full bg-[#E8F4F0] text-[#1D725E] mx-auto flex items-center justify-center">
+            <CheckCircle2 className="w-8 h-8" aria-hidden="true" />
           </div>
 
-          <h2 className="text-xl font-bold text-[#1D2522] tracking-tight">
+          <h2 className="text-lg sm:text-xl font-bold text-[#1D2522] tracking-tight">
             Đặt món thành công!
           </h2>
           <p className="text-xs text-[#55605C] max-w-xs mx-auto leading-relaxed">
@@ -121,16 +121,16 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
         </div>
 
         {/* ===================================================================
-            2. Thẻ Phiếu Đơn Hàng (Ticket Card)
+            2. Số phiếu & Thông tin nhận món (Flat UI)
            =================================================================== */}
-        <div className="bg-white rounded-2xl border border-[#E9ECEA] p-5 shadow-xs space-y-4">
+        <div className="px-4 py-3.5 space-y-3">
           {/* Hàng trên: Số phiếu & Trạng thái */}
-          <div className="flex items-center justify-between border-b border-[#E9ECEA] pb-3">
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <span className="text-[11px] font-bold text-[#727B77] uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-[#55605C] uppercase tracking-wider block">
                 Số phiếu
               </span>
-              <span className="text-3xl font-extrabold text-[#1D725E] tracking-tight">
+              <span className="text-3xl font-extrabold text-[#1D725E] tracking-tight tabular-nums">
                 {formattedTicketNo}
               </span>
             </div>
@@ -145,7 +145,7 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
                 {statusText}
               </Badge>
               {formattedTime && (
-                <p className="text-[11px] text-[#727B77] mt-1">
+                <p className="text-[11px] text-[#55605C] mt-1">
                   {formattedTime}
                 </p>
               )}
@@ -153,9 +153,9 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
           </div>
 
           {/* Thông tin bàn & hình thức */}
-          <div className="grid grid-cols-2 gap-3 py-1 text-xs">
-            <div className="p-2.5 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA]">
-              <span className="text-[#727B77] block text-[11px]">
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div className="p-2.5 rounded-xl bg-[#F7F8F7]">
+              <span className="text-[#55605C] block text-[11px]">
                 {order.type === "takeaway" ? "Địa điểm nhận:" : "Bàn phục vụ:"}
               </span>
               <span className="font-bold text-[#1D2522] text-sm mt-0.5 block">
@@ -165,11 +165,11 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
               </span>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA]">
-              <span className="text-[#727B77] block text-[11px]">
+            <div className="p-2.5 rounded-xl bg-[#F7F8F7]">
+              <span className="text-[#55605C] block text-[11px]">
                 Hình thức:
               </span>
-              <span className="font-bold text-[#1D725E] text-sm mt-0.5 block flex items-center gap-1">
+              <span className="font-bold text-[#1D725E] text-sm mt-0.5 flex items-center gap-1">
                 {order.type === "takeaway" ? (
                   <>
                     <ShoppingBag
@@ -190,10 +190,14 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
               </span>
             </div>
           </div>
+        </div>
 
-          {/* Chi tiết các món trong đơn */}
-          <div className="space-y-2 pt-1">
-            <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider block">
+        {/* ===================================================================
+            3. Chi tiết các món trong đơn & Tổng tiền
+           =================================================================== */}
+        <div className="px-4 py-3.5 space-y-3">
+          <div className="space-y-2">
+            <span className="text-xs font-bold text-[#55605C] uppercase tracking-wider block">
               Món trong đơn ({order.itemCount} phần)
             </span>
 
@@ -205,7 +209,7 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] border border-[#E9ECEA] text-[11px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-md bg-[#F7F8F7] text-[11px] font-bold text-[#1D725E] flex items-center justify-center shrink-0">
                         {line.quantity}×
                       </span>
                       <p className="text-xs font-bold text-[#1D2522] truncate">
@@ -217,7 +221,7 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
                     </div>
 
                     {line.options.length > 0 && (
-                      <p className="text-[11px] text-[#727B77] mt-0.5 pl-6">
+                      <p className="text-[11px] text-[#55605C] mt-0.5 pl-6">
                         {line.options.map((o) => o.name).join(", ")}
                       </p>
                     )}
@@ -229,7 +233,7 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
                     )}
                   </div>
 
-                  <span className="text-xs font-semibold text-[#1D2522] shrink-0 pt-0.5">
+                  <span className="text-xs font-semibold text-[#1D2522] tabular-nums shrink-0 pt-0.5">
                     {new Intl.NumberFormat("vi-VN").format(line.lineTotalVnd)} đ
                   </span>
                 </div>
@@ -242,13 +246,13 @@ export const OrderConfirmedView: React.FC<OrderConfirmedViewProps> = ({
             <span className="text-xs font-bold text-[#1D2522]">
               Tổng cộng:
             </span>
-            <span className="text-base font-extrabold text-[#1D725E]">
+            <span className="text-base font-extrabold text-[#1D725E] tabular-nums">
               {formattedTotal}
             </span>
           </div>
 
           {/* Chú thích thanh toán Dine-in / Takeaway minh bạch */}
-          <div className="p-3 rounded-xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2 text-[11px] text-[#55605C]">
+          <div className="p-3 rounded-xl bg-[#F7F8F7] flex items-start gap-2 text-[11px] text-[#55605C]">
             <Info
               className="w-4 h-4 text-[#35977D] shrink-0 mt-0.5"
               aria-hidden="true"

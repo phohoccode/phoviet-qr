@@ -539,18 +539,18 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl p-1 shrink-0">
+            <div className="flex items-center gap-1.5 bg-[#F1F4F2] border border-[#DDE3E0] rounded-xl p-1 shrink-0">
               <button
                 type="button"
                 disabled={quantity <= 1 || !isAvailableOverall}
                 onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                className="w-10 h-10 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F8F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                className="w-10 h-10 rounded-[10px] bg-white border border-[#DDE3E0] flex items-center justify-center text-[#1D2522] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E8F4F0] hover:border-[#C6E7DC] active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                 aria-label="Giảm 1 phần"
               >
-                <Minus className="w-4 h-4" aria-hidden="true" />
+                <Minus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
               </button>
 
-              <span className="w-7 text-center text-sm font-bold text-[#1D2522]">
+              <span className="w-8 text-center text-sm font-extrabold text-[#1D2522] tabular-nums select-none">
                 {quantity}
               </span>
 
@@ -558,10 +558,10 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                 type="button"
                 disabled={quantity >= 99 || !isAvailableOverall}
                 onClick={() => setQuantity((prev) => Math.min(99, prev + 1))}
-                className="w-10 h-10 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F7F8F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+                className="w-10 h-10 rounded-[10px] bg-[#E8F4F0] border border-[#C6E7DC] flex items-center justify-center text-[#1D725E] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#D5ECE4] active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                 aria-label="Tăng 1 phần"
               >
-                <Plus className="w-4 h-4" aria-hidden="true" />
+                <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
               </button>
             </div>
           </div>

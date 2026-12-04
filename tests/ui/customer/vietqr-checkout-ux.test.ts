@@ -8,6 +8,9 @@ import { PaymentStatusPanel } from "@/components/customer/payment/PaymentStatusP
 import { PaymentCountdown } from "@/components/customer/payment/PaymentCountdown";
 import { PaymentQrZoomModal } from "@/components/customer/payment/PaymentQrZoomModal";
 import { TakeawayPaymentView } from "@/components/customer/payment/TakeawayPaymentView";
+import { TableBillSheet } from "@/components/customer/bill/TableBillSheet";
+import { CustomerSessionOrderHistory } from "@/components/customer/order/CustomerSessionOrderHistory";
+import { OrderTrackingSkeleton } from "@/components/customer/order/OrderTrackingView";
 
 describe("VietQR Checkout UX Upgrade", () => {
   it("parses valid EMVCo VietQR payload into bank, account number, amount, and description", () => {
@@ -79,7 +82,7 @@ describe("VietQR Checkout UX Upgrade", () => {
     expect(html).toContain('role="status"');
   });
 
-  it("renders isolated PaymentCountdown with tabular-nums and proper expired badge", () => {
+  it("renders isolated PaymentCountdown with tabular-nums and hides badge when expired", () => {
     const activeHtml = renderToStaticMarkup(
       React.createElement(PaymentCountdown, {
         expiresAt: new Date(Date.now() + 300 * 1000).toISOString(),
@@ -94,7 +97,66 @@ describe("VietQR Checkout UX Upgrade", () => {
         isExpired: true,
       }),
     );
-    expect(expiredHtml).toContain("Đã hết hạn");
+    expect(expiredHtml).toBe("");
+  });
+
+  it("renders only one refresh button in footer (no duplicate top button) and no expired badge when order is expired", () => {
+    const expiredOrder: OrderDetail = {
+      id: "ord-expired-1",
+      version: 1,
+      storeId: "c0230000-0000-4000-8000-000000000001",
+      type: "takeaway",
+      status: "cancelled",
+      statusLabel: "Đã hủy",
+      fulfillmentStatus: "cancelled",
+      paymentStatus: "expired",
+      ticketNo: null,
+      serviceDate: null,
+      acceptedAt: null,
+      tableSessionId: null,
+      table: null,
+      itemCount: 1,
+      totalVnd: 35000,
+      lines: [
+        {
+          id: "line-1",
+          menuItemId: "c0220000-0000-4000-8000-000000000011",
+          name: "Phở bò tái",
+          baseUnitPriceVnd: 35000,
+          unitPriceVnd: 35000,
+          quantity: 1,
+          lineTotalVnd: 35000,
+          options: [],
+          note: null,
+        },
+      ],
+      payment: {
+        kind: "takeaway",
+        intentId: "intent-expired-1",
+        status: "expired",
+        statusLabel: "Thanh toán hết hạn",
+        intentStatus: "expired",
+        amountVnd: 35000,
+        currency: "VND",
+        updatedAt: "2026-10-24T00:00:00Z",
+        expiresAt: "2026-10-24T00:15:00Z",
+        reconciliationRequired: false,
+      },
+      createdAt: "2026-10-24T00:00:00Z",
+      updatedAt: "2026-10-24T00:15:00Z",
+    };
+
+    const html = renderToStaticMarkup(
+      React.createElement(TakeawayPaymentView, {
+        order: expiredOrder,
+        qrCode: "TAKEAWAY_QR",
+      }),
+    );
+
+    const refreshMatches = html.match(/Làm mới mã thanh toán/g) ?? [];
+    // Xuất hiện 1 lần trong aria-label và 1 lần trong text của nút footer duy nhất (không còn nút trùng bên trên)
+    expect(refreshMatches).toHaveLength(2);
+    expect(html).not.toContain(">Đã hết hạn<");
   });
 
   it("renders fullscreen QR Zoom modal with accessible dialog attributes", () => {
@@ -204,5 +266,57 @@ describe("VietQR Checkout UX Upgrade", () => {
     expect(html).toContain("49.000 đ");
     expect(html).toContain("MB Bank");
     expect(html).toContain("Tôi đã chuyển khoản");
+  });
+
+  it("renders synchronized Flat UI skeletons with reduced-motion support across customer drawers", () => {
+    const qrLoadingHtml = renderToStaticMarkup(
+      React.createElement(PaymentQrPanel, {
+        amountVnd: 55000,
+        qrPayload: null,
+        checkoutUrl: null,
+      }),
+    );
+    expect(qrLoadingHtml).toContain('aria-busy="true"');
+    expect(qrLoadingHtml).toContain("motion-reduce:animate-none");
+    expect(qrLoadingHtml).not.toContain("border-[#E9ECEA] p-5");
+
+    const billLoadingHtml = renderToStaticMarkup(
+      React.createElement(TableBillSheet, {
+        isOpen: true,
+        onClose: () => undefined,
+        bill: null,
+        isLoading: true,
+        tableLabel: "Bàn 05",
+      }),
+    );
+    expect(billLoadingHtml).toContain('role="status"');
+    expect(billLoadingHtml).toContain('aria-busy="true"');
+    expect(billLoadingHtml).toContain("Đang tải hóa đơn...");
+    expect(billLoadingHtml).toContain("motion-reduce:animate-none");
+    expect(billLoadingHtml).toContain("divide-y divide-[#E9ECEA]");
+
+    const historyLoadingHtml = renderToStaticMarkup(
+      React.createElement(CustomerSessionOrderHistory, {
+        isOpen: true,
+        onClose: () => undefined,
+        history: null,
+        isLoading: true,
+        tableLabel: "Bàn 05",
+      }),
+    );
+    expect(historyLoadingHtml).toContain('role="status"');
+    expect(historyLoadingHtml).toContain('aria-busy="true"');
+    expect(historyLoadingHtml).toContain("Đang tải các lượt gọi món…");
+    expect(historyLoadingHtml).toContain("motion-reduce:animate-none");
+    expect(historyLoadingHtml).toContain("divide-y divide-[#E9ECEA]");
+
+    const trackingSkeletonHtml = renderToStaticMarkup(
+      React.createElement(OrderTrackingSkeleton, { qrCode: "QR_01" }),
+    );
+    expect(trackingSkeletonHtml).toContain('role="status"');
+    expect(trackingSkeletonHtml).toContain('aria-busy="true"');
+    expect(trackingSkeletonHtml).toContain("motion-reduce:animate-none");
+    expect(trackingSkeletonHtml).toContain("divide-y divide-[#E9ECEA]");
+    expect(trackingSkeletonHtml).not.toContain("shadow-xs");
   });
 });

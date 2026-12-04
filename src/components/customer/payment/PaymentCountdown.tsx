@@ -75,8 +75,9 @@ export const PaymentCountdown: React.FC<PaymentCountdownProps> = React.memo(
 
     const isTimeOver =
       isExpired || (remainingSeconds !== null && remainingSeconds <= 0);
+    if (isTimeOver) return null;
+
     const isLowTime =
-      !isTimeOver &&
       remainingSeconds !== null &&
       remainingSeconds <= 120 &&
       remainingSeconds > 0;
@@ -85,32 +86,22 @@ export const PaymentCountdown: React.FC<PaymentCountdownProps> = React.memo(
       <div
         role="timer"
         aria-live="off"
-        aria-label={
-          isTimeOver
-            ? "Mã thanh toán đã hết hạn"
-            : `Thời gian còn hiệu lực ${remainingSeconds !== null ? formatCountdown(remainingSeconds) : ""}`
-        }
+        aria-label={`Thời gian còn hiệu lực ${remainingSeconds !== null ? formatCountdown(remainingSeconds) : ""}`}
         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold tabular-nums transition-colors duration-200 motion-reduce:transition-none ${
-          isTimeOver
-            ? "bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]"
-            : isLowTime
-              ? "bg-[#FFFAEB] text-[#B54708] border-[#F79009]/50"
-              : "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]"
+          isLowTime
+            ? "bg-[#FFFAEB] text-[#B54708] border-[#F79009]/50"
+            : "bg-[#E8F4F0] text-[#1D725E] border-[#C6E7DC]"
         } ${className}`}
       >
         <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        {isTimeOver ? (
-          <span>Đã hết hạn</span>
-        ) : (
-          <span>
-            Hiệu lực{" "}
-            <strong className="font-bold">
-              {remainingSeconds !== null
-                ? formatCountdown(remainingSeconds)
-                : "--:--"}
-            </strong>
-          </span>
-        )}
+        <span>
+          Hiệu lực{" "}
+          <strong className="font-bold">
+            {remainingSeconds !== null
+              ? formatCountdown(remainingSeconds)
+              : "--:--"}
+          </strong>
+        </span>
       </div>
     );
   },

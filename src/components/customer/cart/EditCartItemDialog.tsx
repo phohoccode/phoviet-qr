@@ -244,25 +244,27 @@ export const EditCartItemDialog: React.FC<EditCartItemDialogProps> = ({
           {/* Số lượng */}
           <div className="flex items-center justify-between pt-1">
             <span className="text-xs font-bold text-[#1D2522]">Số lượng:</span>
-            <div className="flex items-center gap-1 bg-[#F7F8F7] border border-[#E9ECEA] rounded-xl p-0.5">
+            <div className="flex items-center gap-1 bg-[#F1F4F2] border border-[#DDE3E0] rounded-xl p-0.5">
               <button
                 type="button"
                 disabled={quantity <= 1}
                 onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-                className="w-8 h-8 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] disabled:opacity-40"
+                aria-label="Giảm số lượng"
+                className="w-9 h-9 rounded-[10px] bg-white border border-[#DDE3E0] flex items-center justify-center text-[#1D2522] hover:bg-[#E8F4F0] hover:border-[#C6E7DC] active:scale-95 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
               >
-                <Minus className="w-3.5 h-3.5" />
+                <Minus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
               </button>
-              <span className="w-7 text-center text-xs font-bold text-[#1D2522]">
+              <span className="w-8 text-center text-xs font-extrabold text-[#1D2522] tabular-nums select-none">
                 {quantity}
               </span>
               <button
                 type="button"
                 disabled={quantity >= 99}
                 onClick={() => setQuantity((prev) => Math.min(99, prev + 1))}
-                className="w-8 h-8 rounded-lg bg-white border border-[#E9ECEA] flex items-center justify-center text-[#1D2522] disabled:opacity-40"
+                aria-label="Tăng số lượng"
+                className="w-9 h-9 rounded-[10px] bg-[#E8F4F0] border border-[#C6E7DC] flex items-center justify-center text-[#1D725E] hover:bg-[#D5ECE4] active:scale-95 disabled:opacity-40 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
               </button>
             </div>
           </div>

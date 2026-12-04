@@ -372,7 +372,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
         isClosing={isClosing}
         onClose={handleAnimatedClose}
         maxWidthClass="sm:max-w-md"
-        surfaceClass="bg-[#F5F6F5]"
+        surfaceClass="bg-white"
         borderColorClass="border-[#E9ECEA]"
         className={className}
         aria-labelledby="cart-sheet-title"
@@ -511,27 +511,29 @@ export const CartSheet: React.FC<CartSheetProps> = ({
               </div>
             )}
 
-            {/* 2. Danh sách món & trạng thái cuộn mượt mà */}
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3">
+            {/* 2. Danh sách món & trạng thái cuộn mượt mà (Flat UI) */}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-white">
               {items.length > 0 && (
-                <CheckoutStatusBanners
-                  checkout={checkout}
-                  isTakeaway={isTakeaway}
-                  isPaused={isPaused}
-                  isOverloaded={isOverloaded}
-                  isRateLimited={isRateLimited}
-                  isMenuChanged={isMenuChanged}
-                  isTableInUse={isTableInUse}
-                  countdown={countdown}
-                  submitAvailability={submitAvailability}
-                  admissionMessage={admission?.message}
-                  onConfirmPriceChanges={handleConfirmPriceChanges}
-                  canConfirmPriceChanges={canConfirmPriceChanges}
-                  onGoToVerifyTable={() => {
-                    handleAnimatedClose();
-                    onGoToVerifyTable?.();
-                  }}
-                />
+                <div className="px-4 pt-3 space-y-2.5 empty:hidden">
+                  <CheckoutStatusBanners
+                    checkout={checkout}
+                    isTakeaway={isTakeaway}
+                    isPaused={isPaused}
+                    isOverloaded={isOverloaded}
+                    isRateLimited={isRateLimited}
+                    isMenuChanged={isMenuChanged}
+                    isTableInUse={isTableInUse}
+                    countdown={countdown}
+                    submitAvailability={submitAvailability}
+                    admissionMessage={admission?.message}
+                    onConfirmPriceChanges={handleConfirmPriceChanges}
+                    canConfirmPriceChanges={canConfirmPriceChanges}
+                    onGoToVerifyTable={() => {
+                      handleAnimatedClose();
+                      onGoToVerifyTable?.();
+                    }}
+                  />
+                </div>
               )}
 
               {items.length === 0 ? (
@@ -540,7 +542,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                    =============================================================== */
                 isSessionClosed ? (
                   <div className="h-full flex flex-col items-center justify-center text-center py-12 px-4 space-y-3">
-                    <div className="w-16 h-16 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] flex items-center justify-center shadow-xs">
+                    <div className="w-16 h-16 rounded-2xl bg-[#ECFDF3] border border-[#ABEFC6] text-[#027A48] flex items-center justify-center">
                       <CheckCircle2
                         className="w-8 h-8 text-[#027A48]"
                         aria-hidden="true"
@@ -560,7 +562,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                           handleAnimatedClose();
                           onOpenBill();
                         }}
-                        className="mt-3 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center justify-center gap-2 transition-colors shadow-xs"
+                        className="mt-3 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white flex items-center justify-center gap-2 transition-colors"
                       >
                         <Receipt className="w-4 h-4" />
                         <span>Xem lại hóa đơn bàn</span>
@@ -583,7 +585,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     <button
                       type="button"
                       onClick={handleAnimatedClose}
-                      className="mt-5 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white transition-colors shadow-xs"
+                      className="mt-5 h-11 px-5 rounded-xl text-xs font-bold bg-[#1D725E] hover:bg-[#165B4B] text-white transition-colors"
                     >
                       Chọn món ngay
                     </button>
@@ -595,7 +597,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                           activeOrder.status,
                         );
                         return (
-                          <div className="mt-4 p-3.5 bg-white border border-[#C6E7DC] rounded-2xl text-left w-full max-w-xs shadow-xs">
+                          <div className="mt-4 p-3.5 bg-[#F7F8F7] border border-[#C6E7DC] rounded-2xl text-left w-full max-w-xs">
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-xs font-bold text-[#1D2522]">
                                 Đơn #
@@ -637,11 +639,11 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                 )
               ) : (
                 /* ===============================================================
-                    DANH SÁCH MÓN ĐÃ CHỌN
+                    DANH SÁCH MÓN ĐÃ CHỌN (Flat UI list với divide-y)
                    =============================================================== */
-                <>
-                  <div className="flex items-center justify-between pb-1">
-                    <span className="text-xs font-bold text-[#727B77] uppercase tracking-wider">
+                <div>
+                  <div className="px-4 pt-3 pb-2 border-b border-[#E9ECEA] flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#55605C] uppercase tracking-wider">
                       Món đã chọn ({totalQuantity})
                     </span>
                     <button
@@ -657,23 +659,25 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     </button>
                   </div>
 
-                  {items.map((it) => (
-                    <CartLineItem
-                      key={it.lineId}
-                      item={it}
-                      disabled={isCartLocked}
-                      onUpdateQuantity={(lineId, delta) => {
-                        clearCheckoutErrorIfNeeded();
-                        cartActions.updateQuantity(lineId, delta);
-                      }}
-                      onRemove={(lineId) => {
-                        clearCheckoutErrorIfNeeded();
-                        cartActions.removeLine(lineId);
-                      }}
-                      onEdit={(target) => setEditingItem(target)}
-                    />
-                  ))}
-                </>
+                  <div className="divide-y divide-[#E9ECEA]">
+                    {items.map((it) => (
+                      <CartLineItem
+                        key={it.lineId}
+                        item={it}
+                        disabled={isCartLocked}
+                        onUpdateQuantity={(lineId, delta) => {
+                          clearCheckoutErrorIfNeeded();
+                          cartActions.updateQuantity(lineId, delta);
+                        }}
+                        onRemove={(lineId) => {
+                          clearCheckoutErrorIfNeeded();
+                          cartActions.removeLine(lineId);
+                        }}
+                        onEdit={(target) => setEditingItem(target)}
+                      />
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
 

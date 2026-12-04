@@ -60,13 +60,57 @@ export function CustomerSessionOrderHistory({
 
   if (isSheetMode && !isOpen) return null;
 
-  const renderContent = () => {
+  const renderContent = (flatSheet = false) => {
     if (!history) {
       if (!isLoading && !errorMessage) return null;
+      if (isLoading) {
+        return (
+          <div
+            role="status"
+            aria-busy="true"
+            aria-label="Đang tải các lượt gọi món…"
+            className={
+              flatSheet
+                ? "divide-y divide-[#E9ECEA] animate-pulse motion-reduce:animate-none"
+                : "rounded-2xl border border-[#E9ECEA] bg-white divide-y divide-[#E9ECEA] animate-pulse motion-reduce:animate-none"
+            }
+          >
+            <span className="sr-only">Đang tải các lượt gọi món…</span>
+            {(flatSheet ? [0, 1, 2] : [0, 1]).map((idx) => (
+              <div
+                key={idx}
+                className={`flex items-center justify-between gap-2 ${
+                  flatSheet ? "px-4 py-3.5" : "p-3"
+                }`}
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <div className="h-3.5 w-20 bg-[#E9ECEA] rounded" />
+                    <div
+                      className={`h-4 w-20 rounded-full ${
+                        idx === 0 ? "bg-[#E8F4F0]/80" : "bg-[#F7F8F7]"
+                      }`}
+                    />
+                  </div>
+                  <div className="h-3 w-36 bg-[#F7F8F7] rounded" />
+                </div>
+                <div className="h-4 w-4 rounded bg-[#F7F8F7] shrink-0" />
+              </div>
+            ))}
+          </div>
+        );
+      }
+
       return (
-        <div className="rounded-2xl border border-[#E9ECEA] bg-white p-3 text-xs text-[#727B77]">
-          {isLoading ? 'Đang tải các lượt gọi món…' : errorMessage}
-          {!isLoading && onRetry && (
+        <div
+          className={
+            flatSheet
+              ? "px-4 py-6 text-xs text-[#55605C]"
+              : "rounded-2xl border border-[#E9ECEA] bg-white p-3 text-xs text-[#727B77]"
+          }
+        >
+          {errorMessage}
+          {onRetry && (
             <button
               type="button"
               onClick={onRetry}
@@ -81,16 +125,22 @@ export function CustomerSessionOrderHistory({
 
     if (history.orders.length === 0) {
       return (
-        <div className="rounded-2xl border border-[#E9ECEA] bg-white p-6 text-center text-xs text-[#727B77]">
+        <div
+          className={
+            flatSheet
+              ? "px-4 py-10 text-center text-xs text-[#55605C]"
+              : "rounded-2xl border border-[#E9ECEA] bg-white p-6 text-center text-xs text-[#727B77]"
+          }
+        >
           Chưa có lượt gọi món nào.
         </div>
       );
     }
 
     return (
-      <div className="space-y-2">
+      <div className={flatSheet ? "divide-y divide-[#E9ECEA]" : "space-y-2"}>
         {(isStale || errorMessage) && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#F9DBAF] bg-[#FEF6EE] px-3 py-2 text-[11px] text-[#8A4D00]">
+          <div className={flatSheet ? "px-4 py-2.5 bg-[#FEF6EE] flex items-center justify-between gap-2 text-[11px] text-[#8A4D00]" : "flex items-center justify-between gap-2 rounded-xl border border-[#F9DBAF] bg-[#FEF6EE] px-3 py-2 text-[11px] text-[#8A4D00]"}>
             <span>{errorMessage ?? 'Đang hiển thị danh sách gần nhất.'}</span>
             {onRetry && (
               <button type="button" onClick={onRetry} className="shrink-0 font-bold underline">
@@ -104,9 +154,17 @@ export function CustomerSessionOrderHistory({
           return (
             <details
               key={order.id}
-              className="group rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] open:bg-white shadow-2xs"
+              className={
+                flatSheet
+                  ? "group bg-white"
+                  : "group rounded-xl border border-[#E9ECEA] bg-[#FAFBFB] open:bg-white shadow-2xs"
+              }
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-3 [&::-webkit-details-marker]:hidden">
+              <summary
+                className={`flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden ${
+                  flatSheet ? "px-4 py-3.5 hover:bg-[#FAFBFB] transition-colors" : "p-3"
+                }`}
+              >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-xs font-bold text-[#1D2522]">
@@ -118,7 +176,7 @@ export function CustomerSessionOrderHistory({
                       {statusLabels[order.status]}
                     </Badge>
                   </div>
-                  <span className="mt-1 flex items-center gap-1 text-[11px] text-[#727B77]">
+                  <span className="mt-1 flex items-center gap-1 text-[11px] text-[#55605C]">
                     <Clock3 className="h-3 w-3" aria-hidden="true" />
                     {new Date(orderTime).toLocaleString('vi-VN', {
                       day: '2-digit',
@@ -131,11 +189,17 @@ export function CustomerSessionOrderHistory({
                   </span>
                 </div>
                 <ChevronDown
-                  className="h-4 w-4 shrink-0 text-[#727B77] transition-transform group-open:rotate-180"
+                  className="h-4 w-4 shrink-0 text-[#55605C] transition-transform group-open:rotate-180"
                   aria-hidden="true"
                 />
               </summary>
-              <div className="border-t border-[#E9ECEA] px-3 pb-3 pt-2">
+              <div
+                className={
+                  flatSheet
+                    ? "bg-[#FAFBFB]/60 border-t border-[#E9ECEA]/70 px-4 pb-3.5 pt-2.5"
+                    : "border-t border-[#E9ECEA] px-3 pb-3 pt-2"
+                }
+              >
                 <ul className="space-y-2">
                   {order.lines.map((line) => (
                     <li key={line.id} className="flex items-start gap-2 text-xs">
@@ -148,7 +212,7 @@ export function CustomerSessionOrderHistory({
                           {line.variantName ? ` · ${line.variantName}` : ''}
                         </p>
                         {line.optionNames.length > 0 && (
-                          <p className="mt-0.5 text-[11px] text-[#727B77]">
+                          <p className="mt-0.5 text-[11px] text-[#55605C]">
                             {line.optionNames.join(', ')}
                           </p>
                         )}
@@ -171,14 +235,16 @@ export function CustomerSessionOrderHistory({
           );
         })}
         {history.nextCursor && onLoadMore && (
-          <button
-            type="button"
-            onClick={onLoadMore}
-            disabled={isLoadingMore}
-            className="w-full rounded-xl border border-[#C6E7DC] bg-[#E8F4F0] px-3 py-2 text-xs font-bold text-[#1D725E] disabled:opacity-60"
-          >
-            {isLoadingMore ? 'Đang tải thêm…' : 'Xem thêm lượt gọi món'}
-          </button>
+          <div className={flatSheet ? "px-4 py-3" : ""}>
+            <button
+              type="button"
+              onClick={onLoadMore}
+              disabled={isLoadingMore}
+              className="w-full min-h-[44px] rounded-xl bg-[#E8F4F0] hover:bg-[#D5ECE4] px-3 py-2 text-xs font-bold text-[#1D725E] disabled:opacity-60 transition-colors"
+            >
+              {isLoadingMore ? 'Đang tải thêm…' : 'Xem thêm lượt gọi món'}
+            </button>
+          </div>
         )}
       </div>
     );
@@ -190,14 +256,14 @@ export function CustomerSessionOrderHistory({
         isClosing={isClosing}
         onClose={handleAnimatedClose}
         maxWidthClass="sm:max-w-md"
-        surfaceClass="bg-[#F5F6F5]"
+        surfaceClass="bg-white"
         borderColorClass="border-[#E9ECEA]"
         aria-labelledby="customer-session-history-title"
       >
         {/* Header Drawer */}
           <div className="p-4 bg-white border-b border-[#E9ECEA] flex items-center justify-between shrink-0 z-10 gap-3">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs bg-[#E8F4F0] text-[#1D725E]">
+              <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 bg-[#E8F4F0] text-[#1D725E]">
                 <UtensilsCrossed className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
@@ -214,7 +280,7 @@ export function CustomerSessionOrderHistory({
                     </Badge>
                   )}
                 </div>
-                <p className="text-[11px] text-[#727B77] mt-0.5 truncate">
+                <p className="text-[11px] text-[#55605C] mt-0.5 truncate">
                   {tableLabel ? `${tableLabel} · ` : ''}
                   {history?.orders.length ?? 0} lượt gọi món
                 </p>
@@ -224,31 +290,32 @@ export function CustomerSessionOrderHistory({
               <button
                 type="button"
                 onClick={handleAnimatedClose}
-                className="w-8 h-8 rounded-full bg-[#F7F8F7] hover:bg-[#E9ECEA] flex items-center justify-center text-[#55605C] transition-colors shrink-0"
+                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-[#F7F8F7] hover:bg-[#E9ECEA] flex items-center justify-center text-[#55605C] transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
                 aria-label="Đóng"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             )}
           </div>
 
-          {/* Body */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-3">
-            {renderContent()}
-
-            {onOpenBill && (
-              <div className="pt-2 pb-6">
-                <button
-                  type="button"
-                  onClick={onOpenBill}
-                  className="w-full h-11 rounded-xl bg-white border border-[#E9ECEA] hover:bg-[#F7F8F7] text-xs font-bold text-[#1D2522] flex items-center justify-center gap-2 shadow-xs transition-colors"
-                >
-                  <Receipt className="w-4 h-4 text-[#1D725E]" />
-                  <span>Xem hóa đơn bàn</span>
-                </button>
-              </div>
-            )}
+          {/* Body (Flat UI) */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-white">
+            {renderContent(true)}
           </div>
+
+          {/* Sticky Footer */}
+          {onOpenBill && (
+            <div className="px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] bg-white border-t border-[#E9ECEA] shrink-0">
+              <button
+                type="button"
+                onClick={onOpenBill}
+                className="w-full h-11 rounded-xl bg-[#E8F4F0] hover:bg-[#D5ECE4] active:scale-[0.98] text-xs font-bold text-[#1D725E] flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
+              >
+                <Receipt className="w-4 h-4 text-[#1D725E]" aria-hidden="true" />
+                <span>Xem hóa đơn bàn</span>
+              </button>
+            </div>
+          )}
       </Drawer>
     );
   }

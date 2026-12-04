@@ -72,23 +72,23 @@ export const OrderTrackingSkeleton: React.FC<{
       aria-busy="true"
       aria-label="Đang tải thông tin đơn hàng..."
     >
-      <div className="w-full max-w-lg mx-auto bg-white min-h-screen shadow-sm flex flex-col pb-12 animate-pulse">
+      <div className="w-full max-w-lg mx-auto bg-white min-h-screen flex flex-col pb-12 animate-pulse motion-reduce:animate-none">
         {/* 1. Header Navigation Skeleton */}
         <header className="px-4 py-3 border-b border-[#E9ECEA] bg-white flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-2.5">
             {qrCode && (
-              <div className="w-9 h-9 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]" />
+              <div className="w-9 h-9 rounded-xl bg-[#F7F8F7]" />
             )}
             <div className="space-y-1.5">
               <div className="w-36 h-4 bg-[#E9ECEA] rounded" />
               <div className="w-24 h-3 bg-[#F7F8F7] rounded" />
             </div>
           </div>
-          <div className="w-20 h-9 rounded-xl bg-[#F7F8F7] border border-[#E9ECEA]" />
+          <div className="w-20 h-9 rounded-xl bg-[#F7F8F7]" />
         </header>
 
         {/* 2. Hero Stepper Skeleton */}
-        <div className="p-4 bg-[#FAFBFB] border-b border-[#E9ECEA] space-y-4">
+        <div className="px-4 py-4 bg-[#FAFBFB] border-b border-[#E9ECEA] space-y-4">
           <div className="flex items-center justify-between">
             <div className="w-28 h-3.5 bg-[#E9ECEA] rounded" />
             <div className="w-24 h-4 bg-[#E8F4F0] rounded" />
@@ -110,41 +110,39 @@ export const OrderTrackingSkeleton: React.FC<{
           </div>
         </div>
 
-        {/* 3. Items Snapshot Skeleton */}
-        <div className="p-4 space-y-4 flex-1">
-          <div className="bg-white rounded-2xl border border-[#E9ECEA] p-4 space-y-3 shadow-xs">
-            <div className="flex items-center justify-between border-b border-[#E9ECEA] pb-2.5">
-              <div className="w-32 h-3.5 bg-[#E9ECEA] rounded" />
-              <div className="w-12 h-3.5 bg-[#E8F4F0] rounded" />
-            </div>
-
-            <div className="space-y-3 pt-1">
-              {[1, 2].map((i) => (
-                <div key={i} className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2 flex-1">
-                    <div className="w-5 h-5 rounded bg-[#F7F8F7] border border-[#E9ECEA]" />
-                    <div className="space-y-1 flex-1">
-                      <div className="w-32 h-4 bg-[#E9ECEA] rounded" />
-                      <div className="w-20 h-3 bg-[#F7F8F7] rounded" />
-                    </div>
-                  </div>
-                  <div className="w-16 h-4 bg-[#E9ECEA] rounded" />
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-3 border-t border-[#E9ECEA] flex items-center justify-between">
-              <div className="w-16 h-4 bg-[#E9ECEA] rounded" />
-              <div className="w-24 h-5 bg-[#E8F4F0] rounded" />
-            </div>
+        {/* 3. Items Snapshot Skeleton (Flat UI) */}
+        <div className="flex-1 bg-white divide-y divide-[#E9ECEA]">
+          <div className="px-4 py-3 flex items-center justify-between bg-[#FAFBFB]">
+            <div className="w-32 h-3.5 bg-[#E9ECEA] rounded" />
+            <div className="w-12 h-3.5 bg-[#E8F4F0] rounded" />
           </div>
 
-          {/* Info note box */}
-          <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-start gap-2.5">
-            <div className="w-4 h-4 rounded bg-[#E9ECEA] shrink-0 mt-0.5" />
-            <div className="space-y-1.5 flex-1">
-              <div className="w-28 h-3.5 bg-[#E9ECEA] rounded" />
-              <div className="w-full h-3 bg-[#F7F8F7] rounded" />
+          {[1, 2].map((i) => (
+            <div key={i} className="px-4 py-3 flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5 flex-1">
+                <div className="w-6 h-6 rounded-lg bg-[#F7F8F7] shrink-0" />
+                <div className="space-y-1.5 flex-1">
+                  <div className="w-32 h-4 bg-[#E9ECEA] rounded" />
+                  <div className="w-20 h-3 bg-[#F7F8F7] rounded" />
+                </div>
+              </div>
+              <div className="w-16 h-4 bg-[#E9ECEA] rounded shrink-0" />
+            </div>
+          ))}
+
+          <div className="px-4 py-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="w-20 h-4 bg-[#E9ECEA] rounded" />
+              <div className="w-24 h-5 bg-[#E8F4F0] rounded" />
+            </div>
+
+            {/* Info note box */}
+            <div className="p-3 rounded-xl bg-[#F7F8F7] flex items-start gap-2.5">
+              <div className="w-4 h-4 rounded bg-[#E9ECEA] shrink-0 mt-0.5" />
+              <div className="space-y-1.5 flex-1">
+                <div className="w-28 h-3.5 bg-[#E9ECEA] rounded" />
+                <div className="w-full h-3 bg-[#E9ECEA]/70 rounded" />
+              </div>
             </div>
           </div>
         </div>

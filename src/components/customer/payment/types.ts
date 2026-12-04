@@ -42,6 +42,7 @@ export interface PaymentStatusPanelProps {
   ticketNo?: number | null;
   onCheckStatus?: () => void;
   onRetry?: () => void;
+  showRetryButton?: boolean;
   retryLabel?: string;
   isRetrying?: boolean;
   onContactSupport?: () => void;
