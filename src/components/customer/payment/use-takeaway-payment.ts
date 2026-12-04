@@ -9,6 +9,8 @@ type Input = Pick<TakeawayPaymentViewProps, 'order' | 'payment' | 'uiStatus' | '
 const paymentScope = (payment: TakeawayPaymentViewState | TakeawayPaymentDetails | null, orderId: string) =>
   `${orderId}:${payment?.intentId ?? ''}:${payment?.expiresAt ?? ''}`;
 
+const MANUAL_CHECK_COOLDOWN_MS = 2500;
+
 /** Synchronizes payment projections; paid/denied decisions always come from the server. */
 export function useTakeawayPayment({
   order: initialOrder, payment: paymentProp, uiStatus: externalUiStatus,
@@ -53,6 +55,28 @@ export function useTakeawayPayment({
     return 'pending_payment';
   });
 
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' ? navigator.onLine : true,
+  );
+  const [isChecking, setIsChecking] = useState<boolean>(false);
+  const [isCheckCooldown, setIsCheckCooldown] = useState<boolean>(false);
+  const [manualCheckNotice, setManualCheckNotice] = useState<string | null>(null);
+  const [isRetryingNewPayment, setIsRetryingNewPayment] = useState<boolean>(false);
+
+  const renewalInFlight = useRef(false);
+  const renewalController = useRef<AbortController | null>(null);
+  const cooldownTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeRef = useRef(true);
+
+  useEffect(() => {
+    activeRef.current = true;
+    return () => {
+      activeRef.current = false;
+      renewalController.current?.abort();
+      if (cooldownTimer.current) clearTimeout(cooldownTimer.current);
+    };
+  }, [initialOrder.id]);
+
   const expiryScope = paymentScope(currentPayment, currentOrder.id);
   const isExpiredLocal = expiredScope === expiryScope;
   const projectedStatus = paymentUiFromOrder(currentOrder);
@@ -60,14 +84,8 @@ export function useTakeawayPayment({
   const activeStatus: PaymentUiStatus = projectedStatus === 'review_required' || projectedStatus === 'paid'
     ? projectedStatus
     : isExpiredLocal || projectedStatus === 'expired' || baseStatus === 'expired' ? 'expired' : baseStatus;
-  const [isChecking, setIsChecking] = useState<boolean>(false);
-  const [isRetryingNewPayment, setIsRetryingNewPayment] = useState<boolean>(false);
-  const renewalInFlight = useRef(false);
-  const renewalController = useRef<AbortController | null>(null);
-  useEffect(() => () => { renewalController.current?.abort(); }, [initialOrder.id]);
   const [renewalError, setRenewalError] = useState<string | null>(null);
   const [renewalReviewRequired, setRenewalReviewRequired] = useState(false);
-
 
   const amountVnd = currentPayment?.amountVnd ?? currentOrder.totalVnd;
   // Theo handoff Codex P4-C01: intentId và order.id không phải là nội dung chuyển khoản, không dùng làm reference
@@ -133,6 +151,7 @@ export function useTakeawayPayment({
       orderRef.current = fresh;
       setCurrentOrder(fresh);
       setDeniedOrderId(null);
+      setManualCheckNotice(null);
       if (fresh.payment?.kind === 'takeaway') {
         setCurrentPayment(fresh.payment);
         if (fresh.payment.status === 'expired') {
@@ -152,14 +171,55 @@ export function useTakeawayPayment({
     },
   });
   const { retry: retryPayment } = paymentSync;
+
   const handleCheckStatus = useCallback(async () => {
     if (isChecking) return;
     setIsChecking(true);
     try {
       if (onCheckStatus) await onCheckStatus();
       else await retryPayment();
-    } finally { setIsChecking(false); }
+    } finally {
+      if (activeRef.current) setIsChecking(false);
+    }
   }, [isChecking, onCheckStatus, retryPayment]);
+
+  // Theo dõi trạng thái mạng trình duyệt để phản hồi kịp thời và tự động kiểm tra lại khi có mạng
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.addEventListener) return;
+    const handleOnline = () => {
+      if (!activeRef.current) return;
+      setIsOnline(true);
+      void handleCheckStatus();
+    };
+    const handleOffline = () => {
+      if (!activeRef.current) return;
+      setIsOnline(false);
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [handleCheckStatus]);
+
+  const handleManualCheckStatus = useCallback(async () => {
+    if (isChecking || isCheckCooldown) return;
+    setManualCheckNotice(null);
+    await handleCheckStatus();
+    if (!activeRef.current) return;
+
+    const latestStatus = paymentUiFromOrder(orderRef.current);
+    if (latestStatus === 'pending_payment') {
+      setManualCheckNotice('Chưa ghi nhận giao dịch mới. Hệ thống vẫn đang tự động theo dõi.');
+    }
+
+    setIsCheckCooldown(true);
+    if (cooldownTimer.current) clearTimeout(cooldownTimer.current);
+    cooldownTimer.current = setTimeout(() => {
+      if (activeRef.current) setIsCheckCooldown(false);
+    }, MANUAL_CHECK_COOLDOWN_MS);
+  }, [isChecking, isCheckCooldown, handleCheckStatus]);
 
   const handleExpiredTrigger = async () => {
     setExpiredScope(expiryScope);
@@ -174,6 +234,7 @@ export function useTakeawayPayment({
     renewalController.current = controller;
     setIsRetryingNewPayment(true);
     setRenewalError(null);
+    setManualCheckNotice(null);
     try {
       if (onRetryNewPayment) await onRetryNewPayment();
       else if (paymentIntentId) {
@@ -196,16 +257,30 @@ export function useTakeawayPayment({
       setRenewalError(error instanceof OrderApiError ? error.message : 'Chưa thể làm mới mã thanh toán. Vui lòng thử lại.');
     } finally {
       renewalInFlight.current = false;
-      setIsRetryingNewPayment(false);
+      if (activeRef.current) setIsRetryingNewPayment(false);
     }
   }, [paymentIntentId, currentOrder.id, onCheckStatus, onRetryNewPayment, onPaymentRenewed]);
   const isExpiredRetrying = isRetryingNewPayment;
 
   return {
-    currentOrder, activeStatus: renewalReviewRequired ? 'review_required' as const : activeStatus,
-    isExpiredLocal, isChecking, isExpiredRetrying, renewalError,
-    amountVnd, reference, expiresAt, checkoutUrl, qrPayload,
+    currentOrder,
+    activeStatus: renewalReviewRequired ? 'review_required' as const : activeStatus,
+    isOnline,
+    isExpiredLocal,
+    isChecking,
+    isCheckCooldown,
+    manualCheckNotice,
+    isExpiredRetrying,
+    renewalError,
+    amountVnd,
+    reference,
+    expiresAt,
+    checkoutUrl,
+    qrPayload,
     accessDenied: deniedOrderId === initialOrder.id,
-    handleCheckStatus, handleExpiredTrigger, handleExpiredRefresh,
+    handleCheckStatus,
+    handleManualCheckStatus,
+    handleExpiredTrigger,
+    handleExpiredRefresh,
   };
 }

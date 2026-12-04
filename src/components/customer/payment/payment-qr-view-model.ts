@@ -11,9 +11,9 @@ export function paymentQrSvg(qrPayload: string | null | undefined, encodeUrl = f
     try {
       const matrix = generateQrMatrix(qrPayload);
       const svg = matrixToSvg(matrix, {
-        size: 260,
-        margin: 2,
-        fgColor: '#1D2522',
+        size: 280,
+        margin: 4,
+        fgColor: '#0F172A',
         bgColor: '#FFFFFF',
       });
       return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;

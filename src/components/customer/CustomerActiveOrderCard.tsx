@@ -61,7 +61,7 @@ export function CustomerActiveOrderCard({
             )}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex sm:items-center items-start sm:gap-2 gap-0.5 sm:flex-row flex-col">
               <span className="text-xs font-bold text-[#1D2522]">
                 {isMultiOrder
                   ? `${ordersCount} lượt gọi món`

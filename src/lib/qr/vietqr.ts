@@ -127,3 +127,88 @@ export function buildVietQrPayload({
   const payloadWithoutCrc = `${segments.join('')}6304`;
   return `${payloadWithoutCrc}${crc16CcittFalse(payloadWithoutCrc)}`;
 }
+
+export interface ParsedVietQrInfo {
+  bankBin: string | null;
+  bank: VietQrBankOption | null;
+  accountNumber: string | null;
+  amountVnd: number | null;
+  description: string | null;
+}
+
+function parseEmvTlv(raw: string): Map<string, string> | null {
+  const tags = new Map<string, string>();
+  let cursor = 0;
+  while (cursor + 4 <= raw.length) {
+    const tag = raw.slice(cursor, cursor + 2);
+    const lenStr = raw.slice(cursor + 2, cursor + 4);
+    if (!/^\d{2}$/.test(tag) || !/^\d{2}$/.test(lenStr)) return null;
+    const len = Number(lenStr);
+    const valueStart = cursor + 4;
+    const valueEnd = valueStart + len;
+    if (valueEnd > raw.length) return null;
+    tags.set(tag, raw.slice(valueStart, valueEnd));
+    cursor = valueEnd;
+  }
+  return cursor === raw.length ? tags : null;
+}
+
+/**
+ * Trích xuất an toàn thông tin ngân hàng, số tài khoản, số tiền và nội dung chuyển khoản
+ * từ chuỗi payload VietQR (EMVCo / NAPAS 247). Trả về null nếu payload không phải chuỗi EMVCo hợp lệ.
+ */
+export function parseVietQrPayload(payload: string | null | undefined): ParsedVietQrInfo | null {
+  if (!payload || typeof payload !== 'string') return null;
+  const trimmed = payload.trim();
+  if (!trimmed.startsWith('000201') || trimmed.startsWith('http') || trimmed.startsWith('data:')) {
+    return null;
+  }
+
+  const root = parseEmvTlv(trimmed);
+  if (!root) return null;
+
+  let bankBin: string | null = null;
+  let accountNumber: string | null = null;
+
+  // VietQR / NAPAS 247 sử dụng tag 38 (hoặc 26..51 có AID A000000727)
+  const merchantRaw = root.get('38');
+  if (merchantRaw) {
+    const merchant = parseEmvTlv(merchantRaw);
+    if (merchant && merchant.get('00') === 'A000000727') {
+      const beneficiaryRaw = merchant.get('01');
+      if (beneficiaryRaw) {
+        const beneficiary = parseEmvTlv(beneficiaryRaw);
+        if (beneficiary) {
+          const bin = beneficiary.get('00')?.replace(/\D/g, '') ?? '';
+          const acct = beneficiary.get('01')?.trim() ?? '';
+          if (bin.length === 6) bankBin = bin;
+          if (acct.length >= 4) accountNumber = acct;
+        }
+      }
+    }
+  }
+
+  const amountRaw = root.get('54');
+  const parsedAmount = amountRaw && /^\d+$/.test(amountRaw) ? Number(amountRaw) : null;
+  const amountVnd = parsedAmount !== null && Number.isSafeInteger(parsedAmount) && parsedAmount > 0 ? parsedAmount : null;
+
+  let description: string | null = null;
+  const additionalRaw = root.get('62');
+  if (additionalRaw) {
+    const additional = parseEmvTlv(additionalRaw);
+    const purpose = additional?.get('08')?.trim();
+    if (purpose) description = purpose;
+  }
+
+  if (!bankBin && !accountNumber && !description && amountVnd === null) {
+    return null;
+  }
+
+  return {
+    bankBin,
+    bank: findVietQrBankByBin(bankBin),
+    accountNumber,
+    amountVnd,
+    description,
+  };
+}

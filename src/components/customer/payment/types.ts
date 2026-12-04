@@ -26,10 +26,13 @@ export interface TakeawayPaymentDetails {
 export interface PaymentQrPanelProps {
   amountVnd: number;
   reference?: string | null;
+  bankName?: string | null;
+  accountNumber?: string | null;
   qrPayload?: string | null;
   checkoutUrl?: string | null;
   expiresAt?: string | null;
   isExpired?: boolean;
+  isOffline?: boolean;
   onExpired?: () => void;
   className?: string;
 }
