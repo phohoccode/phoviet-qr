@@ -89,6 +89,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     isLoadingDetail,
     isLoading,
     isRefreshing,
+    isManualRefreshing,
     errorMessage,
     lastUpdated,
     nextCursor,
@@ -225,7 +226,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
     hasMore: Boolean(nextCursor),
     isLoadingMore,
     isLoading,
-    isRefreshing,
+    isRefreshing: isRefreshing || isManualRefreshing,
     hasError: Boolean(errorMessage),
     onLoadMore: handleLoadMore,
     rootMargin: "200px 0px",
@@ -271,7 +272,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
           counts={counts}
           historyCount={view === "history" ? orders.length : undefined}
           lastUpdated={lastUpdated}
-          isLoading={isRefreshing}
+          isLoading={isRefreshing || isManualRefreshing}
           onRefresh={() => loadOrders(true)}
           connectionState={activeConnectionState}
           onRetryConnection={onRetryConnection || (() => loadOrders(true))}
@@ -335,7 +336,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
             ref={listContainerRef}
             className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-x-none space-y-2.5 pr-1.5 focus:outline-none custom-scrollbar"
           >
-            {isLoading ? (
+            {isLoading || isManualRefreshing ? (
               <OrdersQueueSkeleton />
             ) : errorMessage && orders.length === 0 ? (
               <div className="p-8 text-center bg-white rounded-2xl border border-slate-200/80 space-y-3">
@@ -441,7 +442,7 @@ export const OwnerOrdersView: React.FC<OwnerOrdersViewProps> = ({
             CỘT PHẢI (~36% trên Desktop): Chi tiết phiếu đơn & Action
            =================================================================== */}
         <aside className="hidden lg:flex w-full lg:w-[36%] flex-col min-h-0 h-full overflow-hidden">
-          {isLoading ? (
+          {isLoading || isManualRefreshing ? (
             <OrderDetailSkeleton />
           ) : (
             <OrderDetailPanel

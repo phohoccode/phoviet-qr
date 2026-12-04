@@ -1,4 +1,6 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { OrderDetailPanel } from '@/components/owner/orders/OrderDetailPanel';
@@ -229,6 +231,38 @@ describe('Loading Skeletons — Chuyển đơn hàng & Tab Cài đặt khi Call 
         React.createElement(OwnerMenuListSkeleton, { viewMode: 'grid' })
       );
       expect(gridHtml).toContain('xl:grid-cols-3');
+    });
+
+    it('Tab Đơn hàng và Tab Bàn kích hoạt skeleton loading khi người dùng bấm Làm mới thủ công', () => {
+      const ordersQuerySrc = readFileSync(
+        path.join(process.cwd(), 'src/components/owner/orders/use-owner-orders-query.ts'),
+        'utf8'
+      );
+      expect(ordersQuerySrc).toContain('isManualRefreshing');
+      expect(ordersQuerySrc).toContain('setIsManualRefreshing(true)');
+
+      const ordersViewSrc = readFileSync(
+        path.join(process.cwd(), 'src/components/owner/orders/OwnerOrdersView.tsx'),
+        'utf8'
+      );
+      expect(ordersViewSrc).toContain('isLoading || isManualRefreshing ?');
+      expect(ordersViewSrc).toContain('<OrdersQueueSkeleton />');
+      expect(ordersViewSrc).toContain('<OrderDetailSkeleton />');
+
+      const tablesViewSrc = readFileSync(
+        path.join(process.cwd(), 'src/components/owner/tables/TableManagementView.tsx'),
+        'utf8'
+      );
+      expect(tablesViewSrc).toContain('handleManualRefresh');
+      expect(tablesViewSrc).toContain('const showSkeleton = showInitialSkeleton || isManualRefreshing;');
+      expect(tablesViewSrc).toContain('<TablesGridSkeleton />');
+      expect(tablesViewSrc).toContain('owner:refresh-tables');
+
+      const headerSrc = readFileSync(
+        path.join(process.cwd(), 'src/components/owner/OwnerHeader.tsx'),
+        'utf8'
+      );
+      expect(headerSrc).toContain('owner:refresh-tables');
     });
   });
 });

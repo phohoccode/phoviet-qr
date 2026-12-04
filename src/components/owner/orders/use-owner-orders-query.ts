@@ -23,6 +23,9 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
   const [selectedOrderId,setSelectedOrderId]=useState<string|null>(initialOrders[0]?.id??null);
   const [selectedOrder,setSelectedOrderState]=useState<OrderDetail|null>(initialOrders[0]??null);
   const [isLoadingDetail,setIsLoadingDetail]=useState(false);
+  const [isManualRefreshing,setIsManualRefreshing]=useState(false);
+  const manualRefreshGeneration=useRef(0);
+  const manualRefreshTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const selectedOrderIdRef=useRef(selectedOrderId);
   const detailGeneration=useRef(0);
   const requests=useRef(new Set<AbortController>());
@@ -50,7 +53,12 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
     detailGeneration.current++;
     for(const request of requests.current)request.abort();requests.current.clear();
   },[]);
-  useEffect(()=>()=>{cache.cancel();cancelDetails();},[cache,cancelDetails]);
+  useEffect(()=>()=>{
+    cache.cancel();
+    cancelDetails();
+    manualRefreshGeneration.current++;
+    if(manualRefreshTimer.current){clearTimeout(manualRefreshTimer.current);manualRefreshTimer.current=null;}
+  },[cache,cancelDetails]);
   useEffect(()=>{
     if(!state.isLoading && state.total===null && state.orders.length===0 && state.error){
       cancelDetails();detailCache.current.clear();selectedOrderIdRef.current=null;
@@ -66,6 +74,9 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
     finally{requests.current.delete(request);}
   },[]);
   const reset=useCallback((query:OrdersFilter)=>{
+    manualRefreshGeneration.current++;
+    if(manualRefreshTimer.current){clearTimeout(manualRefreshTimer.current);manualRefreshTimer.current=null;}
+    setIsManualRefreshing(false);
     cancelDetails();detailCache.current.clear();selectedOrderIdRef.current=null;setSelectedOrderId(null);setSelectedOrderState(null);
     setIsLoadingDetail(false);setIsMobileSheetOpen(false);cache.reset(query);
   },[cache,cancelDetails,setIsMobileSheetOpen]);
@@ -108,7 +119,27 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
     },
   });
   const {retry}=queueSync;
-  const loadOrders=useCallback(async(_isManual?: boolean)=>{void _isManual; await retry();},[retry]);
+  const loadOrders=useCallback(async(isManual?: boolean)=>{
+    if(!isManual){await retry();return;}
+    const generation=++manualRefreshGeneration.current;
+    if(manualRefreshTimer.current){clearTimeout(manualRefreshTimer.current);manualRefreshTimer.current=null;}
+    setIsManualRefreshing(true);
+    const startedAt=Date.now();
+    try{
+      await retry();
+      const remainingMs=Math.max(0,180-(Date.now()-startedAt));
+      if(remainingMs>0){
+        await new Promise<void>(resolve=>{
+          manualRefreshTimer.current=setTimeout(()=>{
+            manualRefreshTimer.current=null;
+            resolve();
+          },remainingMs);
+        });
+      }
+    }finally{
+      if(generation===manualRefreshGeneration.current)setIsManualRefreshing(false);
+    }
+  },[retry]);
   const applyRefresh=useCallback(async()=>{
     try{acceptSnapshot(await cache.applyRefresh(selectedOrderIdRef.current??undefined));}
     catch{showToast('error','Không thể cập nhật');}
@@ -135,7 +166,7 @@ export function useOwnerOrdersQuery({ initialOrders, setIsMobileSheetOpen, showT
   return {
     view,typeFilter,statusFilter,query,orders:state.orders,counts:state.counts,
     selectedOrderId,setSelectedOrderId,selectedOrderIdRef,selectedOrder,setSelectedOrder,isLoadingDetail,
-    isLoading:state.isLoading,isRefreshing:state.isRefreshing,isLoadingMore:state.isLoadingMore,
+    isLoading:state.isLoading,isRefreshing:state.isRefreshing,isManualRefreshing,isLoadingMore:state.isLoadingMore,
     error:state.error,errorMessage:state.error,lastUpdated:state.countAsOf?new Date(state.countAsOf):null,
     total:state.total,loadedCount:state.orders.length,countAsOf:state.countAsOf,
     nextCursor:state.nextCursor,hasMore:Boolean(state.nextCursor),endCursor:state.endCursor,

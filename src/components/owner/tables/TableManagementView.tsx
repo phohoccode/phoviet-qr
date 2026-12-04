@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Plus,
@@ -47,7 +47,7 @@ export interface TableManagementViewProps {
   isLoading?: boolean;
   isRefreshing?: boolean;
   errorMessage?: string | null;
-  onRefresh?: () => void;
+  onRefresh?: () => void | Promise<void>;
   onTableCreated?: (table: OwnerTable, createdQrPath?: string | null) => void;
   onTableUpdated?: (table: OwnerTable) => void;
   // Owner HF01 Delete Table props
@@ -353,8 +353,59 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
     inactive: inactiveCount,
   } = getOwnerTableCounts(tables);
 
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+  const manualRefreshActiveRef = useRef(true);
+  const manualRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    manualRefreshActiveRef.current = true;
+    return () => {
+      manualRefreshActiveRef.current = false;
+      if (manualRefreshTimerRef.current) {
+        clearTimeout(manualRefreshTimerRef.current);
+        manualRefreshTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleManualRefresh = useCallback(async () => {
+    if (!onRefresh || isManualRefreshing) return;
+    if (manualRefreshTimerRef.current) {
+      clearTimeout(manualRefreshTimerRef.current);
+      manualRefreshTimerRef.current = null;
+    }
+    setIsManualRefreshing(true);
+    const startedAt = Date.now();
+    try {
+      await onRefresh();
+      const remainingMs = Math.max(0, 180 - (Date.now() - startedAt));
+      if (remainingMs > 0) {
+        await new Promise<void>((resolve) => {
+          manualRefreshTimerRef.current = setTimeout(() => {
+            manualRefreshTimerRef.current = null;
+            resolve();
+          }, remainingMs);
+        });
+      }
+    } finally {
+      if (manualRefreshActiveRef.current) {
+        setIsManualRefreshing(false);
+      }
+    }
+  }, [isManualRefreshing, onRefresh]);
+
+  useEffect(() => {
+    const handleRemoteRefresh = () => {
+      void handleManualRefresh();
+    };
+    window.addEventListener("owner:refresh-tables", handleRemoteRefresh);
+    return () =>
+      window.removeEventListener("owner:refresh-tables", handleRemoteRefresh);
+  }, [handleManualRefresh]);
+
   const showInitialSkeleton = isLoading && tables.length === 0;
-  const isRefreshPending = isLoading || isRefreshing;
+  const showSkeleton = showInitialSkeleton || isManualRefreshing;
+  const isRefreshPending = isLoading || isRefreshing || isManualRefreshing;
 
   return (
     <div className="flex-1 h-full min-h-0 overflow-hidden flex flex-col gap-3 sm:gap-4">
@@ -378,7 +429,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
           {onRefresh && (
             <button
               type="button"
-              onClick={onRefresh}
+              onClick={() => void handleManualRefresh()}
               disabled={isRefreshPending}
               aria-label="Làm mới danh sách bàn"
               className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 flex items-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#35977D]"
@@ -480,15 +531,15 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
       {/* 3. Vùng cuộn riêng cho danh sách thẻ bàn & trạng thái nạp */}
       <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-x-none pr-1 pb-4 custom-scrollbar">
         {/* Lỗi nạp dữ liệu */}
-        {!showInitialSkeleton && errorMessage && tables.length === 0 && (
+        {!showSkeleton && errorMessage && tables.length === 0 && (
           <OwnerErrorState
             title="Không thể tải sơ đồ bàn"
             description={errorMessage}
-            onRetry={onRefresh}
+            onRetry={() => void handleManualRefresh()}
           />
         )}
 
-        {!showInitialSkeleton && errorMessage && tables.length > 0 && (
+        {!showSkeleton && errorMessage && tables.length > 0 && (
           <div
             role="alert"
             className="mb-3 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600 flex items-center justify-between gap-2"
@@ -497,7 +548,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             {onRefresh && (
               <button
                 type="button"
-                onClick={onRefresh}
+                onClick={() => void handleManualRefresh()}
                 className="text-rose-700 hover:underline font-semibold shrink-0"
               >
                 Thử lại
@@ -507,7 +558,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         )}
 
         {/* Danh sách rỗng */}
-        {!showInitialSkeleton && !errorMessage && tables.length === 0 && (
+        {!showSkeleton && !errorMessage && tables.length === 0 && (
           <OwnerEmptyState
             title="Chưa có bàn nào trong quán"
             description="Hãy tạo bàn phục vụ đầu tiên để bắt đầu in mã QR và đón khách."
@@ -515,7 +566,7 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
         )}
 
         {/* Không tìm thấy kết quả theo bộ lọc */}
-        {!showInitialSkeleton &&
+        {!showSkeleton &&
           tables.length > 0 &&
           filteredTables.length === 0 && (
             <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2">
@@ -538,8 +589,8 @@ export const TableManagementView: React.FC<TableManagementViewProps> = ({
             </div>
           )}
 
-        {/* Lưới các bàn phục vụ hoặc Skeleton (chỉ hiện skeleton khi chưa có dữ liệu bàn ban đầu) */}
-        {showInitialSkeleton ? (
+        {/* Lưới các bàn phục vụ hoặc Skeleton (hiện khi chưa có dữ liệu ban đầu hoặc người dùng bấm Làm mới) */}
+        {showSkeleton ? (
           <TablesGridSkeleton />
         ) : filteredTables.length > 0 ? (
           <OwnerTableGrid
