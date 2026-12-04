@@ -14,6 +14,7 @@ import {
   Info,
   ShieldAlert,
 } from "lucide-react";
+import type { TableOrderingAccess } from "@contracts";
 import type { TableBillView } from "./types";
 import type { ConnectionViewState } from "@/components/realtime";
 import { TableBillOpenOrders } from "./TableBillOpenOrders";
@@ -36,6 +37,7 @@ export interface TableBillSheetProps {
   onRetryConnection?: () => void;
   tableLabel?: string;
   storeName?: string;
+  orderingAccess?: TableOrderingAccess;
   className?: string;
 }
 
@@ -81,6 +83,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
   onOrderMore,
   tableLabel,
   storeName,
+  orderingAccess,
   className = "",
 }) => {
   // Khóa cuộn trang khi mở TableBillSheet (Drawer)
@@ -117,16 +120,46 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
       (isClosed && Boolean(bill.settledAt))),
   );
 
+  // Bàn đang mở (hoặc chờ xác nhận) nhưng khách chưa gọi đơn nào nên server chưa cấp bill
+  const isEmptyUnclaimedBill = Boolean(
+    !bill &&
+      !isPaid &&
+      (orderingAccess === "eligible_unclaimed" ||
+        orderingAccess === "verification_required") &&
+      (!errorCode || errorCode === "SESSION_REQUIRED"),
+  );
+
+  // Bàn chưa mở lượt phục vụ hoặc đã kết thúc mà không có hóa đơn/biên lai trên thiết bị
+  const isUnopenedSessionBill = Boolean(
+    !bill &&
+      !isPaid &&
+      orderingAccess === "session_closed" &&
+      (!errorCode ||
+        errorCode === "SESSION_REQUIRED" ||
+        errorCode === "SESSION_EXPIRED"),
+  );
+
+  const isNoBillState = isEmptyUnclaimedBill || isUnopenedSessionBill;
+
   // Quyền truy cập bị từ chối / hết hạn mà chưa có hóa đơn thanh toán
   const isAccessDenied = Boolean(
     !isPaid &&
+    !isNoBillState &&
     (errorCode === "SESSION_REQUIRED" ||
       errorCode === "SESSION_EXPIRED" ||
-      errorCode === "FORBIDDEN"),
+      errorCode === "FORBIDDEN" ||
+      errorCode === "TABLE_IN_USE" ||
+      errorCode === "RECEIPT_ACCESS_DENIED" ||
+      errorCode === "RECEIPT_EXPIRED" ||
+      errorCode === "GUEST_GRANT_EXPIRED"),
   );
 
   const canOrderMore = Boolean(
-    bill?.canAcceptMoreOrders && !isCheckoutPending && !isClosed && !isPaid,
+    (bill?.canAcceptMoreOrders || isEmptyUnclaimedBill) &&
+      !isCheckoutPending &&
+      !isClosed &&
+      !isPaid &&
+      !isUnopenedSessionBill,
   );
 
   const formattedTotal = bill
@@ -212,6 +245,33 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                     className="animate-pulse shrink-0"
                   >
                     Đang thanh toán
+                  </Badge>
+                ) : isUnopenedSessionBill ? (
+                  <Badge
+                    variant="neutral"
+                    size="xs"
+                    icon={<Clock className="w-3 h-3" />}
+                    className="shrink-0"
+                  >
+                    Chưa mở bàn
+                  </Badge>
+                ) : isAccessDenied && !bill ? (
+                  <Badge
+                    variant="warning"
+                    size="xs"
+                    icon={<ShieldAlert className="w-3 h-3" />}
+                    className="shrink-0"
+                  >
+                    Không khả dụng
+                  </Badge>
+                ) : isEmptyUnclaimedBill ? (
+                  <Badge
+                    variant="brand"
+                    size="xs"
+                    icon={<UtensilsCrossed className="w-3 h-3" />}
+                    className="shrink-0"
+                  >
+                    Chưa gọi món
                   </Badge>
                 ) : (
                   <Badge
@@ -321,6 +381,29 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
                 formattedTotal={formattedTotal}
                 settledTime={formatSettledTime(bill.settledAt) || "Vừa xong"}
               />
+            </div>
+          ) : isNoBillState ? (
+            /* -----------------------------------------------------------------
+                  B0. Bàn chưa có hóa đơn (chưa gọi món nào hoặc bàn chưa mở lượt)
+                 ----------------------------------------------------------------- */
+            <div className="px-6 py-12 bg-white text-center space-y-4 animate-dialog-card-in">
+              <div className="w-14 h-14 rounded-2xl bg-[#F7F8F7] text-[#1D725E] mx-auto flex items-center justify-center border border-[#E9ECEA]">
+                {isUnopenedSessionBill ? (
+                  <Clock className="w-7 h-7 text-[#55605C]" />
+                ) : (
+                  <Receipt className="w-7 h-7" />
+                )}
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#1D2522]">
+                  Chưa có hóa đơn cho bàn này
+                </h3>
+                <p className="text-xs text-[#55605C] mt-1.5 leading-relaxed max-w-xs mx-auto">
+                  {isUnopenedSessionBill
+                    ? "Bàn chưa mở lượt phục vụ hoặc chưa có món nào được gọi. Vui lòng nhờ nhân viên mở bàn để bắt đầu."
+                    : "Bạn chưa gửi lượt gọi món nào. Hãy chọn món trong thực đơn để bắt đầu bữa ăn."}
+                </p>
+              </div>
             </div>
           ) : isAccessDenied && !bill ? (
             /* -----------------------------------------------------------------
@@ -570,7 +653,7 @@ export const TableBillSheet: React.FC<TableBillSheetProps> = ({
               className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#1D725E] hover:bg-[#165B4B] active:scale-[0.99] text-white flex items-center justify-center gap-2 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D725E]"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Gọi thêm món</span>
+              <span>{isEmptyUnclaimedBill ? "Chọn món ngay" : "Gọi thêm món"}</span>
             </button>
           ) : isCheckoutPending ? (
             <div className="w-full h-12 rounded-xl text-xs sm:text-sm font-semibold bg-[#FEF6EE] border border-[#F9DBAF] text-[#B54708] flex items-center justify-center gap-2">

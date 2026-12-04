@@ -1,6 +1,7 @@
 import { AlertCircle, AlertTriangle, ArrowRight, Clock, Lock, RefreshCw } from "lucide-react";
 import type { DineInCheckoutInstance } from "../order/useDineInCheckout";
 import type { SubmitAvailability } from "../../shared/admission-types";
+import type { TableUnverifiedReason } from "../table-entry-state";
 
 interface CheckoutStatusBannersProps {
   checkout: Pick<DineInCheckoutInstance, "error" | "status" | "retryUncertainOrder">;
@@ -13,10 +14,12 @@ interface CheckoutStatusBannersProps {
   countdown: number;
   submitAvailability?: SubmitAvailability;
   admissionMessage?: string | null;
+  unverifiedReason?: TableUnverifiedReason;
   onBackToCart?: () => void;
   onConfirmPriceChanges?: () => void;
   canConfirmPriceChanges?: boolean;
   onGoToVerifyTable?: () => void;
+  onRefreshTableStatus?: () => void;
 }
 
 export function CheckoutStatusBanners({
@@ -30,10 +33,12 @@ export function CheckoutStatusBanners({
   countdown,
   submitAvailability,
   admissionMessage,
+  unverifiedReason = "pin_required",
   onBackToCart,
   onConfirmPriceChanges,
   canConfirmPriceChanges = false,
   onGoToVerifyTable,
+  onRefreshTableStatus,
 }: CheckoutStatusBannersProps) {
   return (
     <>
@@ -193,21 +198,45 @@ export function CheckoutStatusBanners({
               <div className="flex-1">
                 <p className="font-bold">Lỗi gửi đơn đặt món</p>
                 <p className="text-[11px] mt-0.5 text-[#B42318] leading-relaxed">
-                  {checkout.error.message}
+                  {checkout.error.code === "SESSION_REQUIRED" &&
+                  unverifiedReason !== "pin_required"
+                    ? unverifiedReason === "location_required"
+                      ? "Vui lòng xác nhận vị trí tại quán để tiếp tục."
+                      : unverifiedReason === "session_unopened"
+                        ? "Bàn chưa mở lượt phục vụ. Vui lòng nhờ nhân viên mở bàn."
+                        : "Vui lòng kiểm tra lại trạng thái bàn trước khi đặt món."
+                    : checkout.error.message}
                 </p>
               </div>
             </div>
 
-            {checkout.error.isSessionError && onGoToVerifyTable && (
-              <button
-                type="button"
-                onClick={onGoToVerifyTable}
-                className="text-xs font-bold text-[#D92D20] underline hover:text-[#912018] inline-flex items-center gap-1"
-              >
-                <span>Nhập lại mã PIN bàn</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            )}
+            {checkout.error.isSessionError &&
+              (unverifiedReason === "pin_required" ||
+              unverifiedReason === "location_required"
+                ? onGoToVerifyTable && (
+                    <button
+                      type="button"
+                      onClick={onGoToVerifyTable}
+                      className="text-xs font-bold text-[#D92D20] underline hover:text-[#912018] inline-flex items-center gap-1"
+                    >
+                      <span>
+                        {unverifiedReason === "location_required"
+                          ? "Xác nhận vị trí bàn"
+                          : "Nhập lại mã PIN bàn"}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )
+                : onRefreshTableStatus && (
+                    <button
+                      type="button"
+                      onClick={onRefreshTableStatus}
+                      className="text-xs font-bold text-[#D92D20] underline hover:text-[#912018] inline-flex items-center gap-1"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Kiểm tra lại trạng thái bàn</span>
+                    </button>
+                  ))}
           </div>
         )}
 

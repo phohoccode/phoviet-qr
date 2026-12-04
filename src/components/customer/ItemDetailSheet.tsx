@@ -16,7 +16,10 @@ import type {
   MenuItem,
   MenuOption,
   MenuVariant,
+  TableEntryMode,
+  TableOrderingAccess,
 } from "@contracts";
+import { resolveTableUnverifiedReason } from "./table-entry-state";
 import { getMenuItemPriceDisplay } from "../../types/contracts/menu-variants";
 import { formatVndPrice } from "@/lib/format/currency";
 import { isOptimizableImageUrl } from "@/lib/format/image-url";
@@ -43,6 +46,9 @@ interface ItemDetailSheetProps {
   isTableVerified?: boolean;
   isCheckoutPending?: boolean;
   isTakeaway?: boolean;
+  orderingAccess?: TableOrderingAccess;
+  effectiveTableEntryMode?: TableEntryMode;
+  requiresPinEntry?: boolean;
   onSelectItem?: (selection: SelectedItemPayload) => CartResult | void;
   className?: string;
 }
@@ -84,6 +90,9 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
   isTableVerified = false,
   isCheckoutPending = false,
   isTakeaway = false,
+  orderingAccess,
+  effectiveTableEntryMode,
+  requiresPinEntry,
   onSelectItem,
   className = "",
 }) => {
@@ -574,8 +583,29 @@ export const ItemDetailSheet: React.FC<ItemDetailSheetProps> = ({
                 aria-hidden="true"
               />
               <span>
-                Món sẽ được thêm vào giỏ. Bạn cần nhập mã PIN bàn trước khi gửi
-                đơn.
+                {(() => {
+                  const reason = resolveTableUnverifiedReason({
+                    orderingAccess,
+                    effectiveTableEntryMode,
+                    requiresPinEntry,
+                  });
+                  if (reason === "session_unopened") {
+                    return "Món sẽ được thêm vào giỏ. Bàn chưa mở lượt phục vụ — vui lòng nhờ nhân viên mở bàn trước khi gửi đơn.";
+                  }
+                  if (reason === "grant_expired") {
+                    return "Món sẽ được thêm vào giỏ. Quyền truy cập bàn đã hết hạn — vui lòng kiểm tra lại hoặc nhờ nhân viên hỗ trợ.";
+                  }
+                  if (reason === "admission_disabled") {
+                    return "Quán đang tạm dừng nhận đơn tại bàn lúc này.";
+                  }
+                  if (reason === "location_required") {
+                    return "Món sẽ được thêm vào giỏ. Bạn cần xác nhận vị trí tại quán trước khi gửi đơn.";
+                  }
+                  if (reason === "verification_unavailable") {
+                    return "Món sẽ được thêm vào giỏ. Vui lòng kiểm tra lại trạng thái bàn trước khi gửi đơn.";
+                  }
+                  return "Món sẽ được thêm vào giỏ. Bạn cần nhập mã PIN bàn trước khi gửi đơn.";
+                })()}
               </span>
             </div>
           )}

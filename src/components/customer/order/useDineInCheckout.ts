@@ -38,6 +38,7 @@ export interface UseDineInCheckoutProps {
   qrCode: string;
   isTableVerified: boolean;
   isTakeaway: boolean;
+  unverifiedMessage?: string;
   prepareOrderDraft?: () => CartResult<OrderDraft>;
   clearCart?: () => CartResult<void>;
   refreshCart?: () => Promise<CartResult<void>>;
@@ -51,6 +52,7 @@ export function useDineInCheckout({
   qrCode,
   isTableVerified,
   isTakeaway,
+  unverifiedMessage,
   prepareOrderDraft,
   clearCart,
   refreshCart,
@@ -198,7 +200,8 @@ export function useDineInCheckout({
     if (!isTakeaway && !isTableVerified) {
       setStatus('error');
       setError({
-        message: 'Vui lòng nhập mã PIN bàn trước khi gửi đơn.',
+        message:
+          unverifiedMessage || 'Vui lòng nhập mã PIN bàn trước khi gửi đơn.',
         isSessionError: true,
         canRetrySameKey: false,
       });
@@ -256,6 +259,7 @@ export function useDineInCheckout({
     handleExecuteSubmit,
     isTableVerified,
     isTakeaway,
+    unverifiedMessage,
     prepareOrderDraft,
     qrCode,
     retryUncertainOrder,

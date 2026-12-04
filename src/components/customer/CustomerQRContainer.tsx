@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CheckCircle2,
   AlertCircle,
+  Clock,
 } from "lucide-react";
 import type {
   QRResolution,
@@ -168,22 +169,38 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
       : null;
 
   const isDineIn = resolution?.type === "table";
-  const initialOrderingAccess =
-    resolution?.type === "table" ? resolution.orderingAccess : undefined;
+  const initialTableRes = resolution?.type === "table" ? resolution : null;
+  const initialOrderingAccess = initialTableRes?.orderingAccess;
   const isTableVerified = Boolean(
     isDineIn &&
       !resolution?.requiresSessionCode &&
-      initialOrderingAccess !== "session_closed",
+      initialOrderingAccess !== "session_closed" &&
+      initialOrderingAccess !== "verification_required" &&
+      initialOrderingAccess !== "grant_expired" &&
+      initialOrderingAccess !== "admission_disabled" &&
+      initialOrderingAccess !== "table_in_use",
   );
 
   const initialSessionId = isDineIn
     ? (resolution?.session?.id ?? activeOrder?.sessionId)
     : undefined;
 
+  const canReadLiveBill = Boolean(
+    isDineIn &&
+      (initialTableRes?.isSessionHolder ||
+        initialOrderingAccess === "claimed_by_me" ||
+        initialOrderingAccess === "checkout_pending" ||
+        initialTableRes?.canReadOwnOrders ||
+        activeOrder?.sessionId ||
+        (!initialOrderingAccess &&
+          isTableVerified &&
+          Boolean(initialTableRes?.session?.id))),
+  );
+
   const customerBillState = useCustomerTableBill({
     qrCode,
     sessionId: initialSessionId,
-    enabled: Boolean(isDineIn && (isTableVerified || activeOrder?.sessionId)),
+    enabled: canReadLiveBill,
     refetchIntervalMs: 8000,
   });
 
@@ -429,6 +446,12 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
     orderingAccess === "table_in_use" ||
     customerBillState.errorCode === "TABLE_IN_USE",
   );
+  const isTableUnopened = Boolean(
+    isDineIn && orderingAccess === "session_closed" && !shouldShowCompletionCard,
+  );
+  const isGrantExpired = Boolean(
+    isDineIn && orderingAccess === "grant_expired",
+  );
   const isTableUnverified = Boolean(isDineIn && resolution.requiresSessionCode);
   const isLocationRequired = Boolean(
     isDineIn &&
@@ -532,7 +555,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
            ================================================================= */}
         {/* Chế độ QR_QUICK_WITH_LOCATION: Xác thực vị trí */}
         {isLocationRequired && !shouldShowCompletionCard && !isTableInUse && (
-          <div className="px-4 pt-3 pb-1">
+          <div id="table-entry-auth-card" className="px-4 pt-3 pb-1">
             <TableLocationAuthCard
               tableLabel={tableLabel || "Bàn"}
               isLocating={isLocating}
@@ -545,7 +568,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
 
         {/* Chế độ PIN (hoặc Fallback từ GPS): Nhập mã PIN 6 số */}
         {showPinVerification && !shouldShowCompletionCard && !isTableInUse && (
-          <div className="px-4 pt-3 pb-1">
+          <div id="table-entry-auth-card" className="px-4 pt-3 pb-1">
             <TableVerificationCard
               tableLabel={tableLabel || "Bàn"}
               isVerifying={isVerifying}
@@ -553,6 +576,62 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
               onVerify={handleVerifySession}
               isVerified={false}
             />
+          </div>
+        )}
+
+        {/* Bàn chưa mở lượt phục vụ */}
+        {isTableUnopened && (
+          <div id="table-entry-auth-card" className="px-4 pt-3 pb-1">
+            <div className="p-3.5 rounded-2xl bg-[#FAFBFB] border border-[#E9ECEA] flex items-center justify-between gap-3 shadow-2xs animate-dialog-card-in">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-white border border-[#E9ECEA] text-[#55605C] flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-xs font-bold text-[#1D2522]">
+                    {tableLabel || "Bàn"} · Chưa mở lượt phục vụ
+                  </h3>
+                  <p className="text-[11px] text-[#55605C] mt-0.5 leading-relaxed">
+                    Vui lòng nhờ nhân viên mở bàn để bắt đầu gọi món.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleRetryResolve}
+                disabled={refreshing}
+                className="h-9 px-3 rounded-xl bg-white border border-[#E9ECEA] hover:bg-[#F7F8F7] text-xs font-bold text-[#1D725E] shrink-0 transition-colors disabled:opacity-50"
+              >
+                {refreshing ? "Đang kiểm tra..." : "Kiểm tra lại"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Quyền truy cập bàn đã hết hạn */}
+        {isGrantExpired && !shouldShowCompletionCard && !isTableInUse && (
+          <div id="table-entry-auth-card" className="px-4 pt-3 pb-1">
+            <div className="p-3.5 rounded-2xl bg-[#FEF6EE] border border-[#F9DBAF] flex items-center justify-between gap-3 shadow-2xs animate-dialog-card-in">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <AlertCircle className="w-5 h-5 text-[#B54708] shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <h3 className="text-xs font-bold text-[#B54708]">
+                    Đã hết thời hạn truy cập bàn
+                  </h3>
+                  <p className="text-[11px] text-[#8A4D00] mt-0.5 leading-relaxed">
+                    Vui lòng kiểm tra lại hoặc nhờ nhân viên hỗ trợ.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleRetryResolve}
+                disabled={refreshing}
+                className="h-9 px-3 rounded-xl bg-white border border-[#F9DBAF] hover:bg-[#FEF6EE] text-xs font-bold text-[#B54708] shrink-0 transition-colors disabled:opacity-50"
+              >
+                {refreshing ? "Đang kiểm tra..." : "Kiểm tra lại"}
+              </button>
+            </div>
           </div>
         )}
 
@@ -773,6 +852,9 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           isTableVerified={isTableVerified}
           isCheckoutPending={isCheckoutPending}
           isTakeaway={isTakeaway}
+          orderingAccess={orderingAccess}
+          effectiveTableEntryMode={effectiveMode}
+          requiresPinEntry={showPinVerification}
           onSelectItem={handleSelectItem}
         />
       )}
@@ -794,6 +876,11 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           storeName={resolution.store.name}
           qrCode={qrCode}
           isTableVerified={isTableVerified}
+          orderingAccess={orderingAccess}
+          effectiveTableEntryMode={effectiveMode}
+          requiresPinEntry={showPinVerification}
+          onRefreshTableStatus={handleRetryResolve}
+          isRefreshingTableStatus={refreshing}
           menuItems={menuItems}
           isDemo={false}
           onOrderConfirmed={handleOrderConfirmed}
@@ -810,6 +897,12 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
             if (input) {
               input.focus();
               input.scrollIntoView({ behavior: "smooth", block: "center" });
+              return;
+            }
+            const card = document.getElementById("table-entry-auth-card");
+            if (card) {
+              card.scrollIntoView({ behavior: "smooth", block: "center" });
+              card.querySelector<HTMLButtonElement>("button")?.focus();
             }
           }}
         />
@@ -833,6 +926,7 @@ const CustomerQRContainerContent: React.FC<CustomerQRContainerProps> = ({
           onRetryConnection={customerBillState.refetch}
           tableLabel={tableLabel || "Bàn"}
           storeName={resolution?.store.name}
+          orderingAccess={orderingAccess}
           onOrderMore={() => {
             setIsBillSheetOpen(false);
           }}

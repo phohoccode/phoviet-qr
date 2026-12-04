@@ -26,7 +26,13 @@ import {
   Loader2,
   Clock,
 } from "lucide-react";
-import type { MenuItem, OrderDetail } from "@contracts";
+import type {
+  MenuItem,
+  OrderDetail,
+  TableEntryMode,
+  TableOrderingAccess,
+} from "@contracts";
+import { resolveTableUnverifiedReason } from "../table-entry-state";
 import type {
   CustomerCartState,
   CustomerCartActions,
@@ -68,6 +74,11 @@ interface CartSheetProps {
   storeName?: string;
   qrCode?: string;
   isTableVerified?: boolean;
+  orderingAccess?: TableOrderingAccess;
+  effectiveTableEntryMode?: TableEntryMode;
+  requiresPinEntry?: boolean;
+  onRefreshTableStatus?: () => void;
+  isRefreshingTableStatus?: boolean;
   menuItems?: MenuItem[];
   onGoToVerifyTable?: () => void;
   isDemo?: boolean;
@@ -94,6 +105,11 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   tableLabel = "Bàn",
   qrCode = "",
   isTableVerified = false,
+  orderingAccess,
+  effectiveTableEntryMode,
+  requiresPinEntry,
+  onRefreshTableStatus,
+  isRefreshingTableStatus = false,
   menuItems = [],
   onGoToVerifyTable,
   isDemo = false,
@@ -111,11 +127,39 @@ export const CartSheet: React.FC<CartSheetProps> = ({
   // Khóa cuộn trang khi mở CartSheet (Drawer)
   useScrollLock(isOpen);
 
+  const unverifiedReason = resolveTableUnverifiedReason({
+    orderingAccess,
+    effectiveTableEntryMode,
+    requiresPinEntry,
+  });
+
+  const unverifiedErrorMessage =
+    unverifiedReason === "session_unopened"
+      ? "Bàn chưa mở lượt phục vụ. Vui lòng nhờ nhân viên mở bàn."
+      : unverifiedReason === "grant_expired"
+        ? "Quyền truy cập bàn đã hết hạn. Vui lòng kiểm tra lại hoặc nhờ nhân viên hỗ trợ."
+        : unverifiedReason === "admission_disabled"
+          ? "Quán đang tạm dừng nhận đơn tại bàn."
+          : unverifiedReason === "location_required"
+            ? "Vui lòng xác nhận vị trí tại quán trước khi gửi đơn."
+            : unverifiedReason === "verification_unavailable"
+              ? "Trạng thái bàn chưa sẵn sàng. Vui lòng kiểm tra lại trước khi gửi đơn."
+              : "Vui lòng nhập mã PIN bàn trước khi gửi đơn.";
+
+  const handleRefreshTable = () => {
+    if (onRefreshTableStatus) {
+      onRefreshTableStatus();
+    } else {
+      void cartActions?.refresh?.();
+    }
+  };
+
   // Hook xử lý checkout đặt món Dine-in / Takeaway được giữ tại CartSheet để giữ nguyên intent (F01)
   const checkout = useDineInCheckout({
     qrCode,
     isTableVerified,
     isTakeaway,
+    unverifiedMessage: unverifiedErrorMessage,
     prepareOrderDraft: cartActions?.prepareOrderDraft,
     clearCart: cartActions?.clearCart,
     refreshCart: cartActions?.refresh,
@@ -489,30 +533,60 @@ export const CartSheet: React.FC<CartSheetProps> = ({
               </div>
             )}
 
-            {/* Cảnh báo bàn chưa xác nhận trong chế độ Dine-in */}
-            {!isTakeaway && !isTableVerified && items.length > 0 && (
-              <div className="px-4 py-2 bg-[#FEF6EE] border-b border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <AlertCircle
-                    className="w-4 h-4 shrink-0 text-[#8A4D00]"
-                    aria-hidden="true"
-                  />
-                  <span>Cần nhập mã PIN bàn để gọi món.</span>
+            {/* Cảnh báo bàn chưa xác nhận / chưa mở lượt phục vụ trong chế độ Dine-in */}
+            {!isTakeaway &&
+              !isTableVerified &&
+              !isTableInUse &&
+              !isSessionClosed &&
+              items.length > 0 && (
+                <div className="px-4 py-2 bg-[#FEF6EE] border-b border-[#F9DBAF] text-xs text-[#8A4D00] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <AlertCircle
+                      className="w-4 h-4 shrink-0 text-[#8A4D00]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {unverifiedReason === "session_unopened"
+                        ? "Bàn chưa mở lượt phục vụ. Vui lòng nhờ nhân viên mở bàn."
+                        : unverifiedReason === "grant_expired"
+                          ? "Quyền truy cập bàn đã hết hạn. Vui lòng nhờ nhân viên hỗ trợ."
+                          : unverifiedReason === "admission_disabled"
+                            ? "Quán đang tạm dừng nhận đơn tại bàn."
+                            : unverifiedReason === "location_required"
+                              ? "Cần xác nhận vị trí tại quán để gọi món."
+                              : unverifiedReason === "verification_unavailable"
+                                ? "Trạng thái bàn chưa sẵn sàng để gọi món."
+                                : "Cần nhập mã PIN bàn để gọi món."}
+                    </span>
+                  </div>
+                  {unverifiedReason === "pin_required" ||
+                  unverifiedReason === "location_required"
+                    ? onGoToVerifyTable && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleAnimatedClose();
+                            onGoToVerifyTable();
+                          }}
+                          className="min-h-9 px-2.5 rounded-lg text-xs font-bold text-[#8A4D00] underline hover:bg-[#F9DBAF]/40 whitespace-nowrap shrink-0 inline-flex items-center"
+                        >
+                          {unverifiedReason === "location_required"
+                            ? "Xác nhận vị trí"
+                            : "Nhập mã PIN"}
+                        </button>
+                      )
+                    : unverifiedReason !== "admission_disabled" && (
+                        <button
+                          type="button"
+                          onClick={handleRefreshTable}
+                          disabled={isRefreshingTableStatus}
+                          className="min-h-9 px-2.5 rounded-lg text-xs font-bold text-[#8A4D00] underline hover:bg-[#F9DBAF]/40 whitespace-nowrap shrink-0 inline-flex items-center disabled:opacity-50"
+                        >
+                          Kiểm tra lại
+                        </button>
+                      )}
                 </div>
-                {onGoToVerifyTable && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleAnimatedClose();
-                      onGoToVerifyTable();
-                    }}
-                    className="min-h-9 px-2.5 rounded-lg text-xs font-bold text-[#8A4D00] underline hover:bg-[#F9DBAF]/40 whitespace-nowrap shrink-0 inline-flex items-center"
-                  >
-                    Nhập mã PIN
-                  </button>
-                )}
-              </div>
-            )}
+              )}
 
             {/* 2. Danh sách món & trạng thái cuộn mượt mà (Flat UI) */}
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-white">
@@ -529,12 +603,14 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     countdown={countdown}
                     submitAvailability={submitAvailability}
                     admissionMessage={admission?.message}
+                    unverifiedReason={unverifiedReason}
                     onConfirmPriceChanges={handleConfirmPriceChanges}
                     canConfirmPriceChanges={canConfirmPriceChanges}
                     onGoToVerifyTable={() => {
                       handleAnimatedClose();
                       onGoToVerifyTable?.();
                     }}
+                    onRefreshTableStatus={handleRefreshTable}
                   />
                 </div>
               )}
@@ -861,18 +937,56 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                     <span>Vui lòng chờ {countdown}s để thử lại</span>
                   </button>
                 ) : !isTakeaway && !isTableVerified ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleAnimatedClose();
-                      onGoToVerifyTable?.();
-                    }}
-                    className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#FEF6EE] hover:bg-[#FDE8D3] text-[#B54708] border border-[#F9DBAF] flex items-center justify-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B54708]"
-                    aria-label="Nhập mã PIN bàn để đặt món"
-                  >
-                    <span>Nhập mã PIN bàn để đặt món</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                  unverifiedReason === "admission_disabled" ? (
+                    <button
+                      type="button"
+                      disabled={true}
+                      className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#FAFBFB] text-[#A0A8A5] border border-[#E9ECEA] flex items-center justify-center gap-2 cursor-not-allowed"
+                      aria-label="Quán đang tạm dừng nhận đơn tại bàn"
+                    >
+                      <span>Quán đang tạm dừng nhận đơn</span>
+                    </button>
+                  ) : unverifiedReason === "pin_required" ||
+                    unverifiedReason === "location_required" ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleAnimatedClose();
+                        onGoToVerifyTable?.();
+                      }}
+                      className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#FEF6EE] hover:bg-[#FDE8D3] text-[#B54708] border border-[#F9DBAF] flex items-center justify-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B54708]"
+                      aria-label={
+                        unverifiedReason === "location_required"
+                          ? "Xác nhận vị trí bàn để đặt món"
+                          : "Nhập mã PIN bàn để đặt món"
+                      }
+                    >
+                      <span>
+                        {unverifiedReason === "location_required"
+                          ? "Xác nhận vị trí bàn để đặt món"
+                          : "Nhập mã PIN bàn để đặt món"}
+                      </span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleRefreshTable}
+                      disabled={isRefreshingTableStatus}
+                      className="w-full h-12 rounded-xl text-xs sm:text-sm font-bold bg-[#FEF6EE] hover:bg-[#FDE8D3] text-[#B54708] border border-[#F9DBAF] flex items-center justify-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B54708] disabled:opacity-60"
+                      aria-label="Kiểm tra lại trạng thái bàn"
+                    >
+                      <RefreshCw
+                        className={`w-4 h-4 ${isRefreshingTableStatus ? "animate-spin" : ""}`}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {isRefreshingTableStatus
+                          ? "Đang kiểm tra bàn..."
+                          : "Kiểm tra lại trạng thái bàn"}
+                      </span>
+                    </button>
+                  )
                 ) : isTakeaway ? (
                   <button
                     type="button"
