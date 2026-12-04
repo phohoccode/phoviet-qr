@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { PayOS } from "@payos/node";
-import { createCustomerOrder, getCustomerPayment, getTakeawayOrder, receivePayosWebhook, provisionPayment } from "@/server/payments/service";
+import { createCustomerOrder, getCustomerPayment, getTakeawayOrder, receivePayosWebhook, provisionPayment, syncCustomerPayosCancellation, renewCustomerPayment } from "@/server/payments/service";
 import { requestTakeawayCash, confirmTakeawayCash } from "@/server/payments/takeaway-cash";
 import { PayosGateway } from "@/server/payments/payos";
 import { paymentDatabase, paymentRpc } from "@/server/payments/database";
@@ -323,4 +323,44 @@ it("blocks new cash takeaway requests when store profile disables enableCashTake
   expect(
     await requestTakeawayCash(order.id, { requestId: randomUUID() }, g),
   ).toMatchObject({ id: order.id, cashPaymentRequested: true });
+});
+
+it("syncCustomerPayosCancellation cancels non-cash PayOS link orders for renewal while preserving cash-requested orders", async () => {
+  const { order: bankOrder, g: g1, intentId: intent1 } = await pending();
+  const ref1 = sql(`select provider_reference from public.payment_intents where id='${intent1}'`);
+  vi.spyOn(PayosGateway.prototype, "createPayment").mockResolvedValueOnce({
+    paymentLinkId: "0123456789abcdef0123456789abcdef",
+    checkoutUrl: "https://pay.payos.vn/web/0123456789abcdef0123456789abcdef",
+    qrPayload: "QR_TEST_1",
+    accountNumber: bankAccount,
+  });
+  await provisionPayment(intent1);
+
+  vi.spyOn(PayosGateway.prototype, "getPaymentStatus").mockResolvedValueOnce({
+    reference: ref1,
+    amountVnd: bankOrder.totalVnd,
+    paymentLinkId: "0123456789abcdef0123456789abcdef",
+    status: "CANCELLED",
+  });
+  const cancelled = await syncCustomerPayosCancellation(intent1, g1);
+  expect(cancelled).toMatchObject({ id: bankOrder.id, status: "cancelled", paymentStatus: "expired" });
+  const renewed = await renewCustomerPayment(intent1, g1);
+  expect(renewed.id).not.toBe(bankOrder.id);
+  expect(renewed.status).toBe("pending_payment");
+
+  // Cash-requested order must remain pending_payment even if PayOS link is observed CANCELLED
+  const { order: cashOrder, g: g2, intentId: intent2 } = await pending();
+  vi.spyOn(PayosGateway.prototype, "createPayment").mockResolvedValueOnce({
+    paymentLinkId: "fedcba9876543210fedcba9876543210",
+    checkoutUrl: "https://pay.payos.vn/web/fedcba9876543210fedcba9876543210",
+    qrPayload: "QR_TEST_2",
+    accountNumber: bankAccount,
+  });
+  await provisionPayment(intent2);
+  await requestTakeawayCash(cashOrder.id, { requestId: randomUUID() }, g2);
+  const preserved = await syncCustomerPayosCancellation(intent2, g2);
+  expect(preserved).toMatchObject({ id: cashOrder.id, status: "pending_payment", cashPaymentRequested: true });
+  // Even direct reconcile-triggered cancel_provider must keep cash-requested order intact
+  expect(await paymentRpc("p4_cancel_provider_payment", { input: { intentId: intent2, channelHash: hashSecret("TEST_ONLY") } })).toMatchObject({ ok: true, cancelled: false });
+  expect(await getTakeawayOrder(cashOrder.id, g2, false)).toMatchObject({ id: cashOrder.id, status: "pending_payment", cashPaymentRequested: true });
 });

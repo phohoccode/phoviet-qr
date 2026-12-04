@@ -144,6 +144,67 @@ export async function renewCustomerPayment(id: string, context: GuestRequestCont
   }));
 }
 
+/**
+ * Verifies with PayOS whether a pending takeaway payment link was explicitly cancelled
+ * on the provider page (e.g. customer returned via cancelUrl) and transitions the
+ * unpaid, non-cash order cleanly to cancelled/expired instead of leaving a dead QR/link.
+ */
+export async function syncCustomerPayosCancellation(
+  id: string,
+  context: GuestRequestContext,
+): Promise<OrderDetail> {
+  const validatedId = validate(orderId, id);
+  const payment = await getCustomerPayment(validatedId, context);
+
+  if (payment.status === "pending" && !payment.cashPaymentRequested) {
+    const storeId = await resolveIntentStoreId(validatedId);
+    const env = storeId ? await resolvePaymentConfigForStore(storeId) : paymentConfig();
+    const scope = payosChannelMeta(env);
+    try {
+      const inspection = await paymentRpc<{
+        reference: string;
+        hasInstructions: boolean;
+        pending: boolean;
+      }>("p4_payment_execute", {
+        action: "inspect",
+        input: { intentId: validatedId, ...scope },
+      });
+
+      if (inspection.pending && inspection.hasInstructions && inspection.reference) {
+        const remote = await new PayosGateway(env).getPaymentStatus(inspection.reference);
+        if (remote.reference === inspection.reference) {
+          if (remote.status === "CANCELLED") {
+            await paymentRpc("p4_cancel_provider_payment", {
+              input: { intentId: validatedId, ...scope },
+            });
+          } else {
+            await paymentRpc("p4_payment_execute", {
+              action: "observe",
+              input: { intentId: validatedId, status: remote.status, ...scope },
+            });
+          }
+        }
+      }
+    } catch {
+      // Transient provider errors must not fail returning the authoritative DB order snapshot.
+    }
+  }
+
+  let value: unknown;
+  try {
+    value = await paymentRpc("p4_payment_execute", {
+      action: "order",
+      input: { intentId: validatedId, includePickup: false, ...proof(context) },
+    });
+  } catch (error) {
+    if (error instanceof ApiFault && error.code === "RESOURCE_NOT_FOUND") {
+      throw new OrderFault("ORDER_NOT_FOUND");
+    }
+    throw error;
+  }
+  return validate(orderResponse, value);
+}
+
 export async function provisionPayment(intentId: string, configOverride?: PayosStoreConfig) {
   const resolvedStoreId = configOverride ? null : await resolveIntentStoreId(intentId);
   const env = configOverride ?? (resolvedStoreId ? await resolvePaymentConfigForStore(resolvedStoreId) : paymentConfig());
@@ -340,10 +401,16 @@ async function reconcileChannel(env: PayosStoreConfig, processEvents: boolean) {
       if (hasInstructions) {
         try {
           const remote = await new PayosGateway(env).getPaymentStatus(reference);
-          await paymentRpc("p4_payment_execute", {
-            action: "observe",
-            input: { intentId, status: remote.status, ...scope },
-          });
+          if (remote.status === "CANCELLED") {
+            await paymentRpc("p4_cancel_provider_payment", {
+              input: { intentId, ...scope },
+            });
+          } else {
+            await paymentRpc("p4_payment_execute", {
+              action: "observe",
+              input: { intentId, status: remote.status, ...scope },
+            });
+          }
         } catch {
           /* Retain pending; the next scheduled run queries again. */
         }

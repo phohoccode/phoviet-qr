@@ -16,9 +16,10 @@
  * - Hỗ trợ đầy đủ màn hình tải, lỗi 403/404/410/mất mạng.
  */
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useOrderTrackingSnapshot } from "@/features/realtime/use-order-tracking-snapshot";
+import { syncCustomerPayosCancellation } from "@/features/orders/api-client";
 import { useRouter } from "next/navigation";
 import {
   XCircle,
@@ -53,6 +54,7 @@ export interface OrderTrackingViewProps {
   orderId: string;
   qrCode?: string;
   enableCashTakeaway?: boolean;
+  returnedFromPayosCancel?: boolean;
   initialOrder?: OrderDetail | null;
   isDemo?: boolean;
   demoStatus?: OrderStatus;
@@ -160,6 +162,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   orderId,
   qrCode,
   enableCashTakeaway = true,
+  returnedFromPayosCancel = false,
   initialOrder = null,
   onRetryConnection,
   className = "",
@@ -174,6 +177,53 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
     errorCode,
     loadOrder,
   } = tracking;
+  const syncedPayosCancelIntentRef = useRef<string | null>(null);
+  const [cancelledFromPayosOrderId, setCancelledFromPayosOrderId] = useState<
+    string | null
+  >(null);
+
+  const takeawayIntentId =
+    order?.type === "takeaway" && order.payment.kind === "takeaway"
+      ? order.payment.intentId
+      : null;
+  const shouldSyncPayosCancel = Boolean(
+    returnedFromPayosCancel &&
+      order &&
+      order.type === "takeaway" &&
+      order.status === "pending_payment" &&
+      order.payment.kind === "takeaway" &&
+      order.payment.status === "pending" &&
+      !order.cashPaymentRequested &&
+      !order.payment.cashPaymentRequested &&
+      takeawayIntentId,
+  );
+
+  useEffect(() => {
+    if (!shouldSyncPayosCancel || !takeawayIntentId) return;
+    if (syncedPayosCancelIntentRef.current === takeawayIntentId) return;
+    syncedPayosCancelIntentRef.current = takeawayIntentId;
+
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const synced = await syncCustomerPayosCancellation(
+          takeawayIntentId,
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
+        if (synced.status === "cancelled") {
+          setCancelledFromPayosOrderId(synced.id);
+        }
+        await loadOrder(true);
+      } catch {
+        // Ignore transient failure; normal polling remains active.
+      }
+    })();
+
+    return () => {
+      controller.abort();
+    };
+  }, [shouldSyncPayosCancel, takeawayIntentId, loadOrder]);
 
   // Đồng bộ trạng thái đơn hàng sang sessionStorage và broadcast cho các màn hình khác
   useEffect(() => {
@@ -270,6 +320,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         order={order}
         qrCode={qrCode}
         enableCashTakeaway={enableCashTakeaway}
+        cancelledByPayos={cancelledFromPayosOrderId === order.id}
         connectionState={tracking.connectionState}
         onRetryConnection={onRetryConnection}
         onCheckStatus={() => loadOrder(true)}

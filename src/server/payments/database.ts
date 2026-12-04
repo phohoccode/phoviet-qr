@@ -6,7 +6,7 @@ import { getServiceRoleSupabaseClient } from "@/server/supabase/service-role";
 export function paymentDatabase() {
   return getServiceRoleSupabaseClient(15000);
 }
-export async function paymentRpc<T>(name: "p4_checkout" | "p4_ingest" | "p4_process" | "p4_payment_execute" | "p4_renew_payment" | "b02_cash_execute", args: Record<string, unknown>): Promise<T> {
+export async function paymentRpc<T>(name: "p4_checkout" | "p4_ingest" | "p4_process" | "p4_payment_execute" | "p4_renew_payment" | "p4_cancel_provider_payment" | "b02_cash_execute", args: Record<string, unknown>): Promise<T> {
   const { data, error } = await paymentDatabase().rpc(name, args);
   if (error || !data || typeof data !== "object") throw new OrderFault("INTERNAL_ERROR");
   if (data.error) {

@@ -570,6 +570,37 @@ it('aborts payment-instruction polling and ignores a late result after unmount',
   expect(vi.getTimerCount()).toBe(0);
 });
 
+it('clears cached QR instructions and stops polling when cash payment is requested', async () => {
+  vi.useFakeTimers();
+  const initialEmpty = {
+    ...paymentOrder,
+    payment: { ...paymentOrder.payment!, checkoutUrl: null, qrPayload: null },
+  };
+  host.paymentGet.mockResolvedValueOnce({
+    ...initialEmpty.payment!,
+    checkoutUrl: 'https://pay.payos.vn/web/cached',
+    qrPayload: 'CACHED_QR',
+  });
+  let current = initialEmpty;
+  const Harness = () => useTakeawayPayment({ order: current, onCheckStatus: vi.fn() });
+  render(Harness);
+  await flush();
+  expect(render(Harness).checkoutUrl).toBe('https://pay.payos.vn/web/cached');
+  expect(render(Harness).qrPayload).toBe('CACHED_QR');
+
+  host.paymentGet.mockClear();
+  current = {
+    ...initialEmpty,
+    cashPaymentRequested: true,
+    payment: { ...initialEmpty.payment!, cashPaymentRequested: true, checkoutUrl: null, qrPayload: null },
+  };
+  const updated = render(Harness);
+  await flush();
+  expect(updated.checkoutUrl).toBeNull();
+  expect(updated.qrPayload).toBeNull();
+  expect(host.paymentGet).not.toHaveBeenCalled();
+});
+
 it('checks expiry once per payment deadline even when the parent recreates its callback', async () => {
   vi.useFakeTimers();
   const expired = vi.fn();

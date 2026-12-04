@@ -8,6 +8,9 @@ export const getCustomerOrderTracking = (id: string, signal?: AbortSignal): Prom
 export const renewCustomerPayment = (intentId: string, signal?: AbortSignal): Promise<OrderDetail> =>
   menuRequest(`/api/public/payments/${encodeURIComponent(intentId)}/renew`, "POST", undefined,
     signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000));
+export const syncCustomerPayosCancellation = (intentId: string, signal?: AbortSignal): Promise<OrderDetail> =>
+  menuRequest(`/api/public/payments/${encodeURIComponent(intentId)}/sync-cancel`, "POST", undefined,
+    signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000));
 export const getCustomerPayment = (intentId: string, signal?: AbortSignal, retryProvision = false): Promise<TakeawayPaymentViewState> =>
   menuRequest(
     `/api/public/payments/${encodeURIComponent(intentId)}`,

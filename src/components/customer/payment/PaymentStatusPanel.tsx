@@ -40,6 +40,7 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
   errorMessage,
   className = "",
   isCashWaiting = false,
+  cancelledByPayos = false,
 }) => {
   switch (status) {
     case "pending_payment":
@@ -191,12 +192,25 @@ export const PaymentStatusPanel: React.FC<PaymentStatusPanelProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <span className="text-xs font-bold text-[#B42318] uppercase tracking-wide block">
-                Mã thanh toán đã hết hạn
+                {cancelledByPayos
+                  ? "Giao dịch PayOS đã bị hủy"
+                  : "Mã thanh toán đã hết hạn"}
               </span>
               <p className="text-xs text-[#B42318] mt-1 leading-relaxed">
-                Đơn hàng{" "}
-                <span className="font-bold">chưa được gửi đến bếp</span>. Vui
-                lòng không chuyển khoản vào mã cũ và tạo yêu cầu thanh toán mới.
+                {cancelledByPayos ? (
+                  <>
+                    Bạn đã hủy thanh toán trên PayOS nên đơn hàng{" "}
+                    <span className="font-bold">chưa được gửi đến bếp</span>.
+                    Vui lòng làm mới mã thanh toán nếu muốn đặt lại.
+                  </>
+                ) : (
+                  <>
+                    Đơn hàng{" "}
+                    <span className="font-bold">chưa được gửi đến bếp</span>. Vui
+                    lòng không chuyển khoản vào mã cũ và tạo yêu cầu thanh toán
+                    mới.
+                  </>
+                )}
               </p>
             </div>
           </div>

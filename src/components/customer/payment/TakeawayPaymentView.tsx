@@ -46,6 +46,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
   onBackToMenu,
   onTrackOrder,
   enableCashTakeaway = true,
+  cancelledByPayos = false,
   className = "",
 }) => {
   const {
@@ -85,8 +86,13 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
     (currentOrder.payment as { cashPaymentRequested?: boolean } | undefined)
       ?.cashPaymentRequested,
   );
-  const [userChoice, setUserChoice] = useState<"payos" | "cash" | null>(null);
-  const paymentMode = userChoice ?? (isCashRequested ? "cash" : "payos");
+  const [cashRequestedOrderId, setCashRequestedOrderId] = useState<
+    string | null
+  >(null);
+  const paymentMode =
+    isCashRequested || cashRequestedOrderId === currentOrder.id
+      ? "cash"
+      : "payos";
   const [isRequestingCash, setIsRequestingCash] = useState(false);
   const [cashRequestError, setCashRequestError] = useState<string | null>(null);
 
@@ -108,7 +114,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
       await requestTakeawayCashPayment(currentOrder.id, {
         requestId: crypto.randomUUID(),
       });
-      setUserChoice("cash");
+      setCashRequestedOrderId(currentOrder.id);
       await handleCheckStatus();
     } catch (err: unknown) {
       setCashRequestError(
@@ -223,6 +229,7 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                 (effectiveStatus === "pending_payment" ||
                   effectiveStatus === "verifying")
               }
+              cancelledByPayos={cancelledByPayos}
               ticketNo={currentOrder.ticketNo}
               onCheckStatus={handleRetryStatus}
               onRetry={handleExpiredRefresh}
@@ -323,18 +330,13 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                 </div>
 
                 {!isExpiredLocal && effectiveStatus !== "expired" && (
-                  <div className="pt-2 text-center border-t border-[#E9ECEA]">
-                    <button
-                      type="button"
-                      onClick={() => setUserChoice("payos")}
-                      className="min-h-[44px] px-3 rounded-xl text-xs font-semibold text-[#026AA2] hover:text-[#025684] hover:bg-[#F0F9FF] inline-flex items-center gap-1.5 transition-colors"
-                    >
-                      <ArrowLeft
-                        className="w-3.5 h-3.5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>Quay lại thanh toán bằng VietQR</span>
-                    </button>
+                  <div className="pt-2.5 border-t border-[#E9ECEA] text-center space-y-1">
+                    <p className="text-[11px] font-medium text-[#55605C] leading-relaxed">
+                      Đơn hàng này đã chuyển sang thanh toán tiền mặt tại quầy.
+                    </p>
+                    <p className="text-[11px] text-[#727B77] leading-relaxed">
+                      Nếu muốn đổi sang chuyển khoản VietQR, vui lòng quay lại thực đơn để tạo đơn mới.
+                    </p>
                   </div>
                 )}
               </div>
@@ -346,7 +348,11 @@ export const TakeawayPaymentView: React.FC<TakeawayPaymentViewProps> = ({
                   qrPayload={qrPayload}
                   checkoutUrl={checkoutUrl}
                   expiresAt={expiresAt}
-                  isExpired={isExpiredLocal || activeStatus === "expired"}
+                  isExpired={
+                    isExpiredLocal ||
+                    activeStatus === "expired" ||
+                    currentOrder.status === "cancelled"
+                  }
                   isOffline={isOffline}
                   onExpired={handleExpiredTrigger}
                 />

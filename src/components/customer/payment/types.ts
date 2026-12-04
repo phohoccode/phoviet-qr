@@ -49,6 +49,7 @@ export interface PaymentStatusPanelProps {
   errorMessage?: string | null;
   className?: string;
   isCashWaiting?: boolean;
+  cancelledByPayos?: boolean;
 }
 
 import type { ConnectionViewState } from '@/components/realtime';
@@ -66,6 +67,7 @@ export interface TakeawayPaymentViewProps {
   onBackToMenu?: () => void;
   onTrackOrder?: (orderId: string) => void;
   enableCashTakeaway?: boolean;
+  cancelledByPayos?: boolean;
   className?: string;
 }
 

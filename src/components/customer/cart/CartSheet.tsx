@@ -359,7 +359,10 @@ export const CartSheet: React.FC<CartSheetProps> = ({
     checkout.confirmedOrder &&
     checkout.confirmedOrder.type === "takeaway" &&
     (checkout.confirmedOrder.status === "pending_payment" ||
-      checkout.confirmedOrder.status === "payment_exception");
+      checkout.confirmedOrder.status === "payment_exception" ||
+      (checkout.confirmedOrder.status === "cancelled" &&
+        checkout.confirmedOrder.payment.kind === "takeaway" &&
+        checkout.confirmedOrder.payment.status === "expired"));
 
   const isConfirmedOrderView =
     checkout.status === "confirmed" &&

@@ -108,7 +108,7 @@ describe('CASH UI U02: Acceptance & Regression Suite', () => {
       expect(html).not.toContain('Chọn tiền mặt');
     });
 
-    it('khi đơn đã yêu cầu tiền mặt, hiển thị rõ ràng thông điệp chờ chủ quán xác nhận', () => {
+    it('khi đơn đã yêu cầu tiền mặt, hiển thị rõ ràng thông điệp chờ chủ quán xác nhận và khóa không cho quay lại VietQR', () => {
       const html = renderToStaticMarkup(
         React.createElement(TakeawayPaymentView, {
           order: mockCashRequestedOrder,
@@ -120,6 +120,39 @@ describe('CASH UI U02: Acceptance & Regression Suite', () => {
       expect(html).toContain('Đang chờ thu ngân xác nhận tiền mặt');
       expect(html).toContain('Tôi đã trả tiền mặt');
       expect(html).toContain('29.000 đ');
+      expect(html).not.toContain('Quay lại thanh toán bằng VietQR');
+      expect(html).toContain('Đơn hàng này đã chuyển sang thanh toán tiền mặt tại quầy.');
+      expect(html).not.toContain('Đang tạo mã VietQR...');
+    });
+
+    it('khi PayOS hủy giao dịch (cancelledByPayos=true), hiển thị thông báo hủy và không kẹt loading QR', () => {
+      const cancelledByPayosOrder: OrderDetail = {
+        ...mockPendingOrder,
+        status: 'cancelled',
+        paymentStatus: 'expired',
+        payment: {
+          kind: 'takeaway',
+          intentId: 'intent-cancel-1',
+          status: 'expired',
+          statusLabel: 'Thanh toán hết hạn',
+          intentStatus: 'expired',
+          amountVnd: 29000,
+          currency: 'VND',
+          updatedAt: '2026-10-30T09:50:00Z',
+          expiresAt: '2026-10-30T10:00:00Z',
+          reconciliationRequired: false,
+        },
+      };
+      const html = renderToStaticMarkup(
+        React.createElement(TakeawayPaymentView, {
+          order: cancelledByPayosOrder,
+          qrCode: 'TAKEAWAY_QR',
+          cancelledByPayos: true,
+        })
+      );
+      expect(html).toContain('Giao dịch PayOS đã bị hủy');
+      expect(html).toContain('Làm mới mã thanh toán');
+      expect(html).not.toContain('Đang tạo mã VietQR...');
     });
 
     it('tuyệt đối KHÔNG có nút cho phép khách tự xác nhận "Đã nhận tiền mặt" (PAID guard)', () => {

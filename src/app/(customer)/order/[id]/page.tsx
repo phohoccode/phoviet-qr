@@ -4,7 +4,7 @@ import { isCashTakeawayEnabledForOrder } from '@/server/stores/profile';
 
 interface OrderTrackingPageProps {
   params: Promise<{ id: string }>;
-  searchParams?: Promise<{ qrCode?: string }>;
+  searchParams?: Promise<{ qrCode?: string; cancel?: string; status?: string; payment?: string }>;
 }
 
 export const metadata: Metadata = {
@@ -29,6 +29,10 @@ export default async function OrderTrackingPage({
   const { id } = await params;
   const query = await searchParams;
   const qrCode = query?.qrCode;
+  const returnedFromPayosCancel =
+    query?.cancel?.toLowerCase() === 'true' ||
+    query?.status?.toUpperCase() === 'CANCELLED' ||
+    query?.payment === 'cancelled';
   const enableCashTakeaway = await isCashTakeawayEnabledForOrder(id);
 
   return (
@@ -37,6 +41,7 @@ export default async function OrderTrackingPage({
         orderId={id}
         qrCode={qrCode}
         enableCashTakeaway={enableCashTakeaway}
+        returnedFromPayosCancel={returnedFromPayosCancel}
       />
     </main>
   );

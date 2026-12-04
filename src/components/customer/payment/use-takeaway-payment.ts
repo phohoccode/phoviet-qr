@@ -26,10 +26,26 @@ export function useTakeawayPayment({
   const [storedPayment, setCurrentPayment] = useState<TakeawayPaymentViewState | TakeawayPaymentDetails | null>(initialPayment);
   const [instructionPayment, setInstructionPayment] = useState<TakeawayPaymentViewState | TakeawayPaymentDetails | null>(null);
   const basePayment = usesParentSnapshot ? initialPayment : storedPayment;
-  const currentPayment = instructionPayment && instructionPayment.intentId && basePayment?.intentId === instructionPayment.intentId && basePayment.expiresAt === instructionPayment.expiresAt &&
-    !('qrPayload' in basePayment && basePayment.qrPayload) && !('checkoutUrl' in basePayment && basePayment.checkoutUrl) && (!basePayment.status || basePayment.status === 'pending')
-    ? instructionPayment
-    : basePayment;
+  const isCashRequestedFromBase = Boolean(
+    (currentOrder.type === 'takeaway' &&
+      (currentOrder.cashPaymentRequested ||
+        currentOrder.paymentMethod === 'cash')) ||
+      (basePayment &&
+        'cashPaymentRequested' in basePayment &&
+        basePayment.cashPaymentRequested),
+  );
+  const currentPayment =
+    !isCashRequestedFromBase &&
+    currentOrder.status === 'pending_payment' &&
+    instructionPayment &&
+    instructionPayment.intentId &&
+    basePayment?.intentId === instructionPayment.intentId &&
+    basePayment.expiresAt === instructionPayment.expiresAt &&
+    !('qrPayload' in basePayment && basePayment.qrPayload) &&
+    !('checkoutUrl' in basePayment && basePayment.checkoutUrl) &&
+    (!basePayment.status || basePayment.status === 'pending')
+      ? instructionPayment
+      : basePayment;
   const [deniedOrderId, setDeniedOrderId] = useState<string | null>(null);
   const [expiredScope, setExpiredScope] = useState<string | null>(() => (
     initialPayment?.status === 'expired' ? paymentScope(initialPayment, initialOrder.id) : null
@@ -83,7 +99,9 @@ export function useTakeawayPayment({
   const baseStatus = externalUiStatus || (usesParentSnapshot ? projectedStatus : internalStatus);
   const activeStatus: PaymentUiStatus = projectedStatus === 'review_required' || projectedStatus === 'paid'
     ? projectedStatus
-    : isExpiredLocal || projectedStatus === 'expired' || baseStatus === 'expired' ? 'expired' : baseStatus;
+    : isExpiredLocal || projectedStatus === 'expired' || baseStatus === 'expired' || currentOrder.status === 'cancelled'
+      ? 'expired'
+      : baseStatus;
   const [renewalError, setRenewalError] = useState<string | null>(null);
   const [renewalReviewRequired, setRenewalReviewRequired] = useState(false);
 
@@ -100,6 +118,8 @@ export function useTakeawayPayment({
   const paymentIntentId = currentPayment?.intentId ?? null;
   const needsPaymentInstructions = Boolean(
     paymentIntentId &&
+    currentOrder.status === 'pending_payment' &&
+    !isCashRequestedFromBase &&
     currentPayment?.status === 'pending' &&
     !qrPayload &&
     !checkoutUrl,
@@ -154,6 +174,13 @@ export function useTakeawayPayment({
       setManualCheckNotice(null);
       if (fresh.payment?.kind === 'takeaway') {
         setCurrentPayment(fresh.payment);
+        if (
+          fresh.payment.cashPaymentRequested ||
+          (fresh.type === 'takeaway' && fresh.cashPaymentRequested) ||
+          fresh.status !== 'pending_payment'
+        ) {
+          setInstructionPayment(null);
+        }
         if (fresh.payment.status === 'expired') {
           setExpiredScope(paymentScope(fresh.payment, fresh.id));
           setInternalStatus('expired');
