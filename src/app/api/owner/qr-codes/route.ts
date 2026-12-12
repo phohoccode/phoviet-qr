@@ -4,6 +4,7 @@ import { apiSuccess, noQuery, checkOrigin, readJson } from "@/server/security/ap
 import { requireApiOwner } from "@/server/security/owner";
 import { listManagedQrCodes, writeOwnerQr } from "@/server/qr/service";
 import { writeQrInput } from "@/lib/validations/table-qr";
+import { scheduleRealtimeOutboxFlush } from "@/server/realtime/outbox-publisher";
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   try {
@@ -17,6 +18,8 @@ export async function POST(request: NextRequest) {
     const owner = await requireApiOwner();
     checkOrigin(request); noQuery(request);
     const input = await readJson(request, writeQrInput);
-    return apiSuccess(await writeOwnerQr(owner, input), input.action === "create" ? 201 : 200);
+    const result = await writeOwnerQr(owner, input);
+    scheduleRealtimeOutboxFlush();
+    return apiSuccess(result, input.action === "create" ? 201 : 200);
   } catch (error) { return tableQrFailure(error); }
 }

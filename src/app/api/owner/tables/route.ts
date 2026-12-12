@@ -12,6 +12,7 @@ import { requireApiOwner } from "@/server/security/owner";
 import { tablesQuery } from "@/lib/validations/table-sessions";
 import { listManagedTables, createTable } from "@/server/tables/service";
 import { createTableInput } from "@/lib/validations/table-qr";
+import { scheduleRealtimeOutboxFlush } from "@/server/realtime/outbox-publisher";
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   try {
@@ -29,6 +30,8 @@ export async function POST(request: NextRequest) {
   try {
     const owner = await requireApiOwner();
     checkOrigin(request); noQuery(request);
-    return apiSuccess(await createTable(owner, await readJson(request, createTableInput)), 201);
+    const created = await createTable(owner, await readJson(request, createTableInput));
+    scheduleRealtimeOutboxFlush();
+    return apiSuccess(created, 201);
   } catch (error) { return tableQrFailure(error); }
 }

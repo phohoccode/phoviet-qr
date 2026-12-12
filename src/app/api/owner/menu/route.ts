@@ -6,6 +6,7 @@ import { createMenuItem, fetchOwnerMenu } from "@/server/menu/service";
 import { menuFailure } from "@/server/menu/database";
 import { after } from "next/server";
 import { cleanupMenuImages } from "@/server/menu/storage";
+import { scheduleRealtimeOutboxFlush } from "@/server/realtime/outbox-publisher";
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   try {
@@ -21,6 +22,8 @@ export async function POST(request: NextRequest) {
   try {
     checkOrigin(request); noQuery(request);
     const owner = await requireApiOwner();
-    return apiSuccess(await createMenuItem(owner, await readJson(request, createMenuItemInput)), 201);
+    const created = await createMenuItem(owner, await readJson(request, createMenuItemInput));
+    scheduleRealtimeOutboxFlush();
+    return apiSuccess(created, 201);
   } catch (error) { return menuFailure(error); }
 }

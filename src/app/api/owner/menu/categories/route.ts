@@ -4,6 +4,7 @@ import { requireApiOwner } from "@/server/security/owner";
 import { createCategoryInput } from "@/lib/validations/menu";
 import { createCategory, fetchCategories } from "@/server/menu/service";
 import { menuFailure } from "@/server/menu/database";
+import { scheduleRealtimeOutboxFlush } from "@/server/realtime/outbox-publisher";
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   try { noQuery(request); return apiSuccess(await fetchCategories(await requireApiOwner())); }
@@ -13,6 +14,8 @@ export async function POST(request: NextRequest) {
   try {
     checkOrigin(request); noQuery(request);
     const owner = await requireApiOwner();
-    return apiSuccess(await createCategory(owner, await readJson(request, createCategoryInput)), 201);
+    const created = await createCategory(owner, await readJson(request, createCategoryInput));
+    scheduleRealtimeOutboxFlush();
+    return apiSuccess(created, 201);
   } catch (error) { return menuFailure(error); }
 }

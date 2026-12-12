@@ -5,18 +5,23 @@ import { requireApiOwner } from "@/server/security/owner";
 import { updateTableInput } from "@/lib/validations/table-qr";
 import { updateTable } from "@/server/tables/service";
 import { archiveResource } from "@/server/menu/hotfix";
+import { scheduleRealtimeOutboxFlush } from "@/server/realtime/outbox-publisher";
 export const runtime = "nodejs";
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     checkOrigin(request); noQuery(request);
     const owner = await requireApiOwner();
-    return apiSuccess(await archiveResource(owner, "table", (await params).id));
+    const archived = await archiveResource(owner, "table", (await params).id);
+    scheduleRealtimeOutboxFlush();
+    return apiSuccess(archived);
   } catch (error) { return tableQrFailure(error); }
 }
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const owner = await requireApiOwner();
     checkOrigin(request); noQuery(request);
-    return apiSuccess(await updateTable(owner, (await params).id, await readJson(request, updateTableInput)));
+    const updated = await updateTable(owner, (await params).id, await readJson(request, updateTableInput));
+    scheduleRealtimeOutboxFlush();
+    return apiSuccess(updated);
   } catch (error) { return tableQrFailure(error); }
 }

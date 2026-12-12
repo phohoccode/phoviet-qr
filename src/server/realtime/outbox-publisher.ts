@@ -52,3 +52,19 @@ export function scheduleRealtimeOutboxFlush(): void {
     void flushRealtimeOutbox();
   }
 }
+
+/**
+ * Chạy một tác vụ nền (ví dụ provisionPayment trong next/server after) và
+ * đẩy ngay các bản ghi outbox_events phát sinh sau khi tác vụ kết thúc.
+ */
+export async function runWithRealtimeOutboxFlush(
+  task: () => Promise<unknown>,
+): Promise<void> {
+  try {
+    await task();
+  } finally {
+    if (!process.env.VITEST) {
+      await flushRealtimeOutbox();
+    }
+  }
+}
