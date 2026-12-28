@@ -1,0 +1,77 @@
+name: Bug Report
+description: Report a reproducible bug in Phở Việt QR Ordering
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug!
+        **Security note:** Never paste API keys, passwords, Supabase tokens, payOS credentials, webhook signatures, or real customer data. For security vulnerabilities, see `SECURITY.md`.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Customer QR Ordering (/q/[code], /order/[id])
+        - Owner Dashboard (/dashboard)
+        - Kitchen Display System (/kitchen/display)
+        - Platform Admin Console (/admin)
+        - Payments / payOS / VietQR
+        - Realtime / Web Push / Audio
+        - Image Upload / Storage
+        - Database / Supabase Migrations
+        - Deployment (Cloudflare Workers / Docker / VPS)
+        - Documentation
+    validations:
+      required: true
+
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime / Deployment Target
+      options:
+        - Cloudflare Workers (vinext)
+        - Next.js local dev (npm run dev)
+        - Docker standalone (Node.js)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: Clear summary of what happened and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment Details
+      description: Node.js version, browser/device, OS, commit SHA or tag (omit all secrets).
+      placeholder: |
+        - Node: v22.x
+        - OS / Device:
+        - Browser:
+        - Commit / Tag:
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized Logs or Screenshots
+      description: Paste only redacted error codes/correlation IDs or screenshots without personal/payment data.
+      render: text
