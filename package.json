@@ -26,7 +26,11 @@
     "supabase:stop": "supabase stop",
     "db:migrate": "supabase migration up --local",
     "db:seed": "node supabase/seed-local.mjs",
-    "push:worker:dev": "node scripts/push-dispatch-worker-local.mjs"
+    "push:worker:dev": "node scripts/push-dispatch-worker-local.mjs",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "@next/env": "16.4.6",
@@ -34,29 +38,38 @@
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
     "@types/qrcode": "^1.5.6",
+    "@vinext/cloudflare": "^1.5.1",
     "browser-image-compression": "^2.0.2",
     "lucide-react": "1.61.0",
     "next": "16.4.6",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
     "server-only": "0.0.1",
     "sharp": "0.35.5",
+    "vinext": "^1.4.9",
     "web-push": "3.6.7",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "22.20.5",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/web-push": "3.6.4",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.4.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "playwright": "1.64.1",
     "supabase": "2.121.0",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
+    "vite": "^8.4.6",
     "vitest": "5.0.5"
-  }
+  },
+  "type": "module"
 }

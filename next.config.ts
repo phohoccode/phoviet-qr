@@ -2,8 +2,9 @@ import type { NextConfig } from "next";
 import { securityHeaderRules } from "./src/config/security-headers";
 
 const nextConfig: NextConfig = {
-  // Emit the minimal production server bundle consumed by the Docker image.
-  output: "standalone",
+  // Emit the minimal production server bundle consumed by the Docker image
+  // (skipped when building for Cloudflare Workers via vinext).
+  ...(process.env.VINEXT_CLOUDFLARE_BUILD === "1" ? {} : { output: "standalone" }),
   poweredByHeader: false,
   experimental: {
     optimizePackageImports: ["lucide-react"],

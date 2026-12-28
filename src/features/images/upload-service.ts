@@ -115,13 +115,13 @@ export async function uploadOptimizedImage({
     signal,
   });
 
-  const payload: ApiResponse<{
+  const payload = (await response.json().catch(() => null)) as ApiResponse<{
     url: string;
     storagePath?: string;
     expiresAt?: string;
     logoUrl?: string;
     imageUrl?: string;
-  }> | null = await response.json().catch(() => null);
+  }> | null;
 
   if (!response.ok || !payload || payload.error !== null || !payload.data?.url) {
     throw new MenuApiError(

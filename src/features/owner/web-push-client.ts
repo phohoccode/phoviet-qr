@@ -179,7 +179,15 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
         };
       }
 
-      const payload = await res.json().catch(() => null);
+      const payload = (await res.json().catch(() => null)) as {
+        error?: { message?: string };
+        data?: {
+          publicKey?: string;
+          enabled?: boolean;
+          keyId?: string;
+          configurationMessage?: string;
+        };
+      } | null;
       if (!res.ok || payload?.error) {
         return {
           configured: false,
@@ -217,7 +225,9 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
       });
 
       if (!res.ok) return null;
-      const payload = await res.json().catch(() => null);
+      const payload = (await res.json().catch(() => null)) as {
+        data?: PushDeviceState | null;
+      } | null;
       return payload?.data || null;
     } catch {
       return null;
@@ -259,7 +269,10 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
         signal,
       });
 
-      const body = await res.json().catch(() => null);
+      const body = (await res.json().catch(() => null)) as {
+        error?: { message?: string };
+        data?: PushDeviceState;
+      } | null;
       if (!res.ok || body?.error) {
         return {
           success: false,
@@ -298,7 +311,10 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
         signal,
       });
 
-      const body = await res.json().catch(() => null);
+      const body = (await res.json().catch(() => null)) as {
+        error?: { message?: string };
+        data?: { removed?: boolean };
+      } | null;
       if (!res.ok) {
         return {
           success: false,
@@ -343,7 +359,10 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
         };
       }
 
-      const body = await res.json().catch(() => null);
+      const body = (await res.json().catch(() => null)) as {
+        error?: { message?: string };
+        data?: { eventId?: string };
+      } | null;
       if (!res.ok || body?.error) {
         return {
           success: false,
@@ -380,7 +399,10 @@ export const defaultOwnerWebPushAdapter: OwnerWebPushAdapter = {
         signal,
       });
 
-      const body = await res.json().catch(() => null);
+      const body = (await res.json().catch(() => null)) as {
+        error?: { message?: string };
+        data?: PushDeviceState;
+      } | null;
       if (!res.ok || body?.error) {
         return {
           success: false,

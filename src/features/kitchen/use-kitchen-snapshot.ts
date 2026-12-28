@@ -68,7 +68,8 @@ async function fetchKitchenSnapshot(signal: AbortSignal): Promise<KitchenSnapsho
   if (!response.ok) throw Object.assign(new Error('KITCHEN_SNAPSHOT_FAILED'), {
     status: response.status, retryAfterSeconds: Number(response.headers.get('Retry-After')) || 0,
   });
-  return kitchenSnapshot.parse((await response.json()).data);
+  const payload = (await response.json()) as { data?: unknown };
+  return kitchenSnapshot.parse(payload.data);
 }
 
 export function useKitchenSnapshot() {

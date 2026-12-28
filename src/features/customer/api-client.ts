@@ -39,9 +39,9 @@ export async function menuRequest<T>(
         : { Accept: "application/json", "Content-Type": "application/json", ...extraHeaders },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  const payload: ApiResponse<T> | null = await response
+  const payload = (await response
     .json()
-    .catch(() => null);
+    .catch(() => null)) as ApiResponse<T> | null;
   if (
     !response.ok ||
     !payload ||

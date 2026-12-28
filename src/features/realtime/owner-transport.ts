@@ -49,7 +49,8 @@ class PrivateHintTransport implements HintTransport {
     if (!response.ok) throw Object.assign(new Error('REALTIME_AUTH_FAILED'), {
       status: response.status, retryAfterSeconds: Number(response.headers.get('retry-after')) || 0,
     });
-    return (await response.json()).data;
+    const payload = (await response.json()) as { data: SnapshotRealtimeAuthorization };
+    return payload.data;
   }
   private failed(error?: unknown) {
     if (!this.listeners.size) return;

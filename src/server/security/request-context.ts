@@ -1,6 +1,7 @@
 import "server-only";
 import type { NextRequest, NextResponse } from "next/server";
 import { isIP } from "node:net";
+import { isCloudflareWorkersRuntime } from "@/server/runtime/cloudflare";
 import { hashSecret, newBrowserToken } from "./crypto";
 import { ApiFault } from "./api";
 
@@ -14,9 +15,15 @@ export function guestRequestContext(request: NextRequest, allowCreate = true, fo
   if (!valid && !allowCreate) throw new ApiFault("UNAUTHORIZED");
   const token = valid ? existing : newBrowserToken();
   let ipHash: string | undefined;
-  // Trust only an explicitly configured ingress that overwrites this header.
-  if (process.env.VERCEL === "1" || process.env.TRUST_PROXY_IP === "true") {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
+  // Trust only an explicitly configured ingress (or Cloudflare Workers edge) that overwrites client IP headers.
+  if (
+    process.env.VERCEL === "1" ||
+    process.env.TRUST_PROXY_IP === "true" ||
+    isCloudflareWorkersRuntime()
+  ) {
+    const ip =
+      request.headers.get("cf-connecting-ip")?.trim() ||
+      request.headers.get("x-forwarded-for")?.split(",")[0].trim();
     if (ip && isIP(ip)) ipHash = hashSecret(`ip:${ip}`);
   }
   return { token, browserHash: hashSecret(token), grantProof: hashSecret(`qr-guest-grant-v1:${token}`), isNew: !valid, ipHash };

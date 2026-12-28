@@ -16,6 +16,7 @@ next-env.d.ts
 # Local environment and private credentials (only the empty example is shared)
 .env*
 !.env.example
+.dev.vars*
 *.pem
 *.key
 *.p12
@@ -33,3 +34,6 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 
+/dist/
+.vinext/
+.cloudflare/

@@ -39,7 +39,9 @@ export const KitchenDeviceLogin: React.FC<KitchenDeviceLoginProps> = ({
         body: JSON.stringify({ email, password }),
       });
 
-      const body = await res.json().catch(() => null);
+      const body = (await res.json().catch(() => null)) as {
+        error?: { message?: string };
+      } | null;
 
       if (!res.ok) {
         if (res.status === 401) {
