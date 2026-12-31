@@ -1,6 +1,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { createOrderInput, orderTrackingQuery } from "../../../src/lib/validations/orders";
+import {
+  createOrderInput,
+  orderResponse,
+  orderSummaryResponse,
+  orderTrackingQuery,
+  takeawayPaymentResponse,
+} from "../../../src/lib/validations/orders";
+import { ownerOrderDetailResponse, ownerOrderSummaryResponse } from "../../../src/lib/validations/order-cancellation";
 import { submitCustomerOrder, getCustomerOrderTracking, OrderApiError } from "../../../src/features/orders/api-client";
 import { POST } from "../../../src/app/api/public/orders/route";
 import { GET } from "../../../src/app/api/public/orders/[id]/route";
@@ -60,4 +67,84 @@ it("HTTP boundary denies missing cookie, cross-site origin, oversized and malfor
   const duplicate = new NextRequest("https://qr.example.invalid/api/public/orders/id?includePickup=true&includePickup=false", { headers });
   expect((await GET(duplicate, { params: Promise.resolve({ id: input().clientRequestId }) })).status).toBe(400);
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+it("accepts and normalizes legacy and canonical payment_exception status labels while rejecting arbitrary labels", () => {
+  const baseLine = {
+    id: "c3010000-0000-4000-8000-000000000010",
+    menuItemId: "c3010000-0000-4000-8000-000000000011",
+    name: "Phở bò tái",
+    variantId: null,
+    variantName: null,
+    baseUnitPriceVnd: 45000,
+    options: [],
+    unitPriceVnd: 45000,
+    quantity: 1,
+    lineTotalVnd: 45000,
+    note: null,
+  };
+  const baseSummary = {
+    id: "c3010000-0000-4000-8000-000000000020",
+    storeId: "c3010000-0000-4000-8000-000000000021",
+    type: "takeaway" as const,
+    tableSessionId: null,
+    table: null,
+    ticketNo: null,
+    serviceDate: null,
+    acceptedAt: null,
+    status: "payment_exception" as const,
+    statusLabel: "Cần đối soát thanh toán",
+    paymentStatus: "exception" as const,
+    fulfillmentStatus: "awaiting_preparation" as const,
+    paymentReviewRequired: true,
+    paymentMethod: "payos" as const,
+    cashPaymentRequested: false,
+    canRequestCash: false,
+    canConfirmCash: false,
+    totalVnd: 45000,
+    itemCount: 1,
+    createdAt: "2026-12-30T10:00:00+00:00",
+    updatedAt: "2026-12-30T10:01:00+00:00",
+    version: 2,
+    lines: [baseLine],
+    note: null,
+  };
+  const basePayment = {
+    kind: "takeaway" as const,
+    intentId: "c3010000-0000-4000-8000-000000000030",
+    amountVnd: 45000,
+    currency: "VND" as const,
+    updatedAt: "2026-12-30T10:01:00+00:00",
+    expiresAt: "2026-12-30T10:15:00+00:00",
+    status: "exception" as const,
+    intentStatus: "exception" as const,
+    statusLabel: "Cần đối soát",
+    reconciliationRequired: true as const,
+    paymentMethod: "payos" as const,
+    cashPaymentRequested: false,
+    canRequestCash: false,
+  };
+
+  // Legacy DB labels are accepted and normalized to canonical Vietnamese copy.
+  expect(orderSummaryResponse.parse(baseSummary).statusLabel).toBe("Cần kiểm tra thanh toán");
+  expect(ownerOrderSummaryResponse.parse(baseSummary).statusLabel).toBe("Cần kiểm tra thanh toán");
+  expect(takeawayPaymentResponse.parse(basePayment).statusLabel).toBe("Cần kiểm tra");
+  const normalizedDetail = orderResponse.parse({ ...baseSummary, payment: basePayment });
+  expect(normalizedDetail.statusLabel).toBe("Cần kiểm tra thanh toán");
+  expect(normalizedDetail.payment.statusLabel).toBe("Cần kiểm tra");
+  const normalizedOwnerDetail = ownerOrderDetailResponse.parse({ ...baseSummary, payment: basePayment });
+  expect(normalizedOwnerDetail.statusLabel).toBe("Cần kiểm tra thanh toán");
+  expect(normalizedOwnerDetail.payment.statusLabel).toBe("Cần kiểm tra");
+
+  // Canonical DB labels continue to pass unchanged.
+  expect(
+    orderSummaryResponse.parse({ ...baseSummary, statusLabel: "Cần kiểm tra thanh toán" }).statusLabel,
+  ).toBe("Cần kiểm tra thanh toán");
+  expect(
+    takeawayPaymentResponse.parse({ ...basePayment, statusLabel: "Cần kiểm tra" }).statusLabel,
+  ).toBe("Cần kiểm tra");
+
+  // Arbitrary unknown labels are still rejected.
+  expect(orderSummaryResponse.safeParse({ ...baseSummary, statusLabel: "Nhãn sai" }).success).toBe(false);
+  expect(takeawayPaymentResponse.safeParse({ ...basePayment, statusLabel: "Nhãn sai" }).success).toBe(false);
 });

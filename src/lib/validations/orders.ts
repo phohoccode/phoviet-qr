@@ -61,6 +61,19 @@ export const dineInOrderResponse = dineInSummaryFields.extend({
     ctx.addIssue({ code: "custom", message: "Inconsistent order snapshot" });
 }).transform(order => order as Extract<OrderDetail, { type: "dine_in" }>) satisfies z.ZodType<OrderDetail>;
 
+const LEGACY_ORDER_STATUS_LABELS: Partial<Record<keyof typeof ORDER_STATUS_LABELS, readonly string[]>> = {
+  payment_exception: ["Cần đối soát thanh toán"],
+};
+const LEGACY_PAYMENT_STATUS_LABELS: Partial<Record<keyof typeof PAYMENT_STATUS_LABELS, readonly string[]>> = {
+  exception: ["Cần đối soát"],
+};
+function isAcceptedOrderStatusLabel(status: keyof typeof ORDER_STATUS_LABELS, label: string): boolean {
+  return label === ORDER_STATUS_LABELS[status] || Boolean(LEGACY_ORDER_STATUS_LABELS[status]?.includes(label));
+}
+function isAcceptedPaymentStatusLabel(status: keyof typeof PAYMENT_STATUS_LABELS, label: string): boolean {
+  return label === PAYMENT_STATUS_LABELS[status] || Boolean(LEGACY_PAYMENT_STATUS_LABELS[status]?.includes(label));
+}
+
 const takeawaySummary = z.object({
   ...dineInSummaryFields.omit({ type: true, table: true, tableSessionId: true, paymentStatus: true, ticketNo: true, serviceDate: true, acceptedAt: true }).shape,
   type: z.literal("takeaway"), tableSessionId: z.null(), table: z.null(),
@@ -75,11 +88,11 @@ const takeawaySummary = z.object({
   const issued = ["accepted", "preparing", "ready", "completed"].includes(o.status);
   const expectedPayment = issued ? "paid" : o.status === "payment_exception" ? "exception" : o.status === "cancelled" ? "expired" : "pending";
   const expectedFulfillment = ["pending_payment", "payment_exception", "accepted"].includes(o.status) ? "awaiting_preparation" : o.status === "completed" ? "collected" : o.status;
-  if (o.statusLabel !== ORDER_STATUS_LABELS[o.status] || o.paymentStatus !== expectedPayment || o.fulfillmentStatus !== expectedFulfillment ||
+  if (!isAcceptedOrderStatusLabel(o.status, o.statusLabel) || o.paymentStatus !== expectedPayment || o.fulfillmentStatus !== expectedFulfillment ||
     (issued ? o.ticketNo === null || o.acceptedAt === null || o.serviceDate === null : o.ticketNo !== null || o.acceptedAt !== null || o.serviceDate !== null)) {
     ctx.addIssue({ code: "custom", message: "Inconsistent takeaway lifecycle" });
   }
-});
+}).transform(o => ({ ...o, statusLabel: ORDER_STATUS_LABELS[o.status] }));
 const paymentBase = z.object({ kind: z.literal("takeaway"), intentId: id, amountVnd: money, currency: z.literal("VND"),
   updatedAt: timestamp, expiresAt: timestamp, statusLabel: z.string(), paymentMethod: z.enum(["cash", "payos"]).optional(), cashPaymentRequested: z.boolean().optional(), canRequestCash: z.boolean().optional() });
 export const takeawayPaymentResponse = z.discriminatedUnion("status", [
@@ -87,7 +100,7 @@ export const takeawayPaymentResponse = z.discriminatedUnion("status", [
   paymentBase.extend({ status: z.literal("paid"), intentStatus: z.literal("succeeded"), reconciliationRequired: z.boolean() }),
   paymentBase.extend({ status: z.literal("expired"), intentStatus: z.literal("expired"), reconciliationRequired: z.literal(false) }),
   paymentBase.extend({ status: z.literal("exception"), intentStatus: z.literal("exception"), reconciliationRequired: z.literal(true) }),
-]).superRefine((p, ctx) => { if (p.statusLabel !== PAYMENT_STATUS_LABELS[p.status]) ctx.addIssue({ code: "custom", message: "Incorrect payment label" }); }).transform(p => p as TakeawayPaymentViewState);
+]).superRefine((p, ctx) => { if (!isAcceptedPaymentStatusLabel(p.status, p.statusLabel)) ctx.addIssue({ code: "custom", message: "Incorrect payment label" }); }).transform(p => ({ ...p, statusLabel: PAYMENT_STATUS_LABELS[p.status] }) as TakeawayPaymentViewState);
 const cashPaymentResponse = z.strictObject({ kind: z.literal("owner_cash"), method: z.literal("cash"), attestation: z.literal("owner_attested_cash"), receiptId: id, intentId: z.null(), intentStatus: z.null(), status: z.literal("paid"), statusLabel: z.literal("Đã thanh toán"), amountVnd: money, currency: z.literal("VND"), updatedAt: timestamp, reconciliationRequired: z.literal(false) });
 const takeawayDetail = takeawaySummary.and(z.object({ lines: z.array(lineView).min(1).max(100), note: viewNote, payment: z.union([takeawayPaymentResponse, cashPaymentResponse]) })).superRefine((o, ctx) => {
   if ((o.payment.kind === "owner_cash") !== (o.orderSource === "owner_assisted" && o.paymentMethod === "cash")) ctx.addIssue({ code: "custom", message: "Cash source mismatch" });
